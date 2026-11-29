@@ -669,28 +669,80 @@
 	},
 	"worlds": {
 		"title": "Worlds",
-		"subtitle": "Direct singleplayer saves indexed across your Java, Horizon, and Bedrock profiles.",
+		"subtitle": "Singleplayer Java Edition saves indexed across your instances.",
+		"searchPlaceholder": "Search worlds by name, folder, instance, or seed...",
+		"allInstances": "All Instances",
+		"refresh": "Refresh",
+		"refreshAria": "Refresh worlds list",
+		"importWorld": "Import World",
+		"loadError": "Unable to load worlds",
+		"loadErrorDescription": "Failed to inspect instance save directories.",
+		"retry": "Try Again",
 		"modes": {
 			"all": "All Worlds",
 			"survival": "Survival",
 			"creative": "Creative",
 			"hardcore": "Hardcore"
 		},
+		"sorts": {
+			"lastPlayedDesc": "Recently Played",
+			"lastPlayedAsc": "Oldest Played",
+			"nameAsc": "Name (A–Z)",
+			"nameDesc": "Name (Z–A)",
+			"sizeDesc": "Largest First",
+			"sizeAsc": "Smallest First"
+		},
 		"seed": "Seed: {{seed}}",
-		"snapshot": "Snapshot",
+		"copySeedAria": "Copy world seed",
+		"seedCopied": "World seed copied",
 		"playWorld": "Play World",
 		"emptyTitle": "No worlds found",
 		"emptyDescription": "Singleplayer saves from your instances will appear here.",
-		"backupModal": {
-			"title": "Create World Snapshot",
-			"closeAria": "Close backup dialog",
-			"dismissAria": "Dismiss backup modal",
-			"descriptionPrefix": "Archive",
-			"descriptionSuffix": "({{sizeMb}} MB) with Zstd compression.",
-			"defaultLabel": "Pre-nether expedition snapshot",
-			"labelAria": "Snapshot label",
-			"saved": "Snapshot Saved",
-			"archiveNow": "Archive Now"
+		"emptyFilteredDescription": "Try adjusting your search query, instance filter, or game mode.",
+		"actions": {
+			"moreAria": "World actions",
+			"openFolder": "Open World Folder",
+			"createBackup": "Create Backup",
+			"exportZip": "Export as .zip",
+			"viewBackups": "View Backups",
+			"resetNether": "Reset Nether",
+			"resetTheEnd": "Reset The End",
+			"openFolderError": "Failed to open world folder",
+			"backupSuccess": "World backup created",
+			"backupError": "Failed to create backup",
+			"exportSuccess": "World exported",
+			"exportError": "Failed to export world",
+			"launchError": "Failed to launch world"
+		},
+		"dimensions": {
+			"nether": "Nether",
+			"theEnd": "The End"
+		},
+		"importDialog": {
+			"title": "Import World Archive",
+			"description": "Import a zipped Java Edition world save into one of your instances.",
+			"instanceLabel": "Target Instance",
+			"instancePlaceholder": "Select an instance...",
+			"fileLabel": "World Archive (.zip)",
+			"filePlaceholder": "No archive selected",
+			"browse": "Browse",
+			"importing": "Importing...",
+			"submit": "Import World",
+			"success": "World imported",
+			"error": "Failed to import world",
+			"noInstances": "Create a Java instance before importing a world."
+		},
+		"backupsDialog": {
+			"title": "World Backups",
+			"description": "Manage saved backups for {{world}}."
+		},
+		"resetDialog": {
+			"title": "Reset {{dimension}}?",
+			"description": "This will remove {{dimension}} data from {{world}} so it regenerates fresh on next visit.",
+			"confirm": "Reset Dimension",
+			"resetting": "Resetting...",
+			"success": "{{dimension}} reset",
+			"error": "Failed to reset dimension"
 		}
 	},
 	"servers": {
