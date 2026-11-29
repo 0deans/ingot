@@ -4,7 +4,7 @@ use crate::ipc::ApiError;
 use ingot_minecraft::instance::{InstanceConfig, ModLoaderType};
 use ingot_version_change::targets::{self as change_targets, loader_id};
 use ingot_version_change::{PlanRequest, TargetKind, VersionBackup, VersionPlan};
-use tauri::Runtime;
+use tauri::{Manager, Runtime};
 
 #[taurpc::procedures(path = "instances.version_change")]
 pub trait InstanceVersionChangeApi {
@@ -55,19 +55,14 @@ pub trait InstanceVersionChangeApi {
     ) -> Result<ingot_version_change::VersionTransactionStatus, ApiError>;
 }
 
-fn resolve_idle_instance_dir<R: Runtime>(
+fn resolve_instances_dir<R: Runtime>(
     app_handle: &tauri::AppHandle<R>,
-    id: &str,
 ) -> Result<std::path::PathBuf, ApiError> {
-    let state = crate::app::state(app_handle);
-    let _ownership = state
-        .games
-        .reserve_maintenance(id)
-        .map_err(|_| ingot_version_change::service::ChangeServiceError::Busy)?;
-    drop(_ownership);
-    crate::app::instances::resolve_registered_instance(app_handle, id)
-        .map(|resolved| resolved.dir)
-        .map_err(ApiError::from)
+    let data = app_handle
+        .path()
+        .app_data_dir()
+        .map_err(|e| ApiError::internal(format!("Failed to resolve app data directory: {e}")))?;
+    Ok(data.join("instances"))
 }
 
 #[derive(Clone)]
@@ -83,7 +78,20 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         loader: ModLoaderType,
         loader_version: Option<String>,
     ) -> Result<VersionPlan, ApiError> {
-        let instance = find_instance(&app_handle, &instance_id)?;
+        let app_for_lookup = app_handle.clone();
+        let instance_id_for_lookup = instance_id.clone();
+        let (instance, instance_dir) = tokio::task::spawn_blocking(move || {
+            let instance = find_instance(&app_for_lookup, &instance_id_for_lookup)?;
+            let dir = crate::app::instances::resolve_registered_instance_readonly(
+                &app_for_lookup,
+                &instance_id_for_lookup,
+            )
+            .map_err(ApiError::from)?
+            .dir;
+            Ok::<_, ApiError>((instance, dir))
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Instance lookup worker failed: {e}")))??;
         if loader != ModLoaderType::Vanilla && loader_version.is_none() {
             let name = ingot_version_change::loader_label(&loader_id(&loader));
             return Err(ApiError::invalid_input(format!(
@@ -91,10 +99,6 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
             )));
         }
         let downgrade = is_downgrade(&app_handle, &instance.game_version, &game_version).await?;
-        let instance_dir =
-            crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
-                .map_err(ApiError::from)?
-                .dir;
         let (from, to) = (loader_id(&instance.loader), loader_id(&loader));
         let target = change_targets::instance(&instance_dir, &from, &to);
         let request = PlanRequest {
@@ -119,13 +123,13 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         plan: VersionPlan,
         backup_worlds: bool,
     ) -> Result<InstanceConfig, ApiError> {
-        let directory = resolve_idle_instance_dir(&app_handle, &plan.target_id)?;
+        let instances_dir = resolve_instances_dir(&app_handle)?;
         let state = crate::app::state(&app_handle);
         ingot_version_change::service::apply_instance(
             &state.instances,
             &state.games,
             &state.http,
-            &directory,
+            &instances_dir,
             &plan,
             backup_worlds,
         )
@@ -138,11 +142,17 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<Option<VersionBackup>, ApiError> {
-        let instance_dir =
-            crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
-                .map_err(ApiError::from)?
-                .dir;
-        ingot_version_change::last_backup(&instance_dir).map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || {
+            let instance_dir = crate::app::instances::resolve_registered_instance_readonly(
+                &app_handle,
+                &instance_id,
+            )
+            .map_err(ApiError::from)?
+            .dir;
+            ingot_version_change::last_backup(&instance_dir).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Version backup worker failed: {e}")))?
     }
 
     async fn undo_instance_version_change(
@@ -150,16 +160,20 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<InstanceConfig, ApiError> {
-        let directory = resolve_idle_instance_dir(&app_handle, &instance_id)?;
-        let state = crate::app::state(&app_handle);
-        ingot_version_change::service::restore_instance(
-            &state.instances,
-            &state.games,
-            &directory,
-            &instance_id,
-            ingot_version_change::service::Restoration::Undo,
-        )
-        .map_err(ApiError::from)
+        let instances_dir = resolve_instances_dir(&app_handle)?;
+        tokio::task::spawn_blocking(move || {
+            let state = crate::app::state(&app_handle);
+            ingot_version_change::service::restore_instance(
+                &state.instances,
+                &state.games,
+                &instances_dir,
+                &instance_id,
+                ingot_version_change::service::Restoration::Undo,
+            )
+            .map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Version restore worker failed: {e}")))?
     }
 
     async fn discard_instance_version_backup(
@@ -167,16 +181,20 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<(), ApiError> {
-        let state = crate::app::state(&app_handle);
-        let _ownership = state
+        let ownership = crate::app::state(&app_handle)
             .games
             .reserve_maintenance(&instance_id)
             .map_err(|_| ApiError::conflict("Instance is busy"))?;
-        let directory =
-            crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
-                .map_err(ApiError::from)?
-                .dir;
-        ingot_version_change::discard_backup_typed(&directory).map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || {
+            let _ownership = ownership;
+            let directory =
+                crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
+                    .map_err(ApiError::from)?
+                    .dir;
+            ingot_version_change::discard_backup_typed(&directory).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Discard backup worker failed: {e}")))?
     }
 
     async fn recover_instance_version_change(
@@ -184,16 +202,20 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<InstanceConfig, ApiError> {
-        let directory = resolve_idle_instance_dir(&app_handle, &instance_id)?;
-        let state = crate::app::state(&app_handle);
-        ingot_version_change::service::restore_instance(
-            &state.instances,
-            &state.games,
-            &directory,
-            &instance_id,
-            ingot_version_change::service::Restoration::Recover,
-        )
-        .map_err(ApiError::from)
+        let instances_dir = resolve_instances_dir(&app_handle)?;
+        tokio::task::spawn_blocking(move || {
+            let state = crate::app::state(&app_handle);
+            ingot_version_change::service::restore_instance(
+                &state.instances,
+                &state.games,
+                &instances_dir,
+                &instance_id,
+                ingot_version_change::service::Restoration::Recover,
+            )
+            .map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Version recovery worker failed: {e}")))?
     }
 
     async fn get_instance_version_transaction_status(
@@ -201,10 +223,16 @@ impl InstanceVersionChangeApi for InstanceVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<ingot_version_change::VersionTransactionStatus, ApiError> {
-        let instance_dir =
-            crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
-                .map_err(ApiError::from)?
-                .dir;
-        Ok(ingot_version_change::transaction_status(&instance_dir))
+        tokio::task::spawn_blocking(move || {
+            let instance_dir = crate::app::instances::resolve_registered_instance_readonly(
+                &app_handle,
+                &instance_id,
+            )
+            .map_err(ApiError::from)?
+            .dir;
+            Ok(ingot_version_change::transaction_status(&instance_dir))
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Transaction status worker failed: {e}")))?
     }
 }

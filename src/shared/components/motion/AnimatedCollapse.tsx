@@ -1,28 +1,89 @@
-import { AnimatePresence, motion } from "motion/react"
-import type { ReactNode } from "react"
+import { useReducedMotion } from "motion/react"
+import { type ReactNode, type TransitionEvent, useEffect, useState } from "react"
 import { cn } from "@/shared/lib/utils"
 
 interface AnimatedCollapseProps {
 	show: boolean
 	children: ReactNode
 	className?: string
+	innerClassName?: string
 }
 
-const AnimatedCollapse = ({ show, children, className }: AnimatedCollapseProps) => {
+const AnimatedCollapse = ({ show, children, className, innerClassName }: AnimatedCollapseProps) => {
+	const shouldReduceMotion = useReducedMotion()
+	const [prevShow, setPrevShow] = useState(show)
+	const [isExpanded, setIsExpanded] = useState(show)
+	const [isExiting, setIsExiting] = useState(false)
+
+	if (prevShow !== show) {
+		setPrevShow(show)
+		if (show) {
+			setIsExiting(false)
+			if (shouldReduceMotion) {
+				setIsExpanded(true)
+			}
+		} else {
+			setIsExpanded(false)
+			setIsExiting(!shouldReduceMotion)
+		}
+	}
+
+	useEffect(() => {
+		if (show) {
+			if (shouldReduceMotion) {
+				return
+			}
+			const frameId = requestAnimationFrame(() => {
+				setIsExpanded(true)
+			})
+			return () => {
+				cancelAnimationFrame(frameId)
+			}
+		}
+
+		if (!isExiting) {
+			return
+		}
+
+		const fallbackTimer = window.setTimeout(() => {
+			setIsExiting(false)
+		}, 240)
+		return () => {
+			window.clearTimeout(fallbackTimer)
+		}
+	}, [isExiting, shouldReduceMotion, show])
+
+	const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
+		if (event.target !== event.currentTarget) {
+			return
+		}
+		if (event.propertyName === "grid-template-rows" && !show) {
+			setIsExiting(false)
+		}
+	}
+
+	const shouldRender = show || isExiting
+	if (!shouldRender) {
+		return null
+	}
+
 	return (
-		<AnimatePresence initial={false}>
-			{show ? (
-				<motion.div
-					initial={{ height: 0, opacity: 0, y: -4 }}
-					animate={{ height: "auto", opacity: 1, y: 0 }}
-					exit={{ height: 0, opacity: 0, y: -4 }}
-					transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-					className={cn("overflow-hidden", className)}
-				>
-					{children}
-				</motion.div>
-			) : null}
-		</AnimatePresence>
+		<div
+			onTransitionEnd={handleTransitionEnd}
+			aria-hidden={!show}
+			className={cn(
+				"grid ease-[cubic-bezier(0.22,1,0.36,1)]",
+				shouldReduceMotion
+					? "transition-none"
+					: "transition-[grid-template-rows,opacity] duration-200",
+				isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+				className,
+			)}
+		>
+			<div className="min-h-0 overflow-hidden">
+				<div className={innerClassName}>{children}</div>
+			</div>
+		</div>
 	)
 }
 

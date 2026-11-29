@@ -67,7 +67,13 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         game_version: String,
         core: ServerCoreType,
     ) -> Result<VersionPlan, ApiError> {
-        let (dir, config) = server_with_config(&app_handle, &server_id)?;
+        let app_for_lookup = app_handle.clone();
+        let server_id_for_lookup = server_id.clone();
+        let (dir, config) = tokio::task::spawn_blocking(move || {
+            server_with_config(&app_for_lookup, &server_id_for_lookup)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Server lookup worker failed: {e}")))??;
         if !change_targets::can_switch(&config.core, &core) {
             return Err(ApiError::invalid_input(format!(
                 "A {} server can't become a {core} server; create a new one instead",
@@ -98,7 +104,12 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         plan: VersionPlan,
         backup_worlds: bool,
     ) -> Result<ServerConfig, ApiError> {
-        let (directory, _) = server_with_config(&app_handle, &plan.target_id)?;
+        let app_for_lookup = app_handle.clone();
+        let target_id = plan.target_id.clone();
+        let (directory, _) =
+            tokio::task::spawn_blocking(move || server_with_config(&app_for_lookup, &target_id))
+                .await
+                .map_err(|e| ApiError::internal(format!("Server lookup worker failed: {e}")))??;
         let state = crate::app::state(&app_handle);
         ingot_version_change::service::apply_server(
             &state.server_configs,
@@ -117,8 +128,12 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         server_id: String,
     ) -> Result<Option<VersionBackup>, ApiError> {
-        let (dir, _) = server_with_config(&app_handle, &server_id)?;
-        ingot_version_change::last_backup(&dir).map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || {
+            let (dir, _) = server_with_config(&app_handle, &server_id)?;
+            ingot_version_change::last_backup(&dir).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Server backup worker failed: {e}")))?
     }
 
     async fn undo_server_version_change(
@@ -126,7 +141,13 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         server_id: String,
     ) -> Result<ServerConfig, ApiError> {
-        let (directory, _) = server_with_config(&app_handle, &server_id)?;
+        let app_for_lookup = app_handle.clone();
+        let server_id_for_lookup = server_id.clone();
+        let (directory, _) = tokio::task::spawn_blocking(move || {
+            server_with_config(&app_for_lookup, &server_id_for_lookup)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Server lookup worker failed: {e}")))??;
         let state = crate::app::state(&app_handle);
         ingot_version_change::service::restore_server(
             &state.server_configs,
@@ -145,13 +166,18 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         server_id: String,
     ) -> Result<(), ApiError> {
         let state = crate::app::state(&app_handle);
-        let _ownership = state
+        let ownership = state
             .servers
             .reserve_maintenance(&server_id)
             .await
             .map_err(|_| ApiError::conflict("Server is busy"))?;
-        let (directory, _) = server_with_config(&app_handle, &server_id)?;
-        ingot_version_change::discard_backup_typed(&directory).map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || {
+            let _ownership = ownership;
+            let (directory, _) = server_with_config(&app_handle, &server_id)?;
+            ingot_version_change::discard_backup_typed(&directory).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Server backup discard worker failed: {e}")))?
     }
 
     async fn recover_server_version_change(
@@ -159,7 +185,13 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         server_id: String,
     ) -> Result<ServerConfig, ApiError> {
-        let (directory, _) = server_with_config(&app_handle, &server_id)?;
+        let app_for_lookup = app_handle.clone();
+        let server_id_for_lookup = server_id.clone();
+        let (directory, _) = tokio::task::spawn_blocking(move || {
+            server_with_config(&app_for_lookup, &server_id_for_lookup)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Server lookup worker failed: {e}")))??;
         let state = crate::app::state(&app_handle);
         ingot_version_change::service::restore_server(
             &state.server_configs,
@@ -177,7 +209,11 @@ impl ServerVersionChangeApi for ServerVersionChangeApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         server_id: String,
     ) -> Result<ingot_version_change::VersionTransactionStatus, ApiError> {
-        let (dir, _) = server_with_config(&app_handle, &server_id)?;
-        Ok(ingot_version_change::transaction_status(&dir))
+        tokio::task::spawn_blocking(move || {
+            let (dir, _) = server_with_config(&app_handle, &server_id)?;
+            Ok(ingot_version_change::transaction_status(&dir))
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Server transaction status worker failed: {e}")))?
     }
 }

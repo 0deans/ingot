@@ -6,7 +6,7 @@ import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
 import ToastPositionPicker from "@/features/ui-test/components/ToastPositionPicker"
 import { useLauncherPrefsStore, type ToastPosition } from "@/shared/stores/useLauncherPrefsStore"
 import { Button } from "@/shared/ui/button"
-import { appleToast } from "@/shared/ui/sonner"
+import { toast } from "@/shared/ui/sonner"
 
 type ToastPositionLabelKey =
 	| "toastPicker.positions.topLeft"
@@ -54,7 +54,7 @@ const NotificationSettingsCard = () => {
 
 	const handleChangePosition = (nextPosition: ToastPosition) => {
 		setToastPosition(nextPosition)
-		appleToast.info(
+		toast.info(
 			t("settings.notifications.updatedToast", {
 				position: formatToastPositionLabel(nextPosition, isMobile, t),
 			}),
@@ -66,7 +66,7 @@ const NotificationSettingsCard = () => {
 	}
 
 	const handleTriggerPreview = () => {
-		appleToast.success(t("settings.notifications.previewToast"), {
+		toast.success(t("settings.notifications.previewToast"), {
 			description: t("settings.notifications.previewToastDescription", {
 				position: formatToastPositionLabel(toastPosition, isMobile, t),
 			}),

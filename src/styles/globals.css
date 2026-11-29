@@ -214,6 +214,11 @@
 		-webkit-user-select: none;
 	}
 
+	a,
+	img {
+		-webkit-user-drag: none;
+	}
+
 	/* Re-enable text selection inside inputs, logs, and selectable blocks */
 	input,
 	textarea,
@@ -222,10 +227,56 @@
 		user-select: text;
 		-webkit-user-select: text;
 	}
+
+	*::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+
+	*::-webkit-scrollbar-button {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+
+	*::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	*::-webkit-scrollbar-track:vertical {
+		margin-block: 6px;
+	}
+
+	*::-webkit-scrollbar-track:horizontal {
+		margin-inline: 6px;
+	}
+
+	*::-webkit-scrollbar-thumb {
+		background-color: var(--ingot-scrollbar-thumb);
+		border-radius: 9999px;
+		border: 2px solid transparent;
+		background-clip: content-box;
+		transition: background-color 150ms ease;
+	}
+
+	*::-webkit-scrollbar-thumb:hover {
+		background-color: var(--ingot-scrollbar-thumb-hover);
+	}
+
+	*::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+
+	@supports (-moz-appearance: none) {
+		* {
+			scrollbar-width: thin;
+			scrollbar-color: var(--ingot-scrollbar-thumb) transparent;
+		}
+	}
 }
 
 @layer components {
-	/* Translucent Apple-inspired glass panel for sidebars, titlebars, and cards */
+	/* Translucent glass panel for sidebars, titlebars, and cards */
 	.ingot-glass {
 		background-color: var(--ingot-surface);
 		backdrop-filter: blur(20px) saturate(160%);
@@ -244,32 +295,24 @@
 }
 
 @layer utilities {
-	/* Sleek overlay-style scrollbar for desktop & mobile containers */
+	/* Sleek overlay-style scrollbar class (base rules already style all elements) */
 	.custom-scrollbar {
-		scrollbar-width: thin;
-		scrollbar-color: var(--ingot-scrollbar-thumb) transparent;
-		scrollbar-gutter: stable;
+		scrollbar-gutter: auto;
 	}
 
-	.custom-scrollbar::-webkit-scrollbar {
-		width: 6px;
-		height: 6px;
+	/* Reserve scrollbar track width symmetrically so left/right edges match and never shift */
+	.scrollbar-gutter-stable {
+		scrollbar-gutter: stable both-edges;
 	}
 
-	.custom-scrollbar::-webkit-scrollbar-track {
-		background: transparent;
+	/* Keep dialog overlays and centered modals strictly below the custom titlebar */
+	.dialog-below-titlebar {
+		top: var(--ingot-titlebar-height, 0px);
 	}
 
-	.custom-scrollbar::-webkit-scrollbar-thumb {
-		background-color: var(--ingot-scrollbar-thumb);
-		border-radius: 9999px;
-		border: 1px solid transparent;
-		background-clip: content-box;
-		transition: background-color 150ms ease;
-	}
-
-	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-		background-color: var(--ingot-scrollbar-thumb-hover);
+	.dialog-center-below-titlebar {
+		top: calc(50% + var(--ingot-titlebar-height, 0px) / 2);
+		max-height: calc(100dvh - var(--ingot-titlebar-height, 0px) - 2rem);
 	}
 
 	/* Smooth top & bottom edge fade masks for scrollable lists and viewports */
@@ -305,6 +348,44 @@
 			black calc(100% - 8px),
 			transparent 100%
 		);
+	}
+
+	@keyframes scroll-fade-x-mask {
+		0% {
+			-webkit-mask-image: linear-gradient(
+				to right,
+				black 0px,
+				black calc(100% - 14px),
+				transparent 100%
+			);
+			mask-image: linear-gradient(to right, black 0px, black calc(100% - 14px), transparent 100%);
+		}
+		1%,
+		99% {
+			-webkit-mask-image: linear-gradient(
+				to right,
+				transparent 0px,
+				black 14px,
+				black calc(100% - 14px),
+				transparent 100%
+			);
+			mask-image: linear-gradient(
+				to right,
+				transparent 0px,
+				black 14px,
+				black calc(100% - 14px),
+				transparent 100%
+			);
+		}
+		100% {
+			-webkit-mask-image: linear-gradient(to right, transparent 0px, black 14px, black 100%);
+			mask-image: linear-gradient(to right, transparent 0px, black 14px, black 100%);
+		}
+	}
+
+	.scroll-fade-x {
+		animation: scroll-fade-x-mask linear both;
+		animation-timeline: scroll(x self);
 	}
 
 	/* Hide scrollbars cleanly on horizontal pill bars */

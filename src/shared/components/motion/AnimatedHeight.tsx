@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from "motion/react"
+import { motion, type Transition } from "motion/react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
+import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 
 interface AnimatedHeightProps {
@@ -7,16 +8,35 @@ interface AnimatedHeightProps {
 	className?: string
 }
 
-const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const
+const HEIGHT_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
+
+// Use layout box height rather than getBoundingClientRect() so ancestor scale
+// transitions (e.g. popover entrance scale: 0.96 -> 1) do not lock a clipped height.
+const getUntransformedHeight = (entry: ResizeObserverEntry, element: HTMLElement): number => {
+	const borderBoxSize = entry.borderBoxSize?.[0]
+	if (borderBoxSize) {
+		return Math.ceil(borderBoxSize.blockSize)
+	}
+	return element.offsetHeight
+}
+
+const getUntransformedWidth = (entry: ResizeObserverEntry, element: HTMLElement): number => {
+	const borderBoxSize = entry.borderBoxSize?.[0]
+	if (borderBoxSize) {
+		return Math.ceil(borderBoxSize.inlineSize)
+	}
+	return element.offsetWidth
+}
 
 const AnimatedHeight = ({ children, className }: AnimatedHeightProps) => {
-	const prefersReducedMotion = useReducedMotion()
-
 	const contentRef = useRef<HTMLDivElement | null>(null)
 	const hasMeasuredRef = useRef(false)
+	const lastWidthRef = useRef<number | null>(null)
+	const lastHeightRef = useRef<number | null>(null)
 
 	const [height, setHeight] = useState<number | "auto">("auto")
 	const [shouldAnimate, setShouldAnimate] = useState(false)
+	const [isAnimating, setIsAnimating] = useState(false)
 
 	useEffect(() => {
 		const element = contentRef.current
@@ -24,19 +44,45 @@ const AnimatedHeight = ({ children, className }: AnimatedHeightProps) => {
 			return
 		}
 
+		if (typeof ResizeObserver === "undefined") {
+			return
+		}
+
 		const observer = new ResizeObserver((entries) => {
-			if (entries.length === 0) {
+			const firstEntry = entries[0]
+			if (!firstEntry) {
 				return
 			}
 
-			const nextHeight = element.getBoundingClientRect().height
+			const nextHeight = getUntransformedHeight(firstEntry, element)
+			const nextWidth = getUntransformedWidth(firstEntry, element)
+
 			if (!hasMeasuredRef.current) {
 				hasMeasuredRef.current = true
+				lastWidthRef.current = nextWidth
+				lastHeightRef.current = nextHeight
 				setHeight(nextHeight)
 				return
 			}
 
+			const prevWidth = lastWidthRef.current
+			const prevHeight = lastHeightRef.current
+			lastWidthRef.current = nextWidth
+			lastHeightRef.current = nextHeight
+
+			if (prevHeight === nextHeight) {
+				return
+			}
+
+			if (prevWidth !== null && prevWidth !== nextWidth) {
+				setShouldAnimate(false)
+				setIsAnimating(false)
+				setHeight("auto")
+				return
+			}
+
 			setShouldAnimate(true)
+			setIsAnimating(true)
 			setHeight(nextHeight)
 		})
 
@@ -47,15 +93,20 @@ const AnimatedHeight = ({ children, className }: AnimatedHeightProps) => {
 		}
 	}, [])
 
-	const transition =
-		prefersReducedMotion || !shouldAnimate ? { duration: 0 } : { duration: 0.22, ease: SMOOTH_EASE }
+	const transition = shouldAnimate ? HEIGHT_TRANSITION : INSTANT_TRANSITION
 
 	return (
 		<motion.div
 			initial={false}
 			animate={{ height }}
 			transition={transition}
-			className={cn("overflow-hidden", className)}
+			onAnimationComplete={() => {
+				if (isAnimating) {
+					setIsAnimating(false)
+					setHeight("auto")
+				}
+			}}
+			className={cn(isAnimating ? "overflow-hidden" : "overflow-visible", className)}
 		>
 			<div ref={contentRef}>{children}</div>
 		</motion.div>

@@ -25,6 +25,79 @@ pub fn calculate_dir_size(path: &Path) -> u64 {
     total
 }
 
+pub fn inspect_single_world(
+    world_dir: &Path,
+    instance_id: &str,
+    instance_name: &str,
+) -> Result<Option<WorldSummary>, WorldError> {
+    if !world_dir.is_dir() {
+        return Ok(None);
+    }
+
+    let folder_name = world_dir
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    if folder_name.is_empty()
+        || folder_name == "qp_world"
+        || folder_name.starts_with(".qp_")
+        || folder_name.starts_with(".staging_")
+        || folder_name == ".ingot-trash"
+    {
+        return Ok(None);
+    }
+
+    let level_dat = world_dir.join("level.dat");
+    if !level_dat.is_file() {
+        return Ok(None);
+    }
+
+    let level_bytes = fs::read(&level_dat).unwrap_or_default();
+    let parsed = parse_level_dat(&level_bytes, &folder_name).unwrap_or_else(|_| {
+        super::level_dat::ParsedLevelDat {
+            display_name: folder_name.clone(),
+            game_mode: "Survival".to_string(),
+            is_hardcore: false,
+            seed: None,
+            last_played: None,
+            version_name: None,
+        }
+    });
+
+    const MAX_WORLD_ICON_BYTES: u64 = 512 * 1024;
+    let mut icon = None;
+    let icon_path = world_dir.join("icon.png");
+    if let Ok(meta) = fs::metadata(&icon_path) {
+        if meta.is_file() && meta.len() <= MAX_WORLD_ICON_BYTES {
+            if let Ok(icon_bytes) = fs::read(&icon_path) {
+                let b64 = BASE64.encode(&icon_bytes);
+                icon = Some(format!("data:image/png;base64,{b64}"));
+            }
+        }
+    }
+
+    let size_bytes = calculate_dir_size(world_dir);
+    let nether_present = has_nether(world_dir);
+    let the_end_present = has_the_end(world_dir);
+    let seed = parsed.seed.or_else(|| read_external_world_seed(world_dir));
+
+    Ok(Some(WorldSummary {
+        folder_name,
+        display_name: parsed.display_name,
+        instance_id: instance_id.to_string(),
+        instance_name: instance_name.to_string(),
+        game_mode: parsed.game_mode,
+        is_hardcore: parsed.is_hardcore,
+        seed,
+        last_played: parsed.last_played,
+        size_bytes,
+        version_name: parsed.version_name,
+        icon,
+        has_nether: nether_present,
+        has_the_end: the_end_present,
+    }))
+}
+
 pub fn get_instance_worlds(
     instance_dir: &Path,
     instance_id: &str,
@@ -39,66 +112,9 @@ pub fn get_instance_worlds(
     let mut worlds = Vec::new();
 
     for entry in entries.flatten() {
-        let path = entry.path();
-        if !path.is_dir() {
-            continue;
+        if let Some(world) = inspect_single_world(&entry.path(), instance_id, instance_name)? {
+            worlds.push(world);
         }
-
-        let folder_name = entry.file_name().to_string_lossy().to_string();
-        if folder_name == "qp_world"
-            || folder_name.starts_with(".qp_")
-            || folder_name.starts_with(".staging_")
-            || folder_name == ".ingot-trash"
-        {
-            continue;
-        }
-
-        let level_dat = path.join("level.dat");
-        if !level_dat.is_file() {
-            continue;
-        }
-
-        let level_bytes = fs::read(&level_dat).unwrap_or_default();
-        let parsed = parse_level_dat(&level_bytes, &folder_name).unwrap_or_else(|_| {
-            super::level_dat::ParsedLevelDat {
-                display_name: folder_name.clone(),
-                game_mode: "Survival".to_string(),
-                is_hardcore: false,
-                seed: None,
-                last_played: None,
-                version_name: None,
-            }
-        });
-
-        let mut icon = None;
-        let icon_path = path.join("icon.png");
-        if icon_path.is_file() {
-            if let Ok(icon_bytes) = fs::read(&icon_path) {
-                let b64 = BASE64.encode(&icon_bytes);
-                icon = Some(format!("data:image/png;base64,{b64}"));
-            }
-        }
-
-        let size_bytes = calculate_dir_size(&path);
-        let nether_present = has_nether(&path);
-        let the_end_present = has_the_end(&path);
-        let seed = parsed.seed.or_else(|| read_external_world_seed(&path));
-
-        worlds.push(WorldSummary {
-            folder_name,
-            display_name: parsed.display_name,
-            instance_id: instance_id.to_string(),
-            instance_name: instance_name.to_string(),
-            game_mode: parsed.game_mode,
-            is_hardcore: parsed.is_hardcore,
-            seed,
-            last_played: parsed.last_played,
-            size_bytes,
-            version_name: parsed.version_name,
-            icon,
-            has_nether: nether_present,
-            has_the_end: the_end_present,
-        });
     }
 
     worlds.sort_by_key(|w| std::cmp::Reverse(w.last_played));

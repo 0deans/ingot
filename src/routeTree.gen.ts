@@ -19,6 +19,7 @@ import { Route as WorldsRouteImport } from './routes/worlds'
 import { Route as DevUiTestRouteImport } from './routes/_dev/ui-test'
 import { Route as AccountsAddRouteImport } from './routes/accounts/add'
 import { Route as InstancesInstanceIdRouteRouteImport } from './routes/instances/$instanceId/route'
+import { Route as InstancesNewRouteImport } from './routes/instances/new'
 import { Route as ModpacksIndexRouteImport } from './routes/modpacks/index'
 import { Route as ModpacksProjectIdRouteImport } from './routes/modpacks/$projectId'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
@@ -26,9 +27,12 @@ import { Route as SettingsAccountsRouteImport } from './routes/settings/accounts
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
 import { Route as SettingsGameRouteImport } from './routes/settings/game'
 import { Route as SettingsLanguageRouteImport } from './routes/settings/language'
+import { Route as InstancesInstanceIdIndexRouteImport } from './routes/instances/$instanceId/index'
+import { Route as InstancesInstanceIdExportRouteImport } from './routes/instances/$instanceId/export'
 import { Route as InstancesInstanceIdLogsRouteImport } from './routes/instances/$instanceId/logs'
 import { Route as InstancesInstanceIdModsRouteImport } from './routes/instances/$instanceId/mods'
 import { Route as InstancesInstanceIdSettingsRouteImport } from './routes/instances/$instanceId/settings'
+import { Route as InstancesInstanceIdVersionRouteImport } from './routes/instances/$instanceId/version'
 import { Route as InstancesInstanceIdWorldsRouteImport } from './routes/instances/$instanceId/worlds'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,6 +86,11 @@ const InstancesInstanceIdRouteRoute =
     path: '/instances/$instanceId',
     getParentRoute: () => rootRouteImport,
   } as any)
+const InstancesNewRoute = InstancesNewRouteImport.update({
+  id: '/instances/new',
+  path: '/instances/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModpacksIndexRoute = ModpacksIndexRouteImport.update({
   id: '/modpacks/',
   path: '/modpacks/',
@@ -117,6 +126,18 @@ const SettingsLanguageRoute = SettingsLanguageRouteImport.update({
   path: '/language',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const InstancesInstanceIdIndexRoute =
+  InstancesInstanceIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => InstancesInstanceIdRouteRoute,
+  } as any)
+const InstancesInstanceIdExportRoute =
+  InstancesInstanceIdExportRouteImport.update({
+    id: '/export',
+    path: '/export',
+    getParentRoute: () => InstancesInstanceIdRouteRoute,
+  } as any)
 const InstancesInstanceIdLogsRoute = InstancesInstanceIdLogsRouteImport.update({
   id: '/logs',
   path: '/logs',
@@ -131,6 +152,12 @@ const InstancesInstanceIdSettingsRoute =
   InstancesInstanceIdSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
+    getParentRoute: () => InstancesInstanceIdRouteRoute,
+  } as any)
+const InstancesInstanceIdVersionRoute =
+  InstancesInstanceIdVersionRouteImport.update({
+    id: '/version',
+    path: '/version',
     getParentRoute: () => InstancesInstanceIdRouteRoute,
   } as any)
 const InstancesInstanceIdWorldsRoute =
@@ -151,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/instances/$instanceId': typeof InstancesInstanceIdRouteRouteWithChildren
   '/ui-test': typeof DevUiTestRoute
   '/accounts/add': typeof AccountsAddRoute
+  '/instances/new': typeof InstancesNewRoute
   '/modpacks/$projectId': typeof ModpacksProjectIdRoute
   '/settings/accounts': typeof SettingsAccountsRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -158,10 +186,13 @@ export interface FileRoutesByFullPath {
   '/settings/language': typeof SettingsLanguageRoute
   '/modpacks/': typeof ModpacksIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/instances/$instanceId/export': typeof InstancesInstanceIdExportRoute
   '/instances/$instanceId/logs': typeof InstancesInstanceIdLogsRoute
   '/instances/$instanceId/mods': typeof InstancesInstanceIdModsRoute
   '/instances/$instanceId/settings': typeof InstancesInstanceIdSettingsRoute
+  '/instances/$instanceId/version': typeof InstancesInstanceIdVersionRoute
   '/instances/$instanceId/worlds': typeof InstancesInstanceIdWorldsRoute
+  '/instances/$instanceId/': typeof InstancesInstanceIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -170,9 +201,9 @@ export interface FileRoutesByTo {
   '/servers': typeof ServersRoute
   '/skins': typeof SkinsRoute
   '/worlds': typeof WorldsRoute
-  '/instances/$instanceId': typeof InstancesInstanceIdRouteRouteWithChildren
   '/ui-test': typeof DevUiTestRoute
   '/accounts/add': typeof AccountsAddRoute
+  '/instances/new': typeof InstancesNewRoute
   '/modpacks/$projectId': typeof ModpacksProjectIdRoute
   '/settings/accounts': typeof SettingsAccountsRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -180,10 +211,13 @@ export interface FileRoutesByTo {
   '/settings/language': typeof SettingsLanguageRoute
   '/modpacks': typeof ModpacksIndexRoute
   '/settings': typeof SettingsIndexRoute
+  '/instances/$instanceId/export': typeof InstancesInstanceIdExportRoute
   '/instances/$instanceId/logs': typeof InstancesInstanceIdLogsRoute
   '/instances/$instanceId/mods': typeof InstancesInstanceIdModsRoute
   '/instances/$instanceId/settings': typeof InstancesInstanceIdSettingsRoute
+  '/instances/$instanceId/version': typeof InstancesInstanceIdVersionRoute
   '/instances/$instanceId/worlds': typeof InstancesInstanceIdWorldsRoute
+  '/instances/$instanceId': typeof InstancesInstanceIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -197,6 +231,7 @@ export interface FileRoutesById {
   '/instances/$instanceId': typeof InstancesInstanceIdRouteRouteWithChildren
   '/_dev/ui-test': typeof DevUiTestRoute
   '/accounts/add': typeof AccountsAddRoute
+  '/instances/new': typeof InstancesNewRoute
   '/modpacks/$projectId': typeof ModpacksProjectIdRoute
   '/settings/accounts': typeof SettingsAccountsRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -204,10 +239,13 @@ export interface FileRoutesById {
   '/settings/language': typeof SettingsLanguageRoute
   '/modpacks/': typeof ModpacksIndexRoute
   '/settings/': typeof SettingsIndexRoute
+  '/instances/$instanceId/export': typeof InstancesInstanceIdExportRoute
   '/instances/$instanceId/logs': typeof InstancesInstanceIdLogsRoute
   '/instances/$instanceId/mods': typeof InstancesInstanceIdModsRoute
   '/instances/$instanceId/settings': typeof InstancesInstanceIdSettingsRoute
+  '/instances/$instanceId/version': typeof InstancesInstanceIdVersionRoute
   '/instances/$instanceId/worlds': typeof InstancesInstanceIdWorldsRoute
+  '/instances/$instanceId/': typeof InstancesInstanceIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -222,6 +260,7 @@ export interface FileRouteTypes {
     | '/instances/$instanceId'
     | '/ui-test'
     | '/accounts/add'
+    | '/instances/new'
     | '/modpacks/$projectId'
     | '/settings/accounts'
     | '/settings/appearance'
@@ -229,10 +268,13 @@ export interface FileRouteTypes {
     | '/settings/language'
     | '/modpacks/'
     | '/settings/'
+    | '/instances/$instanceId/export'
     | '/instances/$instanceId/logs'
     | '/instances/$instanceId/mods'
     | '/instances/$instanceId/settings'
+    | '/instances/$instanceId/version'
     | '/instances/$instanceId/worlds'
+    | '/instances/$instanceId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -241,9 +283,9 @@ export interface FileRouteTypes {
     | '/servers'
     | '/skins'
     | '/worlds'
-    | '/instances/$instanceId'
     | '/ui-test'
     | '/accounts/add'
+    | '/instances/new'
     | '/modpacks/$projectId'
     | '/settings/accounts'
     | '/settings/appearance'
@@ -251,10 +293,13 @@ export interface FileRouteTypes {
     | '/settings/language'
     | '/modpacks'
     | '/settings'
+    | '/instances/$instanceId/export'
     | '/instances/$instanceId/logs'
     | '/instances/$instanceId/mods'
     | '/instances/$instanceId/settings'
+    | '/instances/$instanceId/version'
     | '/instances/$instanceId/worlds'
+    | '/instances/$instanceId'
   id:
     | '__root__'
     | '/'
@@ -267,6 +312,7 @@ export interface FileRouteTypes {
     | '/instances/$instanceId'
     | '/_dev/ui-test'
     | '/accounts/add'
+    | '/instances/new'
     | '/modpacks/$projectId'
     | '/settings/accounts'
     | '/settings/appearance'
@@ -274,10 +320,13 @@ export interface FileRouteTypes {
     | '/settings/language'
     | '/modpacks/'
     | '/settings/'
+    | '/instances/$instanceId/export'
     | '/instances/$instanceId/logs'
     | '/instances/$instanceId/mods'
     | '/instances/$instanceId/settings'
+    | '/instances/$instanceId/version'
     | '/instances/$instanceId/worlds'
+    | '/instances/$instanceId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -291,6 +340,7 @@ export interface RootRouteChildren {
   InstancesInstanceIdRouteRoute: typeof InstancesInstanceIdRouteRouteWithChildren
   DevUiTestRoute: typeof DevUiTestRoute
   AccountsAddRoute: typeof AccountsAddRoute
+  InstancesNewRoute: typeof InstancesNewRoute
   ModpacksProjectIdRoute: typeof ModpacksProjectIdRoute
   ModpacksIndexRoute: typeof ModpacksIndexRoute
 }
@@ -367,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstancesInstanceIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/instances/new': {
+      id: '/instances/new'
+      path: '/instances/new'
+      fullPath: '/instances/new'
+      preLoaderRoute: typeof InstancesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/modpacks/': {
       id: '/modpacks/'
       path: '/modpacks'
@@ -416,6 +473,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsLanguageRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/instances/$instanceId/': {
+      id: '/instances/$instanceId/'
+      path: '/'
+      fullPath: '/instances/$instanceId/'
+      preLoaderRoute: typeof InstancesInstanceIdIndexRouteImport
+      parentRoute: typeof InstancesInstanceIdRouteRoute
+    }
+    '/instances/$instanceId/export': {
+      id: '/instances/$instanceId/export'
+      path: '/export'
+      fullPath: '/instances/$instanceId/export'
+      preLoaderRoute: typeof InstancesInstanceIdExportRouteImport
+      parentRoute: typeof InstancesInstanceIdRouteRoute
+    }
     '/instances/$instanceId/logs': {
       id: '/instances/$instanceId/logs'
       path: '/logs'
@@ -435,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/instances/$instanceId/settings'
       preLoaderRoute: typeof InstancesInstanceIdSettingsRouteImport
+      parentRoute: typeof InstancesInstanceIdRouteRoute
+    }
+    '/instances/$instanceId/version': {
+      id: '/instances/$instanceId/version'
+      path: '/version'
+      fullPath: '/instances/$instanceId/version'
+      preLoaderRoute: typeof InstancesInstanceIdVersionRouteImport
       parentRoute: typeof InstancesInstanceIdRouteRoute
     }
     '/instances/$instanceId/worlds': {
@@ -468,18 +546,24 @@ const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
 )
 
 interface InstancesInstanceIdRouteRouteChildren {
+  InstancesInstanceIdExportRoute: typeof InstancesInstanceIdExportRoute
   InstancesInstanceIdLogsRoute: typeof InstancesInstanceIdLogsRoute
   InstancesInstanceIdModsRoute: typeof InstancesInstanceIdModsRoute
   InstancesInstanceIdSettingsRoute: typeof InstancesInstanceIdSettingsRoute
+  InstancesInstanceIdVersionRoute: typeof InstancesInstanceIdVersionRoute
   InstancesInstanceIdWorldsRoute: typeof InstancesInstanceIdWorldsRoute
+  InstancesInstanceIdIndexRoute: typeof InstancesInstanceIdIndexRoute
 }
 
 const InstancesInstanceIdRouteRouteChildren: InstancesInstanceIdRouteRouteChildren =
   {
+    InstancesInstanceIdExportRoute: InstancesInstanceIdExportRoute,
     InstancesInstanceIdLogsRoute: InstancesInstanceIdLogsRoute,
     InstancesInstanceIdModsRoute: InstancesInstanceIdModsRoute,
     InstancesInstanceIdSettingsRoute: InstancesInstanceIdSettingsRoute,
+    InstancesInstanceIdVersionRoute: InstancesInstanceIdVersionRoute,
     InstancesInstanceIdWorldsRoute: InstancesInstanceIdWorldsRoute,
+    InstancesInstanceIdIndexRoute: InstancesInstanceIdIndexRoute,
   }
 
 const InstancesInstanceIdRouteRouteWithChildren =
@@ -498,6 +582,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstancesInstanceIdRouteRoute: InstancesInstanceIdRouteRouteWithChildren,
   DevUiTestRoute: DevUiTestRoute,
   AccountsAddRoute: AccountsAddRoute,
+  InstancesNewRoute: InstancesNewRoute,
   ModpacksProjectIdRoute: ModpacksProjectIdRoute,
   ModpacksIndexRoute: ModpacksIndexRoute,
 }

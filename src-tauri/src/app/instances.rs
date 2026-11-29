@@ -3,11 +3,18 @@ use ingot_minecraft::instance::{self, InstanceConfig, InstanceError, ModLoaderTy
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager, Runtime};
 
-pub(crate) fn ensure_instances_dir<R: Runtime>(
+pub(crate) fn instances_dir_readonly<R: Runtime>(
     app: &AppHandle<R>,
 ) -> Result<PathBuf, InstanceError> {
     let data = app.path().app_data_dir().map_err(std::io::Error::other)?;
-    instance::ensure_instances_directory(&super::state(app).instances, &data.join("instances"))
+    Ok(data.join("instances"))
+}
+
+pub(crate) fn ensure_instances_dir<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<PathBuf, InstanceError> {
+    let parent = instances_dir_readonly(app)?;
+    instance::ensure_instances_directory(&super::state(app).instances, &parent)
 }
 
 pub(crate) fn ensure_instance_dir<R: Runtime>(
@@ -29,17 +36,36 @@ pub(crate) fn load_instances<R: Runtime>(
     instance::load_instances(&super::state(app).instances)
 }
 
+fn find_registered_instance<R: Runtime>(
+    app: &AppHandle<R>,
+    id: &str,
+) -> Result<InstanceConfig, InstanceError> {
+    load_instances(app)?
+        .into_iter()
+        .find(|instance| instance.id == id)
+        .ok_or_else(|| InstanceError::NotFound(id.to_owned()))
+}
+
 /// Checks instance registration before touching the instance directory so missing
 /// IDs never create orphan directories and metadata or filesystem failures propagate.
 pub(crate) fn resolve_registered_instance<R: Runtime>(
     app: &AppHandle<R>,
     id: &str,
 ) -> Result<ResolvedInstance, InstanceError> {
-    let config = load_instances(app)?
-        .into_iter()
-        .find(|instance| instance.id == id)
-        .ok_or_else(|| InstanceError::NotFound(id.to_owned()))?;
+    let config = find_registered_instance(app, id)?;
     let dir = ensure_instance_dir(app, &config.id)?;
+    Ok(ResolvedInstance { config, dir })
+}
+
+/// Resolves a registered instance path on read-only paths without taking metadata
+/// serialization locks or creating missing subdirectories.
+pub(crate) fn resolve_registered_instance_readonly<R: Runtime>(
+    app: &AppHandle<R>,
+    id: &str,
+) -> Result<ResolvedInstance, InstanceError> {
+    let config = find_registered_instance(app, id)?;
+    let parent = instances_dir_readonly(app)?;
+    let dir = instance::resolve_instance_directory_readonly(&parent, &config.id)?;
     Ok(ResolvedInstance { config, dir })
 }
 
@@ -138,7 +164,7 @@ pub(crate) async fn read_worlds<R: Runtime>(
 ) -> Result<Vec<instance::InstanceWorldSummary>, InstanceError> {
     let handle = app.clone();
     tokio::task::spawn_blocking(move || {
-        let resolved = resolve_registered_instance(&handle, &id)?;
+        let resolved = resolve_registered_instance_readonly(&handle, &id)?;
         instance::get_instance_worlds(&resolved.dir)
     })
     .await?

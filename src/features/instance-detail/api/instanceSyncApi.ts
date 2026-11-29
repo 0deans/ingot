@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
 
 export const instanceSyncKeys = {
@@ -17,6 +18,7 @@ export const sharedSyncStatusQueryOptions = () => {
 		queryFn: () => {
 			return rpc.instances.sync.get_shared_sync_status()
 		},
+		staleTime: STATIC_STALE_TIME_MS,
 	})
 }
 
@@ -27,7 +29,7 @@ export const syncConflictQueryOptions = (instanceId: string) => {
 			return rpc.instances.sync.check_sync_conflict(instanceId)
 		},
 		enabled: instanceId.length > 0,
-		staleTime: 0,
+		staleTime: 30_000,
 	})
 }
 

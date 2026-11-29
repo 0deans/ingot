@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type SyncSettings, type WindowSettings } from "@/bindings"
+import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
 
 export const settingsKeys = {
@@ -37,6 +38,7 @@ export const memorySettingsQueryOptions = () => {
 		queryFn: () => {
 			return rpc.settings.get_memory_settings()
 		},
+		staleTime: STATIC_STALE_TIME_MS,
 	})
 }
 
@@ -46,6 +48,7 @@ export const launcherBehaviorQueryOptions = () => {
 		queryFn: () => {
 			return rpc.settings.get_launcher_behavior()
 		},
+		staleTime: STATIC_STALE_TIME_MS,
 	})
 }
 
@@ -55,6 +58,7 @@ export const windowSettingsQueryOptions = () => {
 		queryFn: () => {
 			return rpc.settings.get_window_settings()
 		},
+		staleTime: STATIC_STALE_TIME_MS,
 	})
 }
 
@@ -64,6 +68,7 @@ export const syncSettingsQueryOptions = () => {
 		queryFn: () => {
 			return rpc.settings.get_sync_settings()
 		},
+		staleTime: STATIC_STALE_TIME_MS,
 	})
 }
 

@@ -28,6 +28,7 @@ pub(crate) fn scan_legacy_instances(game_dir: &Path) -> Vec<ImportableInstance> 
 
     let versions_dir = game_dir.join("versions");
     if versions_dir.exists() {
+        let (mods_count, saves_count, screenshots_count) = count_instance_stats(game_dir);
         if let Ok(entries) = fs::read_dir(&versions_dir) {
             for entry in entries.flatten() {
                 let ver_path = entry.path();
@@ -92,9 +93,6 @@ pub(crate) fn scan_legacy_instances(game_dir: &Path) -> Vec<ImportableInstance> 
                             }
                         }
                     }
-
-                    let (mods_count, saves_count, screenshots_count) =
-                        count_instance_stats(game_dir);
 
                     list.push(ImportableInstance {
                         id: format!("tl-{folder_name}"),

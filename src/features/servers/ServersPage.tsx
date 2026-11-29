@@ -33,7 +33,7 @@ const INITIAL_SERVERS: ServerEntry[] = [
 		pingMs: 24,
 		version: "0.9.4-alpha",
 		instanceName: "Horizon Engine Nightly",
-		engine: "Horizon (Rust)",
+		engine: "Horizon",
 	},
 	{
 		id: "srv-create-brass",
@@ -83,9 +83,9 @@ const ServersPage = () => {
 		selectOrCreateByName({
 			name: server.instanceName,
 			version: server.version,
-			loader: server.engine === "Horizon (Rust)" ? "Horizon Native" : "Fabric",
+			loader: server.engine === "Horizon" ? "Horizon Native" : "Fabric",
 			engine: server.engine,
-			colorTag: server.engine === "Horizon (Rust)" ? "rose" : "cyan",
+			colorTag: server.engine === "Horizon" ? "rose" : "cyan",
 		})
 		const { instances, selectedId } = useInstancesStore.getState()
 		const target = instances.find((inst) => {

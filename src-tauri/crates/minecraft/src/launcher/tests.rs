@@ -71,21 +71,26 @@ async fn test_process_manager_starting_reservation_and_commit() {
     // Not running as an OS process yet
     assert_eq!(pm.get_running_instances().await.len(), 0);
 
-    // Concurrent reservation is rejected
+    // Concurrent reservation for the same instance succeeds (multi-launch)
     let second = pm.reserve_starting("inst-1").await;
-    assert!(matches!(
-        second,
-        Err(crate::launcher::LaunchError::AlreadyRunning)
-    ));
+    assert!(second.is_ok());
+    let second_guard = second.unwrap();
 
-    // Commit transitions to Running
+    // First commit transitions to Running while second is still starting
     assert!(guard.commit(4321, 2000).is_ok());
     assert!(pm.is_running("inst-1").await);
+    assert!(pm.is_starting("inst-1").await);
+
+    // Second commit adds a second Running process for the same instance
+    assert!(second_guard.commit(4322, 2001).is_ok());
+    assert!(pm.is_running("inst-1").await);
     assert!(!pm.is_starting("inst-1").await);
-    let running = pm.get_running_instances().await;
-    assert_eq!(running.len(), 1);
+    let mut running = pm.get_running_instances().await;
+    running.sort_by_key(|item| item.pid);
+    assert_eq!(running.len(), 2);
     assert_eq!(running[0].instance_id, "inst-1");
     assert_eq!(running[0].pid, 4321);
+    assert_eq!(running[1].pid, 4322);
 }
 
 #[tokio::test]

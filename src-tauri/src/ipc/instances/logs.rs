@@ -1,11 +1,11 @@
 //! IPC procedures for client instance logs, crash reports, and paste uploads.
 use super::{find_instance, get_http_client, get_process_manager};
-use crate::app::instances::resolve_registered_instance;
+use crate::app::instances::resolve_registered_instance_readonly;
 use crate::ipc::ApiError;
 use ingot_minecraft::logs::{
-    list_instance_log_files, read_instance_log_file, sanitize_log_content, upload_sanitized_log,
-    InstanceLogFileContent, InstanceLogFileSummary, InstanceLogLine, LogError, LogFileKind,
-    PasteEndpoints, PasteProvider, PasteUploadResult, SanitizeContext,
+    list_instance_log_files, prepare_sanitized_log, read_instance_log_file, sanitize_log_content,
+    upload_prepared_log, InstanceLogFileContent, InstanceLogFileSummary, InstanceLogLine, LogError,
+    LogFileKind, PasteEndpoints, PasteProvider, PasteUploadResult, SanitizeContext,
 };
 use tauri::Runtime;
 
@@ -74,7 +74,11 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<Vec<InstanceLogLine>, ApiError> {
-        find_instance(&app_handle, &instance_id)?;
+        let app_for_find = app_handle.clone();
+        let id_for_find = instance_id.clone();
+        tokio::task::spawn_blocking(move || find_instance(&app_for_find, &id_for_find))
+            .await
+            .map_err(|e| ApiError::from(LogError::Task(e)))??;
         Ok(get_process_manager(&app_handle).get_instance_logs(&instance_id))
     }
 
@@ -83,7 +87,11 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<(), ApiError> {
-        find_instance(&app_handle, &instance_id)?;
+        let app_for_find = app_handle.clone();
+        let id_for_find = instance_id.clone();
+        tokio::task::spawn_blocking(move || find_instance(&app_for_find, &id_for_find))
+            .await
+            .map_err(|e| ApiError::from(LogError::Task(e)))??;
         get_process_manager(&app_handle).clear_instance_logs(&instance_id);
         Ok(())
     }
@@ -93,14 +101,14 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<Vec<InstanceLogFileSummary>, ApiError> {
-        let dir = resolve_registered_instance(&app_handle, &instance_id)
-            .map_err(ApiError::from)?
-            .dir;
-        tokio::task::spawn_blocking(move || list_instance_log_files(&dir))
-            .await
-            .map_err(LogError::Task)
-            .and_then(|r| r)
-            .map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || {
+            let dir = resolve_registered_instance_readonly(&app_handle, &instance_id)
+                .map_err(ApiError::from)?
+                .dir;
+            list_instance_log_files(&dir).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::from(LogError::Task(e)))?
     }
 
     async fn read_instance_log_file(
@@ -110,14 +118,14 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         kind: LogFileKind,
         file_name: String,
     ) -> Result<InstanceLogFileContent, ApiError> {
-        let dir = resolve_registered_instance(&app_handle, &instance_id)
-            .map_err(ApiError::from)?
-            .dir;
-        tokio::task::spawn_blocking(move || read_instance_log_file(&dir, kind, &file_name))
-            .await
-            .map_err(LogError::Task)
-            .and_then(|r| r)
-            .map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || {
+            let dir = resolve_registered_instance_readonly(&app_handle, &instance_id)
+                .map_err(ApiError::from)?
+                .dir;
+            read_instance_log_file(&dir, kind, &file_name).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::from(LogError::Task(e)))?
     }
 
     async fn sanitize_log_text(
@@ -125,8 +133,12 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         content: String,
     ) -> Result<String, ApiError> {
-        let ctx = build_sanitize_context(&app_handle);
-        Ok(sanitize_log_content(&content, &ctx))
+        tokio::task::spawn_blocking(move || {
+            let ctx = build_sanitize_context(&app_handle);
+            sanitize_log_content(&content, &ctx)
+        })
+        .await
+        .map_err(|e| ApiError::from(LogError::Task(e)))
     }
 
     async fn upload_log_paste(
@@ -135,10 +147,17 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         content: String,
         provider: PasteProvider,
     ) -> Result<PasteUploadResult, ApiError> {
-        let ctx = build_sanitize_context(&app_handle);
         let client = get_http_client(&app_handle).clone();
+        let prepared = tokio::task::spawn_blocking(move || {
+            let ctx = build_sanitize_context(&app_handle);
+            prepare_sanitized_log(&content, &ctx)
+        })
+        .await
+        .map_err(LogError::Task)
+        .and_then(|r| r)
+        .map_err(ApiError::from)?;
         let endpoints = PasteEndpoints::default();
-        upload_sanitized_log(&client, provider, &content, &ctx, &endpoints)
+        upload_prepared_log(&client, provider, &prepared, &endpoints)
             .await
             .map_err(ApiError::from)
     }
@@ -150,60 +169,64 @@ impl InstanceLogsApi for InstanceLogsApiImpl {
         kind: Option<LogFileKind>,
         file_name: Option<String>,
     ) -> Result<(), ApiError> {
-        let instance_dir = resolve_registered_instance(&app_handle, &instance_id)
-            .map_err(ApiError::from)?
-            .dir;
-
-        let target_path = match (kind, file_name) {
-            (Some(LogFileKind::Log), Some(name)) => {
-                ingot_minecraft::logs::reader::validate_safe_file_name(&name)
-                    .map_err(ApiError::from)?;
-                let file_path = instance_dir.join("logs").join(&name);
-                if file_path.exists() {
-                    Some(file_path)
-                } else {
-                    Some(instance_dir.join("logs"))
-                }
-            }
-            (Some(LogFileKind::CrashReport), Some(name)) => {
-                ingot_minecraft::logs::reader::validate_safe_file_name(&name)
-                    .map_err(ApiError::from)?;
-                let file_path = instance_dir.join("crash-reports").join(&name);
-                if file_path.exists() {
-                    Some(file_path)
-                } else {
-                    Some(instance_dir.join("crash-reports"))
-                }
-            }
-            (Some(LogFileKind::Log), None) => Some(instance_dir.join("logs")),
-            (Some(LogFileKind::CrashReport), None) => Some(instance_dir.join("crash-reports")),
-            (None, _) => {
-                let latest = instance_dir.join("logs").join("latest.log");
-                if latest.exists() {
-                    Some(latest)
-                } else {
-                    let logs = instance_dir.join("logs");
-                    if logs.exists() {
-                        Some(logs)
+        tokio::task::spawn_blocking(move || -> Result<(), ApiError> {
+            let instance_dir = resolve_registered_instance_readonly(&app_handle, &instance_id)
+                .map_err(ApiError::from)?
+                .dir;
+            let target_path = match (kind, file_name) {
+                (Some(LogFileKind::Log), Some(name)) => {
+                    ingot_minecraft::logs::reader::validate_safe_file_name(&name)
+                        .map_err(ApiError::from)?;
+                    let file_path = instance_dir.join("logs").join(&name);
+                    if file_path.exists() {
+                        Some(file_path)
                     } else {
-                        Some(instance_dir.clone())
+                        Some(instance_dir.join("logs"))
+                    }
+                }
+                (Some(LogFileKind::CrashReport), Some(name)) => {
+                    ingot_minecraft::logs::reader::validate_safe_file_name(&name)
+                        .map_err(ApiError::from)?;
+                    let file_path = instance_dir.join("crash-reports").join(&name);
+                    if file_path.exists() {
+                        Some(file_path)
+                    } else {
+                        Some(instance_dir.join("crash-reports"))
+                    }
+                }
+                (Some(LogFileKind::Log), None) => Some(instance_dir.join("logs")),
+                (Some(LogFileKind::CrashReport), None) => Some(instance_dir.join("crash-reports")),
+                (None, _) => {
+                    let latest = instance_dir.join("logs").join("latest.log");
+                    if latest.exists() {
+                        Some(latest)
+                    } else {
+                        let logs = instance_dir.join("logs");
+                        if logs.exists() {
+                            Some(logs)
+                        } else {
+                            Some(instance_dir.clone())
+                        }
+                    }
+                }
+            };
+
+            if let Some(target) = target_path {
+                if target.is_file() {
+                    crate::app::platform::reveal_file(&target).map_err(ApiError::from)?;
+                } else {
+                    let _ = std::fs::create_dir_all(&target);
+                    if target.is_dir() {
+                        crate::app::platform::open_directory(&target).map_err(ApiError::from)?;
+                    } else {
+                        crate::app::platform::open_directory(&instance_dir)
+                            .map_err(ApiError::from)?;
                     }
                 }
             }
-        };
-
-        if let Some(target) = target_path {
-            if target.is_file() {
-                crate::app::platform::reveal_file(&target).map_err(ApiError::from)?;
-            } else {
-                let _ = std::fs::create_dir_all(&target);
-                if target.is_dir() {
-                    crate::app::platform::open_directory(&target).map_err(ApiError::from)?;
-                } else {
-                    crate::app::platform::open_directory(&instance_dir).map_err(ApiError::from)?;
-                }
-            }
-        }
-        Ok(())
+            Ok(())
+        })
+        .await
+        .map_err(|e| ApiError::from(LogError::Task(e)))?
     }
 }

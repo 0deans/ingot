@@ -65,6 +65,13 @@
 			"destination": "instances.worlds"
 		},
 		{
+			"name": "cancel_launch",
+			"currentPath": "instances",
+			"kind": "command",
+			"arguments": ["instance_id"],
+			"destination": "instances"
+		},
+		{
 			"name": "check_content_updates",
 			"currentPath": "instances.content",
 			"kind": "command",
@@ -744,6 +751,13 @@
 			"destination": "instances"
 		},
 		{
+			"name": "kill_instance_process",
+			"currentPath": "instances",
+			"kind": "command",
+			"arguments": ["instance_id","pid"],
+			"destination": "instances"
+		},
+		{
 			"name": "kill_server",
 			"currentPath": "servers",
 			"kind": "command",
@@ -836,6 +850,13 @@
 		},
 		{
 			"name": "on_instance_log",
+			"currentPath": "events",
+			"kind": "event",
+			"arguments": ["event"],
+			"destination": "events"
+		},
+		{
+			"name": "on_instance_log_batch",
 			"currentPath": "events",
 			"kind": "event",
 			"arguments": ["event"],

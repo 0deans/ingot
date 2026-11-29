@@ -23,6 +23,7 @@ export const exportPreviewQueryOptions = (instanceId: string) => {
 			return rpc.instances.export.preview_instance_export(instanceId)
 		},
 		enabled: instanceId.length > 0,
+		staleTime: 2 * 60_000,
 	})
 }
 
@@ -32,6 +33,7 @@ export const detectedLaunchersQueryOptions = () => {
 		queryFn: () => {
 			return rpc.instances.imports.get_detected_launchers()
 		},
+		staleTime: 2 * 60_000,
 	})
 }
 

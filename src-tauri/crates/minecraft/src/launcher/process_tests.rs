@@ -81,14 +81,28 @@ async fn termination_worker_keeps_ownership_after_caller_cancellation() {
     let (entered, entered_rx) = tokio::sync::oneshot::channel();
     let (release, release_rx) = tokio::sync::oneshot::channel();
     let (finished, finished_rx) = tokio::sync::oneshot::channel();
+    let entered = std::sync::Arc::new(tokio::sync::Mutex::new(Some(entered)));
+    let release_rx = std::sync::Arc::new(tokio::sync::Mutex::new(Some(release_rx)));
+    let finished = std::sync::Arc::new(tokio::sync::Mutex::new(Some(finished)));
     let owner = manager.clone();
     let caller = tokio::spawn(async move {
         owner
-            .kill_instance_with("instance", |_| async move {
-                entered.send(()).unwrap();
-                release_rx.await.unwrap();
-                finished.send(()).unwrap();
-                Ok(())
+            .kill_instance_with("instance", move |_| {
+                let entered = entered.clone();
+                let release_rx = release_rx.clone();
+                let finished = finished.clone();
+                async move {
+                    if let Some(tx) = entered.lock().await.take() {
+                        tx.send(()).unwrap();
+                    }
+                    if let Some(rx) = release_rx.lock().await.take() {
+                        rx.await.unwrap();
+                    }
+                    if let Some(tx) = finished.lock().await.take() {
+                        tx.send(()).unwrap();
+                    }
+                    Ok(())
+                }
             })
             .await
     });
@@ -96,7 +110,7 @@ async fn termination_worker_keeps_ownership_after_caller_cancellation() {
     caller.abort();
     assert!(caller.await.unwrap_err().is_cancelled());
     assert!(matches!(
-        manager.reserve_starting("instance").await,
+        manager.reserve_maintenance("instance"),
         Err(LaunchError::AlreadyRunning)
     ));
     release.send(()).unwrap();
@@ -124,7 +138,9 @@ async fn reservation_wait_tracks_starting_running_and_maintenance_until_exit_gua
     assert!(manager.is_reservation_active("instance", reservation_id));
     assert!(done_rx.try_recv().is_err());
 
-    let maintenance = manager.claim_exit("instance", 42).unwrap();
+    let Some(ExitClaim::LastExited(maintenance)) = manager.claim_exit("instance", 42) else {
+        panic!("expected LastExited maintenance guard");
+    };
     assert!(manager.is_reservation_active("instance", reservation_id));
     assert!(done_rx.try_recv().is_err());
 
@@ -177,4 +193,65 @@ async fn cancel_or_kill_reservation_only_affects_matching_reservation_id() {
         .await
         .unwrap();
     assert_eq!(terminated_rx2.await.unwrap(), 77);
+}
+
+#[tokio::test]
+async fn cancel_launch_wakes_waiter_immediately_and_keeps_running_processes() {
+    let manager = ProcessManager::new();
+    let first = manager.reserve_starting("instance").await.unwrap();
+    first.commit(101, 1000).unwrap();
+
+    let second = manager.reserve_starting("instance").await.unwrap();
+    let second_id = second.reservation_id();
+
+    let waiter = manager.clone();
+    let (cancelled_tx, cancelled_rx) = tokio::sync::oneshot::channel();
+    tokio::spawn(async move {
+        waiter
+            .wait_for_starting_cancelled("instance", second_id)
+            .await;
+        let _ = cancelled_tx.send(());
+    });
+
+    assert_eq!(manager.cancel_launch("instance").await.unwrap(), 1);
+    cancelled_rx.await.unwrap();
+    assert!(matches!(
+        second.check_active(),
+        Err(LaunchError::ReservationCancelled)
+    ));
+    assert_eq!(manager.get_running_instances().await.len(), 1);
+    assert_eq!(manager.get_running_instances().await[0].pid, 101);
+}
+
+#[tokio::test]
+async fn multi_launch_kill_process_and_claim_exit_handle_individual_pids() {
+    let manager = ProcessManager::new();
+    let first = manager.reserve_starting("instance").await.unwrap();
+    first.commit(201, 1000).unwrap();
+    let second = manager.reserve_starting("instance").await.unwrap();
+    second.commit(202, 1001).unwrap();
+
+    let (terminated_tx, terminated_rx) = tokio::sync::oneshot::channel();
+    manager
+        .kill_instance_process_with("instance", 201, move |child| async move {
+            let _ = terminated_tx.send(child.pid);
+            Ok(())
+        })
+        .await
+        .unwrap();
+    assert_eq!(terminated_rx.await.unwrap(), 201);
+
+    assert!(matches!(
+        manager.claim_exit("instance", 201),
+        Some(ExitClaim::StillActive)
+    ));
+    assert_eq!(manager.get_running_instances().await.len(), 1);
+    assert_eq!(manager.get_running_instances().await[0].pid, 202);
+
+    let Some(ExitClaim::LastExited(guard)) = manager.claim_exit("instance", 202) else {
+        panic!("expected LastExited maintenance guard");
+    };
+    assert!(manager.reserve_starting("instance").await.is_err());
+    drop(guard);
+    assert!(manager.reserve_starting("instance").await.is_ok());
 }

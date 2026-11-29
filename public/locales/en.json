@@ -2,6 +2,7 @@
 	"common": {
 		"enabled": "Enabled",
 		"disabled": "Disabled",
+		"refresh": "Refresh",
 		"tryAgain": "Try Again",
 		"reloadApp": "Reload App",
 		"goToPlay": "Go to Play",
@@ -18,9 +19,38 @@
 		"reset": "Reset",
 		"more": "More",
 		"play": "Play",
+		"launch": "Launch",
 		"launching": "Launching...",
 		"running": "Running",
-		"selected": "Selected"
+		"selected": "Selected",
+		"dismiss": "Dismiss",
+		"unknownError": "Unknown error",
+		"delete": "Delete",
+		"unknown": "Unknown",
+		"enable": "Enable",
+		"disable": "Disable",
+		"confirmDelete": "Confirm delete",
+		"confirm": "Confirm",
+		"stop": "Stop",
+		"join": "Join",
+		"loading": "Loading...",
+		"retry": "Retry",
+		"selectAll": "Select All",
+		"selectPlaceholder": "Select...",
+		"searchPlaceholder": "Search...",
+		"noResults": "No results found.",
+		"commandPalette": "Command Palette",
+		"commandPaletteDescription": "Search for a command to run...",
+		"defaultPlayerName": "Player",
+		"all": "All",
+		"custom": "Custom",
+		"upload": "Upload",
+		"discard": "Discard",
+		"saving": "Saving...",
+		"saveChanges": "Save Changes",
+		"none": "None",
+		"showLess": "Show less",
+		"browse": "Browse"
 	},
 	"nav": {
 		"badges": {
@@ -122,8 +152,9 @@
 		"processes": {
 			"title": "Background & Game Processes",
 			"emptyTitle": "No active processes",
-			"emptyDescription": "Launch an instance or spawn a test task below.",
+			"emptyDescription": "Launch an instance or server to monitor it here.",
 			"stop": "Stop",
+			"stopping": "Stopping...",
 			"spawnTest": "Spawn Test",
 			"stopAll": "Stop All",
 			"instanceBadge": "Instance",
@@ -200,27 +231,53 @@
 		}
 	},
 	"play": {
-		"searchPlaceholder": "Search instances, versions, loaders (Java, Horizon, Bedrock)...",
+		"empty": {
+			"title": "No instances yet",
+			"subtitle": "Create or import an instance to get started.",
+			"createAction": "Create Instance",
+			"importAction": "Import Existing"
+		},
+		"searchPlaceholder": "Search instances, versions, loaders...",
 		"newInstance": "New",
+		"toolbar": {
+			"groupLabel": "Group by",
+			"sortLabel": "Sort by",
+			"clearSearchAria": "Clear search",
+			"engineLabel": "Engine",
+			"tagLabel": "Tag",
+			"allTagsShort": "All",
+			"clearEngineAria": "Clear engine filter",
+			"clearTagAria": "Clear tag filter",
+			"filtersAndViewAria": "Filters and view options",
+			"viewButton": "View"
+		},
 		"customInstanceDefaultName": "Custom {{engine}} {{version}}",
 		"groupBy": {
 			"tag": "By Tag",
 			"engine": "By Engine",
-			"all": "Grid"
+			"all": "Flat Grid",
+			"group": "By Group"
+		},
+		"sortBy": {
+			"lastPlayed": "Last Played",
+			"playtime": "Playtime",
+			"name": "Name",
+			"createdAt": "Date Created"
 		},
 		"engines": {
 			"all": "All Engines",
 			"java": "Java",
-			"horizon": "Horizon (Rust)",
+			"horizon": "Horizon",
 			"bedrock": "Bedrock"
 		},
 		"allTags": "All Tags",
 		"tags": {
-			"emerald": "Survival & Vanilla+",
-			"amber": "Modded Tech",
-			"rose": "PvP & Rust Client",
-			"violet": "Creative & Shaders",
-			"cyan": "Bedrock & Crossplay"
+			"emerald": "Emerald",
+			"amber": "Amber",
+			"rose": "Rose",
+			"violet": "Violet",
+			"cyan": "Cyan",
+			"custom": "Custom"
 		},
 		"lastPlayed": {
 			"justAdded": "Just added",
@@ -235,7 +292,7 @@
 			"weeksAgoLong": "{{count}} weeks ago",
 			"weekAgoLong": "{{count}} week ago"
 		},
-		"allInstancesHeading": "All Instances ({{count}})",
+		"allInstancesHeading": "All Instances",
 		"noMatchesTitle": "No instances match your filters",
 		"noMatchesDescription": "Try clearing the search query or switching engine/tag filters.",
 		"resetFilters": "Reset Filters",
@@ -243,12 +300,18 @@
 			"selectAria": "Select instance {{name}}",
 			"cycleTagTitle": "Click to cycle color tag",
 			"cycleTagAria": "Cycle tag color for {{name}}",
-			"played": "{{playtime}} played"
+			"played": "{{playtime}} played",
+			"neverPlayed": "Never played"
 		},
 		"launchBar": {
 			"playingAs": "Playing as",
 			"verifying": "Verifying SHA-1...",
-			"launchInstance": "Launch Instance"
+			"launching": "Launching",
+			"launchInstance": "Launch",
+			"launchAnother": "Launch Another",
+			"stopAll": "Stop All ({{count}})",
+			"manageProcessesAria": "Select running process to stop",
+			"runningProcessesTitle": "Running Processes ({{count}})"
 		},
 		"contextMenu": {
 			"closeAria": "Close instance context menu",
@@ -258,11 +321,39 @@
 			"launchNow": "Launch Now",
 			"cycleTag": "Cycle Color Tag",
 			"duplicate": "Duplicate Instance",
-			"copySuffix": "{{name}} Copy"
+			"copySuffix": "{{name}} Copy",
+			"editSettings": "Edit Settings",
+			"manage": "Manage",
+			"manageContent": "Manage Content",
+			"viewLogs": "View Logs",
+			"exportInstance": "Export Instance",
+			"openFolder": "Open Folder",
+			"createShortcut": "Create Shortcut",
+			"shortcutDesktop": "Desktop",
+			"shortcutApplications": "Applications",
+			"shortcutSteam": "Steam",
+			"cancelLaunch": "Cancel Launch"
+		},
+		"quickPlay": {
+			"label": "Quick Play",
+			"serverPlaceholder": "Server address (e.g. play.example.com)",
+			"recentWorlds": "Recent Worlds"
+		},
+		"crashAlert": {
+			"title": "{{name}} crashed (exit code {{code}})"
+		},
+		"syncConflict": {
+			"title": "Sync conflict detected for {{name}}",
+			"subtitle": "Choose which version to keep.",
+			"useLocal": "Use Local",
+			"useShared": "Use Shared"
+		},
+		"deleteConfirm": {
+			"prompt": "Delete {{name}}? This cannot be undone."
 		},
 		"quickCreate": {
 			"title": "Create Custom Instance",
-			"subtitle": "Configure a Java, Horizon (Rust), or Bedrock runtime profile.",
+			"subtitle": "Configure a Java, Horizon, or Bedrock runtime profile.",
 			"closeAria": "Close quick create modal",
 			"closeButtonAria": "Close quick create",
 			"instanceName": "Instance Name",
@@ -274,19 +365,39 @@
 			"gameVersion": "Game Version",
 			"gameVersionPlaceholder": "Version (e.g. 1.21.4)",
 			"createAndSelect": "Create & Select"
-		}
+		},
+		"groups": {
+			"bedrock": "Bedrock & Crossplay"
+		},
+		"deleteModal": {
+			"title": "Delete instance?",
+			"description": "This permanently removes the instance, its mods, worlds, and settings. This action cannot be undone.",
+			"deleting": "Deleting...",
+			"confirmAction": "Delete Instance"
+		},
+		"ungroupedHeading": "Ungrouped"
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Back to Play",
+		"backToSettings": "Back to Settings",
 		"sectionsAria": "Instance Sections",
 		"played": "{{playtime}} played",
 		"stopInstance": "Stop Instance",
 		"launchInstance": "Launch Instance",
+		"stopError": "Failed to stop instance",
+		"preparingLaunch": "Preparing launch...",
+		"launchError": "Failed to launch instance",
+		"openFolderError": "Failed to open instance folder",
+		"version": "Version",
+		"export": "Export",
+		"folder": "Folder",
+		"launching": "Launching...",
 		"tabs": {
+			"content": "Content",
 			"mods": "Mods",
 			"worlds": "Worlds",
-			"logs": "Live Logs",
-			"settings": "JVM & Settings"
+			"logs": "Logs",
+			"settings": "Settings"
 		},
 		"mods": {
 			"filterPlaceholder": "Filter installed mods...",
@@ -296,14 +407,162 @@
 			"title": "Stdout Log Stream",
 			"live": "LIVE",
 			"idle": "IDLE",
-			"empty": "[ingot] Log buffer cleared."
+			"empty": "[ingot] Log buffer cleared.",
+			"liveConsole": "Live Console",
+			"logAndCrashFiles": "Log & Crash Files",
+			"loadingLive": "Loading live logs...",
+			"noOutputYet": "No output yet.",
+			"loadingFile": "Loading file...",
+			"noMatchingLines": "No matching lines.",
+			"uploading": "Uploading...",
+			"shareLog": "Share Log",
+			"openLogsFolder": "Open Logs Folder",
+			"uploadedAndCopied": "Uploaded and copied link",
+			"noLogFiles": "No log files found.",
+			"crashPrefix": "Crash",
+			"logPrefix": "Log",
+			"statusLive": "Live",
+			"statusIdle": "Idle",
+			"filterPlaceholder": "Filter logs...",
+			"autoScroll": "Auto-scroll",
+			"copyLog": "Copy",
+			"moreActionsAria": "Log options",
+			"revealFile": "Reveal Selected File",
+			"disableWrap": "Disable Line Wrap",
+			"enableWrap": "Wrap Long Lines",
+			"compactHeight": "Compact Height",
+			"expandHeight": "Expand Height",
+			"clearConsole": "Clear Console",
+			"streamingLive": "Streaming live output",
+			"idleLive": "Waiting for game output",
+			"loadError": "Failed to load logs.",
+			"emptyFilesDescription": "Select a saved log or crash report above.",
+			"emptyFilteredDescription": "Try clearing your search or changing the level filter.",
+			"emptyLiveDescription": "Launch this instance to inspect live game output here.",
+			"jumpToLatest": "Jump to latest",
+			"copied": "Log copied to clipboard",
+			"copyError": "Failed to copy log",
+			"shareError": "Failed to share log"
+		},
+		"content": {
+			"categories": {
+				"mod": "Mods",
+				"resourcePack": "Resource Packs",
+				"shaderPack": "Shader Packs",
+				"dataPack": "Data Packs"
+			},
+			"filters": {
+				"all": "All",
+				"enabled": "Enabled",
+				"disabled": "Disabled"
+			},
+			"loading": "Loading content...",
+			"loadError": "Failed to load content: {{error}}",
+			"emptyTitle": "No content installed",
+			"emptyDescription": "Add mods, resource packs, shader packs, or data packs to this instance.",
+			"emptyByCategory": {
+				"mod": {
+					"title": "No mods installed",
+					"description": "Add mods to customize gameplay on this instance."
+				},
+				"resourcePack": {
+					"title": "No resource packs installed",
+					"description": "Add resource packs to customize textures, sounds, and models."
+				},
+				"shaderPack": {
+					"title": "No shader packs installed",
+					"description": "Add shader packs to enhance lighting, shadows, and visual effects."
+				},
+				"dataPack": {
+					"title": "No data packs installed",
+					"description": "Add data packs to customize recipes, advancements, and world rules."
+				}
+			},
+			"emptyFilteredTitle": "No matching {{category}}",
+			"emptyFilteredDescription": "Try clearing your search or switching the filter.",
+			"resetFilters": "Reset Filters",
+			"selectItem": "Select {{name}}",
+			"updateBadge": "Update",
+			"toggleItem": "Toggle {{name}}",
+			"detailsFor": "Details for {{name}}",
+			"deleteItem": "Delete {{name}}",
+			"sizeLabel": "Size: {{size}}",
+			"addContent": "Add Content",
+			"identifying": "Identifying...",
+			"identifyMetadata": "Identify Metadata",
+			"checkingUpdates": "Checking updates...",
+			"checkUpdates": "Check Updates",
+			"openFolder": "Open Folder",
+			"updatesAvailable": "Updates available",
+			"updatesDescription": "{{count}} item(s) have updates available.",
+			"updateCurrentLabel": "Current",
+			"updateLatestLabel": "New",
+			"applyingUpdates": "Applying updates...",
+			"applyUpdates": "Apply Updates",
+			"searchPlaceholder": "Search content...",
+			"selectedCount": "{{count}} selected",
+			"toggleError": "Failed to toggle content state",
+			"deleteError": "Failed to delete content",
+			"upToDate": "All items in this category are up to date",
+			"checkUpdatesError": "Failed to check updates",
+			"updatesApplied": "Updates applied",
+			"applyUpdatesError": "Failed to apply updates",
+			"updatesCountBtn": "Updates ({{count}})",
+			"moreActionsAria": "Content options",
+			"identifyError": "Failed to identify metadata",
+			"openFolderError": "Failed to open content folder",
+			"selectAllFiltered": "Select All Visible",
+			"clearSelection": "Clear Selection",
+			"confirmDeleteItem": "Delete {{name}} from disk?"
+		},
+		"worlds": {
+			"loadingBackups": "Loading backups...",
+			"loadBackupsError": "Failed to load backups.",
+			"noBackups": "No backups yet.",
+			"backups": "Backups",
+			"creatingBackup": "Creating backup...",
+			"createBackup": "Create Backup",
+			"loading": "Loading worlds...",
+			"loadError": "Failed to load worlds.",
+			"emptyTitle": "No worlds found",
+			"emptyDescription": "Worlds created in this instance will appear here.",
+			"neverPlayed": "Never played",
+			"quickPlay": "Quick Play",
+			"resetDimension": "Reset Dimension",
+			"openFolder": "Open Folder",
+			"resetDimensionLabel": "Reset {{dimension}}",
+			"dimensionNether": "Nether",
+			"dimensionTheEnd": "The End",
+			"confirmDeleteDimension": "Delete {{dimension}} dimension data? This cannot be undone.",
+			"resetting": "Resetting...",
+			"searchPlaceholder": "Search worlds...",
+			"deleteBackupError": "Failed to delete backup",
+			"createBackupError": "Failed to create backup",
+			"resetSuccess": "Dimension reset",
+			"resetError": "Failed to reset dimension",
+			"worldActionsAria": "Actions for {{name}}",
+			"sortRecent": "Recent",
+			"sortName": "Name",
+			"quickPlayRunningHint": "Stop the running instance to Quick Play",
+			"quickPlayVersionHint": "Quick Play requires Minecraft 1.20 or newer"
 		},
 		"jvm": {
 			"title": "Per-Instance Memory Override ({{ram}} GB)",
 			"customArgs": "Custom Runtime Arguments",
 			"savedNotice": "Overrides saved",
 			"saveOverrides": "Save Overrides"
-		}
+		},
+		"statusRunning": "Running",
+		"changeVersionLink": "Change version & loader",
+		"changeVersionMenu": "Change Version & Loader",
+		"duplicating": "Duplicating...",
+		"duplicateSuccess": "Instance duplicated",
+		"duplicateError": "Failed to duplicate instance",
+		"deleteError": "Failed to delete instance",
+		"shortcutCreated": "Shortcut created",
+		"shortcutError": "Failed to create shortcut",
+		"versionIncompleteBanner": "A previous version change did not finish cleanly. Recover or inspect it in Version settings.",
+		"reviewRecovery": "Review Recovery"
 	},
 	"modpacks": {
 		"title": "Modpacks Browser",
@@ -421,6 +680,8 @@
 		"seed": "Seed: {{seed}}",
 		"snapshot": "Snapshot",
 		"playWorld": "Play World",
+		"emptyTitle": "No worlds found",
+		"emptyDescription": "Singleplayer saves from your instances will appear here.",
 		"backupModal": {
 			"title": "Create World Snapshot",
 			"closeAria": "Close backup dialog",
@@ -870,7 +1131,7 @@
 			"gamma": "Gamma"
 		},
 		"toast": {
-			"title": "Apple-Style Toast Notifications",
+			"title": "Toast Notifications",
 			"dismissAll": "Dismiss All",
 			"subtitle": "Test Liquid Glass styling, determinate ring & bar progress, promise morphs, error micro-shake feedback, interactive pills, and Notification Center stack expansion.",
 			"saveAsAppDefault": "Save as App Default",
@@ -1103,5 +1364,255 @@
 			"loadError": "Failed to load accounts.",
 			"loading": "Loading accounts..."
 		}
+	},
+	"instances": {
+		"create": {
+			"iconError": "Failed to load instance icon.",
+			"groupLabel": "Group / Folder (Optional)",
+			"groupPlaceholder": "e.g. Modpacks, SMP",
+			"colorTagLabel": "Color Tag",
+			"iconLabel": "Instance Icon",
+			"iconPreview": "Icon preview",
+			"customizeAppearance": "Appearance & Folder (Optional)",
+			"loaderLabel": "Mod Loader",
+			"horizonVersionLabel": "Horizon Release",
+			"gameVersionLabel": "Minecraft Version",
+			"showPrereleases": "Show pre-releases",
+			"showSnapshots": "Show snapshots",
+			"searchVersions": "Filter versions...",
+			"noVersions": "No matching versions found",
+			"showingVersionsCount": "Showing {{shown}} of {{total}}",
+			"showAllVersions": "Show all",
+			"loaderVersionLabel": "{{loader}} Version",
+			"noLoaderVersions": "No loader versions available for this Minecraft version",
+			"selectLoaderVersion": "Select loader version...",
+			"nameLabel": "Instance Name",
+			"previewTitle": "Profile Preview",
+			"submit": "Create Instance",
+			"successToast": "Instance created"
+		},
+		"validation": {
+			"nameRequired": "Instance name is required.",
+			"nameTooLong": "Instance name must be at most 64 characters.",
+			"nameExists": "An instance with this name already exists.",
+			"gameVersionRequired": "Please select a game version.",
+			"importSourceRequired": "Please select a launcher instance or folder.",
+			"minRamTooLow": "Minimum RAM must be at least 256 MB.",
+			"maxRamTooLow": "Maximum RAM must be at least 256 MB.",
+			"minRamExceedsMax": "Minimum RAM cannot exceed Maximum RAM.",
+			"windowWidthTooSmall": "Window width must be at least 320px.",
+			"windowHeightTooSmall": "Window height must be at least 240px."
+		},
+		"import": {
+			"pastePathHint": "Paste the full instance folder path into the field and click Scan.",
+			"launchersLabel": "Detected Launchers",
+			"launcherCount": "{{count}} instances",
+			"notDetected": "Not detected",
+			"customPathLabel": "Or Import from Custom Folder",
+			"customPathPlaceholder": "Path to instance folder (e.g. .../instances/MyPack)",
+			"scanFolderAria": "Scan custom instance folder",
+			"scanButton": "Scan",
+			"selectInstanceLabel": "Select Instance",
+			"noInstancesFound": "No instances found in this launcher",
+			"instanceSummary": "{{version}} · {{mods}} mods · {{saves}} worlds",
+			"targetNameLabel": "Instance Name",
+			"moreOptions": "Additional files to copy",
+			"submit": "Import Instance",
+			"successToast": "Instance imported"
+		},
+		"newPage": {
+			"tabs": {
+				"create": "Create New",
+				"import": "Import Existing"
+			},
+			"back": "Back",
+			"title": "New Instance",
+			"subtitle": "Create a fresh Minecraft profile or import one from another launcher."
+		}
+	},
+	"bedrock": {
+		"title": "Minecraft: Bedrock Edition",
+		"installed": "Installed",
+		"notInstalled": "Not Installed",
+		"editionPreview": "Preview",
+		"editionRetail": "Retail",
+		"subtitle": "Launch or manage your Windows Bedrock Edition installation.",
+		"openWorlds": "Open Worlds",
+		"readyToPlay": "Ready to play",
+		"launching": "Launching...",
+		"play": "Play",
+		"msStoreEdition": "Microsoft Store Edition",
+		"installStore": "Install from Microsoft Store",
+		"editionPreviewShort": "Preview",
+		"editionRetailShort": "Retail",
+		"selectAria": "Select Minecraft: Bedrock Edition",
+		"actionsAria": "Bedrock Edition actions",
+		"installFromStore": "Install from Store",
+		"openWorldsFolder": "Open Worlds Folder",
+		"openResourcePacks": "Open Resource Packs",
+		"refreshStatus": "Refresh Status",
+		"engineLabel": "Bedrock"
+	},
+	"instanceVersion": {
+		"selectVersionError": "Please select a target version.",
+		"checkError": "Failed to check version migration plan.",
+		"applySuccess": "Instance version updated.",
+		"applyError": "Failed to update instance version.",
+		"title": "Change Version",
+		"current": "Current",
+		"targetLoader": "Target Loader",
+		"targetGameVersion": "Target Game Version",
+		"snapshots": "Show snapshots",
+		"targetLoaderVersion": "Target Loader Version",
+		"latestRecommended": "Latest Recommended",
+		"backupWorlds": "Backup worlds before migrating",
+		"checkPlan": "Check Migration Plan",
+		"migrationPlan": "Migration Plan",
+		"downgrade": "Downgrade",
+		"applyChange": "Apply Change",
+		"compatibleCount": "{{count}} compatible",
+		"updatableCount": "{{count}} updatable",
+		"unresolvableCount": "{{count}} unresolvable",
+		"showAllItems": "Show all {{count}} items",
+		"downgradeWarning": "Downgrading Minecraft versions can make existing worlds or mod configs incompatible. Keep world backups enabled.",
+		"recoveredToast": "Migration recovered",
+		"recoverError": "Recovery failed",
+		"undoneToast": "Version change undone",
+		"undoError": "Undo failed",
+		"discardedToast": "Backup discarded",
+		"discardError": "Failed to discard backup",
+		"incompleteMigration": "An interrupted version migration was detected.",
+		"backupAvailable": "A version change backup is available ({{fromLoader}} {{fromVer}} → {{toLoader}} {{toVer}}).",
+		"recoverButton": "Recover Interrupted Migration",
+		"undoButton": "Undo Version Change",
+		"discardButton": "Discard Backup",
+		"availableVersions": "Available Versions",
+		"recommendedGroup": "Recommended",
+		"runningReadOnly": "This instance is currently running. Stop it before changing versions or loaders.",
+		"selectGameVersion": "Select game version...",
+		"searchGameVersion": "Search game versions...",
+		"noMatchingVersions": "No matching versions",
+		"loaderVersionNotNeeded": "Loader Version",
+		"searchLoaderVersion": "Search loader versions...",
+		"notRequiredForLoader": "Not required for {{loader}}"
+	},
+	"instanceExport": {
+		"successToast": "Instance exported successfully.",
+		"errorToast": "Failed to export instance.",
+		"runningWarning": "Stop the running instance before exporting to avoid locked or partial files.",
+		"title": "Export Instance",
+		"subtitle": "Package {{name}} as a Modrinth (.mrpack), Prism (.zip), or CurseForge (.zip) archive.",
+		"formatLabel": "Format",
+		"formats": {
+			"modrinth": "Modrinth (.mrpack)",
+			"prism": "Prism (.zip)",
+			"curseForge": "CurseForge (.zip)"
+		},
+		"packName": "Pack Name",
+		"version": "Version",
+		"optionalMetadata": "Optional Metadata & Output Path",
+		"author": "Author (optional)",
+		"authorPlaceholder": "Your name",
+		"destPath": "Destination Path (optional)",
+		"destPlaceholder": "Leave blank for default save dialog",
+		"summary": "Summary (optional)",
+		"summaryPlaceholder": "Short description of this pack",
+		"includedContent": "Included Content",
+		"includedContentDesc": "Toggle whole categories or fine-tune individual files below.",
+		"selectedSummary": "{{count}} files · {{size}}",
+		"partial": "partial",
+		"sections": {
+			"mods": "Mods",
+			"resourcepacks": "Resource Packs",
+			"shaderpacks": "Shader Packs",
+			"worlds": "Worlds",
+			"config": "Config",
+			"options": "Options"
+		},
+		"filterFilesPlaceholder": "Filter files by path...",
+		"scanningFiles": "Scanning instance files...",
+		"scanError": "Failed to scan instance files.",
+		"noMatchingFiles": "No files match your filter.",
+		"clientEnvTooltip": "Client environment support",
+		"serverEnvTooltip": "Server environment support",
+		"clientEnvBadge": "C: {{support}}",
+		"serverEnvBadge": "S: {{support}}",
+		"envSupport": {
+			"required": "required",
+			"optional": "optional",
+			"unsupported": "unsupported"
+		},
+		"completeTitle": "Export Complete",
+		"completeStats": "Total files: {{total}} · Resolved: {{resolved}} · Embedded: {{embedded}}",
+		"stickySummary": "Ready to export {{count}} files ({{size}})",
+		"exporting": "Exporting...",
+		"exportButton": "Export Instance"
+	},
+	"instanceSettings": {
+		"memory": {
+			"advancedJava": "Advanced Java Executable & JVM Flags",
+			"javaPath": "Custom Java Executable Path",
+			"javaPathPlaceholder": "Leave blank for automatic Java",
+			"jvmArgs": "Custom JVM Arguments",
+			"inheritedSummary": "Using global default: {{min}}–{{max}} MB",
+			"title": "Memory & Java",
+			"description": "Configure instance RAM limits, Java executable, and JVM arguments.",
+			"overrideLabel": "Override global memory",
+			"minRam": "Minimum RAM",
+			"maxRam": "Maximum RAM"
+		},
+		"identity": {
+			"invalidIcon": "Invalid icon file",
+			"title": "Identity & Appearance",
+			"description": "Customize instance name, folder group, color tag, and icon.",
+			"nameLabel": "Instance Name",
+			"namePlaceholder": "My Minecraft Instance",
+			"groupLabel": "Group / Folder",
+			"groupPlaceholder": "e.g. Modpacks, Vanilla+",
+			"colorTagLabel": "Color Tag",
+			"iconLabel": "Instance Icon",
+			"editPlaytime": "Recorded Playtime ({{playtime}})",
+			"playtimeHours": "Hours",
+			"playtimeMinutes": "Minutes",
+			"resetPlaytime": "Reset to 0"
+		},
+		"management": {
+			"title": "Transfer & Management",
+			"description": "Package this instance for sharing, clone it, or remove it permanently.",
+			"exportPack": "Export Pack..."
+		},
+		"sync": {
+			"conflictNotice": "Shared sync conflict detected between this instance and shared data.",
+			"resolvedLocal": "Kept local data",
+			"resolveError": "Resolve failed",
+			"resolvedShared": "Applied shared data",
+			"pushedToast": "Pushed to shared sync",
+			"pushError": "Push failed",
+			"push": "Push to Shared",
+			"pulledToast": "Pulled from shared sync",
+			"pullError": "Pull failed",
+			"pull": "Pull from Shared",
+			"lastSynced": "Last shared update: {{time}}",
+			"advancedExport": "Export Individual Categories to Shared",
+			"exportedCategory": "Exported {{label}} to shared",
+			"exportError": "Export failed",
+			"inheritedSummary": "Using global default ({{count}} of 5 categories enabled)",
+			"overrideLabel": "Override global sync settings"
+		},
+		"unsavedChanges": "You have unsaved changes",
+		"versionCard": {
+			"recoveryNeeded": "Recovery needed",
+			"backupAvailable": "Backup available",
+			"title": "Minecraft & Mod Loader",
+			"change": "Change"
+		},
+		"savedToast": "Instance settings saved",
+		"saveErrorToast": "Failed to save settings",
+		"window": {
+			"inheritedSummary": "Using global default: {{width}} × {{height}} ({{mode}})",
+			"windowedMode": "Windowed",
+			"overrideLabel": "Override global window settings"
+		},
+		"runningReadOnly": "This instance is currently running. Stop it to modify settings."
 	}
 }

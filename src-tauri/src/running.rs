@@ -106,7 +106,10 @@ pub fn add<R: Runtime>(app: &AppHandle<R>, kind: Kind, id: &str, pid: u32, start
     };
     update(app, |r| {
         let list = r.list(kind);
-        list.retain(|e| e.id != entry.id);
+        match kind {
+            Kind::Game => list.retain(|e| !(e.id == entry.id && e.pid == entry.pid)),
+            Kind::Server => list.retain(|e| e.id != entry.id),
+        }
         list.push(entry);
     });
 }

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router"
 import { type LucideIcon } from "lucide-react"
-import { motion } from "motion/react"
+import { motion, type Transition } from "motion/react"
 import { type AppRoutePath } from "@/features/shell/navigation"
+import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 
 interface SidebarNavItemProps {
@@ -14,6 +15,8 @@ interface SidebarNavItemProps {
 	badgeHighlight?: boolean
 	showCompactDot?: boolean
 }
+
+const PILL_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
 
 const SidebarNavItem = ({
 	path,
@@ -44,7 +47,7 @@ const SidebarNavItem = ({
 			{isActive ? (
 				<motion.span
 					layoutId="sidebar-active-pill"
-					transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+					transition={PILL_TRANSITION}
 					className="absolute inset-0 rounded-xl border border-foreground/12 bg-foreground/10 shadow-xs"
 				/>
 			) : null}

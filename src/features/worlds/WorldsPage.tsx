@@ -1,3 +1,4 @@
+import { Globe } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
@@ -10,56 +11,7 @@ import { useProcessStore } from "@/shared/stores/useProcessStore"
 
 type GameModeFilter = "all" | "Survival" | "Creative" | "Hardcore"
 
-const WORLD_SAVES: WorldSave[] = [
-	{
-		id: "w-1",
-		name: "Aldervale SMP Season 4",
-		instanceName: "Fabulously Optimized",
-		version: "1.21.4",
-		loader: "Fabric 0.16.10",
-		engine: "Java",
-		mode: "Survival",
-		seed: "-482910481924",
-		sizeMb: 1420,
-		lastPlayed: "2 hours ago",
-	},
-	{
-		id: "w-2",
-		name: "Rust Mesh Benchmark",
-		instanceName: "Horizon Engine Nightly",
-		version: "0.9.4-alpha",
-		loader: "Horizon Core",
-		engine: "Horizon (Rust)",
-		mode: "Creative",
-		seed: "991024881",
-		sizeMb: 380,
-		lastPlayed: "Yesterday",
-	},
-	{
-		id: "w-3",
-		name: "Trial Chambers Permadeath",
-		instanceName: "Hardcore Vanilla",
-		version: "1.21.4",
-		loader: "Vanilla",
-		engine: "Java",
-		mode: "Hardcore",
-		seed: "7720491038",
-		sizeMb: 645,
-		lastPlayed: "3 days ago",
-	},
-	{
-		id: "w-4",
-		name: "Orbital Brass Foundry",
-		instanceName: "Create: Astral",
-		version: "1.18.2",
-		loader: "Fabric 0.15.11",
-		engine: "Java",
-		mode: "Survival",
-		seed: "1129482710",
-		sizeMb: 2150,
-		lastPlayed: "Last week",
-	},
-]
+const WORLD_SAVES: WorldSave[] = []
 
 const WorldsPage = () => {
 	const { t } = useTranslation()
@@ -101,7 +53,7 @@ const WorldsPage = () => {
 			version: world.version,
 			loader: world.loader,
 			engine: world.engine,
-			colorTag: world.engine === "Horizon (Rust)" ? "rose" : "emerald",
+			colorTag: world.engine === "Horizon" ? "rose" : "emerald",
 		})
 		const { instances, selectedId } = useInstancesStore.getState()
 		const targetInstance = instances.find((inst) => {
@@ -110,7 +62,7 @@ const WorldsPage = () => {
 		if (targetInstance) {
 			launchInstance({
 				instance: targetInstance,
-				username: activeAccount?.username ?? "Player",
+				username: activeAccount?.username ?? t("common.defaultPlayerName"),
 				ramGb,
 			})
 		}
@@ -134,18 +86,31 @@ const WorldsPage = () => {
 				/>
 			</div>
 
-			<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-				{filteredWorlds.map((world) => {
-					return (
-						<WorldCard
-							key={world.id}
-							world={world}
-							onPlay={handleLaunchWorld}
-							onBackup={setBackupWorld}
-						/>
-					)
-				})}
-			</div>
+			{filteredWorlds.length === 0 ? (
+				<div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-10 text-center">
+					<Globe className="size-8 text-muted-foreground/60" />
+					<p className="text-sm font-medium text-foreground">
+						{t("worlds.emptyTitle")}
+					</p>
+					<p className="text-xs text-muted-foreground">
+						{t(
+							"worlds.emptyDescription")}
+					</p>
+				</div>
+			) : (
+				<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+					{filteredWorlds.map((world) => {
+						return (
+							<WorldCard
+								key={world.id}
+								world={world}
+								onPlay={handleLaunchWorld}
+								onBackup={setBackupWorld}
+							/>
+						)
+					})}
+				</div>
+			)}
 
 			<BackupSnapshotModal
 				world={backupWorld}

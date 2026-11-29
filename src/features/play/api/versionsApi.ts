@@ -29,12 +29,13 @@ export const gameVersionsQueryOptions = () => {
 	})
 }
 
-export const horizonReleasesQueryOptions = () => {
+export const horizonReleasesQueryOptions = (enabled = true) => {
 	return queryOptions({
 		queryKey: versionKeys.horizon(),
 		queryFn: () => {
 			return rpc.versions.get_available_horizon_releases()
 		},
+		enabled,
 		staleTime: STATIC_STALE_TIME_MS,
 	})
 }
@@ -64,8 +65,8 @@ export const useGameVersions = () => {
 	return useQuery(gameVersionsQueryOptions())
 }
 
-export const useHorizonReleases = () => {
-	return useQuery(horizonReleasesQueryOptions())
+export const useHorizonReleases = (enabled = true) => {
+	return useQuery(horizonReleasesQueryOptions(enabled))
 }
 
 export const useLoaderVersions = (gameVersion: string, loader: ModLoaderType) => {

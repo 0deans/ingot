@@ -1,60 +1,51 @@
-import type { MouseEvent } from "react"
+import { AnimatePresence, motion, type Transition } from "motion/react"
+import type { ReactNode } from "react"
 import InstanceCard from "@/features/play/components/InstanceCard"
-import type { GameInstance, InstanceSection } from "@/features/play/types"
+import type { InstanceSection } from "@/features/play/types"
+import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 
 interface InstanceGroupProps {
 	section: InstanceSection
-	selectedId: string
-	runningNames: Set<string>
-	onSelect: (id: string) => void
-	onCycleTag: (id: string) => void
-	onOpenDetails: (id: string) => void
-	onContextMenu: (instance: GameInstance, event: MouseEvent<HTMLDivElement>) => void
+	hideHeader?: boolean
+	children?: ReactNode
 }
 
-const InstanceGroup = ({
-	section,
-	selectedId,
-	runningNames,
-	onSelect,
-	onCycleTag,
-	onOpenDetails,
-	onContextMenu,
-}: InstanceGroupProps) => {
-	return (
-		<section className="flex flex-col gap-2">
-			<div className="flex items-center gap-2 px-0.5">
-				{section.dotClass ? (
-					<span className={cn("size-2 shrink-0 rounded-full", section.dotClass)} />
-				) : null}
-				<h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-					{section.title}
-				</h3>
-				<span className="rounded-full bg-foreground/6 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-					{section.items.length}
-				</span>
-			</div>
+const GROUP_TRANSITION: Transition = { duration: 0.18, ease: SMOOTH_EASE }
 
-			<div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-				{section.items.map((inst) => {
-					return (
-						<InstanceCard
-							key={inst.id}
-							instance={inst}
-							isSelected={inst.id === selectedId}
-							isRunning={runningNames.has(inst.name)}
-							onSelect={onSelect}
-							onCycleTag={onCycleTag}
-							onOpenDetails={onOpenDetails}
-							onContextMenu={(event) => {
-								onContextMenu(inst, event)
-							}}
-						/>
-					)
-				})}
+const InstanceGroup = ({ section, hideHeader = false, children }: InstanceGroupProps) => {
+	return (
+		<motion.section
+			layout="position"
+			initial={{ opacity: 0, y: 6 }}
+			animate={{ opacity: 1, y: 0 }}
+			exit={{ opacity: 0, y: -6 }}
+			transition={GROUP_TRANSITION}
+			className="flex flex-col gap-2"
+		>
+			{!hideHeader && section.title.length > 0 ? (
+				<div className="flex items-center gap-2 px-0.5">
+					{section.dotClass ? (
+						<span className={cn("size-2 shrink-0 rounded-full", section.dotClass)} />
+					) : null}
+					<h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+						{section.title}
+					</h3>
+					<span className="rounded-full bg-foreground/6 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+						{section.items.length}
+					</span>
+				</div>
+			) : null}
+
+			<div className="grid grid-cols-1 gap-2.5 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+				<AnimatePresence initial={false} mode="popLayout">
+					{section.items.map((inst) => {
+						return <InstanceCard key={inst.id} instance={inst} />
+					})}
+				</AnimatePresence>
+				{children}
 			</div>
-		</section>
+		</motion.section>
 	)
 }
 

@@ -160,6 +160,8 @@ pub struct Journal {
     #[serde(default)]
     pub absent_configs: Vec<String>,
     pub worlds: Vec<String>,
+    #[serde(default)]
+    pub backup_bytes: Option<u64>,
     pub first_start_checked: bool,
 }
 

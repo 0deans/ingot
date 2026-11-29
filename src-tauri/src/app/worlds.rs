@@ -6,16 +6,18 @@ use ingot_minecraft::worlds::{dimensions, discovery, transfer, WorldError};
 use std::path::PathBuf;
 use tauri::{Manager, Runtime};
 
+fn map_instance_error(error: InstanceError) -> WorldError {
+    match error {
+        InstanceError::NotFound(id) => WorldError::InstanceNotFound(id),
+        other => WorldError::InstanceDir(other),
+    }
+}
+
 fn resolve_instance<R: Runtime>(
     app: &tauri::AppHandle<R>,
     instance_id: &str,
 ) -> Result<crate::app::instances::ResolvedInstance, WorldError> {
-    crate::app::instances::resolve_registered_instance(app, instance_id).map_err(
-        |error| match error {
-            InstanceError::NotFound(id) => WorldError::InstanceNotFound(id),
-            other => WorldError::InstanceDir(other),
-        },
-    )
+    crate::app::instances::resolve_registered_instance(app, instance_id).map_err(map_instance_error)
 }
 
 fn instance_dir<R: Runtime>(
@@ -23,6 +25,21 @@ fn instance_dir<R: Runtime>(
     instance_id: &str,
 ) -> Result<PathBuf, WorldError> {
     resolve_instance(app, instance_id).map(|resolved| resolved.dir)
+}
+
+fn resolve_instance_readonly<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    instance_id: &str,
+) -> Result<crate::app::instances::ResolvedInstance, WorldError> {
+    crate::app::instances::resolve_registered_instance_readonly(app, instance_id)
+        .map_err(map_instance_error)
+}
+
+fn instance_dir_readonly<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    instance_id: &str,
+) -> Result<PathBuf, WorldError> {
+    resolve_instance_readonly(app, instance_id).map(|resolved| resolved.dir)
 }
 
 fn load_instances<R: Runtime>(
@@ -37,13 +54,30 @@ pub(crate) async fn get_all_worlds<R: Runtime>(
     let app = app.clone();
     tokio::task::spawn_blocking(move || {
         let instances = load_instances(&app)?;
+        let parent =
+            crate::app::instances::instances_dir_readonly(&app).map_err(WorldError::InstanceDir)?;
         let mut all_worlds = Vec::new();
         for instance in instances {
-            if let Ok(dir) = crate::app::instances::ensure_instance_dir(&app, &instance.id) {
-                if let Ok(worlds) =
-                    discovery::get_instance_worlds(&dir, &instance.id, &instance.name)
-                {
-                    all_worlds.extend(worlds);
+            match ingot_minecraft::instance::resolve_instance_directory_readonly(
+                &parent,
+                &instance.id,
+            ) {
+                Ok(dir) => {
+                    if let Err(err) =
+                        discovery::get_instance_worlds(&dir, &instance.id, &instance.name)
+                            .map(|worlds| all_worlds.extend(worlds))
+                    {
+                        eprintln!(
+                            "[Worlds] Warning: failed to inspect worlds for instance '{}' ({}): {err}",
+                            instance.name, instance.id
+                        );
+                    }
+                }
+                Err(err) => {
+                    eprintln!(
+                        "[Worlds] Warning: failed to resolve directory for instance '{}' ({}): {err}",
+                        instance.name, instance.id
+                    );
                 }
             }
         }
@@ -62,7 +96,7 @@ pub(crate) async fn get_instance_worlds_full<R: Runtime>(
         let crate::app::instances::ResolvedInstance {
             config: instance,
             dir,
-        } = resolve_instance(&app, &instance_id)?;
+        } = resolve_instance_readonly(&app, &instance_id)?;
         discovery::get_instance_worlds(&dir, &instance_id, &instance.name)
     })
     .await?
@@ -157,7 +191,7 @@ pub(crate) async fn list_world_backups<R: Runtime>(
 ) -> Result<Vec<WorldBackupInfo>, WorldError> {
     let app = app.clone();
     tokio::task::spawn_blocking(move || {
-        let dir = instance_dir(&app, &instance_id)?;
+        let dir = instance_dir_readonly(&app, &instance_id)?;
         transfer::list_world_backups(&dir, folder_name.as_deref())
     })
     .await?
@@ -197,11 +231,12 @@ pub(crate) async fn import_world<R: Runtime>(
         let source_path = PathBuf::from(zip_path);
 
         let final_folder_name = transfer::import_world(&saves_dir, &source_path)?;
-        let worlds = discovery::get_instance_worlds(&dir, &instance_id, &instance.name)?;
-        worlds
-            .into_iter()
-            .find(|w| w.folder_name == final_folder_name)
-            .ok_or_else(|| WorldError::NotFound(final_folder_name))
+        discovery::inspect_single_world(
+            &saves_dir.join(&final_folder_name),
+            &instance_id,
+            &instance.name,
+        )?
+        .ok_or_else(|| WorldError::NotFound(final_folder_name))
     })
     .await?
 }

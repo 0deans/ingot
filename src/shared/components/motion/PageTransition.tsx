@@ -1,18 +1,23 @@
-import { motion } from "motion/react"
+import { motion, type Transition } from "motion/react"
 import type { ReactNode } from "react"
+import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 
 interface PageTransitionProps {
 	routeKey: string
 	children: ReactNode
 }
 
+const INITIAL_STATE = { opacity: 0, y: 4 }
+const ANIMATE_TARGET = { opacity: 1, y: 0 }
+const PAGE_TRANSITION: Transition = { duration: 0.16, ease: SMOOTH_EASE }
+
 const PageTransition = ({ routeKey, children }: PageTransitionProps) => {
 	return (
 		<motion.div
 			key={routeKey}
-			initial={{ opacity: 0, y: 6, scale: 0.994 }}
-			animate={{ opacity: 1, y: 0, scale: 1 }}
-			transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+			initial={INITIAL_STATE}
+			animate={ANIMATE_TARGET}
+			transition={PAGE_TRANSITION}
 			className="w-full"
 		>
 			{children}

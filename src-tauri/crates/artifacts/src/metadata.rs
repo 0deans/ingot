@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::Read;
+use std::io::{BufReader, Read};
 use std::path::Path;
 
 use serde_json::Value;
@@ -7,7 +7,7 @@ use serde_json::Value;
 pub type RawJarMetadata = (String, Option<String>, Option<String>, Vec<String>);
 pub type RawJarTuple = RawJarMetadata;
 
-fn read_zip_text<R: Read + std::io::Seek>(
+pub fn read_zip_text<R: Read + std::io::Seek>(
     zip: &mut zip::ZipArchive<R>,
     name: &str,
 ) -> Option<String> {
@@ -17,13 +17,37 @@ fn read_zip_text<R: Read + std::io::Seek>(
     Some(text)
 }
 
+pub fn is_unexpanded_version_placeholder(value: &str) -> bool {
+    let trimmed = value.trim();
+    trimmed.is_empty()
+        || trimmed.contains("${")
+        || (trimmed.len() >= 3 && trimmed.starts_with('@') && trimmed.ends_with('@'))
+}
+
+pub fn resolve_manifest_version(raw: Option<&str>, manifest_mf: Option<&str>) -> Option<String> {
+    if let Some(trimmed) = raw.map(str::trim) {
+        if !is_unexpanded_version_placeholder(trimmed) {
+            return Some(trimmed.to_string());
+        }
+    }
+    manifest_mf?.lines().find_map(|line| {
+        let ver = line.strip_prefix("Implementation-Version:")?.trim();
+        (!is_unexpanded_version_placeholder(ver)).then(|| ver.to_string())
+    })
+}
+
 pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
     let file = File::open(path).ok()?;
-    let mut zip = zip::ZipArchive::new(file).ok()?;
+    let mut zip = zip::ZipArchive::new(BufReader::new(file)).ok()?;
+    read_raw_jar_metadata_from_zip(&mut zip)
+}
 
+pub fn read_raw_jar_metadata_from_zip<R: Read + std::io::Seek>(
+    zip: &mut zip::ZipArchive<R>,
+) -> Option<RawJarMetadata> {
     // 1. Fabric mod
-    if let Some(json) = read_zip_text(&mut zip, "fabric.mod.json")
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+    if let Some(json) =
+        read_zip_text(zip, "fabric.mod.json").and_then(|t| serde_json::from_str::<Value>(&t).ok())
     {
         let id = json.get("id").and_then(Value::as_str).map(str::to_string);
         let name = json
@@ -32,10 +56,7 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
             .map(str::to_string)
             .or_else(|| id.clone())?;
 
-        let version = json
-            .get("version")
-            .and_then(Value::as_str)
-            .map(str::to_string);
+        let version = resolve_manifest_version(json.get("version").and_then(Value::as_str), None);
         let description = json
             .get("description")
             .and_then(Value::as_str)
@@ -59,8 +80,8 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
     }
 
     // 2. Quilt mod
-    if let Some(json) = read_zip_text(&mut zip, "quilt.mod.json")
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+    if let Some(json) =
+        read_zip_text(zip, "quilt.mod.json").and_then(|t| serde_json::from_str::<Value>(&t).ok())
     {
         let loader = json.get("quilt_loader")?;
         let meta = loader.get("metadata").cloned().unwrap_or(Value::Null);
@@ -71,10 +92,7 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
             .map(str::to_string)
             .or_else(|| id.clone())?;
 
-        let version = loader
-            .get("version")
-            .and_then(Value::as_str)
-            .map(str::to_string);
+        let version = resolve_manifest_version(loader.get("version").and_then(Value::as_str), None);
         let description = meta
             .get("description")
             .and_then(Value::as_str)
@@ -90,9 +108,9 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
     }
 
     // 3. Forge (mods.toml) / NeoForge (neoforge.mods.toml)
-    let manifest_mf = read_zip_text(&mut zip, "META-INF/MANIFEST.MF");
-    let forge_doc = read_zip_text(&mut zip, "META-INF/neoforge.mods.toml")
-        .or_else(|| read_zip_text(&mut zip, "META-INF/mods.toml"));
+    let manifest_mf = read_zip_text(zip, "META-INF/MANIFEST.MF");
+    let forge_doc = read_zip_text(zip, "META-INF/neoforge.mods.toml")
+        .or_else(|| read_zip_text(zip, "META-INF/mods.toml"));
 
     if let Some(doc) = forge_doc.and_then(|t| t.parse::<toml_edit::DocumentMut>().ok()) {
         let first = doc.get("mods")?.as_array_of_tables()?.iter().next()?;
@@ -106,15 +124,7 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
 
         let mod_id = text("modId");
         let name = text("displayName").or_else(|| mod_id.clone())?;
-        let version = text("version").and_then(|v| {
-            if !v.starts_with("${") {
-                return Some(v);
-            }
-            manifest_mf.as_deref()?.lines().find_map(|l| {
-                l.strip_prefix("Implementation-Version:")
-                    .map(|ver| ver.trim().to_string())
-            })
-        });
+        let version = resolve_manifest_version(text("version").as_deref(), manifest_mf.as_deref());
 
         let authors = doc
             .get("authors")
@@ -133,7 +143,7 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
     }
 
     // 4. Legacy Forge mcmod.info
-    if let Some(text) = read_zip_text(&mut zip, "mcmod.info") {
+    if let Some(text) = read_zip_text(zip, "mcmod.info") {
         if let Ok(info_val) = serde_json::from_str::<Value>(&text) {
             let item = info_val.as_array().and_then(|arr| arr.first()).or_else(|| {
                 info_val
@@ -153,10 +163,10 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
                     .map(str::to_string)
                     .or_else(|| mod_id.clone())?;
 
-                let version = first
-                    .get("version")
-                    .and_then(Value::as_str)
-                    .map(str::to_string);
+                let version = resolve_manifest_version(
+                    first.get("version").and_then(Value::as_str),
+                    manifest_mf.as_deref(),
+                );
                 let description = first
                     .get("description")
                     .and_then(Value::as_str)
@@ -178,8 +188,8 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
     }
 
     // 5. Bukkit / Spigot / Paper plugins
-    let yaml = read_zip_text(&mut zip, "paper-plugin.yml")
-        .or_else(|| read_zip_text(&mut zip, "plugin.yml"))?;
+    let yaml =
+        read_zip_text(zip, "paper-plugin.yml").or_else(|| read_zip_text(zip, "plugin.yml"))?;
     let top = |key: &str| -> Option<String> {
         yaml.lines().find_map(|line| {
             let rest = line.strip_prefix(key)?.strip_prefix(':')?;
@@ -198,5 +208,43 @@ pub fn read_raw_jar_metadata(path: &Path) -> Option<RawJarMetadata> {
         );
     }
 
-    Some((name, top("version"), top("description"), authors))
+    Some((
+        name,
+        resolve_manifest_version(top("version").as_deref(), None),
+        top("description"),
+        authors,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Cursor, Write};
+
+    #[test]
+    fn resolves_unexpanded_mcmod_version_placeholder_from_manifest() {
+        let mut buf = Cursor::new(Vec::new());
+        {
+            let mut zip = zip::ZipWriter::new(&mut buf);
+            zip.start_file("mcmod.info", zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(
+                br#"[{"modid":"anvilpatch","name":"Anvil Patch - Lawful","version":"${version}"}]"#,
+            )
+            .unwrap();
+            zip.start_file(
+                "META-INF/MANIFEST.MF",
+                zip::write::SimpleFileOptions::default(),
+            )
+            .unwrap();
+            zip.write_all(b"Manifest-Version: 1.0\nImplementation-Version: 1.1.1\n")
+                .unwrap();
+            zip.finish().unwrap();
+        }
+        buf.set_position(0);
+        let mut zip = zip::ZipArchive::new(buf).unwrap();
+        let (name, version, _, _) = read_raw_jar_metadata_from_zip(&mut zip).unwrap();
+        assert_eq!(name, "Anvil Patch - Lawful");
+        assert_eq!(version.as_deref(), Some("1.1.1"));
+    }
 }

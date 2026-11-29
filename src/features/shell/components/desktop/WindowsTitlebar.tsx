@@ -7,6 +7,7 @@ import { ACCOUNT_TYPE_LABEL_KEYS, getAccountInitials } from "@/features/accounts
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import CapsuleGroupedNav from "@/features/shell/components/desktop/CapsuleGroupedNav"
 import NotificationBellButton from "@/features/shell/components/notifications/NotificationBellButton"
+import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
 import {
 	isAnchoredOverlayOpen,
 	useShellOverlayStore,
@@ -20,7 +21,7 @@ import {
 	hasUnreadByLevel,
 	useNotificationStore,
 } from "@/shared/stores/useNotificationStore"
-import { calculateTotalProcessRamMb, useProcessStore } from "@/shared/stores/useProcessStore"
+import { calculateTotalProcessRamMb } from "@/shared/stores/useProcessStore"
 
 interface WindowsTitlebarProps {
 	currentPath: string
@@ -38,9 +39,7 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 		}),
 	)
 	const { activeAccount } = useActiveAccount()
-	const runningProcesses = useProcessStore((s) => {
-		return s.runningProcesses
-	})
+	const { runningProcesses } = useShellRunningProcesses()
 	const notifications = useNotificationStore((s) => {
 		return s.notifications
 	})
@@ -110,7 +109,7 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 	return (
 		<header
 			data-tauri-drag-region
-			className="relative z-40 flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-sidebar/85 pr-0 pl-3 backdrop-blur-xl select-none"
+			className="relative z-50 flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-sidebar/85 pr-0 pl-3 backdrop-blur-xl select-none"
 		>
 			<div data-tauri-drag-region className="flex shrink-0 items-center gap-2">
 				<img

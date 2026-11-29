@@ -13,7 +13,7 @@ use ingot_minecraft::launcher::progress::{make_progress_reporter, ProgressCallba
 use ingot_minecraft::launcher::service::{
     prepare_game_command, spawn_and_commit_process, CommandContext,
 };
-use ingot_minecraft::logs::{InstanceLogEvent, LogLevel};
+use ingot_minecraft::logs::{InstanceLogBatchEvent, InstanceLogEvent, LogLevel};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -73,8 +73,9 @@ where
     .await?;
     let instance = reservation.instance;
     let starting_guard = reservation.ownership;
+    let reservation_id = starting_guard.reservation_id();
     if let Some(tx) = on_reserved {
-        let _ = tx.send(starting_guard.reservation_id());
+        let _ = tx.send(reservation_id);
     }
 
     let report_prog = make_progress_reporter(instance_id.clone(), on_progress);
@@ -89,23 +90,47 @@ where
 
     let global_settings = system::load_settings(&app).map_err(LaunchError::Settings)?;
 
-    let (command, session_guard) = prepare_launch_command(LaunchCommandInput {
-        app: &app,
-        client: &client,
-        instance: &instance,
-        instance_dir: &instance_dir,
-        data_dir: &data_dir,
-        global_settings: &global_settings,
-        quick_play: quick_play.as_ref(),
-        extra_env: &extra_env,
-        report_prog: &report_prog,
-    })
-    .await?;
+    let (command, session_guard) = tokio::select! {
+        biased;
+        _ = process_manager.wait_for_starting_cancelled(&instance_id, reservation_id) => {
+            return Err(LaunchError::ReservationCancelled.into());
+        }
+        prepared = prepare_launch_command(LaunchCommandInput {
+            app: &app,
+            client: &client,
+            instance: &instance,
+            instance_dir: &instance_dir,
+            data_dir: &data_dir,
+            global_settings: &global_settings,
+            quick_play: quick_play.as_ref(),
+            extra_env: &extra_env,
+            report_prog: &report_prog,
+        }) => {
+            prepared?
+        }
+    };
 
-    // Run pre-launch synchronization
-    if let Err(e) = crate::app::sync::sync_before_launch(&app, &instance, &instance_dir) {
-        eprintln!("[Launcher] Warning: Pre-launch sync failed: {e}");
+    starting_guard.check_active()?;
+
+    // Run pre-launch synchronization without blocking the async executor
+    let app_sync = app.clone();
+    let instance_sync = instance.clone();
+    let instance_dir_sync = instance_dir.clone();
+    match tokio::task::spawn_blocking(move || {
+        crate::app::sync::sync_before_launch(&app_sync, &instance_sync, &instance_dir_sync)
+    })
+    .await
+    {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => {
+            eprintln!("[Launcher] Warning: Pre-launch sync failed: {e}");
+        }
+        Err(e) => {
+            eprintln!("[Launcher] Warning: Pre-launch sync task failed: {e}");
+        }
     }
+
+    starting_guard.check_active()?;
 
     report_prog("Starting Game", 10, 10, "Launching Minecraft process...");
 
@@ -114,7 +139,9 @@ where
         .map(|d| d.as_secs())
         .unwrap_or(0);
 
-    process_manager.clear_instance_logs(&instance_id);
+    if !process_manager.has_running_processes(&instance_id) {
+        process_manager.clear_instance_logs(&instance_id);
+    }
     let launch_banner = format!(
         "[Ingot] Launching {} ({} {:?})...",
         instance.name, instance.game_version, instance.loader
@@ -130,17 +157,21 @@ where
     let (mut child, pid) = spawn_and_commit_process(command, starting_guard, now).await?;
     crate::running::add(&app, crate::running::Kind::Game, &instance_id, pid, now);
 
+    let (log_tx, log_rx) = tokio::sync::mpsc::channel::<(String, LogLevel)>(1024);
     let mut reader_handles = Vec::new();
-    if let Some(handle) =
-        spawn_log_reader(child.stdout.take(), &app, &process_manager, &instance_id)
-    {
+    if let Some(handle) = spawn_log_reader(child.stdout.take(), log_tx.clone()) {
         reader_handles.push(handle);
     }
-    if let Some(handle) =
-        spawn_log_reader(child.stderr.take(), &app, &process_manager, &instance_id)
-    {
+    if let Some(handle) = spawn_log_reader(child.stderr.take(), log_tx.clone()) {
         reader_handles.push(handle);
     }
+    drop(log_tx);
+    reader_handles.push(spawn_log_batcher(
+        log_rx,
+        &app,
+        &process_manager,
+        &instance_id,
+    ));
 
     on_status(InstanceStatusEvent {
         instance_id: instance_id.clone(),
@@ -264,25 +295,84 @@ fn emit_instance_log<R: Runtime>(
     );
 }
 
-fn spawn_log_reader<R: Runtime, S>(
+const LOG_BATCH_INTERVAL: Duration = Duration::from_millis(50);
+const LOG_BATCH_MAX_LINES: usize = 100;
+
+fn spawn_log_reader<S>(
     stream: Option<S>,
-    app: &AppHandle<R>,
-    process_manager: &ProcessManager,
-    instance_id: &str,
+    tx: tokio::sync::mpsc::Sender<(String, LogLevel)>,
 ) -> Option<tokio::task::JoinHandle<()>>
 where
     S: AsyncRead + Unpin + Send + 'static,
 {
     let stream = stream?;
-    let pm = process_manager.clone();
-    let app = app.clone();
-    let instance_id = instance_id.to_owned();
     Some(tokio::spawn(async move {
         let mut lines = BufReader::new(stream).lines();
         while let Ok(Some(raw)) = lines.next_line().await {
-            emit_instance_log(&app, &pm, &instance_id, &raw, LogLevel::Info);
+            if tx.send((raw, LogLevel::Info)).await.is_err() {
+                break;
+            }
         }
     }))
+}
+
+fn flush_log_batch<R: Runtime>(
+    app: &AppHandle<R>,
+    process_manager: &ProcessManager,
+    instance_id: &str,
+    pending: &mut Vec<(String, LogLevel)>,
+) {
+    if pending.is_empty() {
+        return;
+    }
+    let lines = process_manager.append_instance_logs_batch(instance_id, pending);
+    pending.clear();
+    if !lines.is_empty() {
+        crate::app::events::instance_log_batch(
+            app,
+            InstanceLogBatchEvent {
+                instance_id: instance_id.to_owned(),
+                lines,
+            },
+        );
+    }
+}
+
+fn spawn_log_batcher<R: Runtime>(
+    mut rx: tokio::sync::mpsc::Receiver<(String, LogLevel)>,
+    app: &AppHandle<R>,
+    process_manager: &ProcessManager,
+    instance_id: &str,
+) -> tokio::task::JoinHandle<()> {
+    let pm = process_manager.clone();
+    let app = app.clone();
+    let instance_id = instance_id.to_owned();
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(LOG_BATCH_INTERVAL);
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut pending = Vec::with_capacity(LOG_BATCH_MAX_LINES);
+        loop {
+            tokio::select! {
+                maybe_entry = rx.recv() => {
+                    match maybe_entry {
+                        Some(entry) => {
+                            pending.push(entry);
+                            if pending.len() >= LOG_BATCH_MAX_LINES {
+                                flush_log_batch(&app, &pm, &instance_id, &mut pending);
+                            }
+                        }
+                        None => {
+                            flush_log_batch(&app, &pm, &instance_id, &mut pending);
+                            break;
+                        }
+                    }
+                }
+                _ = interval.tick() => {
+                    flush_log_batch(&app, &pm, &instance_id, &mut pending);
+                }
+            }
+        }
+    })
 }
 
 fn format_exit_log_message(exit_code: Option<i32>) -> String {
@@ -385,16 +475,21 @@ struct InstanceLaunchReservation {
 }
 
 async fn reserve_instance_launch(
-    repository: &ingot_core::metadata::MetadataRepository<InstanceConfig>,
+    repository: &std::sync::Arc<ingot_core::metadata::MetadataRepository<InstanceConfig>>,
     processes: &ProcessManager,
     id: &str,
 ) -> Result<InstanceLaunchReservation, LaunchError> {
     let ownership = processes.reserve_starting(id).await?;
-    let instance = repository
-        .load()?
-        .into_iter()
-        .find(|instance| instance.id == id)
-        .ok_or_else(|| LaunchError::InstanceNotFound(id.to_owned()))?;
+    let repo = std::sync::Arc::clone(repository);
+    let id_owned = id.to_owned();
+    let instance = tokio::task::spawn_blocking(move || {
+        repo.load()?
+            .into_iter()
+            .find(|instance| instance.id == id_owned)
+            .ok_or_else(|| LaunchError::InstanceNotFound(id_owned.clone()))
+    })
+    .await
+    .map_err(|e| LaunchError::Io(std::io::Error::other(e)))??;
     Ok(InstanceLaunchReservation {
         ownership,
         instance,
@@ -525,7 +620,9 @@ mod tests {
     #[tokio::test]
     async fn launch_reservation_reads_latest_metadata_and_releases_missing_targets() {
         let directory = tempfile::tempdir().unwrap();
-        let repository = MetadataRepository::new(directory.path().join("instances.json"));
+        let repository = std::sync::Arc::new(MetadataRepository::new(
+            directory.path().join("instances.json"),
+        ));
         let original = prepare_instance(
             "Fixture".into(),
             "1.20".into(),

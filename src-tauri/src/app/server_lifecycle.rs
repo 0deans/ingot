@@ -553,6 +553,7 @@ mod tests {
             configs: Vec::new(),
             absent_configs: Vec::new(),
             worlds: Vec::new(),
+            backup_bytes: None,
             first_start_checked: false,
         }
     }

@@ -138,7 +138,10 @@ fn backup_summary_with(
     measure: impl FnOnce(&Path) -> std::io::Result<u64>,
 ) -> Result<VersionBackup, VersionChangeError> {
     let path = backup_dir(root);
-    let bytes = measure(&path).map_err(|source| journal_io("measure backup for", &path, source))?;
+    let bytes = match journal.backup_bytes {
+        Some(bytes) => bytes,
+        None => measure(&path).map_err(|source| journal_io("measure backup for", &path, source))?,
+    };
     Ok(VersionBackup {
         from_game_version: journal.from_game_version.clone(),
         from_loader: journal.from_loader.clone(),

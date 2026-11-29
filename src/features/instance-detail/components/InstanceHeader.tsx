@@ -1,71 +1,423 @@
-import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Package, Play, Square } from "lucide-react"
+import { Link, useNavigate } from "@tanstack/react-router"
+import {
+	ArrowLeft,
+	Copy,
+	FolderOpen,
+	Gamepad2,
+	GitBranch,
+	LayoutGrid,
+	Loader2,
+	Monitor,
+	MoreVertical,
+	PackageOpen,
+	Play,
+	Square,
+	Trash2,
+	X,
+} from "lucide-react"
+import { memo } from "react"
 import { useTranslation } from "react-i18next"
-import { ENGINE_LABEL_KEYS } from "@/features/play/types"
+import type { InstanceConfig, ShortcutLocation } from "@/bindings"
+import {
+	useCancelLaunch,
+	useKillInstance,
+	useLaunchInstance,
+} from "@/features/play/api/instancesApi"
+import InstanceIcon from "@/features/play/components/InstanceIcon"
+import {
+	useInstanceLaunchProgress,
+	useInstanceRuntimeStore,
+	useIsInstanceLaunching,
+	useIsInstanceRunning,
+} from "@/features/play/hooks/useInstanceRuntime"
+import {
+	formatPlaytimeSeconds,
+	getColorTagDefinition,
+	getLoaderEngine,
+	getLoaderLabel,
+} from "@/features/play/instanceModel"
+import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
 import { cn } from "@/shared/lib/utils"
-import { COLOR_TAGS, type GameInstance } from "@/shared/stores/useInstancesStore"
+import { Button } from "@/shared/ui/button"
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
+	DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu"
+import { toast } from "@/shared/ui/sonner"
 
-interface InstanceHeaderProps {
-	instance: GameInstance
-	isRunning: boolean
-	onToggleLaunch: () => void
+interface InstanceHeaderActionsProps {
+	instance: InstanceConfig
+	onOpenFolder: () => void
 }
 
-const InstanceHeader = ({ instance, isRunning, onToggleLaunch }: InstanceHeaderProps) => {
+const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActionsProps) => {
 	const { t } = useTranslation()
-	const tagMeta = COLOR_TAGS[instance.colorTag]
+	const isRunning = useIsInstanceRunning(instance.id)
+	const isLaunching = useIsInstanceLaunching(instance.id)
+	const progress = useInstanceLaunchProgress(instance.id)
+
+	const launchMutation = useLaunchInstance()
+	const cancelLaunchMutation = useCancelLaunch()
+	const killMutation = useKillInstance()
+
+	const progressPct =
+		progress?.percentage !== null && progress?.percentage !== undefined
+			? Math.min(100, Math.max(0, Math.round(progress.percentage)))
+			: null
+
+	const handleLaunch = () => {
+		useInstanceRuntimeStore
+			.getState()
+			.setInitialLaunchProgress(
+				instance.id,
+				t("instanceDetail.preparingLaunch"),
+			)
+		launchMutation.mutate(
+			{ instanceId: instance.id, quickPlay: null },
+			{
+				onError: (err) => {
+					useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
+					toast.error(t("instanceDetail.launchError"), {
+						description: String(err),
+					})
+				},
+			},
+		)
+	}
+
+	const handleCancelLaunch = () => {
+		useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
+		cancelLaunchMutation.mutate(instance.id)
+	}
+
+	const handleStop = () => {
+		killMutation.mutate(instance.id, {
+			onError: (err) => {
+				toast.error(t("instanceDetail.stopError"), {
+					description: String(err),
+				})
+			},
+		})
+	}
+
+	let primaryAction: React.ReactNode
+	if (isLaunching) {
+		primaryAction = (
+			<Button
+				type="button"
+				variant="outline"
+				size="sm"
+				onClick={handleCancelLaunch}
+				className="h-9 rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 md:h-8 dark:text-amber-300"
+			>
+				<Loader2 className="size-3.5 animate-spin" />
+				<span>
+					{t("common.cancel")}
+					{progressPct !== null ? ` · ${progressPct}%` : ""}
+				</span>
+				<X className="size-3.5" />
+			</Button>
+		)
+	} else if (isRunning) {
+		primaryAction = (
+			<Button
+				type="button"
+				variant="outline"
+				size="sm"
+				disabled={killMutation.isPending}
+				onClick={handleStop}
+				className="h-9 rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 md:h-8 dark:text-rose-300"
+			>
+				<Square className="size-3 fill-current" />
+				<span>{t("common.stop")}</span>
+			</Button>
+		)
+	} else {
+		primaryAction = (
+			<Button
+				type="button"
+				size="sm"
+				onClick={handleLaunch}
+				className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 md:h-8"
+			>
+				<Play className="size-3.5 fill-current" />
+				<span>{t("common.play")}</span>
+			</Button>
+		)
+	}
 
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
-			<div className="flex min-w-0 items-center gap-3">
+		<div className="flex shrink-0 items-center gap-2">
+			<Button
+				type="button"
+				variant="outline"
+				size="sm"
+				onClick={onOpenFolder}
+				className="hidden h-8 rounded-xl border-border bg-foreground/5 px-3 text-xs font-medium text-foreground hover:bg-foreground/10 @md:inline-flex"
+			>
+				<FolderOpen className="size-3.5" />
+				<span>{t("instanceDetail.folder")}</span>
+			</Button>
+
+			{primaryAction}
+		</div>
+	)
+}
+
+InstanceHeaderActions.displayName = "InstanceHeaderActions"
+const MemoizedInstanceHeaderActions = memo(InstanceHeaderActions)
+
+interface InstanceHeaderProps {
+	instance: InstanceConfig
+	isRunning: boolean
+	isLaunching: boolean
+	isDuplicating?: boolean
+	onOpenFolder: () => void
+	onCreateShortcut: (location: ShortcutLocation) => void
+	onDuplicate: () => void
+	onDelete: () => void
+}
+
+const InstanceHeader = ({
+	instance,
+	isRunning,
+	isLaunching,
+	isDuplicating = false,
+	onOpenFolder,
+	onCreateShortcut,
+	onDuplicate,
+	onDelete,
+}: InstanceHeaderProps) => {
+	const { t } = useTranslation()
+	const navigate = useNavigate()
+	const breakpoint = useBreakpoint()
+	const isMobile = breakpoint === "mobile"
+
+	const tagMeta = getColorTagDefinition(instance.colorTag)
+	const loaderLabel = getLoaderLabel(instance.loader)
+	const engineLabel = getLoaderEngine(instance.loader)
+	const playtimeLabel = formatPlaytimeSeconds(instance.totalPlayTimeSeconds)
+
+	return (
+		<header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 @sm:flex-nowrap @md:p-4 @xl:p-5">
+			<div className="flex min-w-0 flex-1 items-center gap-3">
 				<Link
 					to="/"
 					aria-label={t("instanceDetail.backToPlayAria")}
-					className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+					className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground md:size-8"
 				>
 					<ArrowLeft className="size-4" />
 				</Link>
-				<div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/15 text-primary">
-					<Package className="size-5" />
-					<span className={cn("absolute -top-0.5 -right-0.5 size-2.5 rounded-full", tagMeta.dot)} />
+				<div className="relative flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 md:size-10">
+					<InstanceIcon icon={instance.icon} loader={instance.loader} size={24} />
+					<span
+						className={cn(
+							"absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card",
+							tagMeta.dotClass,
+						)}
+						style={tagMeta.isCustom ? { backgroundColor: tagMeta.hex } : undefined}
+					/>
 				</div>
-				<div className="min-w-0">
-					<div className="flex items-center gap-2">
-						<h1 className="truncate text-base font-semibold text-foreground">{instance.name}</h1>
-						<span className="rounded-md border border-border bg-foreground/6 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
-							{t(ENGINE_LABEL_KEYS[instance.engine])}
+				<div className="min-w-0 flex-1">
+					<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+						<h1 className="max-w-full truncate text-base font-semibold tracking-tight text-foreground @md:text-lg">
+							{instance.name}
+						</h1>
+						<span className="shrink-0 rounded-md border border-border bg-foreground/6 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
+							{engineLabel}
+						</span>
+						{isRunning ? (
+							<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+								<span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+								<span className="hidden @sm:inline">
+									{t("instanceDetail.statusRunning")}
+								</span>
+							</span>
+						) : null}
+					</div>
+					<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground @md:text-xs">
+						<Link
+							to="/instances/$instanceId/version"
+							params={{ instanceId: instance.id }}
+							title={t("instanceDetail.changeVersionLink")}
+							className="-ml-1.5 inline-flex max-w-full min-w-0 flex-wrap items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground"
+						>
+							<span className="truncate">
+								{loaderLabel}
+								{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
+							</span>
+							<span aria-hidden="true">·</span>
+							<span className="shrink-0">{instance.gameVersion}</span>
+						</Link>
+						<span aria-hidden="true">·</span>
+						<span className="shrink-0">
+							{t("instanceDetail.played", { playtime: playtimeLabel })}
 						</span>
 					</div>
-					<p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
-						{instance.loader} · {instance.version} ·{" "}
-						{t("instanceDetail.played", { playtime: instance.playtime })}
-					</p>
 				</div>
 			</div>
 
-			<button
-				type="button"
-				onClick={onToggleLaunch}
-				className={cn(
-					"flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-all",
-					isRunning
-						? "border border-rose-500/35 bg-rose-500/18 text-rose-500 hover:bg-rose-500/28 dark:text-rose-200"
-						: "bg-primary text-primary-foreground hover:opacity-90",
-				)}
-			>
-				{isRunning ? (
-					<>
-						<Square className="size-3.5 fill-current" />
-						<span>{t("instanceDetail.stopInstance")}</span>
-					</>
-				) : (
-					<>
-						<Play className="size-3.5 fill-current" />
-						<span>{t("instanceDetail.launchInstance")}</span>
-					</>
-				)}
-			</button>
-		</div>
+			<div className="flex w-full shrink-0 items-center justify-end gap-2 @sm:w-auto">
+				<MemoizedInstanceHeaderActions instance={instance} onOpenFolder={onOpenFolder} />
+
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						render={
+							<Button
+								type="button"
+								variant="outline"
+								size="icon"
+								aria-label={t("play.contextMenu.actionsAria", { name: instance.name })}
+								className="size-9 shrink-0 rounded-xl border-border bg-foreground/5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground md:size-8"
+							/>
+						}
+					>
+						<MoreVertical className="size-4" />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" sideOffset={6} collisionPadding={12} className="w-52">
+						<DropdownMenuItem onClick={onOpenFolder} className="md:hidden">
+							<FolderOpen className="size-3.5" />
+							<span>{t("play.contextMenu.openFolder")}</span>
+						</DropdownMenuItem>
+
+						<DropdownMenuItem
+							onClick={() => {
+								void navigate({
+									to: "/instances/$instanceId/version",
+									params: { instanceId: instance.id },
+								})
+							}}
+						>
+							<GitBranch className="size-3.5" />
+							<span>
+								{t("instanceDetail.changeVersionMenu")}
+							</span>
+						</DropdownMenuItem>
+
+						<DropdownMenuItem
+							onClick={() => {
+								void navigate({
+									to: "/instances/$instanceId/export",
+									params: { instanceId: instance.id },
+								})
+							}}
+						>
+							<PackageOpen className="size-3.5" />
+							<span>
+								{t("play.contextMenu.exportInstance")}
+							</span>
+						</DropdownMenuItem>
+
+						<DropdownMenuItem disabled={isDuplicating} onClick={onDuplicate}>
+							{isDuplicating ? (
+								<Loader2 className="size-3.5 animate-spin" />
+							) : (
+								<Copy className="size-3.5" />
+							)}
+							<span>
+								{isDuplicating
+									? t("instanceDetail.duplicating")
+									: t("play.contextMenu.duplicate")}
+							</span>
+						</DropdownMenuItem>
+
+						<DropdownMenuSeparator />
+
+						{isMobile ? (
+							<DropdownMenuGroup>
+								<DropdownMenuLabel className="text-[11px] text-muted-foreground">
+									{t("play.contextMenu.createShortcut")}
+								</DropdownMenuLabel>
+								<DropdownMenuItem
+									onClick={() => {
+										onCreateShortcut("desktop")
+									}}
+								>
+									<Monitor className="size-3.5" />
+									<span>{t("play.contextMenu.shortcutDesktop")}</span>
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => {
+										onCreateShortcut("applicationsMenu")
+									}}
+								>
+									<LayoutGrid className="size-3.5" />
+									<span>
+										{t("play.contextMenu.shortcutApplications")}
+									</span>
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => {
+										onCreateShortcut("steam")
+									}}
+								>
+									<Gamepad2 className="size-3.5" />
+									<span>{t("play.contextMenu.shortcutSteam")}</span>
+								</DropdownMenuItem>
+							</DropdownMenuGroup>
+						) : (
+							<DropdownMenuSub>
+								<DropdownMenuSubTrigger>
+									<Monitor className="size-3.5" />
+									<span>
+										{t("play.contextMenu.createShortcut")}
+									</span>
+								</DropdownMenuSubTrigger>
+								<DropdownMenuSubContent>
+									<DropdownMenuItem
+										onClick={() => {
+											onCreateShortcut("desktop")
+										}}
+									>
+										<Monitor className="size-3.5" />
+										<span>
+											{t("play.contextMenu.shortcutDesktop")}
+										</span>
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() => {
+											onCreateShortcut("applicationsMenu")
+										}}
+									>
+										<LayoutGrid className="size-3.5" />
+										<span>
+											{t("play.contextMenu.shortcutApplications")}
+										</span>
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										onClick={() => {
+											onCreateShortcut("steam")
+										}}
+									>
+										<Gamepad2 className="size-3.5" />
+										<span>{t("play.contextMenu.shortcutSteam")}</span>
+									</DropdownMenuItem>
+								</DropdownMenuSubContent>
+							</DropdownMenuSub>
+						)}
+
+						<DropdownMenuSeparator />
+
+						<DropdownMenuItem
+							variant="destructive"
+							disabled={isRunning || isLaunching}
+							onClick={onDelete}
+						>
+							<Trash2 className="size-3.5" />
+							<span>{t("common.delete")}</span>
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</div>
+		</header>
 	)
 }
 

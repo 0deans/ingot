@@ -19,7 +19,7 @@ struct Receipt {
     backup: String,
 }
 
-impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
+impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
     pub fn delete_record(&self, id: &str, files: DeletionFiles) -> Result<(), MetadataError> {
         self.delete_with_rename(id, files, |source, destination| {
             fs::rename(source, destination)
@@ -33,6 +33,7 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
         rename: impl Fn(&Path, &Path) -> io::Result<()>,
     ) -> Result<(), MetadataError> {
         let _guard = self.lock.lock().map_err(|_| MetadataError::LockPoisoned)?;
+        self.invalidate_cache();
         let mut records = self.read()?;
         self.recover(&records)?;
         let policy = self.policy.as_ref().ok_or(MetadataError::RecoveryBlocked(

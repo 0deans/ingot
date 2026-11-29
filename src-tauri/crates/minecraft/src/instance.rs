@@ -134,6 +134,24 @@ pub fn ensure_instance_directory(
     repository.with_serialized(|| create_instance_directory(parent, id))?
 }
 
+/// Validates and joins an instance subdirectory without taking the repository lock or creating directories.
+pub fn resolve_instance_directory_readonly(
+    parent: &Path,
+    id: &str,
+) -> Result<PathBuf, InstanceError> {
+    let directory =
+        ingot_core::safe_enclosed_filename(parent, id).ok_or(InstanceError::InvalidId)?;
+    match fs::symlink_metadata(&directory) {
+        Ok(meta) if meta.is_dir() => Ok(directory),
+        Ok(_) => Err(InstanceError::Io(std::io::Error::other(format!(
+            "Instance path is not a directory: {}",
+            directory.display()
+        )))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(directory),
+        Err(error) => Err(InstanceError::Io(error)),
+    }
+}
+
 fn create_instance_directory(parent: &Path, id: &str) -> Result<PathBuf, InstanceError> {
     let directory =
         ingot_core::safe_enclosed_filename(parent, id).ok_or(InstanceError::InvalidId)?;

@@ -26,7 +26,7 @@ import {
 import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { Input } from "@/shared/ui/input"
-import { appleToast } from "@/shared/ui/sonner"
+import { toast } from "@/shared/ui/sonner"
 
 const LanguageSettingsPage = () => {
 	const { t } = useTranslation()
@@ -95,7 +95,7 @@ const LanguageSettingsPage = () => {
 	const handleSelectLanguage = (nextPreference: LauncherLanguagePreference) => {
 		setLanguage(nextPreference)
 		if (nextPreference === "system") {
-			appleToast.info(
+			toast.info(
 				t("settings.language.savedToastSystem", { language: systemLanguageMeta.nativeName }),
 				{
 					description: t("settings.language.savedToastDescription"),
@@ -104,7 +104,7 @@ const LanguageSettingsPage = () => {
 			return
 		}
 		const meta = findLanguageMeta(nextPreference)
-		appleToast.info(t("settings.language.savedToastCustom", { language: meta.nativeName }), {
+		toast.info(t("settings.language.savedToastCustom", { language: meta.nativeName }), {
 			description: t("settings.language.savedToastDescription"),
 		})
 	}

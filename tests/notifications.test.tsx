@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import NotificationBellButton from "@/features/shell/components/notifications/NotificationBellButton"
@@ -81,7 +81,7 @@ describe("Persistent notification store & bell center", () => {
 		expect(stored[0]?.action?.route).toBe("/instances/inst-1/logs")
 	})
 
-	it("renders bell badge counts and popover filtering/actions", () => {
+	it("renders bell badge counts and popover filtering/actions", async () => {
 		const onToggle = vi.fn()
 		render(
 			<NotificationBellButton
@@ -132,7 +132,9 @@ describe("Persistent notification store & bell center", () => {
 		)
 
 		fireEvent.click(screen.getByRole("button", { name: "Unread (1)" }))
-		expect(screen.queryByText("Pack installed")).toBeNull()
+		await waitFor(() => {
+			expect(screen.queryByText("Pack installed")).toBeNull()
+		})
 		expect(screen.getByText("Paper Server failed on :25565")).toBeTruthy()
 
 		fireEvent.click(screen.getByRole("button", { name: "Open Servers" }))

@@ -12,17 +12,28 @@ pub(crate) struct ActiveChild {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ProcessEntry {
-    Starting {
-        reservation_id: u64,
-    },
-    Running {
-        child: ActiveChild,
-        reservation_id: Option<u64>,
+pub(crate) struct RunningEntry {
+    pub(crate) child: ActiveChild,
+    pub(crate) reservation_id: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum InstanceState {
+    Active {
+        starting: Vec<u64>,
+        running: Vec<RunningEntry>,
     },
     Maintenance {
         reservation_id: u64,
     },
+}
+
+/// Outcome of claiming a process exit in the registry.
+pub enum ExitClaim {
+    /// The last active process for this instance exited; exclusive maintenance is held for cleanup.
+    LastExited(MaintenanceGuard),
+    /// This process exited, while other processes or launches remain active for the same instance.
+    StillActive,
 }
 
 /// RAII reservation for a game process currently starting up.
@@ -31,7 +42,7 @@ pub(crate) enum ProcessEntry {
 /// Each reservation carries a unique `reservation_id` so that cancelling a launch
 /// does not allow a stale future to commit or clear a newer reservation.
 pub struct StartingGuard {
-    pub(crate) running: Arc<Mutex<HashMap<String, ProcessEntry>>>,
+    pub(crate) running: Arc<Mutex<HashMap<String, InstanceState>>>,
     pub(crate) state_changed: Arc<tokio::sync::Notify>,
     pub(crate) instance_id: String,
     pub(crate) reservation_id: u64,
@@ -51,8 +62,8 @@ impl StartingGuard {
             .lock()
             .map_err(|_| LaunchError::RegistryPoisoned)?;
         match lock.get(&self.instance_id) {
-            Some(ProcessEntry::Starting { reservation_id })
-                if *reservation_id == self.reservation_id =>
+            Some(InstanceState::Active { starting, .. })
+                if starting.contains(&self.reservation_id) =>
             {
                 Ok(())
             }
@@ -67,29 +78,35 @@ impl StartingGuard {
         proc_start: Option<u64>,
     ) -> Result<(), LaunchError> {
         self.committed = true;
-        let mut lock = self
-            .running
-            .lock()
-            .map_err(|_| LaunchError::RegistryPoisoned)?;
-        match lock.get(&self.instance_id) {
-            Some(ProcessEntry::Starting { reservation_id })
-                if *reservation_id == self.reservation_id =>
-            {
-                lock.insert(
-                    self.instance_id.clone(),
-                    ProcessEntry::Running {
+        let result = {
+            let mut lock = self
+                .running
+                .lock()
+                .map_err(|_| LaunchError::RegistryPoisoned)?;
+            match lock.get_mut(&self.instance_id) {
+                Some(InstanceState::Active { starting, running }) => {
+                    let Some(pos) = starting.iter().position(|id| *id == self.reservation_id)
+                    else {
+                        return Err(LaunchError::ReservationCancelled);
+                    };
+                    starting.remove(pos);
+                    running.push(RunningEntry {
                         child: ActiveChild {
                             pid,
                             started_at,
                             proc_start,
                         },
                         reservation_id: Some(self.reservation_id),
-                    },
-                );
-                Ok(())
+                    });
+                    Ok(())
+                }
+                _ => Err(LaunchError::ReservationCancelled),
             }
-            _ => Err(LaunchError::ReservationCancelled),
+        };
+        if result.is_ok() {
+            self.state_changed.notify_waiters();
         }
+        result
     }
 }
 
@@ -98,12 +115,19 @@ impl Drop for StartingGuard {
         if !self.committed {
             let mut removed = false;
             if let Ok(mut lock) = self.running.lock() {
-                if let Some(ProcessEntry::Starting { reservation_id }) = lock.get(&self.instance_id)
-                {
-                    if *reservation_id == self.reservation_id {
-                        lock.remove(&self.instance_id);
-                        removed = true;
+                let should_remove_key = match lock.get_mut(&self.instance_id) {
+                    Some(InstanceState::Active { starting, running }) => {
+                        if let Some(pos) = starting.iter().position(|id| *id == self.reservation_id)
+                        {
+                            starting.remove(pos);
+                            removed = true;
+                        }
+                        starting.is_empty() && running.is_empty()
                     }
+                    _ => false,
+                };
+                if should_remove_key {
+                    lock.remove(&self.instance_id);
                 }
             }
             if removed {
@@ -115,7 +139,7 @@ impl Drop for StartingGuard {
 
 /// RAII reservation preventing concurrent launches or kills during post-exit cleanup or maintenance.
 pub struct MaintenanceGuard {
-    entries: Arc<Mutex<HashMap<String, ProcessEntry>>>,
+    entries: Arc<Mutex<HashMap<String, InstanceState>>>,
     state_changed: Arc<tokio::sync::Notify>,
     instance_id: String,
     reservation_id: u64,
@@ -131,7 +155,7 @@ impl Drop for MaintenanceGuard {
                 .unwrap_or_else(|error| error.into_inner());
             if matches!(
                 entries.get(&self.instance_id),
-                Some(ProcessEntry::Maintenance { reservation_id })
+                Some(InstanceState::Maintenance { reservation_id })
                     if *reservation_id == self.reservation_id
             ) {
                 entries.remove(&self.instance_id);
@@ -147,7 +171,7 @@ impl Drop for MaintenanceGuard {
 /// Pure in-memory reservation and state registry for instance lifecycles.
 #[derive(Clone, Default)]
 pub(super) struct ProcessRegistry {
-    pub(super) running: Arc<Mutex<HashMap<String, ProcessEntry>>>,
+    pub(super) running: Arc<Mutex<HashMap<String, InstanceState>>>,
     next_reservation_id: Arc<AtomicU64>,
     state_changed: Arc<tokio::sync::Notify>,
 }
@@ -166,14 +190,24 @@ impl ProcessRegistry {
             .running
             .lock()
             .map_err(|_| LaunchError::RegistryPoisoned)?;
-        if lock.contains_key(instance_id) {
-            return Err(LaunchError::AlreadyRunning);
-        }
         let reservation_id = self.next_reservation_id.fetch_add(1, Ordering::SeqCst);
-        lock.insert(
-            instance_id.to_string(),
-            ProcessEntry::Starting { reservation_id },
-        );
+        match lock.get_mut(instance_id) {
+            Some(InstanceState::Maintenance { .. }) => {
+                return Err(LaunchError::AlreadyRunning);
+            }
+            Some(InstanceState::Active { starting, .. }) => {
+                starting.push(reservation_id);
+            }
+            None => {
+                lock.insert(
+                    instance_id.to_string(),
+                    InstanceState::Active {
+                        starting: vec![reservation_id],
+                        running: Vec::new(),
+                    },
+                );
+            }
+        }
         Ok(StartingGuard {
             running: self.running.clone(),
             state_changed: self.state_changed.clone(),
@@ -197,7 +231,7 @@ impl ProcessRegistry {
         let reservation_id = self.next_reservation_id.fetch_add(1, Ordering::SeqCst);
         entries.insert(
             instance_id.to_string(),
-            ProcessEntry::Maintenance { reservation_id },
+            InstanceState::Maintenance { reservation_id },
         );
         Ok(MaintenanceGuard {
             entries: self.running.clone(),
@@ -212,6 +246,14 @@ impl ProcessRegistry {
         lock.contains_key(instance_id)
     }
 
+    pub(super) fn has_running_processes(&self, instance_id: &str) -> bool {
+        let lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
+        matches!(
+            lock.get(instance_id),
+            Some(InstanceState::Active { running, .. }) if !running.is_empty()
+        )
+    }
+
     pub(super) fn has_active_entries(&self) -> bool {
         !self
             .running
@@ -222,19 +264,25 @@ impl ProcessRegistry {
 
     pub(super) fn is_starting(&self, instance_id: &str) -> bool {
         let lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
-        matches!(lock.get(instance_id), Some(ProcessEntry::Starting { .. }))
+        matches!(
+            lock.get(instance_id),
+            Some(InstanceState::Active { starting, .. }) if !starting.is_empty()
+        )
     }
 
     pub(super) fn get_running_instances(&self) -> Vec<RunningInstanceSummary> {
         let lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
         lock.iter()
-            .filter_map(|(id, entry)| match entry {
-                ProcessEntry::Running { child, .. } => Some(RunningInstanceSummary {
-                    instance_id: id.clone(),
-                    pid: child.pid,
-                    started_at: child.started_at,
-                }),
-                ProcessEntry::Starting { .. } | ProcessEntry::Maintenance { .. } => None,
+            .flat_map(|(id, state)| match state {
+                InstanceState::Active { running, .. } => running
+                    .iter()
+                    .map(|entry| RunningInstanceSummary {
+                        instance_id: id.clone(),
+                        pid: entry.child.pid,
+                        started_at: entry.child.started_at,
+                    })
+                    .collect::<Vec<_>>(),
+                InstanceState::Maintenance { .. } => Vec::new(),
             })
             .collect()
     }
@@ -249,13 +297,16 @@ impl ProcessRegistry {
         let mut lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
         lock.insert(
             instance_id.to_string(),
-            ProcessEntry::Running {
-                child: ActiveChild {
-                    pid,
-                    started_at,
-                    proc_start,
-                },
-                reservation_id: None,
+            InstanceState::Active {
+                starting: Vec::new(),
+                running: vec![RunningEntry {
+                    child: ActiveChild {
+                        pid,
+                        started_at,
+                        proc_start,
+                    },
+                    reservation_id: None,
+                }],
             },
         );
     }
@@ -271,61 +322,111 @@ impl ProcessRegistry {
             .running
             .lock()
             .unwrap_or_else(|error| error.into_inner());
-        if entries.contains_key(instance_id) {
-            return false;
-        }
-        entries.insert(
-            instance_id.to_owned(),
-            ProcessEntry::Running {
-                child: ActiveChild {
-                    pid,
-                    started_at,
-                    proc_start,
-                },
-                reservation_id: None,
+        let new_entry = RunningEntry {
+            child: ActiveChild {
+                pid,
+                started_at,
+                proc_start,
             },
-        );
-        true
+            reservation_id: None,
+        };
+        match entries.get_mut(instance_id) {
+            Some(InstanceState::Maintenance { .. }) => false,
+            Some(InstanceState::Active { running, .. }) => {
+                if running.iter().any(|entry| entry.child.pid == pid) {
+                    return false;
+                }
+                running.push(new_entry);
+                true
+            }
+            None => {
+                entries.insert(
+                    instance_id.to_owned(),
+                    InstanceState::Active {
+                        starting: Vec::new(),
+                        running: vec![new_entry],
+                    },
+                );
+                true
+            }
+        }
     }
 
-    pub(super) fn claim_exit(&self, instance_id: &str, pid: u32) -> Option<MaintenanceGuard> {
-        let mut entries = self
-            .running
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        let reservation_id = match entries.get(instance_id) {
-            Some(ProcessEntry::Running {
-                child,
-                reservation_id,
-            }) if child.pid == pid => reservation_id
-                .unwrap_or_else(|| self.next_reservation_id.fetch_add(1, Ordering::SeqCst)),
-            _ => return None,
+    pub(super) fn claim_exit(&self, instance_id: &str, pid: u32) -> Option<ExitClaim> {
+        let (claim, should_notify) = {
+            let mut entries = self
+                .running
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            let Some(InstanceState::Active { starting, running }) = entries.get_mut(instance_id)
+            else {
+                return None;
+            };
+            let pos = running.iter().position(|entry| entry.child.pid == pid)?;
+            let removed = running.remove(pos);
+            if running.is_empty() && starting.is_empty() {
+                let reservation_id = removed
+                    .reservation_id
+                    .unwrap_or_else(|| self.next_reservation_id.fetch_add(1, Ordering::SeqCst));
+                entries.insert(
+                    instance_id.to_owned(),
+                    InstanceState::Maintenance { reservation_id },
+                );
+                (
+                    ExitClaim::LastExited(MaintenanceGuard {
+                        entries: self.running.clone(),
+                        state_changed: self.state_changed.clone(),
+                        instance_id: instance_id.to_owned(),
+                        reservation_id,
+                    }),
+                    false,
+                )
+            } else {
+                (ExitClaim::StillActive, true)
+            }
         };
-        entries.insert(
-            instance_id.to_owned(),
-            ProcessEntry::Maintenance { reservation_id },
-        );
-        Some(MaintenanceGuard {
-            entries: self.running.clone(),
-            state_changed: self.state_changed.clone(),
-            instance_id: instance_id.to_owned(),
-            reservation_id,
-        })
+        if should_notify {
+            self.state_changed.notify_waiters();
+        }
+        Some(claim)
+    }
+
+    pub(super) fn is_starting_reservation_active(
+        &self,
+        instance_id: &str,
+        expected_id: u64,
+    ) -> bool {
+        let lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
+        matches!(
+            lock.get(instance_id),
+            Some(InstanceState::Active { starting, .. }) if starting.contains(&expected_id)
+        )
+    }
+
+    pub(super) async fn wait_for_starting_cancelled(&self, instance_id: &str, reservation_id: u64) {
+        loop {
+            let notified = self.state_changed.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
+            if !self.is_starting_reservation_active(instance_id, reservation_id) {
+                return;
+            }
+            notified.await;
+        }
     }
 
     pub(super) fn is_reservation_active(&self, instance_id: &str, expected_id: u64) -> bool {
         let lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
-        matches!(
-            lock.get(instance_id),
-            Some(
-                ProcessEntry::Starting { reservation_id }
-                | ProcessEntry::Running {
-                    reservation_id: Some(reservation_id),
-                    ..
-                }
-                | ProcessEntry::Maintenance { reservation_id }
-            ) if *reservation_id == expected_id
-        )
+        match lock.get(instance_id) {
+            Some(InstanceState::Active { starting, running }) => {
+                starting.contains(&expected_id)
+                    || running
+                        .iter()
+                        .any(|entry| entry.reservation_id == Some(expected_id))
+            }
+            Some(InstanceState::Maintenance { reservation_id }) => *reservation_id == expected_id,
+            None => false,
+        }
     }
 
     pub(super) async fn wait_for_reservation_end(&self, instance_id: &str, reservation_id: u64) {
@@ -343,16 +444,20 @@ impl ProcessRegistry {
     pub(super) fn remove_if_pid_matches(&self, instance_id: &str, pid: u32) -> (bool, bool) {
         let (removed, is_empty) = {
             let mut lock = self.running.lock().unwrap_or_else(|e| e.into_inner());
-            let matches = match lock.get(instance_id) {
-                Some(ProcessEntry::Running { child, .. }) => child.pid == pid,
+            let mut removed = false;
+            let should_remove_key = match lock.get_mut(instance_id) {
+                Some(InstanceState::Active { starting, running }) => {
+                    if let Some(pos) = running.iter().position(|entry| entry.child.pid == pid) {
+                        running.remove(pos);
+                        removed = true;
+                    }
+                    starting.is_empty() && running.is_empty()
+                }
                 _ => false,
             };
-            let removed = if matches {
+            if should_remove_key {
                 lock.remove(instance_id);
-                true
-            } else {
-                false
-            };
+            }
             let is_empty = lock.is_empty();
             (removed, is_empty)
         };
@@ -373,15 +478,40 @@ impl ProcessRegistry {
             .map_err(|_| LaunchError::RegistryPoisoned)?;
         let matches = matches!(
             entries.get(instance_id),
-            Some(ProcessEntry::Running {
-                child: current,
-                ..
-            }) if *current == child
+            Some(InstanceState::Active { running, .. })
+                if running.iter().any(|entry| entry.child == child)
         );
         if !matches {
             return Err(LaunchError::ReservationCancelled);
         }
         Ok(())
+    }
+
+    pub(super) fn cancel_starting(&self, instance_id: &str) -> Result<usize, LaunchError> {
+        let cancelled = {
+            let mut lock = self
+                .running
+                .lock()
+                .map_err(|_| LaunchError::RegistryPoisoned)?;
+            match lock.get_mut(instance_id) {
+                Some(InstanceState::Active { starting, running }) => {
+                    let count = starting.len();
+                    starting.clear();
+                    if running.is_empty() {
+                        lock.remove(instance_id);
+                    }
+                    count
+                }
+                Some(InstanceState::Maintenance { .. }) => {
+                    return Err(LaunchError::Maintenance);
+                }
+                None => 0,
+            }
+        };
+        if cancelled > 0 {
+            self.state_changed.notify_waiters();
+        }
+        Ok(cancelled)
     }
 
     pub(super) fn claim_cancel_or_kill_reservation(
@@ -394,17 +524,23 @@ impl ProcessRegistry {
                 .running
                 .lock()
                 .map_err(|_| LaunchError::RegistryPoisoned)?;
-            match lock.get(instance_id).copied() {
-                Some(ProcessEntry::Starting { reservation_id })
-                    if reservation_id == expected_id =>
-                {
-                    lock.remove(instance_id);
-                    (None, true)
+            match lock.get_mut(instance_id) {
+                Some(InstanceState::Active { starting, running }) => {
+                    if let Some(pos) = starting.iter().position(|id| *id == expected_id) {
+                        starting.remove(pos);
+                        if starting.is_empty() && running.is_empty() {
+                            lock.remove(instance_id);
+                        }
+                        (None, true)
+                    } else if let Some(entry) = running
+                        .iter()
+                        .find(|entry| entry.reservation_id == Some(expected_id))
+                    {
+                        (Some(entry.child), false)
+                    } else {
+                        (None, false)
+                    }
                 }
-                Some(ProcessEntry::Running {
-                    child,
-                    reservation_id: Some(reservation_id),
-                }) if reservation_id == expected_id => (Some(child), false),
                 _ => (None, false),
             }
         };
@@ -414,29 +550,54 @@ impl ProcessRegistry {
         Ok(active_child)
     }
 
-    pub(super) fn claim_kill_target(
+    pub(super) fn claim_kill_targets(
         &self,
         instance_id: &str,
-    ) -> Result<Option<ActiveChild>, LaunchError> {
-        let (active_child, removed_starting) = {
+    ) -> Result<Vec<ActiveChild>, LaunchError> {
+        let (active_children, removed_starting) = {
             let mut lock = self
                 .running
                 .lock()
                 .map_err(|_| LaunchError::RegistryPoisoned)?;
-            match lock.get(instance_id).copied() {
-                Some(ProcessEntry::Running { child, .. }) => (Some(child), false),
-                Some(ProcessEntry::Starting { .. }) => {
-                    lock.remove(instance_id);
-                    (None, true)
+            match lock.get_mut(instance_id) {
+                Some(InstanceState::Active { starting, running }) => {
+                    let had_starting = !starting.is_empty();
+                    starting.clear();
+                    let children: Vec<ActiveChild> =
+                        running.iter().map(|entry| entry.child).collect();
+                    if children.is_empty() {
+                        lock.remove(instance_id);
+                    }
+                    (children, had_starting)
                 }
                 None => return Err(LaunchError::NotRunning(instance_id.to_string())),
-                Some(ProcessEntry::Maintenance { .. }) => return Err(LaunchError::Maintenance),
+                Some(InstanceState::Maintenance { .. }) => return Err(LaunchError::Maintenance),
             }
         };
         if removed_starting {
             self.state_changed.notify_waiters();
         }
-        Ok(active_child)
+        Ok(active_children)
+    }
+
+    pub(super) fn claim_kill_process(
+        &self,
+        instance_id: &str,
+        pid: u32,
+    ) -> Result<ActiveChild, LaunchError> {
+        let lock = self
+            .running
+            .lock()
+            .map_err(|_| LaunchError::RegistryPoisoned)?;
+        match lock.get(instance_id) {
+            Some(InstanceState::Active { running, .. }) => running
+                .iter()
+                .find(|entry| entry.child.pid == pid)
+                .map(|entry| entry.child)
+                .ok_or_else(|| LaunchError::NotRunning(instance_id.to_string())),
+            Some(InstanceState::Maintenance { .. }) => Err(LaunchError::Maintenance),
+            None => Err(LaunchError::NotRunning(instance_id.to_string())),
+        }
     }
 }
 
@@ -471,10 +632,11 @@ mod tests {
     }
 
     #[test]
-    fn adopt_if_vacant_preserves_existing_entry_and_stored_birth_time() {
+    fn adopt_if_vacant_allows_distinct_pids_and_preserves_existing_birth_time() {
         let registry = ProcessRegistry::new();
         assert!(registry.adopt_if_vacant("inst", 50, 100, Some(42)));
-        assert!(!registry.adopt_if_vacant("inst", 51, 101, Some(43)));
+        assert!(!registry.adopt_if_vacant("inst", 50, 101, Some(43)));
+        assert!(registry.adopt_if_vacant("inst", 51, 102, Some(44)));
 
         registry
             .check_running_identity(
@@ -486,25 +648,35 @@ mod tests {
                 },
             )
             .unwrap();
+        registry
+            .check_running_identity(
+                "inst",
+                ActiveChild {
+                    pid: 51,
+                    started_at: 102,
+                    proc_start: Some(44),
+                },
+            )
+            .unwrap();
     }
 
     #[test]
-    fn claim_kill_target_distinguishes_missing_starting_running_and_maintenance() {
+    fn claim_kill_targets_distinguishes_missing_starting_running_and_maintenance() {
         let registry = ProcessRegistry::new();
         assert!(matches!(
-            registry.claim_kill_target("inst"),
+            registry.claim_kill_targets("inst"),
             Err(LaunchError::NotRunning(_))
         ));
 
         let _maint = registry.reserve_maintenance("inst").unwrap();
         assert!(matches!(
-            registry.claim_kill_target("inst"),
+            registry.claim_kill_targets("inst"),
             Err(LaunchError::Maintenance)
         ));
         drop(_maint);
 
         let starting = registry.reserve_starting("inst").unwrap();
-        assert!(registry.claim_kill_target("inst").unwrap().is_none());
+        assert!(registry.claim_kill_targets("inst").unwrap().is_empty());
         assert!(matches!(
             starting.check_active(),
             Err(LaunchError::ReservationCancelled)
@@ -513,12 +685,30 @@ mod tests {
         let starting = registry.reserve_starting("inst").unwrap();
         starting.commit_with_proc_start(88, 200, Some(55)).unwrap();
         assert_eq!(
-            registry.claim_kill_target("inst").unwrap(),
-            Some(ActiveChild {
+            registry.claim_kill_targets("inst").unwrap(),
+            vec![ActiveChild {
                 pid: 88,
                 started_at: 200,
                 proc_start: Some(55),
-            })
+            }]
         );
+    }
+
+    #[test]
+    fn cancel_starting_only_cancels_launching_and_preserves_running_processes() {
+        let registry = ProcessRegistry::new();
+        let first = registry.reserve_starting("inst").unwrap();
+        first.commit_with_proc_start(100, 10, Some(1)).unwrap();
+
+        let second = registry.reserve_starting("inst").unwrap();
+        assert!(registry.is_starting("inst"));
+        assert_eq!(registry.cancel_starting("inst").unwrap(), 1);
+        assert!(!registry.is_starting("inst"));
+        assert!(matches!(
+            second.check_active(),
+            Err(LaunchError::ReservationCancelled)
+        ));
+        assert_eq!(registry.get_running_instances().len(), 1);
+        assert_eq!(registry.get_running_instances()[0].pid, 100);
     }
 }

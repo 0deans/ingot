@@ -1,17 +1,20 @@
 import type { TFunction } from "i18next"
-import { Activity, Plus, Square, X } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
+import { Activity, Loader2, Square, X } from "lucide-react"
+import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import {
 	resolveCenteredTitlebarPopoverStyle,
 	type PopoverAnchorRect,
 } from "@/features/shell/components/popovers/AccountSwitcherPopover"
+import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 import { type RunningProcess } from "@/shared/stores/useProcessStore"
 
 const PORT_PLAYERS_REGEX = /^Port :(\d+) \((\d+)\/(\d+) Players\)$/
 const PORT_STATUS_REGEX = /^Port :(\d+) \((\d+)\/(\d+)\)$/
+const ITEM_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
+const FOOTER_TRANSITION: Transition = { duration: 0.15, ease: "easeOut" }
 
 const formatProcessAccountLabel = (account: string, t: TFunction): string => {
 	const playersMatch = PORT_PLAYERS_REGEX.exec(account)
@@ -37,10 +40,11 @@ interface ActiveProcessesPopoverProps {
 	open: boolean
 	anchorRect: PopoverAnchorRect | null
 	processes: RunningProcess[]
+	stoppingIds?: ReadonlySet<string>
+	isStoppingAll?: boolean
 	onClose: () => void
 	onStopProcess: (id: string) => void
 	onStopAll: () => void
-	onSpawnTest: () => void
 }
 
 const KIND_BADGE_CLASS: Record<RunningProcess["kind"], string> = {
@@ -62,10 +66,11 @@ const ActiveProcessesPopover = ({
 	open,
 	anchorRect,
 	processes,
+	stoppingIds,
+	isStoppingAll = false,
 	onClose,
 	onStopProcess,
 	onStopAll,
-	onSpawnTest,
 }: ActiveProcessesPopoverProps) => {
 	const { t } = useTranslation()
 
@@ -90,12 +95,12 @@ const ActiveProcessesPopover = ({
 	return (
 		<AnimatePresence>
 			{open ? (
-				<div className="fixed inset-0 z-50">
+				<div className="dialog-below-titlebar fixed inset-x-0 bottom-0 z-60">
 					<button
 						type="button"
 						aria-label={t("shell.processes.closeAria")}
 						onClick={onClose}
-						className="fixed inset-0 cursor-default bg-black/25"
+						className="dialog-below-titlebar fixed inset-x-0 bottom-0 cursor-default bg-black/25"
 					/>
 					<motion.div
 						role="dialog"
@@ -106,7 +111,7 @@ const ActiveProcessesPopover = ({
 						exit={{ opacity: 0, y: -8, scale: 0.97 }}
 						transition={{ duration: 0.16, ease: "easeOut" }}
 						className={cn(
-							"ingot-glass-elevated fixed z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
 							fallbackClass,
 						)}
 					>
@@ -131,24 +136,39 @@ const ActiveProcessesPopover = ({
 						</div>
 
 						<div className="custom-scrollbar max-h-72 overflow-y-auto p-2">
-							{processes.length === 0 ? (
-								<div className="flex flex-col items-center justify-center py-8 text-center">
-									<Activity className="mb-2 size-6 text-muted-foreground/60" />
-									<p className="text-[12.5px] font-medium text-popover-foreground">
-										{t("shell.processes.emptyTitle")}
-									</p>
-									<p className="mt-0.5 text-[11px] text-muted-foreground">
-										{t("shell.processes.emptyDescription")}
-									</p>
-								</div>
-							) : (
-								<div className="flex flex-col gap-1.5">
-									{processes.map((proc) => {
-										return (
-											<div
-												key={proc.id}
-												className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-foreground/4 px-3 py-2 transition-colors hover:bg-foreground/6"
-											>
+							<AnimatePresence initial={false}>
+								{processes.length === 0 ? (
+									<motion.div
+										key="empty"
+										initial={{ opacity: 0, height: 0 }}
+										animate={{ opacity: 1, height: "auto" }}
+										exit={{ opacity: 0, height: 0 }}
+										transition={ITEM_TRANSITION}
+										className="overflow-hidden"
+									>
+										<div className="flex flex-col items-center justify-center py-8 text-center">
+											<Activity className="mb-2 size-6 text-muted-foreground/60" />
+											<p className="text-[12.5px] font-medium text-popover-foreground">
+												{t("shell.processes.emptyTitle")}
+											</p>
+											<p className="mt-0.5 text-[11px] text-muted-foreground">
+												{t("shell.processes.emptyDescription")}
+											</p>
+										</div>
+									</motion.div>
+								) : null}
+								{processes.map((proc) => {
+									const isStopping = isStoppingAll || Boolean(stoppingIds?.has(proc.id))
+									return (
+										<motion.div
+											key={proc.id}
+											initial={{ opacity: 0, height: 0, scale: 0.98 }}
+											animate={{ opacity: 1, height: "auto", scale: 1 }}
+											exit={{ opacity: 0, height: 0, scale: 0.98 }}
+											transition={ITEM_TRANSITION}
+											className="overflow-hidden"
+										>
+											<div className="mb-1.5 flex items-center justify-between gap-2.5 rounded-xl border border-border bg-foreground/4 px-3 py-2 transition-colors hover:bg-foreground/6">
 												<div className="min-w-0 flex-1">
 													<div className="flex items-center gap-1.5">
 														<span className="truncate text-[12.5px] font-medium text-popover-foreground">
@@ -182,40 +202,63 @@ const ActiveProcessesPopover = ({
 												</div>
 												<button
 													type="button"
+													disabled={isStopping}
 													onClick={() => {
 														onStopProcess(proc.id)
 													}}
-													className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-rose-600/25 bg-rose-500/12 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-rose-700 transition-colors hover:bg-rose-500/22 dark:border-rose-500/25 dark:text-rose-300"
+													className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-rose-600/25 bg-rose-500/12 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-rose-700 transition-colors hover:bg-rose-500/22 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/25 dark:text-rose-300"
 												>
-													<Square className="size-2.5 fill-current" />
-													<span>{t("shell.processes.stop")}</span>
+													{isStopping ? (
+														<>
+															<Loader2 className="size-2.5 animate-spin" />
+															<span>{t("shell.processes.stopping")}</span>
+														</>
+													) : (
+														<>
+															<Square className="size-2.5 fill-current" />
+															<span>{t("shell.processes.stop")}</span>
+														</>
+													)}
 												</button>
 											</div>
-										)
-									})}
-								</div>
-							)}
+										</motion.div>
+									)
+								})}
+							</AnimatePresence>
 						</div>
 
-						<div className="flex items-center justify-between gap-2 border-t border-border bg-foreground/2 px-3 py-2">
-							<button
-								type="button"
-								onClick={onSpawnTest}
-								className="flex items-center gap-1 rounded-lg bg-foreground/8 px-2.5 py-1 text-[11.5px] font-medium text-popover-foreground transition-colors hover:bg-foreground/14"
-							>
-								<Plus className="size-3" />
-								<span>{t("shell.processes.spawnTest")}</span>
-							</button>
+						<AnimatePresence initial={false}>
 							{processes.length > 0 ? (
-								<button
-									type="button"
-									onClick={onStopAll}
-									className="rounded-lg bg-rose-500/15 px-2.5 py-1 text-[11.5px] font-medium text-rose-600 transition-colors hover:bg-rose-500/25 dark:text-rose-300"
+								<motion.div
+									key="stop-all-footer"
+									initial={{ opacity: 0, height: 0 }}
+									animate={{ opacity: 1, height: "auto" }}
+									exit={{ opacity: 0, height: 0 }}
+									transition={FOOTER_TRANSITION}
+									className="overflow-hidden border-t border-border bg-foreground/2"
 								>
-									{t("shell.processes.stopAll")}
-								</button>
+									<div className="flex items-center justify-end gap-2 px-3 py-2.5">
+										<button
+											type="button"
+											disabled={
+												isStoppingAll || (stoppingIds !== undefined && stoppingIds.size > 0)
+											}
+											onClick={onStopAll}
+											className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1 text-[11.5px] font-medium text-rose-600 transition-colors hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300"
+										>
+											{isStoppingAll ? (
+												<>
+													<Loader2 className="size-3 animate-spin" />
+													<span>{t("shell.processes.stopping")}</span>
+												</>
+											) : (
+												t("shell.processes.stopAll")
+											)}
+										</button>
+									</div>
+								</motion.div>
 							) : null}
-						</div>
+						</AnimatePresence>
 					</motion.div>
 				</div>
 			) : null}

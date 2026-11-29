@@ -1,5 +1,5 @@
 import { Bell } from "lucide-react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import NotificationFeedItem from "@/features/shell/components/notifications/NotificationFeedItem"
@@ -10,6 +10,7 @@ import {
 	resolveCenteredTitlebarPopoverStyle,
 	type PopoverAnchorRect,
 } from "@/features/shell/components/popovers/AccountSwitcherPopover"
+import AnimatedHeight from "@/shared/components/motion/AnimatedHeight"
 import { cn } from "@/shared/lib/utils"
 import {
 	countUnreadNotifications,
@@ -27,6 +28,11 @@ interface NotificationsPopoverProps {
 	onClearAll: () => void
 	onNavigateAction: (id: string, route: string) => void
 }
+
+const POPOVER_TRANSITION: Transition = { duration: 0.16, ease: "easeOut" }
+const EMPTY_STATE_TRANSITION: Transition = { duration: 0.14, ease: "easeOut" }
+const LIST_FADE_TRANSITION: Transition = { duration: 0.12, ease: "easeOut" }
+const ITEM_TRANSITION: Transition = { duration: 0.16, ease: "easeOut" }
 
 const NotificationsPopover = ({
 	open,
@@ -80,12 +86,12 @@ const NotificationsPopover = ({
 	return (
 		<AnimatePresence>
 			{open ? (
-				<div className="fixed inset-0 z-50">
+				<div className="dialog-below-titlebar fixed inset-x-0 bottom-0 z-60">
 					<button
 						type="button"
 						aria-label={t("shell.notifications.closeAria")}
 						onClick={onClose}
-						className="fixed inset-0 cursor-default bg-black/25"
+						className="dialog-below-titlebar fixed inset-x-0 bottom-0 cursor-default bg-black/25"
 					/>
 					<motion.div
 						role="dialog"
@@ -94,9 +100,9 @@ const NotificationsPopover = ({
 						initial={{ opacity: 0, y: -8, scale: 0.97 }}
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, y: -8, scale: 0.97 }}
-						transition={{ duration: 0.16, ease: "easeOut" }}
+						transition={POPOVER_TRANSITION}
 						className={cn(
-							"ingot-glass-elevated fixed z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
 							fallbackClass,
 						)}
 					>
@@ -110,33 +116,61 @@ const NotificationsPopover = ({
 							onClose={onClose}
 						/>
 
-						<div className="custom-scrollbar max-h-80 overflow-y-auto p-2">
-							{filteredItems.length === 0 ? (
-								<div className="flex flex-col items-center justify-center px-4 py-9 text-center">
-									<Bell className="mb-2 size-6 text-muted-foreground/55" />
-									<p className="text-[12.5px] font-medium text-popover-foreground">
-										{emptyHeading}
-									</p>
-									<p className="mt-0.5 max-w-64 text-[11px] text-muted-foreground">
-										{t("shell.notifications.emptyDescription")}
-									</p>
-								</div>
-							) : (
-								<div className="flex flex-col gap-1.5">
-									{filteredItems.map((item) => {
-										return (
-											<NotificationFeedItem
-												key={item.id}
-												item={item}
-												onMarkRead={onMarkRead}
-												onDismiss={onDismiss}
-												onNavigateAction={onNavigateAction}
-											/>
-										)
-									})}
-								</div>
-							)}
-						</div>
+						<AnimatedHeight>
+							<div className="custom-scrollbar max-h-80 overflow-y-auto p-2">
+								<AnimatePresence initial={false} mode="wait">
+									{filteredItems.length === 0 ? (
+										<motion.div
+											key="empty"
+											initial={{ opacity: 0, y: -4 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, y: -4 }}
+											transition={EMPTY_STATE_TRANSITION}
+											className="flex flex-col items-center justify-center px-4 py-9 text-center"
+										>
+											<Bell className="mb-2 size-6 text-muted-foreground/55" />
+											<p className="text-[12.5px] font-medium text-popover-foreground">
+												{emptyHeading}
+											</p>
+											<p className="mt-0.5 max-w-64 text-[11px] text-muted-foreground">
+												{t("shell.notifications.emptyDescription")}
+											</p>
+										</motion.div>
+									) : (
+										<motion.div
+											key="list"
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0 }}
+											transition={LIST_FADE_TRANSITION}
+											className="flex flex-col gap-1.5"
+										>
+											<AnimatePresence initial={false} mode="popLayout">
+												{filteredItems.map((item) => {
+													return (
+														<motion.div
+															key={item.id}
+															layout
+															initial={{ opacity: 0, y: -6, scale: 0.97 }}
+															animate={{ opacity: 1, y: 0, scale: 1 }}
+															exit={{ opacity: 0, scale: 0.96, y: -4 }}
+															transition={ITEM_TRANSITION}
+														>
+															<NotificationFeedItem
+																item={item}
+																onMarkRead={onMarkRead}
+																onDismiss={onDismiss}
+																onNavigateAction={onNavigateAction}
+															/>
+														</motion.div>
+													)
+												})}
+											</AnimatePresence>
+										</motion.div>
+									)}
+								</AnimatePresence>
+							</div>
+						</AnimatedHeight>
 					</motion.div>
 				</div>
 			) : null}

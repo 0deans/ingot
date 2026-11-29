@@ -8,7 +8,7 @@ import ToastPositionPicker, {
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { notifyBackgroundEvent } from "@/shared/lib/notify"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
-import { appleToast } from "@/shared/ui/sonner"
+import { ProgressToastCard, toast } from "@/shared/ui/sonner"
 
 type ToastDensity = "detailed" | "compact"
 type ToastDurationPreset = "2s" | "4s" | "8s" | "pinned"
@@ -82,20 +82,51 @@ const ToastLabSection = () => {
 		}
 	}
 
+	const showProgressToast = (options: {
+		id?: string | number
+		title: string
+		value: number
+		description?: string
+		detail?: string
+	}): string | number => {
+		return toast.custom(
+			(toastId) => {
+				return (
+					<ProgressToastCard
+						title={options.title}
+						value={options.value}
+						description={options.description}
+						detail={options.detail}
+						onDismiss={() => {
+							toast.dismiss(toastId)
+						}}
+					/>
+				)
+			},
+			{
+				id: options.id,
+				position: toastPosition,
+				duration: Number.POSITIVE_INFINITY,
+			},
+		)
+	}
+
 	const runAnimatedDownload = (shouldFail: boolean) => {
 		let progress = 8
 		const totalMb = 64.0
-		const id = appleToast.progress(t("uiLab.toast.samples.downloadingIris"), {
+		const title = t("uiLab.toast.samples.downloadingIris")
+		const description = showDescription
+			? t("uiLab.toast.samples.downloadingIrisDescription")
+			: undefined
+		const id = showProgressToast({
+			title,
 			value: progress,
 			detail: t("uiLab.toast.samples.downloadingIrisDetail", {
 				loaded: "5.1",
 				total: totalMb.toFixed(1),
 				speed: "18.4",
 			}),
-			description: showDescription
-				? t("uiLab.toast.samples.downloadingIrisDescription")
-				: undefined,
-			position: toastPosition,
+			description,
 		})
 
 		const intervalId = window.setInterval(() => {
@@ -104,7 +135,8 @@ const ToastLabSection = () => {
 
 			if (shouldFail && progress >= 62) {
 				window.clearInterval(intervalId)
-				appleToast.failProgress(id, t("uiLab.toast.samples.downloadInterrupted"), {
+				toast.error(t("uiLab.toast.samples.downloadInterrupted"), {
+					id,
 					description: showDescription
 						? t("uiLab.toast.samples.downloadInterruptedDescription")
 						: undefined,
@@ -122,7 +154,8 @@ const ToastLabSection = () => {
 
 			if (progress >= 100) {
 				window.clearInterval(intervalId)
-				appleToast.completeProgress(id, t("uiLab.toast.samples.irisInstalled"), {
+				toast.success(t("uiLab.toast.samples.irisInstalled"), {
+					id,
 					description: showDescription
 						? t("uiLab.toast.samples.irisInstalledDescription")
 						: undefined,
@@ -132,8 +165,11 @@ const ToastLabSection = () => {
 				return
 			}
 
-			appleToast.updateProgress(id, {
+			showProgressToast({
+				id,
+				title,
 				value: progress,
+				description,
 				detail: t("uiLab.toast.samples.downloadingIrisDetail", {
 					loaded: loadedMb.toFixed(1),
 					total: totalMb.toFixed(1),
@@ -147,13 +183,17 @@ const ToastLabSection = () => {
 
 	const triggerStepProgress = () => {
 		const nextStep = stepToastIdRef.current === null ? 25 : stepValueRef.current + 25
+		const title = t("uiLab.toast.samples.indexingBackups")
+		const description = showDescription
+			? t("uiLab.toast.samples.stepProgressDescription")
+			: undefined
 
 		if (stepToastIdRef.current === null) {
-			const id = appleToast.progress(t("uiLab.toast.samples.indexingBackups"), {
+			const id = showProgressToast({
+				title,
 				value: 25,
 				detail: t("uiLab.toast.samples.snapshotsVerified", { count: 1 }),
-				description: showDescription ? t("uiLab.toast.samples.stepProgressDescription") : undefined,
-				position: toastPosition,
+				description,
 			})
 			stepToastIdRef.current = id
 			stepValueRef.current = 25
@@ -164,7 +204,8 @@ const ToastLabSection = () => {
 			const completedId = stepToastIdRef.current
 			stepToastIdRef.current = null
 			stepValueRef.current = 0
-			appleToast.completeProgress(completedId, t("uiLab.toast.samples.allSnapshotsIndexed"), {
+			toast.success(t("uiLab.toast.samples.allSnapshotsIndexed"), {
+				id: completedId,
 				description: showDescription
 					? t("uiLab.toast.samples.allSnapshotsIndexedDescription")
 					: undefined,
@@ -176,8 +217,11 @@ const ToastLabSection = () => {
 
 		const chunk = nextStep / 25
 		stepValueRef.current = nextStep
-		appleToast.updateProgress(stepToastIdRef.current, {
+		showProgressToast({
+			id: stepToastIdRef.current,
+			title,
 			value: nextStep,
+			description,
 			detail: t("uiLab.toast.samples.snapshotsVerified", { count: chunk }),
 		})
 	}
@@ -188,7 +232,7 @@ const ToastLabSection = () => {
 				resolve({ packName: "Horizon Vanilla+" })
 			}, 1500)
 		})
-		appleToast.promise(simulatedJob, {
+		toast.promise(simulatedJob, {
 			loading: t("uiLab.toast.samples.verifyingManifest"),
 			success: (result) => {
 				return t("uiLab.toast.samples.packReadyToLaunch", { packName: result.packName })
@@ -208,7 +252,7 @@ const ToastLabSection = () => {
 				reject(new Error("Checksum mismatch"))
 			}, 1400)
 		})
-		appleToast.promise(failingJob, {
+		toast.promise(failingJob, {
 			loading: t("uiLab.toast.samples.syncingAssetIndex"),
 			success: t("uiLab.toast.samples.assetsSynced"),
 			error: t("uiLab.toast.samples.assetChecksumFailed"),
@@ -221,7 +265,7 @@ const ToastLabSection = () => {
 	}
 
 	const triggerCustomCard = () => {
-		appleToast.custom(
+		toast.custom(
 			(toastId) => {
 				return (
 					<div className="relative overflow-hidden rounded-[22px] border border-white/55 bg-(--ingot-surface-elevated) px-3.5 py-3 text-popover-foreground shadow-[0_18px_44px_-12px_rgba(15,23,42,0.26),inset_0_1px_0_rgba(255,255,255,0.72)] ring-1 ring-black/6 backdrop-blur-2xl backdrop-saturate-180 dark:border-white/14 dark:shadow-[0_24px_52px_-12px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.16)] dark:ring-black/40">
@@ -246,7 +290,7 @@ const ToastLabSection = () => {
 								type="button"
 								aria-label={t("uiLab.toast.samples.closeCustomCardAria")}
 								onClick={() => {
-									appleToast.dismiss(toastId)
+									toast.dismiss(toastId)
 								}}
 								className="flex size-5.5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-foreground/8 text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground"
 							>
@@ -264,24 +308,24 @@ const ToastLabSection = () => {
 	}
 
 	const triggerStackBurst = () => {
-		appleToast.info(
+		toast.info(
 			t("uiLab.toast.samples.stackInfoTitle"),
 			buildOptions(t("uiLab.toast.samples.stackInfoDescription")),
 		)
 		window.setTimeout(() => {
-			appleToast.warning(
+			toast.warning(
 				t("uiLab.toast.samples.stackWarningTitle"),
 				buildOptions(t("uiLab.toast.samples.stackWarningDescription")),
 			)
 		}, 160)
 		window.setTimeout(() => {
-			appleToast.error(
+			toast.error(
 				t("uiLab.toast.samples.stackErrorTitle"),
 				buildOptions(t("uiLab.toast.samples.stackErrorDescription")),
 			)
 		}, 320)
 		window.setTimeout(() => {
-			appleToast.success(
+			toast.success(
 				t("uiLab.toast.samples.stackSuccessTitle"),
 				buildOptions(t("uiLab.toast.samples.stackSuccessDescription")),
 			)
@@ -300,7 +344,7 @@ const ToastLabSection = () => {
 					onClick={() => {
 						stepToastIdRef.current = null
 						stepValueRef.current = 0
-						appleToast.dismiss()
+						toast.dismiss()
 					}}
 					className="cursor-pointer rounded-xl border border-border px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
 				>
@@ -323,7 +367,7 @@ const ToastLabSection = () => {
 							type="button"
 							onClick={() => {
 								setPreferredToastPosition(toastPosition)
-								appleToast.success(t("uiLab.toast.savedAsAppDefaultToast"), {
+								toast.success(t("uiLab.toast.savedAsAppDefaultToast"), {
 									position: toastPosition,
 								})
 							}}
@@ -380,7 +424,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast(
+							toast(
 								t("uiLab.toast.samples.defaultTitle"),
 								buildOptions(t("uiLab.toast.samples.defaultDescription")),
 							)
@@ -392,7 +436,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.success(
+							toast.success(
 								t("uiLab.toast.samples.successTitle"),
 								buildOptions(t("uiLab.toast.samples.successDescription")),
 							)
@@ -404,7 +448,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.error(
+							toast.error(
 								t("uiLab.toast.samples.errorTitle"),
 								buildOptions(t("uiLab.toast.samples.errorDescription")),
 							)
@@ -416,7 +460,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.warning(
+							toast.warning(
 								t("uiLab.toast.samples.warningTitle"),
 								buildOptions(t("uiLab.toast.samples.warningDescription")),
 							)
@@ -428,7 +472,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.info(
+							toast.info(
 								t("uiLab.toast.samples.infoTitle"),
 								buildOptions(t("uiLab.toast.samples.infoDescription")),
 							)
@@ -440,7 +484,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.loading(
+							toast.loading(
 								t("uiLab.toast.samples.loadingTitle"),
 								buildOptions(t("uiLab.toast.samples.loadingDescription")),
 							)
@@ -509,12 +553,12 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.success(t("uiLab.toast.samples.screenshotSavedTitle"), {
+							toast.success(t("uiLab.toast.samples.screenshotSavedTitle"), {
 								...buildOptions("horizon_sunset_2140.png (3840x2160)"),
 								action: {
 									label: t("uiLab.toast.samples.reveal"),
 									onClick: () => {
-										appleToast.info(t("uiLab.toast.samples.openedPreview"), {
+										toast.info(t("uiLab.toast.samples.openedPreview"), {
 											position: toastPosition,
 											duration: durationMs,
 										})
@@ -529,12 +573,12 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast.warning(t("uiLab.toast.samples.overwriteKeybindsTitle"), {
+							toast.warning(t("uiLab.toast.samples.overwriteKeybindsTitle"), {
 								...buildOptions(t("uiLab.toast.samples.overwriteKeybindsDescription")),
 								cancel: {
 									label: t("uiLab.toast.samples.keep"),
 									onClick: () => {
-										appleToast.info(t("uiLab.toast.samples.keptKeybinds"), {
+										toast.info(t("uiLab.toast.samples.keptKeybinds"), {
 											position: toastPosition,
 											duration: durationMs,
 										})
@@ -543,7 +587,7 @@ const ToastLabSection = () => {
 								action: {
 									label: t("uiLab.toast.samples.apply"),
 									onClick: () => {
-										appleToast.success(t("uiLab.toast.samples.appliedKeybinds"), {
+										toast.success(t("uiLab.toast.samples.appliedKeybinds"), {
 											position: toastPosition,
 											duration: durationMs,
 										})
@@ -558,7 +602,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast(t("uiLab.toast.samples.shaderPresetTitle"), {
+							toast(t("uiLab.toast.samples.shaderPresetTitle"), {
 								...buildOptions(t("uiLab.toast.samples.shaderPresetDescription")),
 								icon: <Wand2 className="size-4 text-primary" />,
 							})
@@ -570,7 +614,7 @@ const ToastLabSection = () => {
 					<button
 						type="button"
 						onClick={() => {
-							appleToast(t("uiLab.toast.samples.minimalHudTitle"), {
+							toast(t("uiLab.toast.samples.minimalHudTitle"), {
 								...buildOptions(t("uiLab.toast.samples.minimalHudDescription")),
 								icon: null,
 							})

@@ -3,7 +3,7 @@ use crate::ipc::events::TauRpcEventsApiEventTrigger;
 use crate::running::{LeftoverServer, QuitRequest};
 use ingot_artifacts::crash::VersionChangeCrash;
 use ingot_minecraft::launcher::{InstanceStatusEvent, LaunchProgressEvent};
-use ingot_minecraft::logs::{InstanceCrashEvent, InstanceLogEvent};
+use ingot_minecraft::logs::{InstanceCrashEvent, InstanceLogBatchEvent, InstanceLogEvent};
 use ingot_server::{ServerLogEvent, ServerStatusEvent};
 use tauri::Runtime;
 
@@ -18,6 +18,15 @@ pub(crate) fn instance_status<R: Runtime>(app: &tauri::AppHandle<R>, event: Inst
 pub(crate) fn instance_log<R: Runtime>(app: &tauri::AppHandle<R>, event: InstanceLogEvent) {
     if let Err(error) = TauRpcEventsApiEventTrigger::new(app.clone()).on_instance_log(event) {
         eprintln!("[Events] Failed to emit instance log: {error}");
+    }
+}
+
+pub(crate) fn instance_log_batch<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    event: InstanceLogBatchEvent,
+) {
+    if let Err(error) = TauRpcEventsApiEventTrigger::new(app.clone()).on_instance_log_batch(event) {
+        eprintln!("[Events] Failed to emit instance log batch: {error}");
     }
 }
 

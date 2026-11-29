@@ -1,7 +1,7 @@
 use crate::app::instances::{ensure_instance_dir, update_last_played};
 use ingot_minecraft::instance::InstanceConfig;
 use ingot_minecraft::launcher::models::{InstanceStatusEvent, StatusFn};
-use ingot_minecraft::launcher::process::ProcessManager;
+use ingot_minecraft::launcher::process::{ExitClaim, ProcessManager};
 use ingot_minecraft::launcher::quick_play::cleanup_quick_play_junction;
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -100,59 +100,108 @@ pub async fn finish_game<R: Runtime>(
     on_status: &StatusFn,
 ) {
     let instance_id = instance.id.clone();
-    let Some(exit_ownership) = pm.claim_exit(&instance_id, pid) else {
+    let Some(exit_claim) = pm.claim_exit(&instance_id, pid) else {
         return;
     };
-    crate::running::remove(app, crate::running::Kind::Game, &instance_id, pid);
+    let (is_last_for_instance, exit_ownership) = match exit_claim {
+        ExitClaim::LastExited(guard) => (true, Some(guard)),
+        ExitClaim::StillActive => (false, None),
+    };
 
-    let mut had_version_crash = false;
-    if let Ok(instance_dir) = ensure_instance_dir(app, &instance_id) {
-        cleanup_quick_play_junction(&instance_dir);
+    let app_exit = app.clone();
+    let instance_exit = instance.clone();
+    let played_seconds = ended_at.saturating_sub(started_at);
+    let since = UNIX_EPOCH + std::time::Duration::from_secs(started_at.saturating_sub(1));
+    let (had_version_crash, crash_version_event, crash_instance_event) =
+        match tokio::task::spawn_blocking(move || {
+            crate::running::remove(
+                &app_exit,
+                crate::running::Kind::Game,
+                &instance_exit.id,
+                pid,
+            );
+            let mut had_crash = false;
+            let mut vc_crash = None;
+            let mut inst_crash = None;
+            if let Ok(instance_dir) = ensure_instance_dir(&app_exit, &instance_exit.id) {
+                if is_last_for_instance {
+                    cleanup_quick_play_junction(&instance_dir);
 
-        if let Err(e) = crate::app::sync::sync_after_exit(app, instance, &instance_dir) {
-            eprintln!("[Launcher] Warning: Post-exit sync failed: {e}");
-        }
+                    if let Err(e) =
+                        crate::app::sync::sync_after_exit(&app_exit, &instance_exit, &instance_dir)
+                    {
+                        eprintln!("[Launcher] Warning: Post-exit sync failed: {e}");
+                    }
+                }
 
-        let since = UNIX_EPOCH + std::time::Duration::from_secs(started_at.saturating_sub(1));
-        if let Some(crash) = ingot_artifacts::crash::after_exit(
-            &instance_dir,
-            clean,
-            ingot_version_change::TargetKind::Instance,
-            &instance_id,
-            &instance.name,
-            &["mods"],
-            since,
-        ) {
-            had_version_crash = true;
-            crate::app::events::version_change_crash(app, crash);
-        } else if let Some(crash) = ingot_minecraft::logs::analyze_instance_crash(
-            &instance_dir,
-            &instance_id,
-            &instance.name,
-            clean,
-            exit_code,
-            since,
-        ) {
-            had_version_crash = true;
-            crate::app::events::instance_crash(app, crash);
-        }
+                if let Some(crash) = ingot_artifacts::crash::after_exit(
+                    &instance_dir,
+                    clean,
+                    ingot_version_change::TargetKind::Instance,
+                    &instance_exit.id,
+                    &instance_exit.name,
+                    &["mods"],
+                    since,
+                ) {
+                    had_crash = true;
+                    vc_crash = Some(crash);
+                } else if let Some(crash) = ingot_minecraft::logs::analyze_instance_crash(
+                    &instance_dir,
+                    &instance_exit.id,
+                    &instance_exit.name,
+                    clean,
+                    exit_code,
+                    since,
+                ) {
+                    had_crash = true;
+                    inst_crash = Some(crash);
+                }
+            }
+
+            if let Err(err) = update_last_played(&app_exit, &instance_exit.id, played_seconds) {
+                eprintln!("[Launcher] Warning: Failed to update last played stats: {err}");
+            }
+            (had_crash, vc_crash, inst_crash)
+        })
+        .await
+        {
+            Ok(outcome) => outcome,
+            Err(err) => {
+                eprintln!("[Launcher] Warning: Exit cleanup worker failed: {err}");
+                (false, None, None)
+            }
+        };
+
+    if let Some(crash) = crash_version_event {
+        crate::app::events::version_change_crash(app, crash);
+    } else if let Some(crash) = crash_instance_event {
+        crate::app::events::instance_crash(app, crash);
     }
-
-    let _ = update_last_played(app, &instance_id, ended_at.saturating_sub(started_at));
 
     on_status(InstanceStatusEvent {
         instance_id,
         is_running: false,
-        pid: 0,
+        pid,
         started_at: 0,
     });
     drop(exit_ownership);
     let no_more_running = !pm.has_active_entries();
 
-    let hide_to_tray = match crate::system::load_settings(app) {
-        Ok(settings) => settings.launcher_behavior.as_str() == crate::system::BEHAVIOR_HIDE_TO_TRAY,
-        Err(error) => {
+    let app_settings = app.clone();
+    let hide_to_tray = match tokio::task::spawn_blocking(move || {
+        crate::system::load_settings(&app_settings)
+    })
+    .await
+    {
+        Ok(Ok(settings)) => {
+            settings.launcher_behavior.as_str() == crate::system::BEHAVIOR_HIDE_TO_TRAY
+        }
+        Ok(Err(error)) => {
             eprintln!("[Settings] Cannot read launcher behavior on game exit: {error}");
+            false
+        }
+        Err(error) => {
+            eprintln!("[Settings] Cannot join settings worker on game exit: {error}");
             false
         }
     };
@@ -190,40 +239,67 @@ pub async fn finish_game<R: Runtime>(
 }
 
 pub async fn adopt_running<R: Runtime>(app: AppHandle<R>, pm: ProcessManager, on_status: StatusFn) {
-    let entries = crate::running::load(&app, crate::running::Kind::Game);
-    if entries.is_empty() {
-        return;
-    }
-    let instances = match crate::app::instances::load_instances(&app) {
-        Ok(instances) => instances,
+    let app_adopt = app.clone();
+    let pm_adopt = pm.clone();
+    let actions = match tokio::task::spawn_blocking(move || {
+        let entries = crate::running::load(&app_adopt, crate::running::Kind::Game);
+        if entries.is_empty() {
+            return Vec::new();
+        }
+        let instances = match crate::app::instances::load_instances(&app_adopt) {
+            Ok(instances) => instances,
+            Err(error) => {
+                eprintln!("[Launcher] Cannot inspect running games: {error}");
+                return Vec::new();
+            }
+        };
+        let mut results = Vec::new();
+        for entry in entries {
+            let Some(instance) = instances.iter().find(|i| i.id == entry.id).cloned() else {
+                crate::running::remove(
+                    &app_adopt,
+                    crate::running::Kind::Game,
+                    &entry.id,
+                    entry.pid,
+                );
+                continue;
+            };
+            if !pm_adopt.adopt_if_vacant(
+                &entry.id,
+                entry.pid,
+                entry.started_at,
+                Some(entry.proc_start),
+            ) {
+                continue;
+            }
+            let ended = if !crate::running::is_alive(&entry) {
+                let ended_ts = ensure_instance_dir(&app_adopt, &entry.id)
+                    .ok()
+                    .and_then(|dir| fs::metadata(dir.join("logs").join("latest.log")).ok())
+                    .and_then(|m| m.modified().ok())
+                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                    .map(|d| d.as_secs())
+                    .filter(|&t| t > entry.started_at)
+                    .unwrap_or(entry.started_at);
+                Some(ended_ts)
+            } else {
+                None
+            };
+            results.push((instance, entry, ended));
+        }
+        results
+    })
+    .await
+    {
+        Ok(actions) => actions,
         Err(error) => {
-            eprintln!("[Launcher] Cannot inspect running games: {error}");
+            eprintln!("[Launcher] Failed to inspect running games on startup: {error}");
             return;
         }
     };
-    for entry in entries {
-        let Some(instance) = instances.iter().find(|i| i.id == entry.id).cloned() else {
-            crate::running::remove(&app, crate::running::Kind::Game, &entry.id, entry.pid);
-            continue;
-        };
 
-        if !pm.adopt_if_vacant(
-            &entry.id,
-            entry.pid,
-            entry.started_at,
-            Some(entry.proc_start),
-        ) {
-            continue;
-        }
-        if !crate::running::is_alive(&entry) {
-            let ended = ensure_instance_dir(&app, &entry.id)
-                .ok()
-                .and_then(|dir| fs::metadata(dir.join("logs").join("latest.log")).ok())
-                .and_then(|m| m.modified().ok())
-                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                .map(|d| d.as_secs())
-                .filter(|&t| t > entry.started_at)
-                .unwrap_or(entry.started_at);
+    for (instance, entry, dead_ended) in actions {
+        if let Some(ended) = dead_ended {
             finish_game(
                 &app,
                 &pm,
@@ -253,7 +329,28 @@ pub async fn adopt_running<R: Runtime>(app: AppHandle<R>, pm: ProcessManager, on
 
         let (app, pm, on_status) = (app.clone(), pm.clone(), on_status.clone());
         tokio::spawn(async move {
-            while crate::running::is_alive(&entry) {
+            loop {
+                let check_entry = entry.clone();
+                let alive = match tokio::task::spawn_blocking(move || {
+                    crate::running::is_alive(&check_entry)
+                })
+                .await
+                {
+                    Ok(alive) => alive,
+                    Err(join_err) => {
+                        eprintln!(
+                            "[Launcher] Warning: liveness check task failed for {} (pid {}): {join_err}",
+                            instance.name, entry.pid
+                        );
+                        if join_err.is_cancelled() {
+                            return;
+                        }
+                        true
+                    }
+                };
+                if !alive {
+                    break;
+                }
                 tokio::time::sleep(std::time::Duration::from_secs(2)).await;
             }
             let ended = SystemTime::now()

@@ -2,9 +2,17 @@ use crate::launcher::rules::RuleEntry;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{OnceLock, RwLock};
+use std::time::{Duration, Instant};
 
 const MOJANG_MANIFEST_URL: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+const MANIFEST_MEMORY_TTL: Duration = Duration::from_secs(15 * 60);
+
+fn manifest_memory_cache() -> &'static RwLock<HashMap<PathBuf, (Instant, VersionManifest)>> {
+    static CACHE: OnceLock<RwLock<HashMap<PathBuf, (Instant, VersionManifest)>>> = OnceLock::new();
+    CACHE.get_or_init(|| RwLock::new(HashMap::new()))
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct VersionManifestEntry {
@@ -143,22 +151,33 @@ pub async fn fetch_version_manifest(
     client: &reqwest::Client,
     cache_dir: &Path,
 ) -> Result<VersionManifest, VersionError> {
-    let manifest_file = cache_dir.join("version_manifest_v2.json");
-
-    if manifest_file.exists() {
-        if let Ok(metadata) = fs::metadata(&manifest_file) {
-            if let Ok(modified) = metadata.modified() {
-                if let Ok(elapsed) = modified.elapsed() {
-                    if elapsed.as_secs() < 3600 {
-                        if let Ok(data) = fs::read_to_string(&manifest_file) {
-                            if let Ok(manifest) = serde_json::from_str::<VersionManifest>(&data) {
-                                return Ok(manifest);
-                            }
-                        }
-                    }
-                }
+    let cache_key = cache_dir.to_path_buf();
+    if let Ok(guard) = manifest_memory_cache().read() {
+        if let Some((cached_at, manifest)) = guard.get(&cache_key) {
+            if cached_at.elapsed() < MANIFEST_MEMORY_TTL {
+                return Ok(manifest.clone());
             }
         }
+    }
+
+    let manifest_file = cache_dir.join("version_manifest_v2.json");
+    let manifest_file_for_read = manifest_file.clone();
+    if let Ok(Some(manifest)) = tokio::task::spawn_blocking(move || {
+        let metadata = fs::metadata(&manifest_file_for_read).ok()?;
+        let modified = metadata.modified().ok()?;
+        let elapsed = modified.elapsed().ok()?;
+        if elapsed.as_secs() >= 3600 {
+            return None;
+        }
+        let data = fs::read_to_string(&manifest_file_for_read).ok()?;
+        serde_json::from_str::<VersionManifest>(&data).ok()
+    })
+    .await
+    {
+        if let Ok(mut guard) = manifest_memory_cache().write() {
+            guard.insert(cache_key, (Instant::now(), manifest.clone()));
+        }
+        return Ok(manifest);
     }
 
     let manifest = client
@@ -168,10 +187,19 @@ pub async fn fetch_version_manifest(
         .json::<VersionManifest>()
         .await?;
 
-    let _ = fs::create_dir_all(cache_dir);
-    if let Ok(data) = serde_json::to_string(&manifest) {
-        let _ = fs::write(&manifest_file, data);
+    if let Ok(mut guard) = manifest_memory_cache().write() {
+        guard.insert(cache_key, (Instant::now(), manifest.clone()));
     }
+
+    let cache_dir_owned = cache_dir.to_path_buf();
+    let serialized = serde_json::to_string(&manifest).ok();
+    let _ = tokio::task::spawn_blocking(move || {
+        let _ = fs::create_dir_all(&cache_dir_owned);
+        if let Some(data) = serialized {
+            let _ = fs::write(&manifest_file, data);
+        }
+    })
+    .await;
 
     Ok(manifest)
 }
@@ -185,12 +213,14 @@ pub async fn fetch_version_package(
     let versions_dir = cache_dir.join("versions").join(game_version);
     let pkg_file = versions_dir.join(format!("{}.json", game_version));
 
-    if pkg_file.exists() {
-        if let Ok(data) = fs::read_to_string(&pkg_file) {
-            if let Ok(pkg) = serde_json::from_str::<VersionPackage>(&data) {
-                return Ok(pkg);
-            }
-        }
+    let pkg_file_for_read = pkg_file.clone();
+    if let Ok(Some(pkg)) = tokio::task::spawn_blocking(move || {
+        let data = fs::read_to_string(&pkg_file_for_read).ok()?;
+        serde_json::from_str::<VersionPackage>(&data).ok()
+    })
+    .await
+    {
+        return Ok(pkg);
     }
 
     let manifest = fetch_version_manifest(client, cache_dir).await?;
@@ -207,10 +237,14 @@ pub async fn fetch_version_package(
         .json::<VersionPackage>()
         .await?;
 
-    let _ = fs::create_dir_all(&versions_dir);
-    if let Ok(data) = serde_json::to_string(&pkg) {
-        let _ = fs::write(&pkg_file, data);
-    }
+    let serialized = serde_json::to_string(&pkg).ok();
+    let _ = tokio::task::spawn_blocking(move || {
+        let _ = fs::create_dir_all(&versions_dir);
+        if let Some(data) = serialized {
+            let _ = fs::write(&pkg_file, data);
+        }
+    })
+    .await;
 
     Ok(pkg)
 }
@@ -224,12 +258,14 @@ pub async fn fetch_asset_index(
     let indexes_dir = assets_dir.join("indexes");
     let index_file = indexes_dir.join(format!("{}.json", asset_ref.id));
 
-    if index_file.exists() {
-        if let Ok(data) = fs::read_to_string(&index_file) {
-            if let Ok(index) = serde_json::from_str::<AssetIndex>(&data) {
-                return Ok(index);
-            }
-        }
+    let index_file_for_read = index_file.clone();
+    if let Ok(Some(index)) = tokio::task::spawn_blocking(move || {
+        let data = fs::read_to_string(&index_file_for_read).ok()?;
+        serde_json::from_str::<AssetIndex>(&data).ok()
+    })
+    .await
+    {
+        return Ok(index);
     }
 
     let index = client
@@ -239,10 +275,14 @@ pub async fn fetch_asset_index(
         .json::<AssetIndex>()
         .await?;
 
-    let _ = fs::create_dir_all(&indexes_dir);
-    if let Ok(data) = serde_json::to_string(&index) {
-        let _ = fs::write(&index_file, data);
-    }
+    let serialized = serde_json::to_string(&index).ok();
+    let _ = tokio::task::spawn_blocking(move || {
+        let _ = fs::create_dir_all(&indexes_dir);
+        if let Some(data) = serialized {
+            let _ = fs::write(&index_file, data);
+        }
+    })
+    .await;
 
     Ok(index)
 }

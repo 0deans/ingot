@@ -159,7 +159,12 @@ impl InstanceWorldsApi for InstanceWorldsApiImpl {
         instance_id: String,
         folder_name: String,
     ) -> Result<(), ApiError> {
-        let dir = worlds::resolve_world_dir(&app_handle, &instance_id, &folder_name)?;
-        crate::app::platform::open_directory(&dir).map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || -> Result<(), ApiError> {
+            let dir = worlds::resolve_world_dir(&app_handle, &instance_id, &folder_name)
+                .map_err(ApiError::from)?;
+            crate::app::platform::open_directory(&dir).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Open world folder worker failed: {e}")))?
     }
 }

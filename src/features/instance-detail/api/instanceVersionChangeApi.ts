@@ -30,7 +30,7 @@ export const instanceVersionTransactionStatusQueryOptions = (instanceId: string)
 			return rpc.instances.version_change.get_instance_version_transaction_status(instanceId)
 		},
 		enabled: instanceId.length > 0,
-		staleTime: 0,
+		staleTime: 60_000,
 	})
 }
 

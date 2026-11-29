@@ -1,5 +1,6 @@
+import type { QueryClient } from "@tanstack/react-query"
 import {
-	createRootRoute,
+	createRootRouteWithContext,
 	useRouter,
 	useRouterState,
 	type ErrorComponentProps,
@@ -7,6 +8,10 @@ import {
 import { useCallback } from "react"
 import AppShell from "@/features/shell/components/AppShell"
 import RootErrorFallback from "@/shared/components/errors/RootErrorFallback"
+
+export interface RouterContext {
+	queryClient: QueryClient
+}
 
 const RootRouteErrorComponent = ({ error, reset }: ErrorComponentProps) => {
 	const router = useRouter()
@@ -36,7 +41,7 @@ const RootRouteErrorComponent = ({ error, reset }: ErrorComponentProps) => {
 	)
 }
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<RouterContext>()({
 	component: AppShell,
 	errorComponent: RootRouteErrorComponent,
 })

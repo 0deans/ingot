@@ -3,6 +3,31 @@ use std::path::{Path, PathBuf};
 use super::error::InstanceExportError;
 use super::models::ExportPreviewEntry;
 
+fn is_excluded_dir_segment(segment: &str) -> bool {
+    let lower = segment.to_ascii_lowercase();
+    lower == ".ingot"
+        || lower == ".ingot-trash"
+        || lower == "logs"
+        || lower == "crash-reports"
+        || lower == "natives"
+        || lower == ".fabric"
+        || lower == ".mixin.out"
+        || lower == ".cache"
+        || lower == "downloads"
+        || lower == "backups"
+        || lower.starts_with(".staging_")
+        || lower.starts_with(".qp_")
+}
+
+fn is_excluded_file_segment(segment: &str) -> bool {
+    let lower = segment.to_ascii_lowercase();
+    lower == "session.lock"
+        || lower == "usercache.json"
+        || lower.ends_with(".tmp")
+        || lower == ".ds_store"
+        || lower == "thumbs.db"
+}
+
 /// Check if a relative path is permanently excluded from export.
 pub fn is_permanently_excluded(rel_path: &str) -> bool {
     let normalized = rel_path.replace('\\', "/");
@@ -12,38 +37,13 @@ pub fn is_permanently_excluded(rel_path: &str) -> bool {
         return true;
     }
 
-    for part in &parts {
-        let lower = part.to_ascii_lowercase();
-        if lower == ".ingot"
-            || lower == ".ingot-trash"
-            || lower == "logs"
-            || lower == "crash-reports"
-            || lower == "natives"
-            || lower == ".fabric"
-            || lower == ".mixin.out"
-            || lower == ".cache"
-            || lower == "downloads"
-            || lower == "backups"
-            || lower.starts_with(".staging_")
-            || lower.starts_with(".qp_")
-        {
-            return true;
-        }
+    if parts.iter().any(|part| is_excluded_dir_segment(part)) {
+        return true;
     }
 
-    if let Some(file_name) = parts.last() {
-        let lower = file_name.to_ascii_lowercase();
-        if lower == "session.lock"
-            || lower == "usercache.json"
-            || lower.ends_with(".tmp")
-            || lower == ".ds_store"
-            || lower == "thumbs.db"
-        {
-            return true;
-        }
-    }
-
-    false
+    parts
+        .last()
+        .is_some_and(|file_name| is_excluded_file_segment(file_name))
 }
 
 /// Check if an eligible relative path should be included by default in preview.
@@ -107,18 +107,20 @@ fn walk_dir_entries(
         };
         let rel_str = rel.to_string_lossy().replace('\\', "/");
 
-        if file_type.is_symlink() {
+        if ingot_core::is_link_or_reparse_point(&symlink_meta) {
             warnings.push(format!("Skipped symlink or junction: {rel_str}"));
             continue;
         }
 
+        let segment = entry.file_name();
+        let segment_str = segment.to_string_lossy();
         if file_type.is_dir() {
-            if is_permanently_excluded(&rel_str) {
+            if is_excluded_dir_segment(&segment_str) {
                 continue;
             }
             walk_dir_entries(instance_dir, &path, entries, warnings)?;
         } else if file_type.is_file() {
-            if is_permanently_excluded(&rel_str) {
+            if is_excluded_dir_segment(&segment_str) || is_excluded_file_segment(&segment_str) {
                 continue;
             }
             if ingot_core::safe_enclosed_path(instance_dir, &rel_str).is_none() {

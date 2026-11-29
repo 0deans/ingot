@@ -151,7 +151,7 @@ pub async fn classify_curseforge_files<R: ContentResolver>(
     let mut resolved = Vec::new();
     let mut embedded = Vec::new();
 
-    let mut needs_fingerprint = Vec::new();
+    let mut to_hash = Vec::new();
 
     for (rel_path, full_path) in included_files {
         let file_name = Path::new(rel_path)
@@ -178,26 +178,40 @@ pub async fn classify_curseforge_files<R: ContentResolver>(
 
         // 2. Candidate check
         if is_candidate_for_lookup(rel_path) {
-            let hashes = hash_file(full_path, true)?;
-            if let Some(fp) = hashes.cf_fingerprint {
-                needs_fingerprint.push((
-                    rel_path.clone(),
-                    full_path.clone(),
-                    file_name.to_string(),
-                    fp,
-                ));
-            } else {
-                embedded.push(EmbeddedCurseForgeItem {
-                    rel_path: rel_path.clone(),
-                    full_path: full_path.clone(),
-                    warning: Some(format!("{rel_path}: Fingerprint computation failed")),
-                });
-            }
+            to_hash.push((rel_path.clone(), full_path.clone(), file_name.to_string()));
         } else {
             embedded.push(EmbeddedCurseForgeItem {
                 rel_path: rel_path.clone(),
                 full_path: full_path.clone(),
                 warning: None,
+            });
+        }
+    }
+
+    let hashed_candidates = if to_hash.is_empty() {
+        Vec::new()
+    } else {
+        tokio::task::spawn_blocking(move || -> Result<Vec<_>, InstanceExportError> {
+            let mut results = Vec::with_capacity(to_hash.len());
+            for (rel_path, full_path, file_name) in to_hash {
+                let hashes = hash_file(&full_path, true)?;
+                results.push((rel_path, full_path, file_name, hashes.cf_fingerprint));
+            }
+            Ok(results)
+        })
+        .await??
+    };
+
+    let mut needs_fingerprint = Vec::new();
+    for (rel_path, full_path, file_name, cf_fingerprint) in hashed_candidates {
+        if let Some(fp) = cf_fingerprint {
+            needs_fingerprint.push((rel_path, full_path, file_name, fp));
+        } else {
+            let warning = Some(format!("{rel_path}: Fingerprint computation failed"));
+            embedded.push(EmbeddedCurseForgeItem {
+                rel_path,
+                full_path,
+                warning,
             });
         }
     }

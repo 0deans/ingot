@@ -43,38 +43,44 @@ pub async fn identify_content(
     loader_id: &str,
     http_client: &Client,
 ) -> Result<IdentifyResult, InstanceContentError> {
-    let list_res = listing::list_content(instance_dir, category)?;
-    let total_count = list_res.items.len() as u32;
-
-    let folder = instance_dir.join(category.default_subfolder());
     let scope = category_scope(category, loader_id);
+    let need_curseforge = scope.curseforge;
+    let instance_dir_owned = instance_dir.to_path_buf();
+    let (total_count, mut current_tracking, unknown_files) =
+        tokio::task::spawn_blocking(move || {
+            let list_res = listing::list_content(&instance_dir_owned, category)?;
+            let total_count = list_res.items.len() as u32;
+            let folder = instance_dir_owned.join(category.default_subfolder());
+            let tracking = read_tracking(&instance_dir_owned).unwrap_or_default();
+
+            let mut unknown = Vec::new();
+            for item in list_res.items {
+                if matches!(item.origin, ContentOrigin::Unknown) {
+                    let path = folder.join(&item.file_name);
+                    let bytes = match fs::read(&path) {
+                        Ok(b) => b,
+                        Err(_) => continue,
+                    };
+                    let sha1 = sha1_hex(&bytes);
+                    let fingerprint = if need_curseforge {
+                        Some(cf_fingerprint(&bytes))
+                    } else {
+                        None
+                    };
+                    let parsed_name = match ContentFileName::parse(&item.file_name, category) {
+                        Ok(n) => n,
+                        Err(_) => continue,
+                    };
+                    unknown.push((parsed_name, sha1, fingerprint));
+                }
+            }
+            Ok::<_, InstanceContentError>((total_count, tracking, unknown))
+        })
+        .await
+        .map_err(|e| InstanceContentError::io(instance_dir, std::io::Error::other(e)))??;
+
     let client = SourceClient::new(http_client);
-
-    let mut current_tracking = read_tracking(instance_dir).unwrap_or_default();
     let mut warnings = Vec::new();
-
-    // Collect files that need identification
-    let mut unknown_files = Vec::new();
-    for item in list_res.items {
-        if matches!(item.origin, ContentOrigin::Unknown) {
-            let path = folder.join(&item.file_name);
-            let bytes = match fs::read(&path) {
-                Ok(b) => b,
-                Err(_) => continue,
-            };
-            let sha1 = sha1_hex(&bytes);
-            let fingerprint = if scope.curseforge {
-                Some(cf_fingerprint(&bytes))
-            } else {
-                None
-            };
-            let parsed_name = match ContentFileName::parse(&item.file_name, category) {
-                Ok(n) => n,
-                Err(_) => continue,
-            };
-            unknown_files.push((parsed_name, sha1, fingerprint));
-        }
-    }
 
     if unknown_files.is_empty() {
         return Ok(IdentifyResult {
@@ -201,7 +207,10 @@ pub async fn identify_content(
     }
 
     if identified_count > 0 {
-        write_tracking(instance_dir, &current_tracking)?;
+        let instance_dir_owned = instance_dir.to_path_buf();
+        tokio::task::spawn_blocking(move || write_tracking(&instance_dir_owned, &current_tracking))
+            .await
+            .map_err(|e| InstanceContentError::io(instance_dir, std::io::Error::other(e)))??;
     }
 
     Ok(IdentifyResult {

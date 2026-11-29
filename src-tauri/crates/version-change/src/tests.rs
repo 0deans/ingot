@@ -181,6 +181,7 @@ fn journal_roundtrip_and_discard() {
         absent_configs: Vec::new(),
         worlds: vec!["saves/World".into()],
         phase: TransactionPhase::Committed,
+        backup_bytes: None,
         first_start_checked: false,
     };
 

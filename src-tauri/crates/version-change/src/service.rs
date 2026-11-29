@@ -9,7 +9,7 @@ use ingot_minecraft::{
     launcher::ProcessManager,
 };
 use ingot_server::{ServerConfig, ServerCoreType, ServerProcessManager};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, thiserror::Error)]
 pub enum ChangeServiceError {
@@ -93,52 +93,90 @@ fn patch_server(
     })
 }
 
-pub async fn apply_instance(
+fn resolve_instance_root(
     repository: &MetadataRepository<InstanceConfig>,
+    instances_dir: &Path,
+    id: &str,
+) -> Result<PathBuf, ChangeServiceError> {
+    let map_instance_err = |err: ingot_minecraft::instance::InstanceError| match err {
+        ingot_minecraft::instance::InstanceError::NotFound(_) => ChangeServiceError::NotFound,
+        ingot_minecraft::instance::InstanceError::Metadata(err) => {
+            ChangeServiceError::Metadata(err)
+        }
+        other => {
+            ChangeServiceError::Transaction(VersionChangeError::InvalidTarget(other.to_string()))
+        }
+    };
+    let parent = ingot_minecraft::instance::ensure_instances_directory(repository, instances_dir)
+        .map_err(map_instance_err)?;
+    ingot_minecraft::instance::ensure_instance_directory(repository, &parent, id)
+        .map_err(map_instance_err)
+}
+
+pub async fn apply_instance(
+    repository: &std::sync::Arc<MetadataRepository<InstanceConfig>>,
     processes: &ProcessManager,
     client: &reqwest::Client,
-    root: &Path,
+    instances_dir: &Path,
     plan: &VersionPlan,
     backup_worlds: bool,
 ) -> Result<InstanceConfig, ChangeServiceError> {
     let _ownership = processes
         .reserve_maintenance(&plan.target_id)
         .map_err(|_| ChangeServiceError::Busy)?;
-    let current = find_instance(repository, &plan.target_id)?;
-    if plan.target_kind != TargetKind::Instance
-        || plan.from_game_version != current.game_version
-        || plan.from_loader != targets::loader_id(&current.loader)
-        || plan.from_loader_version != current.loader_version
-    {
-        return Err(ChangeServiceError::StalePlan);
-    }
+    let repo_init = std::sync::Arc::clone(repository);
+    let id_init = plan.target_id.clone();
+    let dir_init = instances_dir.to_path_buf();
+    let plan_init = plan.clone();
+    let (current, root) = tokio::task::spawn_blocking(move || -> Result<_, ChangeServiceError> {
+        let current = find_instance(&repo_init, &id_init)?;
+        if plan_init.target_kind != TargetKind::Instance
+            || plan_init.from_game_version != current.game_version
+            || plan_init.from_loader != targets::loader_id(&current.loader)
+            || plan_init.from_loader_version != current.loader_version
+        {
+            return Err(ChangeServiceError::StalePlan);
+        }
+        let root = resolve_instance_root(&repo_init, &dir_init, &id_init)?;
+        Ok((current, root))
+    })
+    .await
+    .map_err(VersionChangeError::from)??;
     let loader = targets::parse_loader(&plan.to_loader)?;
-    let target = targets::instance(root, &plan.from_loader, &plan.to_loader);
+    let target = targets::instance(&root, &targets::loader_id(&current.loader), &plan.to_loader);
+    let repo_commit = std::sync::Arc::clone(repository);
+    let target_id = plan.target_id.clone();
+    let to_game_version = plan.to_game_version.clone();
+    let to_loader_version = plan.to_loader_version.clone();
     transaction::apply_typed_with_commit(
         client,
         &target,
         plan,
         backup_worlds,
         |_| {},
-        || {
+        move || {
             patch_instance(
-                repository,
-                &plan.target_id,
-                &plan.to_game_version,
+                &repo_commit,
+                &target_id,
+                &to_game_version,
                 loader,
-                plan.to_loader_version.clone(),
+                to_loader_version,
             )
             .map(|_| ())
         },
     )
     .await?;
-    find_instance(repository, &plan.target_id)
+    let repo_end = std::sync::Arc::clone(repository);
+    let id_end = plan.target_id.clone();
+    tokio::task::spawn_blocking(move || find_instance(&repo_end, &id_end))
+        .await
+        .map_err(VersionChangeError::from)?
 }
 
 pub fn restore_instance(
     repository: &MetadataRepository<InstanceConfig>,
     processes: &ProcessManager,
-    root: &Path,
+    instances_dir: &Path,
     id: &str,
     mode: Restoration,
 ) -> Result<InstanceConfig, ChangeServiceError> {
@@ -146,6 +184,7 @@ pub fn restore_instance(
         .reserve_maintenance(id)
         .map_err(|_| ChangeServiceError::Busy)?;
     let current = find_instance(repository, id)?;
+    let root = resolve_instance_root(repository, instances_dir, id)?;
     let commit = |restored: &Restored| -> Result<(), ChangeServiceError> {
         let loader = targets::parse_loader(&restored.loader)?;
         patch_instance(
@@ -160,21 +199,21 @@ pub fn restore_instance(
     match mode {
         Restoration::Undo => {
             transaction::undo_typed_with_commit(
-                root,
+                &root,
                 &current.game_version,
                 &targets::loader_id(&current.loader),
                 commit,
             )?;
         }
         Restoration::Recover => {
-            transaction::recover_interrupted_transaction_with_commit(root, commit)?;
+            transaction::recover_interrupted_transaction_with_commit(&root, commit)?;
         }
     }
     find_instance(repository, id)
 }
 
 pub async fn apply_server(
-    repository: &MetadataRepository<ServerConfig>,
+    repository: &std::sync::Arc<MetadataRepository<ServerConfig>>,
     processes: &ServerProcessManager,
     client: &reqwest::Client,
     root: &Path,
@@ -185,41 +224,53 @@ pub async fn apply_server(
         .reserve_maintenance(&plan.target_id)
         .await
         .map_err(|_| ChangeServiceError::Busy)?;
-    let current = find_server(repository, &plan.target_id)?;
-    let core = targets::parse_loader(&plan.to_loader)?;
-    if plan.target_kind != TargetKind::Server
-        || plan.from_game_version != current.game_version
-        || plan.from_loader != targets::loader_id(&current.core)
-        || plan.from_loader_version != current.build_number
-        || !targets::can_switch(&current.core, &core)
-    {
-        return Err(ChangeServiceError::StalePlan);
-    }
-    let target = targets::server(root, &core)?;
+    let repo_init = std::sync::Arc::clone(repository);
+    let id_init = plan.target_id.clone();
+    let plan_init = plan.clone();
+    let root_init = root.to_path_buf();
+    let (core, target) = tokio::task::spawn_blocking(move || -> Result<_, ChangeServiceError> {
+        let current = find_server(&repo_init, &id_init)?;
+        let core = targets::parse_loader(&plan_init.to_loader)?;
+        if plan_init.target_kind != TargetKind::Server
+            || plan_init.from_game_version != current.game_version
+            || plan_init.from_loader != targets::loader_id(&current.core)
+            || plan_init.from_loader_version != current.build_number
+            || !targets::can_switch(&current.core, &core)
+        {
+            return Err(ChangeServiceError::StalePlan);
+        }
+        let target = targets::server(&root_init, &core)?;
+        Ok((core, target))
+    })
+    .await
+    .map_err(VersionChangeError::from)??;
+    let repo_commit = std::sync::Arc::clone(repository);
+    let root_commit = root.to_path_buf();
+    let items_commit = plan.items.clone();
+    let target_id = plan.target_id.clone();
+    let to_game_version = plan.to_game_version.clone();
     transaction::apply_typed_with_commit(
         client,
         &target,
         plan,
         backup_worlds,
         |_| {},
-        || -> Result<(), ChangeServiceError> {
-            ingot_server::plugins::track_version_change(root, &plan.items)?;
-            patch_server(
-                repository,
-                &plan.target_id,
-                &plan.to_game_version,
-                core,
-                None,
-            )?;
+        move || -> Result<(), ChangeServiceError> {
+            ingot_server::plugins::track_version_change(&root_commit, &items_commit)?;
+            patch_server(&repo_commit, &target_id, &to_game_version, core, None)?;
             Ok(())
         },
     )
     .await?;
-    find_server(repository, &plan.target_id)
+    let repo_end = std::sync::Arc::clone(repository);
+    let id_end = plan.target_id.clone();
+    tokio::task::spawn_blocking(move || find_server(&repo_end, &id_end))
+        .await
+        .map_err(VersionChangeError::from)?
 }
 
 pub async fn restore_server(
-    repository: &MetadataRepository<ServerConfig>,
+    repository: &std::sync::Arc<MetadataRepository<ServerConfig>>,
     processes: &ServerProcessManager,
     root: &Path,
     id: &str,
@@ -229,30 +280,37 @@ pub async fn restore_server(
         .reserve_maintenance(id)
         .await
         .map_err(|_| ChangeServiceError::Busy)?;
-    let current = find_server(repository, id)?;
-    let commit = |restored: &Restored| -> Result<(), ChangeServiceError> {
-        let core = targets::parse_loader(&restored.loader)?;
-        patch_server(
-            repository,
-            id,
-            &restored.game_version,
-            core,
-            restored.loader_version.clone(),
-        )?;
-        Ok(())
-    };
-    match mode {
-        Restoration::Undo => {
-            transaction::undo_typed_with_commit(
-                root,
-                &current.game_version,
-                &targets::loader_id(&current.core),
-                commit,
+    let repo = std::sync::Arc::clone(repository);
+    let root = root.to_path_buf();
+    let id = id.to_string();
+    tokio::task::spawn_blocking(move || -> Result<ServerConfig, ChangeServiceError> {
+        let current = find_server(&repo, &id)?;
+        let commit = |restored: &Restored| -> Result<(), ChangeServiceError> {
+            let core = targets::parse_loader(&restored.loader)?;
+            patch_server(
+                &repo,
+                &id,
+                &restored.game_version,
+                core,
+                restored.loader_version.clone(),
             )?;
+            Ok(())
+        };
+        match mode {
+            Restoration::Undo => {
+                transaction::undo_typed_with_commit(
+                    &root,
+                    &current.game_version,
+                    &targets::loader_id(&current.core),
+                    commit,
+                )?;
+            }
+            Restoration::Recover => {
+                transaction::recover_interrupted_transaction_with_commit(&root, commit)?;
+            }
         }
-        Restoration::Recover => {
-            transaction::recover_interrupted_transaction_with_commit(root, commit)?;
-        }
-    }
-    find_server(repository, id)
+        find_server(&repo, &id)
+    })
+    .await
+    .map_err(VersionChangeError::from)?
 }

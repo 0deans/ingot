@@ -1,79 +1,50 @@
-import { getRouteApi } from "@tanstack/react-router"
-import { Search } from "lucide-react"
-import { useCallback, useMemo, useState, type MouseEvent } from "react"
+import { useNavigate } from "@tanstack/react-router"
+import { RefreshCw } from "lucide-react"
+import { AnimatePresence, LayoutGroup, motion, type Transition } from "motion/react"
+import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { useShallow } from "zustand/react/shallow"
-import { useActiveAccount } from "@/features/accounts/useActiveAccount"
-import InstanceContextMenu, {
-	type ContextMenuState,
-} from "@/features/play/components/InstanceContextMenu"
+import type { InstanceConfig } from "@/bindings"
+import { useInstances } from "@/features/play/api/instancesApi"
+import BedrockCard from "@/features/play/components/BedrockCard"
+import BedrockSection from "@/features/play/components/BedrockSection"
+import DeleteInstanceDialog from "@/features/play/components/DeleteInstanceDialog"
+import { InstanceCardActionsProvider } from "@/features/play/components/InstanceCardActionsContext"
 import InstanceGroup from "@/features/play/components/InstanceGroup"
+import PlayEmptyState from "@/features/play/components/PlayEmptyState"
+import { PlayFiltersProvider, usePlayFilters } from "@/features/play/components/PlayFiltersContext"
 import PlayToolbar from "@/features/play/components/PlayToolbar"
-import QuickCreateModal from "@/features/play/components/QuickCreateModal"
-import { useFilteredInstances } from "@/features/play/hooks/useFilteredInstances"
-import type {
-	CreateInstanceInput,
-	EngineFilter,
-	GameInstance,
-	GroupByOption,
-	TagFilter,
-} from "@/features/play/types"
-import { useInstancesStore } from "@/shared/stores/useInstancesStore"
-import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
-import { findProcessByName, useProcessStore } from "@/shared/stores/useProcessStore"
+import SyncConflictBanner from "@/features/play/components/SyncConflictBanner"
+import {
+	extractCustomTags,
+	shouldShowBedrockCard,
+	useFilteredInstances,
+} from "@/features/play/hooks/useFilteredInstances"
+import { useSelectedInstance } from "@/features/play/hooks/useInstanceRuntime"
+import { usePlayInstanceActions } from "@/features/play/hooks/usePlayInstanceActions"
 
-const playRouteApi = getRouteApi("/")
+const EMPTY_INSTANCES: InstanceConfig[] = []
+const LIST_FADE_TRANSITION: Transition = { duration: 0.15 }
 
-const PlayPage = () => {
+const PlayPageContent = () => {
 	const { t } = useTranslation()
-	const search = playRouteApi.useSearch()
-	const navigate = playRouteApi.useNavigate()
+	const routerNavigate = useNavigate()
+	const { state: filters, actions: filterActions } = usePlayFilters()
+	const { data: instancesData, isLoading } = useInstances()
+	const { selectedInstanceId, selectInstance } = useSelectedInstance()
+	const { cardActions, syncConflict, deleteDialog } = usePlayInstanceActions()
 
-	const { instances, selectedId, selectInstance, cycleTag, addInstance } = useInstancesStore(
-		useShallow((s) => {
-			return {
-				instances: s.instances,
-				selectedId: s.selectedId,
-				selectInstance: s.selectInstance,
-				cycleTag: s.cycleTag,
-				addInstance: s.addInstance,
-			}
-		}),
-	)
-	const { runningProcesses, launchInstance, stopProcess } = useProcessStore(
-		useShallow((s) => {
-			return {
-				runningProcesses: s.runningProcesses,
-				launchInstance: s.launchInstance,
-				stopProcess: s.stopProcess,
-			}
-		}),
-	)
-	const { activeAccount } = useActiveAccount()
-	const ramGb = useLauncherPrefsStore((s) => {
-		return s.ramGb
-	})
-
-	const [createOpen, setCreateOpen] = useState(false)
-	const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
-
-	const activeUsername = activeAccount?.username ?? "Player"
+	const instances = useMemo(() => {
+		return instancesData ?? EMPTY_INSTANCES
+	}, [instancesData])
 
 	const sections = useFilteredInstances({
 		instances,
-		query: search.q,
-		engine: search.engine,
-		tag: search.tag,
-		groupBy: search.groupBy,
+		query: filters.query,
+		engine: filters.engine,
+		tag: filters.tag,
+		sortBy: filters.sortBy,
+		groupBy: filters.groupBy,
 	})
-
-	const runningInstanceNames = useMemo(() => {
-		const names = runningProcesses.map((proc) => {
-			return proc.name
-		})
-
-		return new Set(names)
-	}, [runningProcesses])
 
 	const totalVisible = useMemo(() => {
 		return sections.reduce((sum, section) => {
@@ -81,206 +52,108 @@ const PlayPage = () => {
 		}, 0)
 	}, [sections])
 
-	const handleQueryChange = useCallback(
-		(nextQuery: string) => {
-			void navigate({
-				search: (prev) => {
-					return { ...prev, q: nextQuery }
-				},
-				replace: true,
-			})
-		},
-		[navigate],
-	)
+	const customTags = useMemo(() => {
+		return extractCustomTags(instances)
+	}, [instances])
 
-	const handleEngineChange = useCallback(
-		(nextEngine: EngineFilter) => {
-			void navigate({
-				search: (prev) => {
-					return { ...prev, engine: nextEngine }
-				},
-				replace: true,
-			})
-		},
-		[navigate],
-	)
+	const showBedrockCard = useMemo(() => {
+		return shouldShowBedrockCard(filters.engine, filters.tag, filters.query)
+	}, [filters.engine, filters.query, filters.tag])
 
-	const handleTagChange = useCallback(
-		(nextTag: TagFilter) => {
-			void navigate({
-				search: (prev) => {
-					return { ...prev, tag: nextTag }
-				},
-				replace: true,
-			})
-		},
-		[navigate],
-	)
+	const handleNewInstance = useCallback(() => {
+		void routerNavigate({ to: "/instances/new" })
+	}, [routerNavigate])
 
-	const handleGroupByChange = useCallback(
-		(nextGroupBy: GroupByOption) => {
-			void navigate({
-				search: (prev) => {
-					return { ...prev, groupBy: nextGroupBy }
-				},
-				replace: true,
-			})
-		},
-		[navigate],
-	)
+	const handleImportInstance = useCallback(() => {
+		void routerNavigate({ to: "/instances/new", search: { tab: "import" } })
+	}, [routerNavigate])
 
-	const handleToggleCreate = useCallback(() => {
-		setCreateOpen((prev) => {
-			return !prev
-		})
-	}, [])
-
-	const handleCloseCreate = useCallback(() => {
-		setCreateOpen(false)
-	}, [])
-
-	const handleCreateInstance = useCallback(
-		(input: CreateInstanceInput) => {
-			addInstance(input)
-			setCreateOpen(false)
-		},
-		[addInstance],
-	)
-
-	const handleOpenDetails = useCallback(
-		(instanceId: string) => {
-			void navigate({
-				to: "/instances/$instanceId/mods",
-				params: { instanceId },
-			})
-		},
-		[navigate],
-	)
-
-	const handleContextMenu = useCallback(
-		(instance: GameInstance, event: MouseEvent<HTMLDivElement>) => {
-			setContextMenu({
-				instance,
-				x: event.clientX,
-				y: event.clientY,
-			})
-		},
-		[],
-	)
-
-	const handleCloseContextMenu = useCallback(() => {
-		setContextMenu(null)
-	}, [])
-
-	const handleLaunchOrStop = useCallback(
-		(instance: GameInstance) => {
-			const runningProc = findProcessByName(runningProcesses, instance.name)
-			if (runningProc) {
-				stopProcess(runningProc.id)
-				return
-			}
-			launchInstance({
-				instance,
-				username: activeUsername,
-				ramGb,
-			})
-		},
-		[activeUsername, launchInstance, ramGb, runningProcesses, stopProcess],
-	)
-
-	const handleCloneInstance = useCallback(
-		(instance: GameInstance) => {
-			addInstance({
-				name: t("play.contextMenu.copySuffix", { name: instance.name }),
-				engine: instance.engine,
-				loader: instance.loader,
-				version: instance.version,
-				colorTag: instance.colorTag,
-			})
-		},
-		[addInstance, t],
-	)
-
-	const handleResetFilters = useCallback(() => {
-		void navigate({
-			search: () => {
-				return {
-					q: "",
-					engine: "all",
-					tag: "all",
-					groupBy: "tag",
-				}
-			},
-			replace: true,
-		})
-	}, [navigate])
+	const isBedrockSelected = selectedInstanceId === "bedrock"
 
 	return (
-		<div className="flex flex-col gap-3">
-			<PlayToolbar
-				query={search.q}
-				engine={search.engine}
-				tag={search.tag}
-				groupBy={search.groupBy}
-				onQueryChange={handleQueryChange}
-				onEngineChange={handleEngineChange}
-				onTagChange={handleTagChange}
-				onGroupByChange={handleGroupByChange}
-				onToggleCreate={handleToggleCreate}
+		<div className="@container space-y-4">
+			<PlayToolbar customTags={customTags} onNewInstance={handleNewInstance} />
+
+			<SyncConflictBanner
+				open={syncConflict.open}
+				conflict={syncConflict.conflict}
+				onResolved={syncConflict.onResolved}
+				onDismiss={syncConflict.onDismiss}
 			/>
 
-			<QuickCreateModal
-				open={createOpen}
-				onClose={handleCloseCreate}
-				onCreate={handleCreateInstance}
+			<DeleteInstanceDialog
+				instance={deleteDialog.instance}
+				open={deleteDialog.open}
+				isPending={deleteDialog.isPending}
+				onOpenChange={deleteDialog.onOpenChange}
+				onConfirm={deleteDialog.onConfirm}
 			/>
 
-			{totalVisible === 0 ? (
-				<div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/50 px-6 py-12 text-center">
-					<div className="mb-2.5 flex size-10 items-center justify-center rounded-xl bg-foreground/6 text-muted-foreground">
-						<Search className="size-4.5" />
-					</div>
-					<p className="text-[13.5px] font-medium text-foreground">{t("play.noMatchesTitle")}</p>
-					<p className="mt-1 max-w-sm text-[12px] text-muted-foreground">
-						{t("play.noMatchesDescription")}
-					</p>
-					<button
-						type="button"
-						onClick={handleResetFilters}
-						className="mt-3 rounded-lg bg-foreground/8 px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-foreground/14"
-					>
-						{t("play.resetFilters")}
-					</button>
+			{isLoading ? (
+				<div className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card/50 py-12 text-xs text-muted-foreground">
+					<RefreshCw className="size-4 animate-spin" />
+					<span>{t("common.loading")}</span>
 				</div>
 			) : (
-				<div className="flex flex-col gap-5 pb-2">
-					{sections.map((section) => {
-						return (
-							<InstanceGroup
-								key={section.key}
-								section={section}
-								selectedId={selectedId}
-								runningNames={runningInstanceNames}
-								onSelect={selectInstance}
-								onCycleTag={cycleTag}
-								onOpenDetails={handleOpenDetails}
-								onContextMenu={handleContextMenu}
+				<LayoutGroup>
+					<AnimatePresence initial={false} mode="popLayout">
+						{totalVisible === 0 && !showBedrockCard ? (
+							<PlayEmptyState
+								hasActiveFilters={filters.hasActiveFilters}
+								onResetFilters={filterActions.resetFilters}
+								onNewInstance={handleNewInstance}
+								onImportInstance={handleImportInstance}
 							/>
-						)
-					})}
-				</div>
-			)}
+						) : (
+							<motion.div
+								key="play-sections"
+								initial={{ opacity: 0 }}
+								animate={{ opacity: 1 }}
+								exit={{ opacity: 0 }}
+								transition={LIST_FADE_TRANSITION}
+								className="space-y-4"
+							>
+								<InstanceCardActionsProvider actions={cardActions}>
+									<AnimatePresence initial={false} mode="popLayout">
+										{sections.map((section) => {
+											return (
+												<InstanceGroup
+													key={section.key}
+													section={section}
+													hideHeader={filters.isFlatGrid}
+												>
+													{filters.isFlatGrid && showBedrockCard ? (
+														<BedrockCard isSelected={isBedrockSelected} onSelect={selectInstance} />
+													) : null}
+												</InstanceGroup>
+											)
+										})}
 
-			<InstanceContextMenu
-				state={contextMenu}
-				isRunning={contextMenu ? runningInstanceNames.has(contextMenu.instance.name) : false}
-				onClose={handleCloseContextMenu}
-				onOpenDetails={handleOpenDetails}
-				onLaunchOrStop={handleLaunchOrStop}
-				onCycleTag={cycleTag}
-				onClone={handleCloneInstance}
-			/>
+										{filters.isFlatGrid && sections.length === 0 && showBedrockCard ? (
+											<div className="grid grid-cols-1 gap-2.5 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+												<BedrockCard isSelected={isBedrockSelected} onSelect={selectInstance} />
+											</div>
+										) : null}
+
+										{!filters.isFlatGrid && showBedrockCard ? (
+											<BedrockSection isSelected={isBedrockSelected} onSelect={selectInstance} />
+										) : null}
+									</AnimatePresence>
+								</InstanceCardActionsProvider>
+							</motion.div>
+						)}
+					</AnimatePresence>
+				</LayoutGroup>
+			)}
 		</div>
+	)
+}
+
+const PlayPage = () => {
+	return (
+		<PlayFiltersProvider>
+			<PlayPageContent />
+		</PlayFiltersProvider>
 	)
 }
 

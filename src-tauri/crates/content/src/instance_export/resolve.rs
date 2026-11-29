@@ -133,17 +133,25 @@ pub async fn classify_modrinth_files<R: ContentResolver>(
     options: &ExportOptions,
     included_files: &[(String, PathBuf)],
 ) -> Result<Vec<ClassifiedModrinthFile>, InstanceExportError> {
-    // 1. Hash candidate files and collect SHA-1s for batch lookup
-    let mut candidate_hashes = Vec::new();
-    let mut candidate_indices = Vec::new();
-
-    for (idx, (rel_path, full_path)) in included_files.iter().enumerate() {
-        if is_candidate_for_lookup(rel_path) {
-            let hashes = hash_file(full_path, false)?;
-            candidate_hashes.push(hashes.sha1.clone());
-            candidate_indices.push((idx, hashes));
+    // 1. Hash candidate files and collect SHA-1s for batch lookup without blocking Tokio workers
+    let candidate_inputs: Vec<(usize, PathBuf)> = included_files
+        .iter()
+        .enumerate()
+        .filter(|(_, (rel_path, _))| is_candidate_for_lookup(rel_path))
+        .map(|(idx, (_, full_path))| (idx, full_path.clone()))
+        .collect();
+    let candidate_indices = tokio::task::spawn_blocking(move || {
+        let mut results = Vec::with_capacity(candidate_inputs.len());
+        for (idx, full_path) in candidate_inputs {
+            results.push((idx, hash_file(&full_path, false)?));
         }
-    }
+        Ok::<_, InstanceExportError>(results)
+    })
+    .await??;
+    let candidate_hashes: Vec<String> = candidate_indices
+        .iter()
+        .map(|(_, hashes)| hashes.sha1.clone())
+        .collect();
 
     // 2. Query Modrinth in batch
     let lookup_results = if !candidate_hashes.is_empty() {

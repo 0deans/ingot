@@ -1,8 +1,7 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
-import { useCallback, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
-import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import OnboardingFlow from "@/features/onboarding/components/OnboardingFlow"
 import DockedLaunchBar from "@/features/play/components/DockedLaunchBar"
 import DesktopSidebar from "@/features/shell/components/desktop/DesktopSidebar"
@@ -17,11 +16,10 @@ import ErrorBoundary from "@/shared/components/errors/ErrorBoundary"
 import ErrorFallbackView from "@/shared/components/errors/ErrorFallbackView"
 import PageTransition from "@/shared/components/motion/PageTransition"
 import SafeTitlebar from "@/shared/components/window/SafeTitlebar"
+import { MainScrollContainerProvider } from "@/shared/contexts/MainScrollContainerContext"
 import { useScrollRestoration } from "@/shared/hooks/useScrollRestoration"
 import { cn } from "@/shared/lib/utils"
-import { selectSelectedInstance, useInstancesStore } from "@/shared/stores/useInstancesStore"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
-import { useProcessStore } from "@/shared/stores/useProcessStore"
 
 const AppShell = () => {
 	const pathname = useRouterState({
@@ -33,75 +31,85 @@ const AppShell = () => {
 	const isMobile = breakpoint === "mobile"
 	const isTablet = breakpoint === "tablet"
 
-	const { navVariant, ramGb, railExpanded, onboardingCompleted } = useLauncherPrefsStore(
+	const { navVariant, railExpanded, onboardingCompleted } = useLauncherPrefsStore(
 		useShallow((s) => {
 			return {
 				navVariant: s.navVariant,
-				ramGb: s.ramGb,
 				railExpanded: s.railExpanded,
 				onboardingCompleted: s.onboardingCompleted,
 			}
 		}),
 	)
-	const { activeAccount } = useActiveAccount()
-	const selectedInstance = useInstancesStore(selectSelectedInstance)
-	const { isLaunching, launchInstance } = useProcessStore(
-		useShallow((s) => {
-			return {
-				isLaunching: s.isLaunching,
-				launchInstance: s.launchInstance,
-			}
-		}),
-	)
 
 	const mainRef = useRef<HTMLElement | null>(null)
+	const titlebarWrapperRef = useRef<HTMLDivElement | null>(null)
+
+	const [mainEl, setMainEl] = useState<HTMLElement | null>(null)
+
+	const handleMainRef = useCallback((node: HTMLElement | null) => {
+		mainRef.current = node
+		setMainEl(node)
+	}, [])
+
+	const pageTransitionKey = getPageTransitionKey(pathname)
 	useScrollRestoration(mainRef, pathname)
 
-	const activeUsername = activeAccount?.username ?? "Player"
-
-	const handleLaunchSelected = useCallback(() => {
-		if (!selectedInstance) {
+	useEffect(() => {
+		const el = titlebarWrapperRef.current
+		if (!el) {
 			return
 		}
-		launchInstance({
-			instance: selectedInstance,
-			username: activeUsername,
-			ramGb,
-		})
-	}, [activeUsername, launchInstance, ramGb, selectedInstance])
+		const updateTitlebarHeight = () => {
+			const nextHeight = Math.max(0, Math.round(el.getBoundingClientRect().height))
+			document.documentElement.style.setProperty("--ingot-titlebar-height", `${nextHeight}px`)
+		}
+		updateTitlebarHeight()
+		if (typeof ResizeObserver === "undefined") {
+			return () => {
+				document.documentElement.style.setProperty("--ingot-titlebar-height", "0px")
+			}
+		}
+		const observer = new ResizeObserver(updateTitlebarHeight)
+		observer.observe(el)
+		return () => {
+			observer.disconnect()
+			document.documentElement.style.setProperty("--ingot-titlebar-height", "0px")
+		}
+	}, [isMobile])
 
 	const currentLayoutKey = `${navVariant}:${railExpanded ? "1" : "0"}:${isMobile ? "1" : "0"}`
 	const showDesktopSidebar = !isMobile && navVariant !== "capsule"
 	const isSequoiaDesktop = showDesktopSidebar && navVariant === "sequoia"
-	const pageTransitionKey = getPageTransitionKey(pathname)
 
 	const baseColumnClass =
-		"flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border transition-[margin,border-radius,border-color,background-color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+		"flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border transition-[margin,border-radius,border-color,background-color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 	const sequoiaColumnClass = cn(
 		baseColumnClass,
-		"m-2.5 rounded-2xl border-border bg-card/75 shadow-xl backdrop-blur-xl",
+		"m-2.5 rounded-2xl border-border bg-card/85 shadow-xl",
 	)
 	const standardColumnClass = cn(baseColumnClass, "rounded-none border-transparent bg-transparent")
 	const contentColumnClass = isSequoiaDesktop ? sequoiaColumnClass : standardColumnClass
 
 	return (
 		<div className="relative flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
-			<div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
-				{isMobile ? (
-					<ErrorBoundary
-						resetKey={currentLayoutKey}
-						fallback={<SafeTitlebar statusLabel="Recovery" />}
-					>
-						<MobileTopBar currentPath={pathname} layoutKey={currentLayoutKey} />
-					</ErrorBoundary>
-				) : (
-					<ErrorBoundary
-						resetKey={currentLayoutKey}
-						fallback={<SafeTitlebar statusLabel="Titlebar Fallback" />}
-					>
-						<WindowsTitlebar currentPath={pathname} layoutKey={currentLayoutKey} />
-					</ErrorBoundary>
-				)}
+			<div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+				<div ref={titlebarWrapperRef} className="shrink-0">
+					{isMobile ? (
+						<ErrorBoundary
+							resetKey={currentLayoutKey}
+							fallback={<SafeTitlebar statusLabel="Recovery" />}
+						>
+							<MobileTopBar currentPath={pathname} layoutKey={currentLayoutKey} />
+						</ErrorBoundary>
+					) : (
+						<ErrorBoundary
+							resetKey={currentLayoutKey}
+							fallback={<SafeTitlebar statusLabel="Titlebar Fallback" />}
+						>
+							<WindowsTitlebar currentPath={pathname} layoutKey={currentLayoutKey} />
+						</ErrorBoundary>
+					)}
+				</div>
 
 				<div className="flex min-h-0 flex-1 overflow-hidden">
 					<ErrorBoundary
@@ -125,34 +133,27 @@ const AppShell = () => {
 
 					<div className={contentColumnClass}>
 						<main
-							ref={mainRef}
-							style={{ overflowAnchor: "none", scrollbarGutter: "stable" }}
-							className="custom-scrollbar min-h-0 min-w-0 flex-1 scroll-fade-y overflow-x-clip overflow-y-auto px-4 py-4 md:px-6 md:py-5"
+							ref={handleMainRef}
+							className="custom-scrollbar min-h-0 min-w-0 flex-1 scrollbar-gutter-stable overflow-x-clip overflow-y-auto px-3 py-4 [overflow-anchor:none] md:px-4 md:py-5"
 						>
-							<ErrorBoundary
-								resetKey={pathname}
-								fallback={({ error, reset }) => {
-									return <ErrorFallbackView error={error} reset={reset} />
-								}}
-							>
-								<PageTransition routeKey={pageTransitionKey}>
-									<Outlet />
-								</PageTransition>
-							</ErrorBoundary>
+							<MainScrollContainerProvider value={mainEl}>
+								<ErrorBoundary
+									resetKey={pageTransitionKey}
+									fallback={({ error, reset }) => {
+										return <ErrorFallbackView error={error} reset={reset} />
+									}}
+								>
+									<PageTransition routeKey={pageTransitionKey}>
+										<Outlet />
+									</PageTransition>
+								</ErrorBoundary>
+							</MainScrollContainerProvider>
 						</main>
 
 						{!isMobile ? (
 							<ErrorBoundary resetKey={currentLayoutKey} fallback={null}>
 								<AnimatePresence initial={false}>
-									{pathname === "/" && selectedInstance ? (
-										<DockedLaunchBar
-											instance={selectedInstance}
-											username={activeUsername}
-											ramGb={ramGb}
-											isLaunching={isLaunching}
-											onLaunch={handleLaunchSelected}
-										/>
-									) : null}
+									{pathname === "/" ? <DockedLaunchBar key="docked-launch-bar" /> : null}
 								</AnimatePresence>
 							</ErrorBoundary>
 						) : null}

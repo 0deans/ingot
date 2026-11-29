@@ -7,7 +7,7 @@ use logs::InstanceLogStore;
 use registry::ProcessRegistry;
 
 pub(crate) use registry::ActiveChild;
-pub use registry::{MaintenanceGuard, StartingGuard};
+pub use registry::{ExitClaim, MaintenanceGuard, StartingGuard};
 
 impl StartingGuard {
     /// Commits the starting process to the Running state, matching the exact reservation identity
@@ -47,6 +47,14 @@ impl ProcessManager {
         self.logs.append(instance_id, raw_line, default_level)
     }
 
+    pub fn append_instance_logs_batch(
+        &self,
+        instance_id: &str,
+        entries: &[(String, LogLevel)],
+    ) -> Vec<InstanceLogLine> {
+        self.logs.append_batch(instance_id, entries)
+    }
+
     pub fn get_instance_logs(&self, instance_id: &str) -> Vec<InstanceLogLine> {
         self.logs.get(instance_id)
     }
@@ -61,6 +69,10 @@ impl ProcessManager {
 
     pub async fn is_running(&self, instance_id: &str) -> bool {
         self.registry.is_running(instance_id)
+    }
+
+    pub fn has_running_processes(&self, instance_id: &str) -> bool {
+        self.registry.has_running_processes(instance_id)
     }
 
     pub fn has_active_entries(&self) -> bool {
@@ -97,7 +109,7 @@ impl ProcessManager {
             .adopt_if_vacant(instance_id, pid, started_at, proc_start)
     }
 
-    pub fn claim_exit(&self, instance_id: &str, pid: u32) -> Option<MaintenanceGuard> {
+    pub fn claim_exit(&self, instance_id: &str, pid: u32) -> Option<ExitClaim> {
         self.registry.claim_exit(instance_id, pid)
     }
 
@@ -110,6 +122,16 @@ impl ProcessManager {
         self.registry
             .wait_for_reservation_end(instance_id, reservation_id)
             .await;
+    }
+
+    pub async fn wait_for_starting_cancelled(&self, instance_id: &str, reservation_id: u64) {
+        self.registry
+            .wait_for_starting_cancelled(instance_id, reservation_id)
+            .await;
+    }
+
+    pub async fn cancel_launch(&self, instance_id: &str) -> Result<usize, LaunchError> {
+        self.registry.cancel_starting(instance_id)
     }
 
     pub async fn remove_if_pid_matches(&self, instance_id: &str, pid: u32) -> (bool, bool) {
@@ -127,6 +149,15 @@ impl ProcessManager {
 
     pub async fn kill_instance(&self, instance_id: &str) -> Result<(), LaunchError> {
         self.kill_instance_with(instance_id, super::termination::terminate)
+            .await
+    }
+
+    pub async fn kill_instance_process(
+        &self,
+        instance_id: &str,
+        pid: u32,
+    ) -> Result<(), LaunchError> {
+        self.kill_instance_process_with(instance_id, pid, super::termination::terminate)
             .await
     }
 
@@ -171,16 +202,45 @@ impl ProcessManager {
         terminate: F,
     ) -> Result<(), LaunchError>
     where
+        F: Fn(ActiveChild) -> Fut + Clone + Send + 'static,
+        Fut: std::future::Future<Output = Result<(), super::termination::TerminationError>>
+            + Send
+            + 'static,
+    {
+        let children = self.registry.claim_kill_targets(instance_id)?;
+        let mut first_error = None;
+        for child in children {
+            let term = terminate.clone();
+            if let Err(err) = self
+                .spawn_checked_termination(instance_id, child, term)
+                .await
+            {
+                if first_error.is_none() {
+                    first_error = Some(err);
+                }
+            }
+        }
+        if let Some(err) = first_error {
+            return Err(err);
+        }
+        Ok(())
+    }
+
+    async fn kill_instance_process_with<F, Fut>(
+        &self,
+        instance_id: &str,
+        pid: u32,
+        terminate: F,
+    ) -> Result<(), LaunchError>
+    where
         F: FnOnce(ActiveChild) -> Fut + Send + 'static,
         Fut: std::future::Future<Output = Result<(), super::termination::TerminationError>>
             + Send
             + 'static,
     {
-        if let Some(child) = self.registry.claim_kill_target(instance_id)? {
-            self.spawn_checked_termination(instance_id, child, terminate)
-                .await?;
-        }
-        Ok(())
+        let child = self.registry.claim_kill_process(instance_id, pid)?;
+        self.spawn_checked_termination(instance_id, child, terminate)
+            .await
     }
 
     async fn spawn_checked_termination<F, Fut>(
@@ -232,9 +292,11 @@ mod maintenance_tests {
     async fn stale_exit_cannot_claim_replacement_or_release_its_ownership() {
         let manager = ProcessManager::new();
         assert!(manager.register_if_vacant("instance", 20, 100));
-        assert!(!manager.register_if_vacant("instance", 30, 200));
+        assert!(!manager.register_if_vacant("instance", 20, 200));
         assert!(manager.claim_exit("instance", 10).is_none());
-        let exit = manager.claim_exit("instance", 20).unwrap();
+        let Some(ExitClaim::LastExited(exit)) = manager.claim_exit("instance", 20) else {
+            panic!("expected last exited maintenance guard");
+        };
         assert!(manager.reserve_starting("instance").await.is_err());
         assert!(manager.reserve_maintenance("instance").is_err());
         assert!(manager.kill_instance("instance").await.is_err());

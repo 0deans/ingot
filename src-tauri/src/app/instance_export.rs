@@ -13,10 +13,33 @@ pub(crate) async fn preview_instance_export<R: Runtime>(
     app: &tauri::AppHandle<R>,
     instance_id: String,
 ) -> Result<ExportPreview, InstanceExportError> {
-    let crate::app::instances::ResolvedInstance { config, dir } =
-        crate::app::instances::resolve_registered_instance(app, &instance_id)?;
+    let app = app.clone();
+    tokio::task::spawn_blocking(move || {
+        let crate::app::instances::ResolvedInstance { config, dir } =
+            crate::app::instances::resolve_registered_instance_readonly(&app, &instance_id)?;
+        preview_export(&dir, &config)
+    })
+    .await?
+}
 
-    tokio::task::spawn_blocking(move || preview_export(&dir, &config)).await?
+fn sanitize_export_segment(raw: &str, fallback: &str) -> String {
+    let sanitized: String = raw
+        .trim()
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let cleaned = sanitized.trim_matches('.').to_string();
+    if cleaned.is_empty() {
+        fallback.to_string()
+    } else {
+        cleaned
+    }
 }
 
 pub(crate) async fn export_instance_archive<R: Runtime>(
@@ -30,34 +53,41 @@ pub(crate) async fn export_instance_archive<R: Runtime>(
         .reserve_maintenance(&instance_id)
         .map_err(|_| InstanceExportError::InstanceRunning)?;
 
-    let crate::app::instances::ResolvedInstance { config, dir } =
-        crate::app::instances::resolve_registered_instance(app, &instance_id)?;
+    let app_prep = app.clone();
+    let instance_id_prep = instance_id.clone();
+    let name_opt = options.name.clone();
+    let version_opt = options.version.clone();
+    let ext_opt = options.format.file_extension();
+    let dest_opt = dest.clone();
 
-    let dest_path = match dest {
-        Some(p) => PathBuf::from(p),
-        None => {
-            let cache_dir = app
-                .path()
-                .app_cache_dir()
-                .map_err(|e| InstanceExportError::io(&dir, std::io::Error::other(e.to_string())))?
-                .join("exports");
-            fs::create_dir_all(&cache_dir).map_err(|e| InstanceExportError::io(&cache_dir, e))?;
+    let (config, dir, dest_path) = tokio::task::spawn_blocking(move || {
+        let crate::app::instances::ResolvedInstance { config, dir } =
+            crate::app::instances::resolve_registered_instance(&app_prep, &instance_id_prep)?;
 
-            let sanitized_name: String = options
-                .name
-                .chars()
-                .map(|c| {
-                    if c.is_alphanumeric() || c == '-' || c == '_' {
-                        c
-                    } else {
-                        '_'
-                    }
-                })
-                .collect();
-            let ext = options.format.file_extension();
-            cache_dir.join(format!("{sanitized_name}-{}.{ext}", options.version.trim()))
-        }
-    };
+        let dest_path = match dest_opt {
+            Some(p) => PathBuf::from(p),
+            None => {
+                let cache_dir = app_prep
+                    .path()
+                    .app_cache_dir()
+                    .map_err(|e| {
+                        InstanceExportError::io(&dir, std::io::Error::other(e.to_string()))
+                    })?
+                    .join("exports");
+                fs::create_dir_all(&cache_dir)
+                    .map_err(|e| InstanceExportError::io(&cache_dir, e))?;
+
+                let sanitized_name = sanitize_export_segment(&name_opt, "instance");
+                let sanitized_version = sanitize_export_segment(&version_opt, "1.0.0");
+                let file_name = format!("{sanitized_name}-{sanitized_version}.{ext_opt}");
+                ingot_core::safe_enclosed_filename(&cache_dir, &file_name)
+                    .ok_or_else(|| InstanceExportError::UnsafePath(file_name))?
+            }
+        };
+
+        Ok::<_, InstanceExportError>((config, dir, dest_path))
+    })
+    .await??;
 
     let state = crate::app::state(app);
     let client = SourceClient::new(&state.http);

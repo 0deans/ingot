@@ -1,10 +1,11 @@
 import { ChevronLeft, ChevronRight, ChevronsUpDown, Settings, User } from "lucide-react"
-import { LayoutGroup, motion } from "motion/react"
+import { LayoutGroup, motion, type Transition } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { ACCOUNT_TYPE_LABEL_KEYS, getAccountInitials } from "@/features/accounts/accountModel"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import SidebarNavItem from "@/features/shell/components/desktop/SidebarNavItem"
+import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
 import {
 	NAV_GROUP_LABEL_KEYS,
 	NAV_GROUP_ORDER,
@@ -17,9 +18,9 @@ import {
 	isAnchoredOverlayOpen,
 	useShellOverlayStore,
 } from "@/features/shell/stores/useShellOverlayStore"
+import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore, type NavVariant } from "@/shared/stores/useLauncherPrefsStore"
-import { useProcessStore } from "@/shared/stores/useProcessStore"
 
 interface DesktopSidebarProps {
 	variant: Exclude<NavVariant, "capsule">
@@ -27,6 +28,8 @@ interface DesktopSidebarProps {
 	currentPath: string
 	layoutKey: string
 }
+
+const SIDEBAR_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
 
 const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSidebarProps) => {
 	const { t } = useTranslation()
@@ -40,9 +43,8 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 		}),
 	)
 	const { activeAccount } = useActiveAccount()
-	const runningCount = useProcessStore((s) => {
-		return s.runningProcesses.length
-	})
+	const { runningProcesses } = useShellRunningProcesses()
+	const runningCount = runningProcesses.length
 	const { activeOverlay, toggleAnchored } = useShellOverlayStore(
 		useShallow((s) => {
 			return {
@@ -54,9 +56,14 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 
 	const accountOpen = isAnchoredOverlayOpen(activeOverlay, "account", layoutKey)
 	const items = getSidebarNavItems(showDeveloperPages)
-	const isIconOnly = variant === "rail" && !railExpanded
+	const isIconOnly = (variant === "rail" && !railExpanded) || compact
 	const isSequoia = variant === "sequoia"
-	const targetWidth = isIconOnly ? 64 : compact ? 196 : 224
+	let targetWidth = 224
+	if (isIconOnly) {
+		targetWidth = 64
+	} else if (compact) {
+		targetWidth = 196
+	}
 
 	const sectionsByGroup = NAV_GROUP_ORDER.map((groupId): { id: NavGroupId; items: NavItem[] } => {
 		const groupItems = items.filter((item) => {
@@ -87,7 +94,6 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 
 	const isSettingsActive = isNavItemActive(currentPath, "/settings")
 	const outerTargetWidth = isSequoia ? targetWidth + 10 : targetWidth
-	const transitionSpec = { duration: 0.24, ease: [0.22, 1, 0.36, 1] as const }
 	const signInLabel = t("accounts.empty.signIn")
 	const accountTitle = activeAccount
 		? `${activeAccount.username} (${t(ACCOUNT_TYPE_LABEL_KEYS[activeAccount.type])})`
@@ -98,7 +104,7 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 			initial={{ width: 0, opacity: 0 }}
 			animate={{ width: outerTargetWidth, opacity: 1 }}
 			exit={{ width: 0, opacity: 0 }}
-			transition={transitionSpec}
+			transition={SIDEBAR_TRANSITION}
 			className="flex shrink-0 overflow-hidden"
 		>
 			<motion.aside
@@ -110,7 +116,7 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 					marginBottom: isSequoia ? 10 : 0,
 					marginLeft: isSequoia ? 10 : 0,
 				}}
-				transition={transitionSpec}
+				transition={SIDEBAR_TRANSITION}
 				className={containerClass}
 			>
 				{variant === "rail" ? (

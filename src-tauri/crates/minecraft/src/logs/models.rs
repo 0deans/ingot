@@ -31,6 +31,13 @@ pub struct InstanceLogEvent {
     pub line: InstanceLogLine,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct InstanceLogBatchEvent {
+    pub instance_id: String,
+    pub lines: Vec<InstanceLogLine>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum LogFileKind {

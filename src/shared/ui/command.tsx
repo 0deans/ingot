@@ -1,9 +1,10 @@
 "use client"
 
 import { Command as CommandPrimitive } from "cmdk"
-import { cn } from "cn"
 import { SearchIcon, CheckIcon } from "lucide-react"
 import * as React from "react"
+import { useTranslation } from "react-i18next"
+import { cn } from "@/shared/lib/utils"
 import {
 	Dialog,
 	DialogContent,
@@ -27,8 +28,8 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 }
 
 function CommandDialog({
-	title = "Command Palette",
-	description = "Search for a command to run...",
+	title,
+	description,
 	children,
 	className,
 	showCloseButton = false,
@@ -40,11 +41,16 @@ function CommandDialog({
 	showCloseButton?: boolean
 	children: React.ReactNode
 }) {
+	const { t } = useTranslation()
+	const resolvedTitle = title ?? t("common.commandPalette")
+	const resolvedDescription =
+		description ?? t("common.commandPaletteDescription")
+
 	return (
 		<Dialog {...props}>
 			<DialogHeader className="sr-only">
-				<DialogTitle>{title}</DialogTitle>
-				<DialogDescription>{description}</DialogDescription>
+				<DialogTitle>{resolvedTitle}</DialogTitle>
+				<DialogDescription>{resolvedDescription}</DialogDescription>
 			</DialogHeader>
 			<DialogContent
 				className={cn("top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0", className)}
@@ -84,7 +90,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
 		<CommandPrimitive.List
 			data-slot="command-list"
 			className={cn(
-				"no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
+				"custom-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
 				className,
 			)}
 			{...props}

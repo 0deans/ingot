@@ -80,17 +80,21 @@ pub fn parse_log_line(
     }
 }
 
-pub fn parse_log_document(content: &str) -> Vec<InstanceLogLine> {
+pub fn parse_log_lines<'a>(iter: impl Iterator<Item = &'a str>) -> Vec<InstanceLogLine> {
     let mut lines = Vec::new();
     let mut prev_level: Option<LogLevel> = None;
 
-    for (idx, raw) in content.lines().enumerate() {
+    for (idx, raw) in iter.enumerate() {
         let parsed = parse_log_line((idx + 1) as u64, raw, LogLevel::Info, prev_level);
         prev_level = Some(parsed.level);
         lines.push(parsed);
     }
 
     lines
+}
+
+pub fn parse_log_document(content: &str) -> Vec<InstanceLogLine> {
+    parse_log_lines(content.lines())
 }
 
 fn parse_bracketed_line(seq: u64, line: &str) -> Option<InstanceLogLine> {

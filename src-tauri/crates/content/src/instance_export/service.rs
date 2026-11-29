@@ -102,7 +102,11 @@ pub async fn export_instance<R: ContentResolver>(
             })
         }
         ExportFormat::CurseForge => {
-            let tracking = read_tracking(instance_dir).unwrap_or_default();
+            let dir_for_tracking = instance_dir.to_path_buf();
+            let tracking = tokio::task::spawn_blocking(move || {
+                read_tracking(&dir_for_tracking).unwrap_or_default()
+            })
+            .await?;
             let classification =
                 classify_curseforge_files(resolver, &tracking, &validated_paths).await?;
 

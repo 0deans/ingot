@@ -41,7 +41,7 @@ const MobileMoreSheet = ({
 	return (
 		<AnimatePresence>
 			{open ? (
-				<div className="fixed inset-0 z-50 flex items-end justify-center">
+				<div className="fixed inset-0 z-60 flex items-end justify-center">
 					<motion.button
 						type="button"
 						aria-label={t("shell.closeNavigationSheet")}

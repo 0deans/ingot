@@ -1,5 +1,15 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type ContentCategory, type ContentUpdateCandidate } from "@/bindings"
+import {
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query"
+import {
+	type ContentCategory,
+	type ContentListResult,
+	type ContentUpdateCandidate,
+} from "@/bindings"
 import { rpc } from "@/shared/api/rpc"
 
 export const instanceContentKeys = {
@@ -19,6 +29,8 @@ export const instanceContentQueryOptions = (instanceId: string, category: Conten
 			return rpc.instances.content.list_instance_content(instanceId, category)
 		},
 		enabled: instanceId.length > 0,
+		staleTime: 60_000,
+		placeholderData: keepPreviousData,
 	})
 }
 
@@ -72,6 +84,19 @@ export const useIdentifyInstanceContent = () => {
 	})
 }
 
+const toggleFileNameForState = (fileName: string, enabled: boolean): string => {
+	if (enabled) {
+		if (fileName.endsWith(".disabled")) {
+			return fileName.slice(0, -".disabled".length)
+		}
+		return fileName
+	}
+	if (fileName.endsWith(".disabled")) {
+		return fileName
+	}
+	return `${fileName}.disabled`
+}
+
 export const useSetContentEnabled = () => {
 	const queryClient = useQueryClient()
 
@@ -89,7 +114,36 @@ export const useSetContentEnabled = () => {
 				input.enabled,
 			)
 		},
-		onSuccess: (_data, variables) => {
+		onMutate: async (variables) => {
+			const queryKey = instanceContentKeys.list(variables.instanceId, variables.category)
+			await queryClient.cancelQueries({ queryKey })
+			const previous = queryClient.getQueryData<ContentListResult>(queryKey)
+
+			if (previous) {
+				const nextItems = previous.items.map((item) => {
+					if (item.fileName !== variables.fileName) {
+						return item
+					}
+					return {
+						...item,
+						fileName: toggleFileNameForState(item.fileName, variables.enabled),
+						state: variables.enabled ? ("enabled" as const) : ("disabled" as const),
+					}
+				})
+				queryClient.setQueryData<ContentListResult>(queryKey, {
+					...previous,
+					items: nextItems,
+				})
+			}
+
+			return { previous, queryKey }
+		},
+		onError: (_err, _variables, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(context.queryKey, context.previous)
+			}
+		},
+		onSettled: (_data, _err, variables) => {
 			void queryClient.invalidateQueries({
 				queryKey: instanceContentKeys.list(variables.instanceId, variables.category),
 			})
@@ -114,7 +168,37 @@ export const useSetContentEnabledBulk = () => {
 				input.enabled,
 			)
 		},
-		onSuccess: (_data, variables) => {
+		onMutate: async (variables) => {
+			const queryKey = instanceContentKeys.list(variables.instanceId, variables.category)
+			await queryClient.cancelQueries({ queryKey })
+			const previous = queryClient.getQueryData<ContentListResult>(queryKey)
+			const targetSet = new Set(variables.fileNames)
+
+			if (previous) {
+				const nextItems = previous.items.map((item) => {
+					if (!targetSet.has(item.fileName)) {
+						return item
+					}
+					return {
+						...item,
+						fileName: toggleFileNameForState(item.fileName, variables.enabled),
+						state: variables.enabled ? ("enabled" as const) : ("disabled" as const),
+					}
+				})
+				queryClient.setQueryData<ContentListResult>(queryKey, {
+					...previous,
+					items: nextItems,
+				})
+			}
+
+			return { previous, queryKey }
+		},
+		onError: (_err, _variables, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(context.queryKey, context.previous)
+			}
+		},
+		onSettled: (_data, _err, variables) => {
 			void queryClient.invalidateQueries({
 				queryKey: instanceContentKeys.list(variables.instanceId, variables.category),
 			})
@@ -129,7 +213,30 @@ export const useDeleteContent = () => {
 		mutationFn: (input: { instanceId: string; category: ContentCategory; fileNames: string[] }) => {
 			return rpc.instances.content.delete_content(input.instanceId, input.category, input.fileNames)
 		},
-		onSuccess: (_data, variables) => {
+		onMutate: async (variables) => {
+			const queryKey = instanceContentKeys.list(variables.instanceId, variables.category)
+			await queryClient.cancelQueries({ queryKey })
+			const previous = queryClient.getQueryData<ContentListResult>(queryKey)
+			const targetSet = new Set(variables.fileNames)
+
+			if (previous) {
+				const nextItems = previous.items.filter((item) => {
+					return !targetSet.has(item.fileName)
+				})
+				queryClient.setQueryData<ContentListResult>(queryKey, {
+					...previous,
+					items: nextItems,
+				})
+			}
+
+			return { previous, queryKey }
+		},
+		onError: (_err, _variables, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(context.queryKey, context.previous)
+			}
+		},
+		onSettled: (_data, _err, variables) => {
 			void queryClient.invalidateQueries({
 				queryKey: instanceContentKeys.list(variables.instanceId, variables.category),
 			})

@@ -86,7 +86,7 @@ impl ApplicationApi for ApplicationApiImpl {
         folder: String,
         file_name: String,
     ) -> Result<(), ApiError> {
-        let root = match target_kind {
+        match target_kind {
             ingot_version_change::TargetKind::Instance => {
                 if crate::app::state(&app_handle)
                     .games
@@ -95,7 +95,6 @@ impl ApplicationApi for ApplicationApiImpl {
                 {
                     return Err(ApiError::conflict("Close the game first"));
                 }
-                crate::app::instances::ensure_instance_dir(&app_handle, &target_id)?
             }
             ingot_version_change::TargetKind::Server => {
                 if crate::app::state(&app_handle)
@@ -106,10 +105,23 @@ impl ApplicationApi for ApplicationApiImpl {
                 {
                     return Err(ApiError::conflict("Stop the server first"));
                 }
-                crate::app::server_config::get_server_dir(&app_handle, &target_id)?
             }
-        };
-        ingot_artifacts::crash::disable(&root, &folder, &file_name).map_err(ApiError::from)
+        }
+
+        let target_id_for_dir = target_id.clone();
+        tokio::task::spawn_blocking(move || -> Result<(), ApiError> {
+            let root = match target_kind {
+                ingot_version_change::TargetKind::Instance => {
+                    crate::app::instances::ensure_instance_dir(&app_handle, &target_id_for_dir)?
+                }
+                ingot_version_change::TargetKind::Server => {
+                    crate::app::server_config::get_server_dir(&app_handle, &target_id_for_dir)?
+                }
+            };
+            ingot_artifacts::crash::disable(&root, &folder, &file_name).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Disable suspect worker failed: {e}")))?
     }
 
     async fn should_show_window_on_startup(self) -> Result<bool, ApiError> {

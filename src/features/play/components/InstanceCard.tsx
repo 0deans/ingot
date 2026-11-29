@@ -1,147 +1,176 @@
-import { motion } from "motion/react"
-import type { KeyboardEvent, MouseEvent } from "react"
+import { useNavigate, useRouter } from "@tanstack/react-router"
+import { memo, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ENGINE_LABEL_KEYS, type GameInstance, type InstanceEngine } from "@/features/play/types"
-import { cn } from "@/shared/lib/utils"
-import { COLOR_TAGS, formatRelativeLastPlayed } from "@/shared/stores/useInstancesStore"
+import { useShallow } from "zustand/react/shallow"
+import type { InstanceConfig } from "@/bindings"
+import { useCancelLaunch } from "@/features/play/api/instancesApi"
+import InstanceCardFooter from "@/features/play/components/InstanceCardFooter"
+import InstanceCardMenu from "@/features/play/components/InstanceCardMenu"
+import InstanceIcon from "@/features/play/components/InstanceIcon"
+import PlayCard from "@/features/play/components/PlayCard"
+import {
+	useInstanceLaunchProgress,
+	useInstanceRuntimeStore,
+	useRunningInstanceList,
+} from "@/features/play/hooks/useInstanceRuntime"
+import {
+	getColorTagDefinition,
+	getLoaderEngine,
+	getLoaderLabel,
+} from "@/features/play/instanceModel"
+import { ENGINE_LABEL_KEYS, type InstanceEngine } from "@/features/play/types"
 
 interface InstanceCardProps {
-	instance: GameInstance
-	isSelected: boolean
-	isRunning: boolean
-	onSelect: (id: string) => void
-	onCycleTag: (id: string) => void
-	onOpenDetails?: (id: string) => void
-	onContextMenu?: (event: MouseEvent<HTMLDivElement>) => void
+	instance: InstanceConfig
 }
 
 const ENGINE_BADGE_CLASS: Record<InstanceEngine, string> = {
-	"Horizon (Rust)": "border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-300",
+	Horizon: "border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-300",
 	Bedrock: "border-cyan-500/30 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
 	Java: "border-primary/30 bg-primary/15 text-primary",
 }
 
-const InstanceCard = ({
-	instance,
-	isSelected,
-	isRunning,
-	onSelect,
-	onCycleTag,
-	onOpenDetails,
-	onContextMenu,
-}: InstanceCardProps) => {
+const formatUptime = (startedAt: number): string => {
+	const startedMs = startedAt < 1_000_000_000_000 ? startedAt * 1000 : startedAt
+	if (!Number.isFinite(startedMs) || startedMs <= 0) {
+		return "00:00"
+	}
+	const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startedMs) / 1000))
+	const hours = Math.floor(elapsedSeconds / 3600)
+	const minutes = Math.floor((elapsedSeconds % 3600) / 60)
+	const seconds = elapsedSeconds % 60
+	const mm = String(minutes).padStart(2, "0")
+	const ss = String(seconds).padStart(2, "0")
+	if (hours > 0) {
+		return `${String(hours).padStart(2, "0")}:${mm}:${ss}`
+	}
+	return `${mm}:${ss}`
+}
+
+const useInstanceUptime = (startedAt: number | null): string => {
+	const [uptime, setUptime] = useState(() => {
+		return startedAt !== null ? formatUptime(startedAt) : "00:00"
+	})
+
+	useEffect(() => {
+		if (startedAt === null) {
+			return
+		}
+		const interval = window.setInterval(() => {
+			setUptime(formatUptime(startedAt))
+		}, 1000)
+		return () => {
+			window.clearInterval(interval)
+		}
+	}, [startedAt])
+
+	return uptime
+}
+
+const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 	const { t } = useTranslation()
+	const router = useRouter()
+	const navigate = useNavigate()
+	const { mutate: mutateCancelLaunch } = useCancelLaunch()
+	const { isSelected, setSelectedInstanceId } = useInstanceRuntimeStore(
+		useShallow((state) => {
+			return {
+				isSelected: state.selectedInstanceId === instance.id,
+				setSelectedInstanceId: state.setSelectedInstanceId,
+			}
+		}),
+	)
+	const runningList = useRunningInstanceList(instance.id)
+	const progress = useInstanceLaunchProgress(instance.id)
 
-	const tagStyle = COLOR_TAGS[instance.colorTag]
-	const engineBadgeClass = ENGINE_BADGE_CLASS[instance.engine]
-	const cardSurfaceClass = isSelected
-		? `${tagStyle.activeRing} shadow-md`
-		: `border-border bg-card/60 ${tagStyle.cardBorder} hover:bg-card`
+	const runningInfo = runningList[0] ?? null
+	const runningCount = runningList.length
+	const uptime = useInstanceUptime(runningInfo?.startedAt ?? null)
 
-	const handleCardClick = () => {
-		onSelect(instance.id)
+	const isRunning = runningCount > 0 || runningInfo !== null
+	const isLaunching = progress !== null
+	const tagStyle = getColorTagDefinition(instance.colorTag)
+	const engine = getLoaderEngine(instance.loader)
+	const loaderLabel = getLoaderLabel(instance.loader)
+
+	const preloadDetails = () => {
+		void router.preloadRoute({
+			to: "/instances/$instanceId/mods",
+			params: { instanceId: instance.id },
+		})
 	}
 
-	const handleCardDoubleClick = () => {
-		if (onOpenDetails) {
-			onOpenDetails(instance.id)
-		}
+	const handleSelect = () => {
+		setSelectedInstanceId(instance.id)
+		preloadDetails()
 	}
 
-	const handleCardContextMenu = (e: MouseEvent<HTMLDivElement>) => {
-		if (!onContextMenu) {
-			return
-		}
-		e.preventDefault()
-		onSelect(instance.id)
-		onContextMenu(e)
+	const handleOpenDetails = () => {
+		void navigate({
+			to: "/instances/$instanceId/mods",
+			params: { instanceId: instance.id },
+		})
 	}
 
-	const handleCardKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-		if (e.target !== e.currentTarget) {
-			return
-		}
-		if (e.key === "Enter" || e.key === " ") {
-			e.preventDefault()
-			onSelect(instance.id)
-		}
-	}
-
-	const handleCycleTagClick = (e: MouseEvent<HTMLButtonElement>) => {
-		e.stopPropagation()
-		onCycleTag(instance.id)
+	const handleCancelLaunch = () => {
+		useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
+		mutateCancelLaunch(instance.id)
 	}
 
 	return (
-		<motion.div
-			layout="position"
-			role="button"
-			tabIndex={0}
-			aria-label={t("play.card.selectAria", { name: instance.name })}
-			aria-pressed={isSelected}
-			onClick={handleCardClick}
-			onDoubleClick={handleCardDoubleClick}
-			onContextMenu={handleCardContextMenu}
-			onKeyDown={handleCardKeyDown}
-			className={cn(
-				"group cursor-pointer rounded-2xl border p-3 transition-colors select-none focus:ring-2 focus:ring-ring focus:outline-none",
-				cardSurfaceClass,
-			)}
+		<PlayCard
+			isSelected={isSelected}
+			ariaLabel={t("play.card.selectAria", { name: instance.name })}
+			borderHoverClass={tagStyle.borderHoverClass}
+			activeRingClass={tagStyle.activeRingClass}
+			onSelect={handleSelect}
+			onActivateSelected={handleOpenDetails}
+			onDoubleClick={handleOpenDetails}
+			onHoverOrFocus={preloadDetails}
 		>
-			{/* Fixed h-5 header prevents selecting from jumping card height */}
-			<div className="flex h-5 items-center justify-between gap-2">
-				<div className="flex min-w-0 items-center gap-2">
-					<button
-						type="button"
-						onClick={handleCycleTagClick}
-						title={t("play.card.cycleTagTitle")}
-						aria-label={t("play.card.cycleTagAria", { name: instance.name })}
-						className={cn(
-							"h-3 w-3 shrink-0 cursor-pointer rounded-full ring-2 ring-border transition-transform hover:scale-125",
-							tagStyle.dot,
-						)}
-					/>
-					<span className="truncate text-xs leading-none font-bold text-foreground">
-						{instance.name}
-					</span>
-				</div>
-
-				<div className="flex h-5 shrink-0 items-center">
+			<PlayCard.Header>
+				<PlayCard.Identity>
+					<InstanceIcon icon={instance.icon} loader={instance.loader} size={18} />
+					<PlayCard.Title>{instance.name}</PlayCard.Title>
+				</PlayCard.Identity>
+				<PlayCard.Actions>
 					{isRunning ? (
 						<span className="flex h-4 items-center gap-1 rounded border border-primary/30 bg-primary/20 px-1.5 font-mono text-[9px] leading-none text-primary uppercase">
 							<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-							{t("common.running")}
+							{runningCount > 1 ? `${runningCount}× • ${uptime}` : uptime}
 						</span>
-					) : (
-						isSelected && (
-							<span className="flex h-4 items-center rounded border border-border bg-foreground/10 px-1.5 font-mono text-[9px] leading-none text-foreground uppercase">
-								{t("common.selected")}
-							</span>
-						)
-					)}
-				</div>
-			</div>
+					) : null}
+					<InstanceCardMenu
+						instance={instance}
+						isRunning={isRunning}
+						isLaunching={isLaunching}
+						runningCount={runningCount}
+					/>
+				</PlayCard.Actions>
+			</PlayCard.Header>
 
-			<div className="mt-2 flex h-5 flex-wrap items-center gap-1.5">
-				<span
-					className={cn(
-						"rounded border px-1.5 py-0.5 font-mono text-[10px] leading-none",
-						engineBadgeClass,
-					)}
-				>
-					{t(ENGINE_LABEL_KEYS[instance.engine])}
-				</span>
-				<span className="font-mono text-[10px] leading-none text-muted-foreground">
-					{instance.loader} • {instance.version}
-				</span>
-			</div>
+			<PlayCard.Meta>
+				<PlayCard.Badge className={ENGINE_BADGE_CLASS[engine]}>
+					{t(ENGINE_LABEL_KEYS[engine])}
+				</PlayCard.Badge>
+				<PlayCard.Subtitle>
+					{loaderLabel} • {instance.gameVersion}
+				</PlayCard.Subtitle>
+			</PlayCard.Meta>
 
-			<div className="mt-2.5 flex items-center justify-between border-t border-border pt-2 font-mono text-[10px] leading-none text-muted-foreground">
-				<span>{t("play.card.played", { playtime: instance.playtime })}</span>
-				<span>{formatRelativeLastPlayed(instance.lastPlayed, t)}</span>
-			</div>
-		</motion.div>
+			<PlayCard.Footer>
+				<InstanceCardFooter
+					progress={progress}
+					totalPlayTimeSeconds={instance.totalPlayTimeSeconds}
+					lastPlayed={instance.lastPlayed}
+					onCancelLaunch={handleCancelLaunch}
+				/>
+			</PlayCard.Footer>
+		</PlayCard>
 	)
 }
+
+InstanceCardBase.displayName = "InstanceCard"
+const InstanceCard = memo(InstanceCardBase)
 
 export default InstanceCard

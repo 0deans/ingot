@@ -55,12 +55,12 @@ const UpdateAvailablePopover = ({
 	return (
 		<AnimatePresence>
 			{open && update ? (
-				<div className="fixed inset-0 z-50">
+				<div className="dialog-below-titlebar fixed inset-x-0 bottom-0 z-60">
 					<button
 						type="button"
 						aria-label={t("shell.update.closePopoverAria")}
 						onClick={onClose}
-						className="fixed inset-0 cursor-default bg-transparent"
+						className="dialog-below-titlebar fixed inset-x-0 bottom-0 cursor-default bg-transparent"
 					/>
 
 					<motion.div
@@ -72,7 +72,7 @@ const UpdateAvailablePopover = ({
 						transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
 						style={anchoredStyle}
 						className={cn(
-							"ingot-glass-elevated fixed z-50 flex w-[calc(100vw-1rem)] max-w-85 flex-col gap-3 rounded-2xl p-3.5 shadow-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-[calc(100vw-1rem)] max-w-85 flex-col gap-3 rounded-2xl p-3.5 shadow-2xl",
 							fallbackClass,
 						)}
 					>

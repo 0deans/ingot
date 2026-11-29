@@ -31,6 +31,7 @@ pub(crate) fn scan_vanilla_instances(minecraft_dir: &Path) -> Vec<ImportableInst
     if let Ok(content) = fs::read_to_string(&profiles_file) {
         if let Ok(root) = serde_json::from_str::<VanillaProfilesJson>(&content) {
             if let Some(profiles) = root.profiles {
+                let mut stats_cache: HashMap<PathBuf, (u32, u32, u32)> = HashMap::new();
                 for (key, profile) in profiles {
                     if let Some(last_ver) = profile.last_version_id {
                         let (game_version, loader, loader_version) =
@@ -48,8 +49,9 @@ pub(crate) fn scan_vanilla_instances(minecraft_dir: &Path) -> Vec<ImportableInst
                             minecraft_dir.to_path_buf()
                         };
 
-                        let (mods_count, saves_count, screenshots_count) =
-                            count_instance_stats(&source_path);
+                        let (mods_count, saves_count, screenshots_count) = *stats_cache
+                            .entry(source_path.clone())
+                            .or_insert_with(|| count_instance_stats(&source_path));
 
                         list.push(ImportableInstance {
                             id: format!("vanilla-{key}"),

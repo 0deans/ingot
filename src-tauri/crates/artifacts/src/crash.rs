@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::io::Read;
+use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -73,7 +73,9 @@ pub fn first_start_pending(root: &Path) -> bool {
 pub fn first_start_ok(root: &Path) {
     if let Some(mut journal) = read_journal(root).filter(|j| !j.first_start_checked) {
         journal.first_start_checked = true;
-        let _ = write_journal_typed(root, &journal);
+        if let Err(err) = write_journal_typed(root, &journal) {
+            eprintln!("[Crash] Failed to record first_start_ok journal update: {err}");
+        }
     }
 }
 
@@ -214,56 +216,70 @@ pub fn blamed(text: &str) -> Vec<String> {
     found
 }
 
+fn push_unique_name(names: &mut Vec<String>, value: String) {
+    if !value.is_empty() && !names.iter().any(|existing| existing == &value) {
+        names.push(value);
+    }
+}
+
 /// Ids and names a jar declares (Fabric, Quilt, Forge, NeoForge, Bukkit)
 pub fn jar_names(path: &Path) -> Vec<String> {
     let mut names = Vec::new();
     let Ok(file) = fs::File::open(path) else {
         return names;
     };
-    let Ok(mut zip) = zip::ZipArchive::new(file) else {
+    let Ok(mut zip) = zip::ZipArchive::new(BufReader::new(file)) else {
         return names;
     };
-    let mut read = |name: &str| -> Option<String> {
-        let mut text = String::new();
-        zip.by_name(name).ok()?.read_to_string(&mut text).ok()?;
-        Some(text)
-    };
-    if let Some(json) =
-        read("fabric.mod.json").and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+    if let Some(json) = crate::metadata::read_zip_text(&mut zip, "fabric.mod.json")
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
     {
-        names.extend(
-            ["id", "name"]
-                .iter()
-                .filter_map(|k| json.get(k)?.as_str().map(str::to_string)),
-        );
+        for k in ["id", "name"] {
+            if let Some(val) = json.get(k).and_then(|v| v.as_str()) {
+                push_unique_name(&mut names, val.to_string());
+            }
+        }
+        return names;
     }
-    if let Some(json) =
-        read("quilt.mod.json").and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+    if let Some(json) = crate::metadata::read_zip_text(&mut zip, "quilt.mod.json")
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
     {
-        names.extend(
-            json.pointer("/quilt_loader/id")
-                .and_then(|v| v.as_str())
-                .map(str::to_string),
-        );
+        if let Some(val) = json.pointer("/quilt_loader/id").and_then(|v| v.as_str()) {
+            push_unique_name(&mut names, val.to_string());
+        }
+        if let Some(val) = json
+            .pointer("/quilt_loader/metadata/name")
+            .and_then(|v| v.as_str())
+        {
+            push_unique_name(&mut names, val.to_string());
+        }
+        if !names.is_empty() {
+            return names;
+        }
     }
     for toml in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
-        if let Some(doc) = read(toml).and_then(|t| t.parse::<toml_edit::DocumentMut>().ok()) {
+        if let Some(doc) = crate::metadata::read_zip_text(&mut zip, toml)
+            .and_then(|t| t.parse::<toml_edit::DocumentMut>().ok())
+        {
             for table in doc
                 .get("mods")
                 .and_then(|m| m.as_array_of_tables())
                 .into_iter()
                 .flat_map(|a| a.iter())
             {
-                names.extend(
-                    ["modId", "displayName"]
-                        .iter()
-                        .filter_map(|k| table.get(k)?.as_str().map(str::to_string)),
-                );
+                for k in ["modId", "displayName"] {
+                    if let Some(val) = table.get(k).and_then(|v| v.as_str()) {
+                        push_unique_name(&mut names, val.to_string());
+                    }
+                }
+            }
+            if !names.is_empty() {
+                return names;
             }
         }
     }
-    if let Some((name, ..)) = crate::metadata::read_raw_jar_metadata(path) {
-        names.push(name);
+    if let Some((name, ..)) = crate::metadata::read_raw_jar_metadata_from_zip(&mut zip) {
+        push_unique_name(&mut names, name);
     }
     names
 }
@@ -475,5 +491,34 @@ mod tests {
         assert!(matches!(result, Err(CrashError::FileIo { source, .. })
             if source.kind() == std::io::ErrorKind::NotFound));
         assert!(read_journal(root.path()).unwrap().disabled.is_empty());
+    }
+
+    #[test]
+    fn jar_names_reads_fabric_and_plugin_metadata() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+
+        let fabric_path = dir.path().join("sodium.jar");
+        {
+            let file = fs::File::create(&fabric_path).unwrap();
+            let mut zip = zip::ZipWriter::new(file);
+            zip.start_file("fabric.mod.json", zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(br#"{"id":"sodium","name":"Sodium"}"#)
+                .unwrap();
+            zip.finish().unwrap();
+        }
+        assert_eq!(jar_names(&fabric_path), ["sodium", "Sodium"]);
+
+        let plugin_path = dir.path().join("essentials.jar");
+        {
+            let file = fs::File::create(&plugin_path).unwrap();
+            let mut zip = zip::ZipWriter::new(file);
+            zip.start_file("plugin.yml", zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(b"name: EssentialsX\nversion: 2.0\n").unwrap();
+            zip.finish().unwrap();
+        }
+        assert_eq!(jar_names(&plugin_path), ["EssentialsX"]);
     }
 }

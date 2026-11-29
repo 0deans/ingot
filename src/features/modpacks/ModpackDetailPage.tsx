@@ -39,7 +39,7 @@ const ModpackDetailPage = ({ projectId }: ModpackDetailPageProps) => {
 			version: versionLabel,
 			loader: pack.loader,
 			engine: pack.engine,
-			colorTag: pack.engine === "Horizon (Rust)" ? "cyan" : "emerald",
+			colorTag: pack.engine === "Horizon" ? "cyan" : "emerald",
 		})
 		spawnMockProcess(t("modpacks.installTitle", { name: pack.name }), "instance", pack.engine)
 		void navigate({ to: "/" })

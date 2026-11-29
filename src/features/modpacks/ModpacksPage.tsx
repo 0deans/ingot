@@ -74,7 +74,7 @@ const ModpacksPage = () => {
 			version: pack.version,
 			loader: pack.loader,
 			engine: pack.engine,
-			colorTag: pack.engine === "Horizon (Rust)" ? "cyan" : "emerald",
+			colorTag: pack.engine === "Horizon" ? "cyan" : "emerald",
 		})
 		if (!isAlreadyInstalled) {
 			spawnMockProcess(t("modpacks.installTitle", { name: pack.name }), "instance", pack.engine)

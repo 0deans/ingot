@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"
+import { MotionConfig } from "motion/react"
 import React, { useCallback, useEffect } from "react"
 import ReactDOM from "react-dom/client"
 import { useShallow } from "zustand/react/shallow"
@@ -90,7 +91,9 @@ const renderApp = async () => {
 		ReactDOM.createRoot(rootElement).render(
 			<React.StrictMode>
 				<QueryClientProvider client={queryClient}>
-					<IngotApp />
+					<MotionConfig reducedMotion="user">
+						<IngotApp />
+					</MotionConfig>
 				</QueryClientProvider>
 			</React.StrictMode>,
 		)

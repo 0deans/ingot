@@ -118,6 +118,7 @@ async fn metadata_commit_failure_with_failed_restore_preserves_backup() {
 
     let client = reqwest::Client::new();
     let backup_path = backup_dir(root);
+    let backup_for_commit = backup_path.clone();
 
     let res = apply_typed_with_commit(
         &client,
@@ -125,9 +126,9 @@ async fn metadata_commit_failure_with_failed_restore_preserves_backup() {
         &plan,
         false,
         |_| {},
-        || {
+        move || {
             // Tamper with the backup files before failing commit, so that restore fails
-            let _ = fs::remove_file(backup_path.join("files/server.jar"));
+            let _ = fs::remove_file(backup_for_commit.join("files/server.jar"));
             Err::<(), _>(std::io::Error::other("injected metadata failure"))
         },
     )

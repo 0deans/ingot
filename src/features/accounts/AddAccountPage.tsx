@@ -8,14 +8,16 @@ import MicrosoftAuthPanel from "@/features/accounts/components/MicrosoftAuthPane
 import OfflineAuthPanel from "@/features/accounts/components/OfflineAuthPanel"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { Button } from "@/shared/ui/button"
-import { appleToast } from "@/shared/ui/sonner"
+import { toast } from "@/shared/ui/sonner"
 
 type AuthProviderId = "microsoft" | "elyBy" | "offline"
 
-const renderProviderPanel = (
-	provider: AuthProviderId,
-	onSuccess: (profile: AccountProfile) => void,
-) => {
+interface ProviderPanelProps {
+	provider: AuthProviderId
+	onSuccess: (profile: AccountProfile) => void
+}
+
+const ProviderPanel = ({ provider, onSuccess }: ProviderPanelProps) => {
 	if (provider === "microsoft") {
 		return <MicrosoftAuthPanel onSuccess={onSuccess} />
 	}
@@ -60,7 +62,7 @@ const AddAccountPage = () => {
 
 	const handleAuthSuccess = useCallback(
 		(profile: AccountProfile) => {
-			appleToast.success(t("accounts.auth.successToast"), {
+			toast.success(t("accounts.auth.successToast"), {
 				description: profile.username,
 			})
 			void navigate({ to: "/settings/accounts" })
@@ -102,7 +104,7 @@ const AddAccountPage = () => {
 				role="tabpanel"
 				className="rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md sm:p-6"
 			>
-				{renderProviderPanel(activeProvider, handleAuthSuccess)}
+				<ProviderPanel provider={activeProvider} onSuccess={handleAuthSuccess} />
 			</section>
 		</div>
 	)

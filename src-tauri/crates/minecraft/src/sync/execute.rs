@@ -167,10 +167,31 @@ pub(super) fn copy_file_atomic(source: &Path, destination: &Path) -> std::io::Re
 }
 
 pub fn inspect_shared_status(shared: &Path) -> std::io::Result<SharedSyncStatus> {
-    let has_options = file_exists(&shared.join("options.txt"))?;
-    let has_servers = file_exists(&shared.join("servers.dat"))?;
-    let has_command_history = file_exists(&shared.join("command_history.txt"))?;
-    let has_creative_hotbars = file_exists(&shared.join("hotbar.nbt"))?;
+    let inspect_file = |name: &str| -> std::io::Result<(bool, Option<u64>)> {
+        let path = shared.join(name);
+        match fs::symlink_metadata(&path) {
+            Ok(metadata) if metadata.is_file() => {
+                let modified = metadata.modified()?;
+                let seconds = modified
+                    .duration_since(UNIX_EPOCH)
+                    .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))?
+                    .as_secs();
+                Ok((true, Some(seconds)))
+            }
+            Ok(_) => Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "Expected a regular sync file",
+            )),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok((false, None)),
+            Err(error) => Err(error),
+        }
+    };
+
+    let (has_options, ts_options) = inspect_file("options.txt")?;
+    let (has_servers, ts_servers) = inspect_file("servers.dat")?;
+    let (has_command_history, ts_history) = inspect_file("command_history.txt")?;
+    let (has_creative_hotbars, ts_hotbars) = inspect_file("hotbar.nbt")?;
+
     let shared_packs = shared.join("resourcepacks");
     let mut pack_count = 0u32;
     match fs::read_dir(shared_packs) {
@@ -185,27 +206,12 @@ pub fn inspect_shared_status(shared: &Path) -> std::io::Result<SharedSyncStatus>
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => return Err(error),
     }
-    let mut latest_mod: Option<u64> = None;
-    for name in [
-        "options.txt",
-        "servers.dat",
-        "command_history.txt",
-        "hotbar.nbt",
-    ] {
-        let path = shared.join(name);
-        if file_exists(&path)? {
-            let modified = fs::metadata(&path)?.modified()?;
-            let seconds = modified
-                .duration_since(UNIX_EPOCH)
-                .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))?
-                .as_secs();
-            latest_mod = Some(
-                latest_mod
-                    .map(|previous| previous.max(seconds))
-                    .unwrap_or(seconds),
-            );
-        }
-    }
+
+    let latest_mod = [ts_options, ts_servers, ts_history, ts_hotbars]
+        .into_iter()
+        .flatten()
+        .max();
+
     Ok(SharedSyncStatus {
         has_options,
         has_servers,

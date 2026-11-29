@@ -23,6 +23,10 @@ pub(super) enum ManifestParse {
     Parsed(ParsedJarMetadata),
 }
 
+pub(in crate::instance_content) use ingot_artifacts::metadata::{
+    is_unexpanded_version_placeholder, resolve_manifest_version,
+};
+
 pub(super) fn encode_png_data_url(bytes: &[u8]) -> Option<String> {
     if bytes.len() > MAX_ICON_BYTES {
         return None;
@@ -70,10 +74,7 @@ pub(super) fn parse_fabric_mod_json(text: &str) -> ManifestParse {
         return ManifestParse::MissingRequired;
     };
 
-    let version = json
-        .get("version")
-        .and_then(Value::as_str)
-        .map(str::to_string);
+    let version = resolve_manifest_version(json.get("version").and_then(Value::as_str), None);
     let description = json
         .get("description")
         .and_then(Value::as_str)
@@ -148,10 +149,7 @@ pub(super) fn parse_quilt_mod_json(text: &str) -> ManifestParse {
         return ManifestParse::MissingRequired;
     };
 
-    let version = loader
-        .get("version")
-        .and_then(Value::as_str)
-        .map(str::to_string);
+    let version = resolve_manifest_version(loader.get("version").and_then(Value::as_str), None);
     let description = meta
         .get("description")
         .and_then(Value::as_str)
@@ -227,15 +225,7 @@ pub(super) fn parse_forge_mods_toml(toml_text: &str, manifest_mf: Option<&str>) 
         return ManifestParse::MissingRequired;
     };
 
-    let version = text("version").and_then(|v| {
-        if !v.starts_with("${") {
-            return Some(v);
-        }
-        manifest_mf?.lines().find_map(|l| {
-            l.strip_prefix("Implementation-Version:")
-                .map(|ver| ver.trim().to_string())
-        })
-    });
+    let version = resolve_manifest_version(text("version").as_deref(), manifest_mf);
 
     let raw_authors = doc
         .get("authors")
@@ -298,7 +288,7 @@ pub(super) fn parse_forge_mods_toml(toml_text: &str, manifest_mf: Option<&str>) 
     })
 }
 
-pub(super) fn parse_mcmod_info(text: &str) -> ManifestParse {
+pub(super) fn parse_mcmod_info(text: &str, manifest_mf: Option<&str>) -> ManifestParse {
     let Ok(info_val) = serde_json::from_str::<Value>(text) else {
         return ManifestParse::NotMatched;
     };
@@ -327,10 +317,8 @@ pub(super) fn parse_mcmod_info(text: &str) -> ManifestParse {
         return ManifestParse::MissingRequired;
     };
 
-    let version = first
-        .get("version")
-        .and_then(Value::as_str)
-        .map(str::to_string);
+    let version =
+        resolve_manifest_version(first.get("version").and_then(Value::as_str), manifest_mf);
     let description = first
         .get("description")
         .and_then(Value::as_str)
@@ -389,7 +377,7 @@ pub(super) fn parse_bukkit_plugin_yml(yaml: &str) -> Option<ContentMetadata> {
     Some(ContentMetadata {
         name,
         mod_id: None,
-        version: top("version"),
+        version: resolve_manifest_version(top("version").as_deref(), None),
         description: top("description"),
         authors,
         icon_data_url: None,
@@ -495,13 +483,13 @@ mandatory = false
     #[test]
     fn parses_mcmod_info_and_bukkit_plugin_yml() {
         let mcmod = r#"{"modList":[{"modid":"legacy","name":"Legacy Mod","authorList":["Dev"],"logoFile":"icon.png"}]}"#;
-        let ManifestParse::Parsed(parsed) = parse_mcmod_info(mcmod) else {
+        let ManifestParse::Parsed(parsed) = parse_mcmod_info(mcmod, None) else {
             panic!("expected parsed mcmod.info");
         };
         assert_eq!(parsed.metadata.name, "Legacy Mod");
         assert_eq!(parsed.icon_candidates, vec!["icon.png"]);
 
-        let ManifestParse::NotMatched = parse_mcmod_info("[]") else {
+        let ManifestParse::NotMatched = parse_mcmod_info("[]", None) else {
             panic!("empty mcmod array must fall through");
         };
 
@@ -511,6 +499,35 @@ mandatory = false
         assert_eq!(plugin.version.as_deref(), Some("1.4.0"));
         assert_eq!(plugin.authors, vec!["Alice", "Bob", "Carol"]);
         assert_eq!(plugin.description, None);
+    }
+
+    #[test]
+    fn strips_or_resolves_unexpanded_version_placeholders() {
+        let mcmod =
+            r#"[{"modid":"anvilpatch","name":"Anvil Patch - Lawful","version":"${version}"}]"#;
+        let manifest = "Manifest-Version: 1.0\nImplementation-Version: 1.1.1\n";
+
+        let ManifestParse::Parsed(resolved) = parse_mcmod_info(mcmod, Some(manifest)) else {
+            panic!("expected parsed mcmod.info");
+        };
+        assert_eq!(resolved.metadata.version.as_deref(), Some("1.1.1"));
+
+        let ManifestParse::Parsed(unresolved) = parse_mcmod_info(mcmod, None) else {
+            panic!("expected parsed mcmod.info without manifest");
+        };
+        assert_eq!(unresolved.metadata.version, None);
+
+        let embedded_toml = "modLoader=\"javafml\"\n[[mods]]\nmodId=\"testmod\"\ndisplayName=\"Test Mod\"\nversion=\"1.12.2-${version}\"\n";
+        let ManifestParse::Parsed(toml_parsed) = parse_forge_mods_toml(embedded_toml, None) else {
+            panic!("expected parsed mods.toml");
+        };
+        assert_eq!(toml_parsed.metadata.version, None);
+
+        let token_fabric = r#"{"id":"tokenmod","name":"Token Mod","version":"@VERSION@"}"#;
+        let ManifestParse::Parsed(fabric_parsed) = parse_fabric_mod_json(token_fabric) else {
+            panic!("expected parsed fabric.mod.json");
+        };
+        assert_eq!(fabric_parsed.metadata.version, None);
     }
 
     #[test]

@@ -5,7 +5,8 @@ use std::{
     io::Write,
     marker::PhantomData,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{Mutex, RwLock},
+    time::SystemTime,
 };
 
 mod deletion;
@@ -62,18 +63,35 @@ pub enum MetadataError {
     },
 }
 
+type FileStamp = Option<(SystemTime, u64)>;
+
+struct CachedRecords<T> {
+    stamp: FileStamp,
+    records: Vec<T>,
+}
+
+fn read_file_stamp(path: &Path) -> io::Result<FileStamp> {
+    match fs::metadata(path) {
+        Ok(meta) => Ok(Some((meta.modified()?, meta.len()))),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 pub struct MetadataRepository<T> {
     path: PathBuf,
     lock: Mutex<()>,
+    cache: RwLock<Option<CachedRecords<T>>>,
     kind: PhantomData<T>,
     policy: Option<Policy<T>>,
 }
 
-impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
+impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
     pub fn new(path: PathBuf) -> Self {
         Self {
             path,
             lock: Mutex::new(()),
+            cache: RwLock::new(None),
             kind: PhantomData,
             policy: None,
         }
@@ -92,16 +110,63 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
         repository
     }
 
+    pub(super) fn invalidate_cache(&self) {
+        if let Ok(mut guard) = self.cache.write() {
+            *guard = None;
+        }
+    }
+
+    fn has_pending_recovery(&self) -> bool {
+        let deletion_pending = !matches!(
+            fs::symlink_metadata(self.path.with_extension("deletion.json")),
+            Err(error) if error.kind() == io::ErrorKind::NotFound
+        );
+        let publication_pending = !matches!(
+            fs::symlink_metadata(self.path.with_extension("publication.json")),
+            Err(error) if error.kind() == io::ErrorKind::NotFound
+        );
+        deletion_pending || publication_pending
+    }
+
     fn recover(&self, records: &[T]) -> Result<(), MetadataError> {
         self.recover_deletion(records)?;
         self.recover_publication(records)?;
         Ok(())
     }
 
+    fn try_load_cached(&self) -> Option<Vec<T>> {
+        if self.has_pending_recovery() {
+            return None;
+        }
+        let stamp = read_file_stamp(&self.path).ok()?;
+        let guard = self.cache.read().ok()?;
+        let cached = guard.as_ref()?;
+        (cached.stamp == stamp).then(|| cached.records.clone())
+    }
+
     pub fn load(&self) -> Result<Vec<T>, MetadataError> {
+        if let Some(records) = self.try_load_cached() {
+            return Ok(records);
+        }
         let _guard = self.lock.lock().map_err(|_| MetadataError::LockPoisoned)?;
+        if let Some(records) = self.try_load_cached() {
+            return Ok(records);
+        }
+        let stamp_before = read_file_stamp(&self.path).ok();
         let records = self.read()?;
         self.recover(&records)?;
+        if !self.has_pending_recovery() {
+            if let (Some(before), Ok(after)) = (stamp_before, read_file_stamp(&self.path)) {
+                if before == after {
+                    if let Ok(mut guard) = self.cache.write() {
+                        *guard = Some(CachedRecords {
+                            stamp: after,
+                            records: records.clone(),
+                        });
+                    }
+                }
+            }
+        }
         Ok(records)
     }
 
@@ -124,6 +189,7 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
         rollback: impl FnOnce(&R) -> Result<(), MetadataError>,
     ) -> Result<R, MetadataError> {
         let _guard = self.lock.lock().map_err(|_| MetadataError::LockPoisoned)?;
+        self.invalidate_cache();
         let mut records = self.read()?;
         self.recover(&records)?;
         let result = change(&mut records)?;
@@ -145,6 +211,7 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
         write: impl FnOnce(&[T]) -> Result<(), MetadataError>,
     ) -> Result<R, MetadataError> {
         let _guard = self.lock.lock().map_err(|_| MetadataError::LockPoisoned)?;
+        self.invalidate_cache();
         let mut records = self.read()?;
         self.recover(&records)?;
         let result = change(&mut records)?;
@@ -197,6 +264,7 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
     }
 
     fn write(&self, records: &[T]) -> Result<(), MetadataError> {
+        self.invalidate_cache();
         let bytes = serde_json::to_vec_pretty(records)?;
         let directory = self.path.parent().unwrap_or(Path::new("."));
         fs::create_dir_all(directory).map_err(|source| self.io("create directory", source))?;
@@ -212,6 +280,16 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
         staged
             .persist(&self.path)
             .map_err(|error| self.io("replace", error.error))?;
+        if !self.has_pending_recovery() {
+            if let Ok(stamp) = read_file_stamp(&self.path) {
+                if let Ok(mut guard) = self.cache.write() {
+                    *guard = Some(CachedRecords {
+                        stamp,
+                        records: records.to_vec(),
+                    });
+                }
+            }
+        }
         Ok(())
     }
 
@@ -362,5 +440,24 @@ mod tests {
         assert_eq!(fs::read(destination.join("content")).unwrap(), b"old");
         assert_eq!(fs::read(staging.join("content")).unwrap(), b"new");
         assert!(repository.load().unwrap().is_empty());
+    }
+
+    #[test]
+    fn load_caches_records_and_invalidates_on_update_or_external_write() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("store.json");
+        let repository = MetadataRepository::<u32>::new(path.clone());
+
+        assert!(repository.load().unwrap().is_empty());
+        repository
+            .update(|records| {
+                records.push(10);
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(repository.load().unwrap(), vec![10]);
+
+        fs::write(&path, b"[10,20,30]").unwrap();
+        assert_eq!(repository.load().unwrap(), vec![10, 20, 30]);
     }
 }

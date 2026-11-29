@@ -1,11 +1,11 @@
 use super::models::{
     InstanceCrashEvent, InstanceLogFileContent, InstanceLogFileSummary, LogError, LogFileKind,
 };
-use super::parser::parse_log_document;
+use super::parser::parse_log_lines;
 use flate2::read::GzDecoder;
 use ingot_artifacts::crash::{crash_report, find_suspect_jars};
 use std::fs;
-use std::io::Read;
+use std::io::{BufReader, Read};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -100,14 +100,19 @@ pub fn read_instance_log_file(
         LogFileKind::Log => "logs",
         LogFileKind::CrashReport => "crash-reports",
     };
-    let path = instance_dir.join(subdir).join(file_name);
-    let meta = fs::metadata(&path).map_err(|e| {
+    let parent_dir = instance_dir.join(subdir);
+    let path = ingot_core::safe_enclosed_filename(&parent_dir, file_name)
+        .ok_or_else(|| LogError::InvalidFileName(file_name.to_string()))?;
+    let meta = fs::symlink_metadata(&path).map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             LogError::NotFound(file_name.to_string())
         } else {
             LogError::Io(e)
         }
     })?;
+    if ingot_core::is_link_or_reparse_point(&meta) {
+        return Err(LogError::InvalidFileName(file_name.to_string()));
+    }
     if !meta.is_file() {
         return Err(LogError::NotFound(file_name.to_string()));
     }
@@ -115,9 +120,9 @@ pub fn read_instance_log_file(
         return Err(LogError::FileTooLarge(meta.len()));
     }
 
-    let raw = if file_name.to_ascii_lowercase().ends_with(".gz") {
+    let full_raw = if file_name.to_ascii_lowercase().ends_with(".gz") {
         let file = fs::File::open(&path)?;
-        let decoder = GzDecoder::new(file);
+        let decoder = GzDecoder::new(BufReader::new(file));
         let mut limited = decoder.take(MAX_READ_BYTES + 1);
         let mut buf = Vec::new();
         limited.read_to_end(&mut buf)?;
@@ -130,13 +135,33 @@ pub fn read_instance_log_file(
         String::from_utf8_lossy(&bytes).into_owned()
     };
 
-    let mut lines = parse_log_document(&raw);
-    if lines.len() > MAX_PARSED_LINES {
-        lines.drain(0..(lines.len() - MAX_PARSED_LINES));
-    }
+    let (lines, raw) = {
+        let all_lines: Vec<&str> = full_raw.lines().collect();
+        let was_truncated = all_lines.len() > MAX_PARSED_LINES;
+        let sliced = if was_truncated {
+            match kind {
+                LogFileKind::Log => &all_lines[all_lines.len() - MAX_PARSED_LINES..],
+                LogFileKind::CrashReport => &all_lines[..MAX_PARSED_LINES],
+            }
+        } else {
+            &all_lines[..]
+        };
+        let parsed = parse_log_lines(sliced.iter().copied());
+        let bounded_raw = if was_truncated {
+            sliced.join("\n")
+        } else {
+            drop(all_lines);
+            full_raw
+        };
+        (parsed, bounded_raw)
+    };
 
     let description = extract_crash_description(&raw);
-    let suspects = find_suspect_jars(instance_dir, &["mods"], &raw);
+    let suspects = if kind == LogFileKind::CrashReport {
+        find_suspect_jars(instance_dir, &["mods"], &raw)
+    } else {
+        Vec::new()
+    };
 
     Ok(InstanceLogFileContent {
         file_name: file_name.to_string(),
@@ -146,6 +171,23 @@ pub fn read_instance_log_file(
         suspects,
         description,
     })
+}
+
+fn read_bounded_text(path: &Path) -> String {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return String::new();
+    };
+    if ingot_core::is_link_or_reparse_point(&meta) || !meta.is_file() {
+        return String::new();
+    }
+    let Ok(file) = fs::File::open(path) else {
+        return String::new();
+    };
+    let mut buf = Vec::new();
+    if file.take(MAX_READ_BYTES).read_to_end(&mut buf).is_err() {
+        return String::new();
+    }
+    String::from_utf8_lossy(&buf).into_owned()
 }
 
 pub fn analyze_instance_crash(
@@ -164,7 +206,7 @@ pub fn analyze_instance_crash(
     let (text, excerpt, crash_report_file, description) = match newest_report {
         Some(path) => {
             let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned());
-            let report = fs::read_to_string(&path).unwrap_or_default();
+            let report = read_bounded_text(&path);
             let desc = extract_crash_description(&report);
             let excerpt = report
                 .lines()
@@ -180,7 +222,7 @@ pub fn analyze_instance_crash(
             (report, fallback_excerpt, file_name, desc)
         }
         None => {
-            let log = fs::read_to_string(instance_dir.join("logs/latest.log")).unwrap_or_default();
+            let log = read_bounded_text(&instance_dir.join("logs/latest.log"));
             let lines: Vec<&str> = log.lines().collect();
             let tail = lines[lines.len().saturating_sub(400)..].join("\n");
             let excerpt = lines[lines.len().saturating_sub(25)..].join("\n");
@@ -220,6 +262,9 @@ fn extract_crash_description(text: &str) -> Option<String> {
 pub fn validate_safe_file_name(file_name: &str) -> Result<(), LogError> {
     let trimmed = file_name.trim();
     if trimmed.is_empty()
+        || trimmed != file_name
+        || trimmed == "."
+        || trimmed.contains('\0')
         || trimmed.contains('/')
         || trimmed.contains('\\')
         || trimmed.contains("..")

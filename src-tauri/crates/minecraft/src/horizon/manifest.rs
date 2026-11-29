@@ -70,10 +70,28 @@ pub fn target_platform_asset_name() -> &'static str {
     }
 }
 
+type HorizonReleaseCacheMap =
+    std::collections::HashMap<std::path::PathBuf, (std::time::Instant, Vec<HorizonRelease>)>;
+
+fn horizon_memory_cache() -> &'static std::sync::RwLock<HorizonReleaseCacheMap> {
+    static CACHE: std::sync::OnceLock<std::sync::RwLock<HorizonReleaseCacheMap>> =
+        std::sync::OnceLock::new();
+    CACHE.get_or_init(|| std::sync::RwLock::new(std::collections::HashMap::new()))
+}
+
 pub async fn fetch_horizon_releases(
     client: &reqwest::Client,
     cache_dir: &Path,
 ) -> Result<Vec<HorizonRelease>, HorizonError> {
+    let cache_key = cache_dir.to_path_buf();
+    if let Ok(guard) = horizon_memory_cache().read() {
+        if let Some((cached_at, releases)) = guard.get(&cache_key) {
+            if cached_at.elapsed() < CACHE_TTL {
+                return Ok(releases.clone());
+            }
+        }
+    }
+
     let cache_file = cache_dir.join("horizon_releases.json");
     let meta_file = cache_dir.join("horizon_releases_meta.json");
 
@@ -82,17 +100,33 @@ pub async fn fetch_horizon_releases(
         .map(|d| d.as_secs())
         .unwrap_or(0);
 
-    let cached_meta: Option<CacheMeta> = fs::read_to_string(&meta_file)
-        .ok()
-        .and_then(|data| serde_json::from_str(&data).ok());
-
-    if let Some(ref meta) = cached_meta {
-        if now_secs.saturating_sub(meta.cached_at) < CACHE_TTL.as_secs() {
-            if let Ok(content) = fs::read_to_string(&cache_file) {
-                if let Ok(releases) = serde_json::from_str::<Vec<HorizonRelease>>(&content) {
-                    return Ok(releases);
-                }
+    let meta_file_for_read = meta_file.clone();
+    let cache_file_for_read = cache_file.clone();
+    let (cached_meta, disk_releases): (Option<CacheMeta>, Option<Vec<HorizonRelease>>) =
+        match tokio::task::spawn_blocking(move || {
+            let meta: Option<CacheMeta> = fs::read_to_string(&meta_file_for_read)
+                .ok()
+                .and_then(|data| serde_json::from_str(&data).ok());
+            let releases = fs::read_to_string(&cache_file_for_read)
+                .ok()
+                .and_then(|content| serde_json::from_str::<Vec<HorizonRelease>>(&content).ok());
+            (meta, releases)
+        })
+        .await
+        {
+            Ok(pair) => pair,
+            Err(join_err) => {
+                eprintln!("[Horizon] Warning: cache read task failed: {join_err}");
+                (None, None)
             }
+        };
+
+    if let (Some(ref meta), Some(releases)) = (&cached_meta, &disk_releases) {
+        if now_secs.saturating_sub(meta.cached_at) < CACHE_TTL.as_secs() {
+            if let Ok(mut guard) = horizon_memory_cache().write() {
+                guard.insert(cache_key, (std::time::Instant::now(), releases.clone()));
+            }
+            return Ok(releases.clone());
         }
     }
 
@@ -107,10 +141,11 @@ pub async fn fetch_horizon_releases(
     let response = match request.send().await {
         Ok(res) => res,
         Err(err) => {
-            if let Ok(content) = fs::read_to_string(&cache_file) {
-                if let Ok(releases) = serde_json::from_str::<Vec<HorizonRelease>>(&content) {
-                    return Ok(releases);
+            if let Some(releases) = disk_releases {
+                if let Ok(mut guard) = horizon_memory_cache().write() {
+                    guard.insert(cache_key, (std::time::Instant::now(), releases.clone()));
                 }
+                return Ok(releases);
             }
             return Err(HorizonError::Transport(err));
         }
@@ -119,21 +154,29 @@ pub async fn fetch_horizon_releases(
     if response.status() == reqwest::StatusCode::NOT_MODIFIED {
         if let Some(mut meta) = cached_meta {
             meta.cached_at = now_secs;
-            let _ = fs::write(&meta_file, serde_json::to_string(&meta).unwrap_or_default());
-        }
-        if let Ok(content) = fs::read_to_string(&cache_file) {
-            if let Ok(releases) = serde_json::from_str::<Vec<HorizonRelease>>(&content) {
-                return Ok(releases);
+            if let Ok(meta_json) = serde_json::to_string(&meta) {
+                let meta_file_write = meta_file.clone();
+                let _ = tokio::task::spawn_blocking(move || {
+                    let _ = fs::write(&meta_file_write, meta_json);
+                })
+                .await;
             }
+        }
+        if let Some(releases) = disk_releases {
+            if let Ok(mut guard) = horizon_memory_cache().write() {
+                guard.insert(cache_key, (std::time::Instant::now(), releases.clone()));
+            }
+            return Ok(releases);
         }
     }
 
     if response.status() == reqwest::StatusCode::FORBIDDEN {
-        if let Ok(content) = fs::read_to_string(&cache_file) {
-            if let Ok(releases) = serde_json::from_str::<Vec<HorizonRelease>>(&content) {
-                eprintln!("[Horizon] Warning: GitHub API rate limited; serving cached releases.");
-                return Ok(releases);
+        if let Some(releases) = disk_releases {
+            eprintln!("[Horizon] Warning: GitHub API rate limited; serving cached releases.");
+            if let Ok(mut guard) = horizon_memory_cache().write() {
+                guard.insert(cache_key, (std::time::Instant::now(), releases.clone()));
             }
+            return Ok(releases);
         }
     }
 
@@ -176,14 +219,27 @@ pub async fn fetch_horizon_releases(
         });
     }
 
-    let _ = fs::create_dir_all(cache_dir);
-    if let Ok(serialized) = serde_json::to_string(&parsed_releases) {
-        let _ = fs::write(&cache_file, serialized);
-        let meta = CacheMeta {
-            etag,
-            cached_at: now_secs,
-        };
-        let _ = fs::write(&meta_file, serde_json::to_string(&meta).unwrap_or_default());
+    if let Ok(mut guard) = horizon_memory_cache().write() {
+        guard.insert(
+            cache_key,
+            (std::time::Instant::now(), parsed_releases.clone()),
+        );
+    }
+
+    let cache_dir_owned = cache_dir.to_path_buf();
+    let serialized = serde_json::to_string(&parsed_releases).ok();
+    let meta_json = serde_json::to_string(&CacheMeta {
+        etag,
+        cached_at: now_secs,
+    })
+    .ok();
+    if let (Some(serialized), Some(meta_json)) = (serialized, meta_json) {
+        let _ = tokio::task::spawn_blocking(move || {
+            let _ = fs::create_dir_all(&cache_dir_owned);
+            let _ = fs::write(&cache_file, serialized);
+            let _ = fs::write(&meta_file, meta_json);
+        })
+        .await;
     }
 
     Ok(parsed_releases)

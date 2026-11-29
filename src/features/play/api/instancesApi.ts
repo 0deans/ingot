@@ -30,7 +30,7 @@ export const runningInstancesQueryOptions = () => {
 		queryFn: () => {
 			return rpc.instances.get_running_instances()
 		},
-		staleTime: 0,
+		staleTime: Number.POSITIVE_INFINITY,
 	})
 }
 
@@ -41,6 +41,7 @@ export const instanceWorldsQueryOptions = (instanceId: string) => {
 			return rpc.instances.get_instance_worlds(instanceId)
 		},
 		enabled: instanceId.length > 0,
+		staleTime: 15_000,
 	})
 }
 
@@ -86,8 +87,18 @@ export const useUpdateInstance = () => {
 		mutationFn: (instance: InstanceConfig) => {
 			return rpc.instances.update_instance(instance)
 		},
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: instanceKeys.list() })
+		onSuccess: (_data, updated) => {
+			queryClient.setQueryData<InstanceConfig[]>(instanceKeys.list(), (prev) => {
+				if (!prev) {
+					return [updated]
+				}
+				return prev.map((item) => {
+					if (item.id !== updated.id) {
+						return item
+					}
+					return updated
+				})
+			})
 		},
 	})
 }
@@ -134,12 +145,38 @@ export const useLaunchInstance = () => {
 	})
 }
 
+export const useCancelLaunch = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (instanceId: string) => {
+			return rpc.instances.cancel_launch(instanceId)
+		},
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: instanceKeys.running() })
+		},
+	})
+}
+
 export const useKillInstance = () => {
 	const queryClient = useQueryClient()
 
 	return useMutation({
 		mutationFn: (instanceId: string) => {
 			return rpc.instances.kill_instance(instanceId)
+		},
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: instanceKeys.running() })
+		},
+	})
+}
+
+export const useKillInstanceProcess = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (input: { instanceId: string; pid: number }) => {
+			return rpc.instances.kill_instance_process(input.instanceId, input.pid)
 		},
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: instanceKeys.running() })

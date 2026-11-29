@@ -72,13 +72,7 @@ pub fn cap_log_for_upload(content: &str) -> String {
     joined[valid_start..].to_string()
 }
 
-pub async fn upload_sanitized_log(
-    client: &reqwest::Client,
-    provider: PasteProvider,
-    raw_content: &str,
-    ctx: &SanitizeContext,
-    endpoints: &PasteEndpoints,
-) -> Result<PasteUploadResult, LogError> {
+pub fn prepare_sanitized_log(raw_content: &str, ctx: &SanitizeContext) -> Result<String, LogError> {
     if raw_content.trim().is_empty() {
         return Err(LogError::EmptyContent);
     }
@@ -87,19 +81,42 @@ pub async fn upload_sanitized_log(
     if bounded.trim().is_empty() {
         return Err(LogError::EmptyContent);
     }
+    Ok(bounded)
+}
+
+pub async fn upload_prepared_log(
+    client: &reqwest::Client,
+    provider: PasteProvider,
+    bounded: &str,
+    endpoints: &PasteEndpoints,
+) -> Result<PasteUploadResult, LogError> {
+    if bounded.trim().is_empty() {
+        return Err(LogError::EmptyContent);
+    }
 
     match provider {
-        PasteProvider::Mclogs => upload_to_mclogs(client, &bounded, &endpoints.mclogs_url).await,
+        PasteProvider::Mclogs => upload_to_mclogs(client, bounded, &endpoints.mclogs_url).await,
         PasteProvider::PasteEe => {
             upload_to_pasteee(
                 client,
-                &bounded,
+                bounded,
                 &endpoints.pasteee_url,
                 &endpoints.pasteee_api_key,
             )
             .await
         }
     }
+}
+
+pub async fn upload_sanitized_log(
+    client: &reqwest::Client,
+    provider: PasteProvider,
+    raw_content: &str,
+    ctx: &SanitizeContext,
+    endpoints: &PasteEndpoints,
+) -> Result<PasteUploadResult, LogError> {
+    let bounded = prepare_sanitized_log(raw_content, ctx)?;
+    upload_prepared_log(client, provider, &bounded, endpoints).await
 }
 
 async fn upload_to_mclogs(

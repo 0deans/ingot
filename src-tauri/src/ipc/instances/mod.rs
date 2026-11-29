@@ -76,6 +76,11 @@ pub trait InstancesApi {
         quick_play: Option<launcher::QuickPlayOptions>,
     ) -> Result<u32, ApiError>;
 
+    async fn cancel_launch(
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+    ) -> Result<(), ApiError>;
+
     async fn get_instance_worlds(
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
@@ -84,6 +89,12 @@ pub trait InstancesApi {
     async fn kill_instance(
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
+    ) -> Result<(), ApiError>;
+
+    async fn kill_instance_process(
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+        pid: u32,
     ) -> Result<(), ApiError>;
 
     async fn get_running_instances(
@@ -190,10 +201,14 @@ impl InstancesApi for InstancesApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<(), ApiError> {
-        let dir = crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
-            .map_err(ApiError::from)?
-            .dir;
-        crate::app::platform::open_directory(&dir).map_err(ApiError::from)
+        tokio::task::spawn_blocking(move || -> Result<(), ApiError> {
+            let dir = crate::app::instances::resolve_registered_instance(&app_handle, &instance_id)
+                .map_err(ApiError::from)?
+                .dir;
+            crate::app::platform::open_directory(&dir).map_err(ApiError::from)
+        })
+        .await
+        .map_err(|e| ApiError::internal(format!("Open folder worker failed: {e}")))?
     }
 
     async fn launch_instance(
@@ -204,6 +219,18 @@ impl InstancesApi for InstancesApiImpl {
     ) -> Result<u32, ApiError> {
         crate::app::games::launch_instance_with_events(app_handle, instance_id, quick_play)
             .await
+            .map_err(ApiError::from)
+    }
+
+    async fn cancel_launch(
+        self,
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+    ) -> Result<(), ApiError> {
+        get_process_manager(&app_handle)
+            .cancel_launch(&instance_id)
+            .await
+            .map(|_| ())
             .map_err(ApiError::from)
     }
 
@@ -224,6 +251,18 @@ impl InstancesApi for InstancesApiImpl {
     ) -> Result<(), ApiError> {
         get_process_manager(&app_handle)
             .kill_instance(&instance_id)
+            .await
+            .map_err(ApiError::from)
+    }
+
+    async fn kill_instance_process(
+        self,
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+        pid: u32,
+    ) -> Result<(), ApiError> {
+        get_process_manager(&app_handle)
+            .kill_instance_process(&instance_id, pid)
             .await
             .map_err(ApiError::from)
     }

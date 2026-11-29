@@ -94,7 +94,7 @@ const CapsuleGroupMenu = ({
 						x: { duration: 0.22, ease: PANEL_SPRING_EASE },
 					}}
 					style={{ top: anchor.top }}
-					className="fixed left-0 z-50 pt-2 outline-none"
+					className="fixed left-0 z-60 pt-2 outline-none"
 				>
 					<motion.div
 						animate={{

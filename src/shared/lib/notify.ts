@@ -6,7 +6,7 @@ import {
 	type NotificationActionTarget,
 	type NotificationLevel,
 } from "@/shared/stores/useNotificationStore"
-import { appleToast } from "@/shared/ui/sonner"
+import { toast } from "@/shared/ui/sonner"
 
 export interface BackgroundNotificationInput extends CreateNotificationInput {
 	persist?: boolean
@@ -62,18 +62,18 @@ const dispatchToastByLevel = (
 	}
 
 	if (level === "success") {
-		appleToast.success(title, options)
+		toast.success(title, options)
 		return
 	}
 	if (level === "warning") {
-		appleToast.warning(title, options)
+		toast.warning(title, options)
 		return
 	}
 	if (level === "error") {
-		appleToast.error(title, options)
+		toast.error(title, options)
 		return
 	}
-	appleToast.info(title, options)
+	toast.info(title, options)
 }
 
 const persistNotificationIfEnabled = (

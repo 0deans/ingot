@@ -14,7 +14,7 @@ pub(crate) struct PublicationReceipt {
     pub(crate) staged: String,
 }
 
-impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
+impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
     pub(super) fn publication_receipt_path(&self) -> PathBuf {
         self.path.with_extension("publication.json")
     }
@@ -147,6 +147,7 @@ impl<T: Serialize + DeserializeOwned> MetadataRepository<T> {
         acknowledge: impl FnOnce(&Path) -> io::Result<()>,
     ) -> Result<(), MetadataError> {
         let _guard = self.lock.lock().map_err(|_| MetadataError::LockPoisoned)?;
+        self.invalidate_cache();
         let mut records = self.read()?;
         self.recover(&records)?;
         validate(&records, &record)?;

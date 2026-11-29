@@ -95,7 +95,7 @@ export const MODPACK_CATALOG: ModpackItem[] = [
 		provider: "Modrinth",
 		version: "0.9.4",
 		loader: "Horizon Core",
-		engine: "Horizon (Rust)",
+		engine: "Horizon",
 		downloads: "410K",
 		summary: "Zero-GC Vulkan chunk meshing profile with native PBR reflections and spatial audio.",
 		summaryKey: "modpacks.catalog.mp-horizon-native.summary",
@@ -156,7 +156,7 @@ const ModpackCard = ({ pack, isInstalled, onInstall }: ModpackCardProps) => {
 							pack.accentClass,
 						)}
 					>
-						{pack.engine === "Horizon (Rust)" ? (
+						{pack.engine === "Horizon" ? (
 							<Sparkles className="size-4.5" />
 						) : (
 							<Package className="size-4.5" />

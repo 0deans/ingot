@@ -1,0 +1,257 @@
+import { useQueryClient } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
+import { CheckSquare, FolderOpen, MoreVertical, Plus, RefreshCw, Sparkles, X } from "lucide-react"
+import { useCallback, useMemo } from "react"
+import { useTranslation } from "react-i18next"
+import type { ContentCategory } from "@/bindings"
+import {
+	instanceContentQueryOptions,
+	useIdentifyInstanceContent,
+	useOpenContentFolder,
+} from "@/features/instance-detail/api/instanceContentApi"
+import type { StateFilter } from "@/features/instance-detail/components/content/contentModel"
+import { useInstanceContentContext } from "@/features/instance-detail/components/content/InstanceContentContext"
+import InstanceSearchInput from "@/features/instance-detail/components/InstanceSearchInput"
+import InstanceTabToolbar from "@/features/instance-detail/components/InstanceTabToolbar"
+import { prefetchQuery } from "@/shared/api/queryClient"
+import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/button"
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu"
+import { toast } from "@/shared/ui/sonner"
+
+const ContentToolbar = () => {
+	const { t } = useTranslation()
+	const navigate = useNavigate()
+	const queryClient = useQueryClient()
+	const { scope, list, filters, selection, updates } = useInstanceContentContext()
+	const identifyMutation = useIdentifyInstanceContent()
+	const openFolderMutation = useOpenContentFolder()
+
+	const { instanceId, category, canHaveMods, setCategory } = scope
+	const { isPlaceholderData } = list
+	const hasItems = list.totalItemCount > 0
+	const hasVisibleItems = list.filteredItems.length > 0
+	const selectedCount = selection.selectedFiles.size
+	const updateCount = updates.candidates.length
+
+	const categoryOptions = useMemo<SegmentedOption<ContentCategory>[]>(() => {
+		const options: SegmentedOption<ContentCategory>[] = [
+			{
+				value: "mod",
+				label: t("instanceDetail.content.categories.mod"),
+			},
+			{
+				value: "resourcePack",
+				label: t("instanceDetail.content.categories.resourcePack"),
+			},
+			{
+				value: "shaderPack",
+				label: t("instanceDetail.content.categories.shaderPack"),
+			},
+			{
+				value: "dataPack",
+				label: t("instanceDetail.content.categories.dataPack"),
+			},
+		]
+		if (canHaveMods) {
+			return options
+		}
+		return options.filter((option) => {
+			return option.value !== "mod"
+		})
+	}, [canHaveMods, t])
+
+	const stateFilterOptions = useMemo<SegmentedOption<StateFilter>[]>(() => {
+		return [
+			{
+				value: "all",
+				label: t("instanceDetail.content.filters.all"),
+			},
+			{
+				value: "enabled",
+				label: t("instanceDetail.content.filters.enabled"),
+			},
+			{
+				value: "disabled",
+				label: t("instanceDetail.content.filters.disabled"),
+			},
+		]
+	}, [t])
+
+	const handleCategoryHover = useCallback(
+		(hoverCategory: ContentCategory) => {
+			prefetchQuery(queryClient, instanceContentQueryOptions(instanceId, hoverCategory))
+		},
+		[instanceId, queryClient],
+	)
+
+	const handleAddContent = useCallback(() => {
+		void navigate({ to: "/modpacks" })
+	}, [navigate])
+
+	const handleIdentifyMetadata = useCallback(() => {
+		if (isPlaceholderData) {
+			return
+		}
+		identifyMutation.mutate(
+			{ instanceId, category },
+			{
+				onError: (err) => {
+					toast.error(t("instanceDetail.content.identifyError"), {
+						description: String(err),
+					})
+				},
+			},
+		)
+	}, [category, identifyMutation, instanceId, isPlaceholderData, t])
+
+	const handleOpenFolder = useCallback(() => {
+		openFolderMutation.mutate(
+			{
+				instanceId,
+				category,
+				world: null,
+			},
+			{
+				onError: (err) => {
+					toast.error(
+						t("instanceDetail.content.openFolderError"),
+						{ description: String(err) },
+					)
+				},
+			},
+		)
+	}, [category, instanceId, openFolderMutation, t])
+
+	const isIdentifying = identifyMutation.isPending
+	const isCheckingUpdates = updates.isChecking
+
+	let updatesButtonLabel = t("instanceDetail.content.checkUpdates")
+	if (isCheckingUpdates) {
+		updatesButtonLabel = t("instanceDetail.content.checkingUpdates")
+	} else if (updateCount > 0) {
+		updatesButtonLabel = t("instanceDetail.content.updatesCountBtn", {
+			count: updateCount,
+		})
+	}
+
+	const identifyLabel = isIdentifying
+		? t("instanceDetail.content.identifying")
+		: t("instanceDetail.content.identifyMetadata")
+
+	return (
+		<InstanceTabToolbar>
+			<div className="flex flex-col gap-2.5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+				<SegmentedControl
+					layoutId="instance-content-category"
+					options={categoryOptions}
+					value={category}
+					onChange={setCategory}
+					onOptionHover={handleCategoryHover}
+					className="w-full @3xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @3xl:[&>button]:flex-none"
+				/>
+
+				<div className="flex w-full shrink-0 items-center gap-1.5 @3xl:w-auto @3xl:justify-end">
+					<Button
+						type="button"
+						size="sm"
+						onClick={handleAddContent}
+						className="h-8 flex-1 rounded-xl text-xs @3xl:flex-none"
+					>
+						<Plus className="size-3.5" />
+						<span>{t("instanceDetail.content.addContent")}</span>
+					</Button>
+
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						disabled={isCheckingUpdates || isPlaceholderData || !hasItems}
+						onClick={updates.openOrCheck}
+						className={cn(
+							"h-8 flex-1 rounded-xl text-xs @3xl:flex-none",
+							updateCount > 0 && "border-primary/35 bg-primary/10 text-primary hover:bg-primary/15",
+						)}
+					>
+						<RefreshCw className={cn("size-3.5", isCheckingUpdates && "animate-spin")} />
+						<span>{updatesButtonLabel}</span>
+					</Button>
+
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={
+								<Button
+									type="button"
+									variant="outline"
+									size="icon"
+									aria-label={t("instanceDetail.content.moreActionsAria")}
+									className="size-8 shrink-0 rounded-xl"
+								/>
+							}
+						>
+							<MoreVertical className="size-3.5" />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" sideOffset={6} className="w-52">
+							<DropdownMenuItem
+								disabled={isIdentifying || isPlaceholderData}
+								onClick={handleIdentifyMetadata}
+							>
+								<Sparkles className="size-3.5 text-primary" />
+								<span>{identifyLabel}</span>
+							</DropdownMenuItem>
+
+							<DropdownMenuItem onClick={handleOpenFolder}>
+								<FolderOpen className="size-3.5" />
+								<span>{t("instanceDetail.content.openFolder")}</span>
+							</DropdownMenuItem>
+
+							{hasVisibleItems ? (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuItem onClick={selection.selectAllVisible}>
+										<CheckSquare className="size-3.5" />
+										<span>
+											{t("instanceDetail.content.selectAllFiltered")}
+										</span>
+									</DropdownMenuItem>
+									{selectedCount > 0 ? (
+										<DropdownMenuItem onClick={selection.clearSelection}>
+											<X className="size-3.5" />
+											<span>{t("instanceDetail.content.clearSelection")}</span>
+										</DropdownMenuItem>
+									) : null}
+								</>
+							) : null}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</div>
+			</div>
+
+			<div className="flex flex-col gap-2 border-t border-border pt-2.5 @2xl:flex-row @2xl:items-center">
+				<InstanceSearchInput
+					value={filters.searchQuery}
+					onChange={filters.setSearchQuery}
+					placeholder={t("instanceDetail.content.searchPlaceholder")}
+					className="max-w-none flex-1"
+				/>
+
+				<SegmentedControl
+					layoutId="instance-content-state"
+					options={stateFilterOptions}
+					value={filters.stateFilter}
+					onChange={filters.setStateFilter}
+					className="w-full shrink-0 @2xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @2xl:[&>button]:flex-none"
+				/>
+			</div>
+		</InstanceTabToolbar>
+	)
+}
+
+export default ContentToolbar

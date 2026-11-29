@@ -5,8 +5,31 @@ mod parsing;
 use crate::instance::ModLoaderType;
 use crate::version::LibraryEntry;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
+use std::sync::{OnceLock, RwLock};
+use std::time::{Duration, Instant};
+
+const LOADER_VERSIONS_TTL: Duration = Duration::from_secs(15 * 60);
+
+fn loader_cache_tag(loader: &ModLoaderType) -> u8 {
+    match loader {
+        ModLoaderType::Vanilla => 0,
+        ModLoaderType::Fabric => 1,
+        ModLoaderType::Quilt => 2,
+        ModLoaderType::NeoForge => 3,
+        ModLoaderType::Forge => 4,
+        ModLoaderType::Horizon => 5,
+    }
+}
+
+type LoaderVersionCacheMap = HashMap<(u8, String), (Instant, Vec<String>)>;
+
+fn loader_versions_cache() -> &'static RwLock<LoaderVersionCacheMap> {
+    static CACHE: OnceLock<RwLock<LoaderVersionCacheMap>> = OnceLock::new();
+    CACHE.get_or_init(|| RwLock::new(HashMap::new()))
+}
 
 pub use parsing::normalize_loader_version;
 #[cfg(test)]
@@ -99,8 +122,24 @@ pub async fn fetch_loader_versions(
     loader: &ModLoaderType,
     game_version: &str,
 ) -> Result<Vec<String>, LoaderError> {
+    let cache_key = (loader_cache_tag(loader), game_version.to_string());
+    if let Ok(guard) = loader_versions_cache().read() {
+        if let Some((cached_at, versions)) = guard.get(&cache_key) {
+            if cached_at.elapsed() < LOADER_VERSIONS_TTL {
+                return Ok(versions.clone());
+            }
+        }
+    }
+
     let endpoints = LoaderEndpoints::production();
-    fetch_loader_versions_with_endpoints(client, &endpoints, loader, game_version).await
+    let versions =
+        fetch_loader_versions_with_endpoints(client, &endpoints, loader, game_version).await?;
+    if !versions.is_empty() {
+        if let Ok(mut guard) = loader_versions_cache().write() {
+            guard.insert(cache_key, (Instant::now(), versions.clone()));
+        }
+    }
+    Ok(versions)
 }
 
 async fn fetch_loader_versions_with_endpoints(
@@ -203,17 +242,17 @@ async fn resolve_loader_profile_with_endpoints(
     let effective_ver = effective_loader_version(loader_version, &normalized);
 
     let profile_cache_dir = cache_dir.join("loader_profiles");
-    let _ = fs::create_dir_all(&profile_cache_dir);
-
     let profile_file =
         profile_cache_dir.join(profile_cache_file_name(loader, game_version, effective_ver));
 
-    if profile_file.exists() {
-        if let Ok(data) = fs::read_to_string(&profile_file) {
-            if let Ok(prof) = serde_json::from_str::<LoaderProfile>(&data) {
-                return Ok(prof);
-            }
-        }
+    let profile_file_for_read = profile_file.clone();
+    if let Ok(Some(prof)) = tokio::task::spawn_blocking(move || {
+        let data = fs::read_to_string(&profile_file_for_read).ok()?;
+        serde_json::from_str::<LoaderProfile>(&data).ok()
+    })
+    .await
+    {
+        return Ok(prof);
     }
 
     let profile = match loader {
@@ -278,8 +317,11 @@ async fn resolve_loader_profile_with_endpoints(
         }
     };
 
-    if let Ok(data) = serde_json::to_string(&profile) {
-        let _ = ingot_core::write_file_atomic(&profile_file, data.as_bytes());
+    if let Ok(data) = serde_json::to_vec(&profile) {
+        let _ = tokio::task::spawn_blocking(move || {
+            let _ = ingot_core::write_file_atomic(&profile_file, &data);
+        })
+        .await;
     }
 
     Ok(profile)

@@ -28,16 +28,29 @@ async fn ensure_instance_not_running<R: Runtime>(
     Ok(())
 }
 
+fn map_instance_error(error: InstanceError) -> InstanceContentActionError {
+    match error {
+        InstanceError::NotFound(id) => InstanceContentError::InstanceNotFound(id).into(),
+        other => other.into(),
+    }
+}
+
 fn resolve_instance<R: Runtime>(
     app: &AppHandle<R>,
     instance_id: &str,
 ) -> Result<ResolvedInstance, InstanceContentActionError> {
-    super::instances::resolve_registered_instance(app, instance_id).map_err(|error| match error {
-        InstanceError::NotFound(id) => InstanceContentError::InstanceNotFound(id).into(),
-        other => other.into(),
-    })
+    super::instances::resolve_registered_instance(app, instance_id).map_err(map_instance_error)
 }
 
+fn resolve_instance_readonly<R: Runtime>(
+    app: &AppHandle<R>,
+    instance_id: &str,
+) -> Result<ResolvedInstance, InstanceContentActionError> {
+    super::instances::resolve_registered_instance_readonly(app, instance_id)
+        .map_err(map_instance_error)
+}
+
+#[cfg(test)]
 async fn run_blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, InstanceContentError> + Send + 'static,
 ) -> Result<T, InstanceContentActionError> {
@@ -49,8 +62,13 @@ pub(crate) async fn list_content<R: Runtime>(
     instance_id: &str,
     category: ContentCategory,
 ) -> Result<ContentListResult, InstanceContentActionError> {
-    let instance_dir = resolve_instance(app, instance_id)?.dir;
-    run_blocking(move || listing::list_content(&instance_dir, category)).await
+    let app = app.clone();
+    let instance_id = instance_id.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let instance_dir = resolve_instance_readonly(&app, &instance_id)?.dir;
+        Ok(listing::list_content(&instance_dir, category)?)
+    })
+    .await?
 }
 
 pub(crate) async fn set_content_enabled<R: Runtime>(
@@ -61,8 +79,18 @@ pub(crate) async fn set_content_enabled<R: Runtime>(
     enabled: bool,
 ) -> Result<String, InstanceContentActionError> {
     ensure_instance_not_running(app, instance_id).await?;
-    let instance_dir = resolve_instance(app, instance_id)?.dir;
-    run_blocking(move || mutation::set_enabled(&instance_dir, category, &file_name, enabled)).await
+    let app = app.clone();
+    let instance_id = instance_id.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let instance_dir = resolve_instance(&app, &instance_id)?.dir;
+        Ok(mutation::set_enabled(
+            &instance_dir,
+            category,
+            &file_name,
+            enabled,
+        )?)
+    })
+    .await?
 }
 
 pub(crate) async fn set_content_enabled_bulk<R: Runtime>(
@@ -73,9 +101,18 @@ pub(crate) async fn set_content_enabled_bulk<R: Runtime>(
     enabled: bool,
 ) -> Result<Vec<String>, InstanceContentActionError> {
     ensure_instance_not_running(app, instance_id).await?;
-    let instance_dir = resolve_instance(app, instance_id)?.dir;
-    run_blocking(move || mutation::set_enabled_bulk(&instance_dir, category, &file_names, enabled))
-        .await
+    let app = app.clone();
+    let instance_id = instance_id.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let instance_dir = resolve_instance(&app, &instance_id)?.dir;
+        Ok(mutation::set_enabled_bulk(
+            &instance_dir,
+            category,
+            &file_names,
+            enabled,
+        )?)
+    })
+    .await?
 }
 
 pub(crate) async fn delete_content<R: Runtime>(
@@ -85,8 +122,17 @@ pub(crate) async fn delete_content<R: Runtime>(
     file_names: Vec<String>,
 ) -> Result<Vec<String>, InstanceContentActionError> {
     ensure_instance_not_running(app, instance_id).await?;
-    let instance_dir = resolve_instance(app, instance_id)?.dir;
-    run_blocking(move || mutation::delete_content(&instance_dir, category, &file_names)).await
+    let app = app.clone();
+    let instance_id = instance_id.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let instance_dir = resolve_instance(&app, &instance_id)?.dir;
+        Ok(mutation::delete_content(
+            &instance_dir,
+            category,
+            &file_names,
+        )?)
+    })
+    .await?
 }
 
 pub(crate) async fn open_content_folder<R: Runtime>(
@@ -95,23 +141,39 @@ pub(crate) async fn open_content_folder<R: Runtime>(
     category: ContentCategory,
     world: Option<String>,
 ) -> Result<(), InstanceContentActionError> {
-    let instance_dir = resolve_instance(app, instance_id)?.dir;
+    let app = app.clone();
+    let instance_id = instance_id.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let instance_dir = resolve_instance(&app, &instance_id)?.dir;
 
-    let path = match category {
-        ContentCategory::DataPack => {
-            if let Some(w) = world {
-                instance_dir.join("saves").join(w).join("datapacks")
-            } else {
-                instance_dir.join("saves")
+        let path = match category {
+            ContentCategory::DataPack => {
+                if let Some(w) = world {
+                    ingot_minecraft::worlds::models::validate_world_folder_name(&w).map_err(
+                        |e| InstanceContentError::invalid_file_name(w.clone(), e.to_string()),
+                    )?;
+                    let saves_dir = instance_dir.join("saves");
+                    let world_dir =
+                        ingot_core::safe_enclosed_filename(&saves_dir, &w).ok_or_else(|| {
+                            InstanceContentError::invalid_file_name(
+                                w.clone(),
+                                "Unsafe world folder name",
+                            )
+                        })?;
+                    world_dir.join("datapacks")
+                } else {
+                    instance_dir.join("saves")
+                }
             }
-        }
-        _ => instance_dir.join(category.default_subfolder()),
-    };
+            _ => instance_dir.join(category.default_subfolder()),
+        };
 
-    std::fs::create_dir_all(&path).map_err(|e| InstanceContentError::io(&path, e))?;
-    super::platform::open_directory(&path)?;
+        std::fs::create_dir_all(&path).map_err(|e| InstanceContentError::io(&path, e))?;
+        super::platform::open_directory(&path)?;
 
-    Ok(())
+        Ok(())
+    })
+    .await?
 }
 
 pub(crate) async fn identify_content<R: Runtime>(
@@ -119,7 +181,11 @@ pub(crate) async fn identify_content<R: Runtime>(
     instance_id: &str,
     category: ContentCategory,
 ) -> Result<ingot_minecraft::instance_content::IdentifyResult, InstanceContentActionError> {
-    let resolved = resolve_instance(app, instance_id)?;
+    let app_resolve = app.clone();
+    let instance_id_owned = instance_id.to_owned();
+    let resolved =
+        tokio::task::spawn_blocking(move || resolve_instance(&app_resolve, &instance_id_owned))
+            .await??;
     let game_version = resolved.config.game_version;
     let loader_id = ingot_version_change::targets::loader_id(&resolved.config.loader);
     let http = super::state(app).http.clone();
@@ -139,7 +205,12 @@ pub(crate) async fn check_content_updates<R: Runtime>(
     instance_id: &str,
     category: ContentCategory,
 ) -> Result<ingot_minecraft::instance_content::UpdateCheckResult, InstanceContentActionError> {
-    let resolved = resolve_instance(app, instance_id)?;
+    let app_resolve = app.clone();
+    let instance_id_owned = instance_id.to_owned();
+    let resolved = tokio::task::spawn_blocking(move || {
+        resolve_instance_readonly(&app_resolve, &instance_id_owned)
+    })
+    .await??;
     let game_version = resolved.config.game_version;
     let loader_id = ingot_version_change::targets::loader_id(&resolved.config.loader);
     let http = super::state(app).http.clone();
@@ -161,7 +232,12 @@ pub(crate) async fn apply_content_updates<R: Runtime>(
     selections: Vec<ingot_minecraft::instance_content::ContentUpdateCandidate>,
 ) -> Result<ingot_minecraft::instance_content::ContentApplyReport, InstanceContentActionError> {
     ensure_instance_not_running(app, instance_id).await?;
-    let instance_dir = resolve_instance(app, instance_id)?.dir;
+    let app_resolve = app.clone();
+    let instance_id_owned = instance_id.to_owned();
+    let instance_dir = tokio::task::spawn_blocking(move || {
+        Ok::<_, InstanceContentActionError>(resolve_instance(&app_resolve, &instance_id_owned)?.dir)
+    })
+    .await??;
     let http = super::state(app).http.clone();
 
     Ok(

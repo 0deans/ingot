@@ -1,13 +1,30 @@
-use std::{fs, io::Write, path::PathBuf, sync::Mutex};
+use std::{
+    fs,
+    io::Write,
+    path::PathBuf,
+    sync::{Mutex, RwLock},
+    time::SystemTime,
+};
 
 use tempfile::NamedTempFile;
 
 use super::{LauncherSettings, SettingsError};
 
+type FileStamp = Option<(SystemTime, u64)>;
+
+fn read_stamp(path: &std::path::Path) -> std::io::Result<FileStamp> {
+    match fs::metadata(path) {
+        Ok(meta) => Ok(Some((meta.modified()?, meta.len()))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// One application-owned store serializes read/modify/write operations.
 pub struct SettingsRepository {
     path: PathBuf,
     lock: Mutex<()>,
+    cache: RwLock<Option<(FileStamp, LauncherSettings)>>,
 }
 
 impl SettingsRepository {
@@ -15,12 +32,32 @@ impl SettingsRepository {
         Self {
             path,
             lock: Mutex::new(()),
+            cache: RwLock::new(None),
         }
     }
 
+    fn try_load_cached(&self) -> Option<LauncherSettings> {
+        let stamp = read_stamp(&self.path).ok()?;
+        let guard = self.cache.read().ok()?;
+        let (cached_stamp, cached_settings) = guard.as_ref()?;
+        (*cached_stamp == stamp).then(|| cached_settings.clone())
+    }
+
     pub fn load(&self) -> Result<LauncherSettings, SettingsError> {
+        if let Some(settings) = self.try_load_cached() {
+            return Ok(settings);
+        }
         let _guard = self.lock.lock().map_err(|_| SettingsError::LockPoisoned)?;
-        self.load_unlocked()
+        if let Some(settings) = self.try_load_cached() {
+            return Ok(settings);
+        }
+        let settings = self.load_unlocked()?;
+        if let Ok(stamp) = read_stamp(&self.path) {
+            if let Ok(mut guard) = self.cache.write() {
+                *guard = Some((stamp, settings.clone()));
+            }
+        }
+        Ok(settings)
     }
 
     pub fn update<T>(
@@ -62,6 +99,12 @@ impl SettingsRepository {
             .sync_all()
             .map_err(|source| self.io_error("flush", source))?;
         commit(staged, &self.path).map_err(|source| self.io_error("replace", source))?;
+        if let Ok(mut guard) = self.cache.write() {
+            match read_stamp(&self.path) {
+                Ok(stamp) => *guard = Some((stamp, settings)),
+                Err(_) => *guard = None,
+            }
+        }
         Ok(result)
     }
 
@@ -129,5 +172,28 @@ mod tests {
             })
             .unwrap();
         assert_eq!(repository.load().unwrap().window.width, 1280);
+    }
+
+    #[test]
+    fn load_caches_settings_and_refreshes_on_update_or_external_write() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let repository = SettingsRepository::new(path.clone());
+
+        assert_eq!(repository.load().unwrap().window.width, 854);
+        repository
+            .update(|settings| {
+                settings.window.width = 1600;
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(repository.load().unwrap().window.width, 1600);
+
+        let mut external = repository.load().unwrap();
+        external.window.width = 1920;
+        let bytes = serde_json::to_vec_pretty(&external).unwrap();
+        fs::write(&path, bytes).unwrap();
+
+        assert_eq!(repository.load().unwrap().window.width, 1920);
     }
 }

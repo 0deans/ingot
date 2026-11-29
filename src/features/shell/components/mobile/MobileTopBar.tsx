@@ -6,6 +6,7 @@ import { getAccountInitials } from "@/features/accounts/accountModel"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import NotificationBellButton from "@/features/shell/components/notifications/NotificationBellButton"
 import UpdatePillButton from "@/features/shell/components/UpdatePillButton"
+import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
 import { findNavItem } from "@/features/shell/navigation"
 import {
 	isAnchoredOverlayOpen,
@@ -18,7 +19,6 @@ import {
 	hasUnreadByLevel,
 	useNotificationStore,
 } from "@/shared/stores/useNotificationStore"
-import { useProcessStore } from "@/shared/stores/useProcessStore"
 
 interface MobileTopBarProps {
 	currentPath: string
@@ -28,9 +28,8 @@ interface MobileTopBarProps {
 const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 	const { t } = useTranslation()
 	const { activeAccount } = useActiveAccount()
-	const activeProcessesCount = useProcessStore((s) => {
-		return s.runningProcesses.length
-	})
+	const { runningProcesses } = useShellRunningProcesses()
+	const activeProcessesCount = runningProcesses.length
 	const notifications = useNotificationStore((s) => {
 		return s.notifications
 	})
@@ -71,7 +70,7 @@ const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 		: t("accounts.empty.signIn")
 
 	return (
-		<header className="relative z-30 flex shrink-0 items-center justify-between border-b border-border bg-sidebar/85 px-3.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl">
+		<header className="relative z-50 flex shrink-0 items-center justify-between border-b border-border bg-sidebar/85 px-3.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl">
 			<div className="flex min-w-0 items-center gap-2.5">
 				<div className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-primary/18 text-primary ring-1 ring-primary/30">
 					<Boxes className="size-3.5" />

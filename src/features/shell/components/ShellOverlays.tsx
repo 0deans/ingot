@@ -11,6 +11,7 @@ import AccountSwitcherPopover, {
 } from "@/features/shell/components/popovers/AccountSwitcherPopover"
 import ActiveProcessesPopover from "@/features/shell/components/popovers/ActiveProcessesPopover"
 import UpdateAvailablePopover from "@/features/shell/components/popovers/UpdateAvailablePopover"
+import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
 import { PRIMARY_MOBILE_PATHS, getVisibleNavItems } from "@/features/shell/navigation"
 import {
 	isAnchoredOverlayOpen,
@@ -21,8 +22,7 @@ import { navigateFromNotification } from "@/shared/lib/notify"
 import { useAppUpdateStore } from "@/shared/stores/useAppUpdateStore"
 import { useLauncherPrefsStore, type NavVariant } from "@/shared/stores/useLauncherPrefsStore"
 import { useNotificationStore } from "@/shared/stores/useNotificationStore"
-import { useProcessStore } from "@/shared/stores/useProcessStore"
-import { appleToast } from "@/shared/ui/sonner"
+import { toast } from "@/shared/ui/sonner"
 
 const resolveAccountAnchorMode = (
 	isMobile: boolean,
@@ -73,16 +73,8 @@ const ShellOverlays = ({ currentPath, layoutKey, isMobile }: ShellOverlaysProps)
 		}),
 	)
 
-	const { runningProcesses, stopProcess, stopAllProcesses, spawnMockProcess } = useProcessStore(
-		useShallow((s) => {
-			return {
-				runningProcesses: s.runningProcesses,
-				stopProcess: s.stopProcess,
-				stopAllProcesses: s.stopAllProcesses,
-				spawnMockProcess: s.spawnMockProcess,
-			}
-		}),
-	)
+	const { runningProcesses, stoppingIds, isStoppingAll, stopProcess, stopAllProcesses } =
+		useShellRunningProcesses()
 
 	const { notifications, markRead, markAllRead, dismissNotification, clearAll } =
 		useNotificationStore(
@@ -122,10 +114,6 @@ const ShellOverlays = ({ currentPath, layoutKey, isMobile }: ShellOverlaysProps)
 
 	const accountAnchorMode = resolveAccountAnchorMode(isMobile, navVariant, railExpanded)
 
-	const handleSpawnTestProcess = useCallback(() => {
-		spawnMockProcess()
-	}, [spawnMockProcess])
-
 	const handleNavigateNotification = useCallback(
 		(notificationId: string, route: string) => {
 			markRead(notificationId)
@@ -142,7 +130,7 @@ const ShellOverlays = ({ currentPath, layoutKey, isMobile }: ShellOverlaysProps)
 			}
 			setActiveAccountMutation.mutate(accountId, {
 				onError: (mutationError) => {
-					appleToast.error(getApiErrorMessage(mutationError, t("accounts.auth.errorFallback")))
+					toast.error(getApiErrorMessage(mutationError, t("accounts.auth.errorFallback")))
 				},
 			})
 		},
@@ -180,10 +168,11 @@ const ShellOverlays = ({ currentPath, layoutKey, isMobile }: ShellOverlaysProps)
 				open={processesOpen}
 				anchorRect={anchorsByKind.processes ?? null}
 				processes={runningProcesses}
+				stoppingIds={stoppingIds}
+				isStoppingAll={isStoppingAll}
 				onClose={closeAll}
 				onStopProcess={stopProcess}
 				onStopAll={stopAllProcesses}
-				onSpawnTest={handleSpawnTestProcess}
 			/>
 
 			<NotificationsPopover

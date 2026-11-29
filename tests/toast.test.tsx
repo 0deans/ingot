@@ -1,8 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { toast } from "sonner"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import ToastPositionPicker from "@/features/ui-test/components/ToastPositionPicker"
-import { appleToast, Toaster } from "@/shared/ui/sonner"
+import { ProgressToastCard, toast, Toaster } from "@/shared/ui/sonner"
 
 beforeAll(() => {
 	if (typeof globalThis.ResizeObserver === "undefined") {
@@ -22,8 +21,8 @@ afterEach(() => {
 	vi.useRealTimers()
 })
 
-describe("Apple-style Toaster", () => {
-	it("renders success and error notifications with descriptions via sonner toast API", async () => {
+describe("Toaster", () => {
+	it("renders success and error notifications with descriptions via toast API", async () => {
 		render(<Toaster position="bottom-right" duration={5000} />)
 
 		act(() => {
@@ -160,15 +159,23 @@ describe("Apple-style Toaster", () => {
 		expect(onCancel).toHaveBeenCalledTimes(1)
 	})
 
-	it("renders determinate progress updates and morphs cleanly on completion", async () => {
+	it("renders determinate progress updates via ProgressToastCard and morphs cleanly on completion", async () => {
 		render(<Toaster position="bottom-right" duration={5000} />)
 
 		let id: string | number = ""
 		act(() => {
-			id = appleToast.progress("Downloading Iris Shaders", {
-				value: 25,
-				detail: "16.0 / 64.0 MB",
-			})
+			id = toast.custom(
+				() => {
+					return (
+						<ProgressToastCard
+							title="Downloading Iris Shaders"
+							value={25}
+							detail="16.0 / 64.0 MB"
+						/>
+					)
+				},
+				{ duration: Number.POSITIVE_INFINITY },
+			)
 		})
 
 		expect(await screen.findByText("Downloading Iris Shaders")).toBeTruthy()
@@ -176,23 +183,63 @@ describe("Apple-style Toaster", () => {
 		expect(screen.getByText("16.0 / 64.0 MB")).toBeTruthy()
 
 		act(() => {
-			appleToast.updateProgress(id, {
-				value: 75,
-				detail: "48.0 / 64.0 MB",
-			})
+			toast.custom(
+				() => {
+					return (
+						<ProgressToastCard
+							title="Downloading Iris Shaders"
+							value={75}
+							detail="48.0 / 64.0 MB"
+						/>
+					)
+				},
+				{ id, duration: Number.POSITIVE_INFINITY },
+			)
 		})
 
 		expect(await screen.findByText("75%")).toBeTruthy()
 		expect(screen.getByText("48.0 / 64.0 MB")).toBeTruthy()
 
 		act(() => {
-			appleToast.completeProgress(id, "Iris Shaders installed", {
+			toast.success("Iris Shaders installed", {
+				id,
 				description: "Ready to launch.",
+				duration: 5000,
 			})
 		})
 
 		expect(await screen.findByText("Iris Shaders installed")).toBeTruthy()
 		expect(screen.queryByText("75%")).toBeNull()
+	})
+
+	it("does not reset auto-close timer when a JSX title toast updates with a new element reference", async () => {
+		const onAutoClose = vi.fn()
+		render(<Toaster position="bottom-right" duration={300} />)
+
+		let id: string | number = ""
+		act(() => {
+			id = toast.info(<span>Live JSX title</span>, { onAutoClose })
+		})
+
+		expect(await screen.findByText("Live JSX title")).toBeTruthy()
+
+		await act(async () => {
+			await new Promise((resolve) => {
+				window.setTimeout(resolve, 160)
+			})
+		})
+		expect(onAutoClose).not.toHaveBeenCalled()
+
+		act(() => {
+			toast.info(<span>Live JSX title</span>, { id, onAutoClose })
+		})
+
+		await act(async () => {
+			await new Promise((resolve) => {
+				window.setTimeout(resolve, 180)
+			})
+		})
+		expect(onAutoClose).toHaveBeenCalledTimes(1)
 	})
 
 	it("updates screen position visually in ToastPositionPicker", () => {
