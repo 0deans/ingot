@@ -1,118 +1,78 @@
-import { Calendar, ChevronDown, ChevronUp, Newspaper, Sparkles } from "lucide-react"
-import { useTranslation } from "react-i18next"
-import { cn } from "@/shared/lib/utils"
+import { Calendar, Newspaper } from "lucide-react"
+import { motion, type Transition } from "motion/react"
+import { memo } from "react"
+import type { NewsArticle } from "@/bindings"
+import { formatNewsDate } from "@/features/news/newsModel"
+import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 
-export type NewsArticleCategory = "Release" | "Snapshot" | "Community"
-
-export type NewsArticleId =
-	| "news-horizon-094"
-	| "news-1215-snapshot"
-	| "news-modrinth-sync"
-	| "news-1214-patch"
-
-export interface NewsArticle {
-	id: NewsArticleId
-	titleKey: `news.articles.${NewsArticleId}.title`
-	category: NewsArticleCategory
-	dateKey: `news.articles.${NewsArticleId}.date`
-	versionBadge: string
-	summaryKey: `news.articles.${NewsArticleId}.summary`
-	detailsKey: `news.articles.${NewsArticleId}.details`
-	featured?: boolean
-}
-
-type CategoryLabelKey =
-	| "news.categories.Release"
-	| "news.categories.Snapshot"
-	| "news.categories.Community"
-
-const CATEGORY_LABEL_KEYS: Record<NewsArticleCategory, CategoryLabelKey> = {
-	Release: "news.categories.Release",
-	Snapshot: "news.categories.Snapshot",
-	Community: "news.categories.Community",
-}
-
-const CATEGORY_BADGE_CLASS: Record<NewsArticleCategory, string> = {
-	Release: "bg-primary/15 text-primary border-primary/30",
-	Snapshot: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-	Community: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
-}
+const CARD_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
 
 interface NewsArticleCardProps {
 	article: NewsArticle
-	isExpanded: boolean
-	onToggle: (id: string) => void
+	onReadArticle: (article: NewsArticle) => void
 }
 
-const NewsArticleCard = ({ article, isExpanded, onToggle }: NewsArticleCardProps) => {
-	const { t } = useTranslation()
-
-	const ToggleIcon = isExpanded ? ChevronUp : ChevronDown
-	const toggleLabel = isExpanded ? t("news.hide") : t("news.read")
+const NewsArticleCard = ({ article, onReadArticle }: NewsArticleCardProps) => {
+	const formattedDate = formatNewsDate(article.date)
 
 	return (
-		<article
-			className={cn(
-				"rounded-2xl border p-4 transition-colors",
-				article.featured
-					? "border-primary/30 bg-linear-to-br from-primary/12 via-card/70 to-card/50"
-					: "border-border bg-card/65 hover:bg-card",
-			)}
+		<motion.article
+			initial={{ opacity: 0, y: 6 }}
+			animate={{ opacity: 1, y: 0 }}
+			transition={CARD_TRANSITION}
+			className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card/65 transition-colors hover:border-foreground/20 hover:bg-card"
 		>
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<div className="flex items-center gap-2">
-					<span
-						className={cn(
-							"rounded-full border px-2 py-0.5 text-[10px] font-semibold",
-							CATEGORY_BADGE_CLASS[article.category],
-						)}
-					>
-						{t(CATEGORY_LABEL_KEYS[article.category])}
-					</span>
-					<span className="rounded-md bg-foreground/8 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
-						{article.versionBadge}
-					</span>
-					{article.featured ? (
-						<span className="flex items-center gap-1 text-[10.5px] font-medium text-primary">
-							<Sparkles className="size-3" />
-							<span>{t("news.featured")}</span>
-						</span>
-					) : null}
+			<button
+				type="button"
+				onClick={() => {
+					onReadArticle(article)
+				}}
+				className="flex flex-1 cursor-pointer flex-col text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			>
+				<div className="relative aspect-video w-full overflow-hidden border-b border-border bg-foreground/4">
+					{article.imageUrl ? (
+						<img
+							src={article.imageUrl}
+							alt={article.title}
+							loading="lazy"
+							className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+						/>
+					) : (
+						<div className="flex size-full items-center justify-center text-muted-foreground/40">
+							<Newspaper className="size-10" />
+						</div>
+					)}
 				</div>
-				<span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-					<Calendar className="size-3" />
-					<span>{t(article.dateKey)}</span>
-				</span>
-			</div>
 
-			<div className="mt-2.5 flex items-start justify-between gap-3">
-				<div>
-					<h2 className="text-[14.5px] font-semibold text-foreground">{t(article.titleKey)}</h2>
-					<p className="mt-1 text-[12.5px] leading-relaxed text-foreground/80">
-						{t(article.summaryKey)}
+				<div className="flex flex-1 flex-col gap-2.5 p-4">
+					<div className="flex flex-wrap items-center gap-1.5">
+						<span className="inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/12 px-2 py-0.5 text-[10.5px] font-semibold text-sky-400">
+							{article.category}
+						</span>
+						{article.tag ? (
+							<span className="rounded-md border border-border bg-foreground/4 px-2 py-0.5 text-[10.5px] text-muted-foreground">
+								{article.tag}
+							</span>
+						) : null}
+						<span className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+							<Calendar className="size-3 shrink-0" />
+							<span>{formattedDate}</span>
+						</span>
+					</div>
+
+					<h3 className="line-clamp-2 text-[14px] leading-snug font-semibold text-foreground transition-colors group-hover:text-primary">
+						{article.title}
+					</h3>
+
+					<p className="line-clamp-3 flex-1 text-[12px] leading-relaxed text-muted-foreground">
+						{article.text}
 					</p>
 				</div>
-				<button
-					type="button"
-					onClick={() => {
-						onToggle(article.id)
-					}}
-					aria-expanded={isExpanded}
-					className="flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border bg-foreground/6 px-2.5 text-[11px] font-medium text-foreground transition-colors hover:bg-foreground/12"
-				>
-					<Newspaper className="size-3" />
-					<span>{toggleLabel}</span>
-					<ToggleIcon className="size-3" />
-				</button>
-			</div>
-
-			{isExpanded ? (
-				<div className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted-foreground">
-					{t(article.detailsKey)}
-				</div>
-			) : null}
-		</article>
+			</button>
+		</motion.article>
 	)
 }
 
-export default NewsArticleCard
+NewsArticleCard.displayName = "NewsArticleCard"
+
+export default memo(NewsArticleCard)

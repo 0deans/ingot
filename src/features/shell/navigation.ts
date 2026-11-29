@@ -117,7 +117,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 		shortLabelKey: "nav.items.news.shortLabel",
 		group: "community",
 		icon: Newspaper,
-		badge: "3",
 	},
 	{
 		path: "/worlds",

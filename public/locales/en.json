@@ -626,47 +626,46 @@
 	},
 	"news": {
 		"title": "News & Events",
-		"subtitle": "Release notes, Horizon engine milestones, and community highlights.",
+		"subtitle": "Official Minecraft Java Edition patch notes, snapshots, and news articles.",
+		"searchPlaceholder": "Search patch notes and articles...",
+		"refresh": "Refresh",
+		"refreshAria": "Refresh news feed",
+		"refreshSuccess": "News feed updated",
+		"refreshError": "Failed to update news feed",
+		"loadError": "Unable to load news feed",
+		"loadErrorDescription": "Check your internet connection and try again.",
+		"emptyTitle": "No updates found",
+		"emptyDescription": "Try adjusting your search query or switching filter tabs.",
+		"backToUpdates": "Back to Updates",
 		"filters": {
 			"all": "All Updates",
 			"releases": "Releases",
 			"snapshots": "Snapshots",
-			"community": "Community"
+			"blogs": "Articles & Blogs"
+		},
+		"sections": {
+			"patchNotes": "Java Patch Notes",
+			"articles": "Articles & Blogs"
 		},
 		"categories": {
-			"Release": "Release",
-			"Snapshot": "Snapshot",
-			"Community": "Community"
+			"release": "Release",
+			"snapshot": "Snapshot"
 		},
-		"articles": {
-			"news-horizon-094": {
-				"title": "Ingot Horizon 0.9.4: Parallel Chunk Meshing & Metal/Vulkan Parity",
-				"date": "Today",
-				"summary": "Our Rust-native runtime cuts cold chunk upload latency by 42% and introduces unified frame pacing.",
-				"details": "Horizon 0.9.4 ships lock-free staging buffers on Windows Vulkan, improved entity culling for dense redstone districts, and automatic profile migration from Java resource packs."
-			},
-			"news-1215-snapshot": {
-				"title": "Snapshot 25w14a Brings New Ambient Fireflies & Fallen Logs",
-				"date": "2 days ago",
-				"summary": "Forest and swamp biomes gain atmospheric particle clusters and mossy fallen timber variants.",
-				"details": "Test worlds created on 25w14a include toggleable Lodestone recipes and subtle leaf-fall particles beneath dense birch canopies."
-			},
-			"news-modrinth-sync": {
-				"title": "Modrinth Dependency Resolver Now Caches Lockfiles Offline",
-				"date": "5 days ago",
-				"summary": "Export and share reproducible .ingotpack bundles with deterministic SHA-512 verification.",
-				"details": "Team servers can pin exact transitive mod dependencies so every player joins with zero mismatch errors."
-			},
-			"news-1214-patch": {
-				"title": "Java Edition 1.21.4 Hotfix Notes: Resin Bricks & Pale Garden Polish",
-				"date": "1 week ago",
-				"summary": "Fixes creaking heart light sensitivity edge cases and smooths winter lighting transitions.",
-				"details": "Recommended upgrade for all Fabric 0.16.10 and NeoForge 21.4 survival worlds."
-			}
+		"actions": {
+			"readNotes": "Read Notes",
+			"readArticle": "Read Article",
+			"createInstance": "Create Instance",
+			"viewOnMinecraftNet": "View on Minecraft.net",
+			"retry": "Try Again",
+			"showMore": "Show More ({{count}} remaining)"
 		},
-		"featured": "Featured",
-		"read": "Read",
-		"hide": "Hide"
+		"detail": {
+			"loading": "Loading full content...",
+			"loadError": "Failed to load full content",
+			"noFullBody": "Full article text is unavailable in-app. You can read the complete article on Minecraft.net.",
+			"readyToPlayTitle": "Want to try {{version}}?",
+			"readyToPlayDescription": "Create a new instance configured for this version in one click."
+		}
 	},
 	"worlds": {
 		"title": "Worlds",

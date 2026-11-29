@@ -15,14 +15,13 @@ import {
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import InstanceSearchInput from "@/features/instance-detail/components/InstanceSearchInput"
 import InstanceTabToolbar from "@/features/instance-detail/components/InstanceTabToolbar"
-import { useLogViewer } from "@/features/instance-detail/components/log-viewer/LogViewerContext"
 import {
 	type LogLevelFilter,
 	type LogSourceMode,
 	parseSelectedFileValue,
 } from "@/features/instance-detail/components/log-viewer/logModel"
+import { useLogViewer } from "@/features/instance-detail/components/log-viewer/LogViewerContext"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { cn } from "@/shared/lib/utils"
@@ -34,6 +33,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
+import SearchInput from "@/shared/ui/search-input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 
 const TOOLBAR_TRANSITION: Transition = { duration: 0.16, ease: SMOOTH_EASE }
@@ -118,11 +118,7 @@ const LogViewerToolbar = () => {
 						) : (
 							<Copy className="size-3.5" />
 						)}
-						<span>
-							{share.copied
-								? t("common.copied")
-								: t("instanceDetail.logs.copyLog")}
-						</span>
+						<span>{share.copied ? t("common.copied") : t("instanceDetail.logs.copyLog")}</span>
 					</Button>
 
 					<Button
@@ -205,7 +201,7 @@ const LogViewerToolbar = () => {
 			</div>
 
 			<div className="flex flex-col gap-2 border-t border-border pt-2.5 @2xl:flex-row @2xl:items-center">
-				<InstanceSearchInput
+				<SearchInput
 					value={filters.searchQuery}
 					onChange={filters.setSearchQuery}
 					placeholder={t("instanceDetail.logs.filterPlaceholder")}
@@ -281,9 +277,7 @@ const LogViewerToolbar = () => {
 									size="sm"
 									className="h-8 min-w-0 flex-1 rounded-xl text-xs @md:max-w-md"
 								>
-									<SelectValue
-										placeholder={t("instanceDetail.logs.noLogFiles")}
-									>
+									<SelectValue placeholder={t("instanceDetail.logs.noLogFiles")}>
 										{selectedFileLabel}
 									</SelectValue>
 								</SelectTrigger>

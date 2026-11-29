@@ -11,7 +11,6 @@ import {
 } from "@/features/instance-detail/api/instanceContentApi"
 import type { StateFilter } from "@/features/instance-detail/components/content/contentModel"
 import { useInstanceContentContext } from "@/features/instance-detail/components/content/InstanceContentContext"
-import InstanceSearchInput from "@/features/instance-detail/components/InstanceSearchInput"
 import InstanceTabToolbar from "@/features/instance-detail/components/InstanceTabToolbar"
 import { prefetchQuery } from "@/shared/api/queryClient"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
@@ -24,6 +23,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
+import SearchInput from "@/shared/ui/search-input"
 import { toast } from "@/shared/ui/sonner"
 
 const ContentToolbar = () => {
@@ -121,10 +121,7 @@ const ContentToolbar = () => {
 			},
 			{
 				onError: (err) => {
-					toast.error(
-						t("instanceDetail.content.openFolderError"),
-						{ description: String(err) },
-					)
+					toast.error(t("instanceDetail.content.openFolderError"), { description: String(err) })
 				},
 			},
 		)
@@ -217,9 +214,7 @@ const ContentToolbar = () => {
 									<DropdownMenuSeparator />
 									<DropdownMenuItem onClick={selection.selectAllVisible}>
 										<CheckSquare className="size-3.5" />
-										<span>
-											{t("instanceDetail.content.selectAllFiltered")}
-										</span>
+										<span>{t("instanceDetail.content.selectAllFiltered")}</span>
 									</DropdownMenuItem>
 									{selectedCount > 0 ? (
 										<DropdownMenuItem onClick={selection.clearSelection}>
@@ -235,7 +230,7 @@ const ContentToolbar = () => {
 			</div>
 
 			<div className="flex flex-col gap-2 border-t border-border pt-2.5 @2xl:flex-row @2xl:items-center">
-				<InstanceSearchInput
+				<SearchInput
 					value={filters.searchQuery}
 					onChange={filters.setSearchQuery}
 					placeholder={t("instanceDetail.content.searchPlaceholder")}

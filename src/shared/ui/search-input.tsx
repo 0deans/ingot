@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
 
-interface InstanceSearchInputProps {
+interface SearchInputProps {
 	value: string
 	onChange: (value: string) => void
 	placeholder: string
@@ -11,13 +11,7 @@ interface InstanceSearchInputProps {
 	className?: string
 }
 
-const InstanceSearchInput = ({
-	value,
-	onChange,
-	placeholder,
-	ariaLabel,
-	className,
-}: InstanceSearchInputProps) => {
+const SearchInput = ({ value, onChange, placeholder, ariaLabel, className }: SearchInputProps) => {
 	const { t } = useTranslation()
 
 	return (
@@ -49,4 +43,4 @@ const InstanceSearchInput = ({
 	)
 }
 
-export default InstanceSearchInput
+export default SearchInput

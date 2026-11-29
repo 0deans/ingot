@@ -2,7 +2,6 @@ import { Check, Loader2 } from "lucide-react"
 import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { HorizonRelease, ModLoaderType } from "@/bindings"
-import InstanceSearchInput from "@/features/instance-detail/components/InstanceSearchInput"
 import {
 	useGameVersions,
 	useHorizonReleases,
@@ -12,6 +11,7 @@ import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { MOD_LOADERS, getLoaderLabel } from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { cn } from "@/shared/lib/utils"
+import SearchInput from "@/shared/ui/search-input"
 import SearchableSelect, { type SearchableSelectOption } from "@/shared/ui/searchable-select"
 import { Switch } from "@/shared/ui/switch"
 
@@ -244,7 +244,7 @@ const CreateInstanceVersionSection = ({
 					</label>
 				</div>
 
-				<InstanceSearchInput
+				<SearchInput
 					value={versionSearch}
 					onChange={(next) => {
 						setVersionSearch(next)
@@ -339,16 +339,14 @@ const CreateInstanceVersionSection = ({
 						</div>
 					) : loaderVersions.length === 0 ? (
 						<p className="rounded-xl border border-border bg-background/40 px-3 py-2 text-xs text-muted-foreground">
-							{t(
-								"instances.create.noLoaderVersions")}
+							{t("instances.create.noLoaderVersions")}
 						</p>
 					) : (
 						<SearchableSelect
 							value={effectiveLoaderVersion}
 							options={loaderVersionOptions}
 							placeholder={t("instances.create.selectLoaderVersion")}
-							searchPlaceholder={t(
-								"instanceVersion.searchLoaderVersion")}
+							searchPlaceholder={t("instanceVersion.searchLoaderVersion")}
 							emptyLabel={t("instanceVersion.noMatchingVersions")}
 							onValueChange={onLoaderVersionChange}
 						/>

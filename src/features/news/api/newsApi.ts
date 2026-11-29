@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query"
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
 
@@ -57,4 +57,17 @@ export const useArticleDetails = (articleId: string) => {
 
 export const usePatchNoteDetails = (contentPath: string) => {
 	return useQuery(patchNoteDetailsQueryOptions(contentPath))
+}
+
+export const useRefreshNewsFeed = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: () => {
+			return rpc.news.get_news_feed(true)
+		},
+		onSuccess: (freshFeed) => {
+			queryClient.setQueryData(newsKeys.feed(false), freshFeed)
+		},
+	})
 }

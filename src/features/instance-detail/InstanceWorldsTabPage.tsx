@@ -2,7 +2,6 @@ import { Globe2, Loader2 } from "lucide-react"
 import { startTransition, useDeferredValue, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { InstanceWorldSummary } from "@/bindings"
-import InstanceSearchInput from "@/features/instance-detail/components/InstanceSearchInput"
 import InstanceTabToolbar from "@/features/instance-detail/components/InstanceTabToolbar"
 import WorldCard from "@/features/instance-detail/components/worlds/WorldCard"
 import { useInstanceWorlds } from "@/features/play/api/instancesApi"
@@ -10,6 +9,7 @@ import { useInstanceById, useIsInstanceRunning } from "@/features/play/hooks/use
 import { isVersionAtLeast } from "@/features/play/instanceModel"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import SearchInput from "@/shared/ui/search-input"
 
 interface InstanceWorldsTabPageProps {
 	instanceId: string
@@ -73,11 +73,9 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 
 	let quickPlayDisabledReason: string | undefined
 	if (isRunning) {
-		quickPlayDisabledReason = t(
-			"instanceDetail.worlds.quickPlayRunningHint")
+		quickPlayDisabledReason = t("instanceDetail.worlds.quickPlayRunningHint")
 	} else if (!supportsQuickPlayVersion) {
-		quickPlayDisabledReason = t(
-			"instanceDetail.worlds.quickPlayVersionHint")
+		quickPlayDisabledReason = t("instanceDetail.worlds.quickPlayVersionHint")
 	}
 
 	let worldsStateKey = "worlds-list"
@@ -89,8 +87,7 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 		worldsStateKey = "worlds-empty"
 	}
 
-	const worldsErrorMessage =
-		error instanceof Error ? error.message : t("common.unknownError")
+	const worldsErrorMessage = error instanceof Error ? error.message : t("common.unknownError")
 
 	const renderWorldsContent = () => {
 		if (isLoading) {
@@ -120,8 +117,7 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 						{t("instanceDetail.worlds.emptyTitle")}
 					</p>
 					<p className="text-xs text-muted-foreground">
-						{t(
-							"instanceDetail.worlds.emptyDescription")}
+						{t("instanceDetail.worlds.emptyDescription")}
 					</p>
 				</div>
 			)
@@ -149,11 +145,10 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 		<div className="flex flex-col gap-3.5">
 			<InstanceTabToolbar>
 				<div className="flex flex-col gap-2 @xl:flex-row @xl:items-center">
-					<InstanceSearchInput
+					<SearchInput
 						value={searchQuery}
 						onChange={setSearchQuery}
-						placeholder={t(
-							"instanceDetail.worlds.searchPlaceholder")}
+						placeholder={t("instanceDetail.worlds.searchPlaceholder")}
 						className="max-w-none flex-1"
 					/>
 

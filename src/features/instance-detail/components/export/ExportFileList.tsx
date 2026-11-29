@@ -11,9 +11,9 @@ import {
 	getEnvSupportLabel,
 	type PreparedExportEntry,
 } from "@/features/instance-detail/components/export/exportModel"
-import InstanceSearchInput from "@/features/instance-detail/components/InstanceSearchInput"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import SearchInput from "@/shared/ui/search-input"
 
 interface ExportFileListProps {
 	instanceId: string
@@ -67,10 +67,7 @@ const ExportFileList = ({
 	})
 
 	const { isLoading, isError, error } = previewQuery
-	const errorMessage =
-		error instanceof Error
-			? error.message
-			: t("instanceExport.scanError")
+	const errorMessage = error instanceof Error ? error.message : t("instanceExport.scanError")
 	const virtualItems = !isLoading && !isError ? rowVirtualizer.getVirtualItems() : []
 	const totalSize = !isLoading && !isError ? rowVirtualizer.getTotalSize() : 0
 
@@ -211,7 +208,7 @@ const ExportFileList = ({
 
 	return (
 		<div className="mt-4 flex flex-col gap-2">
-			<InstanceSearchInput
+			<SearchInput
 				value={fileSearch}
 				onChange={setFileSearch}
 				placeholder={t("instanceExport.filterFilesPlaceholder")}
