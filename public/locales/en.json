@@ -818,35 +818,51 @@
 	},
 	"screenshots": {
 		"title": "Screenshots",
-		"subtitle": "Unified gallery indexed across all instances and shader profiles.",
-		"filters": {
-			"all": "All Shots",
-			"fabulously": "Fabulously",
-			"horizon": "Horizon",
-			"create": "Create"
+		"subtitle": "Unified gallery indexed across your Java and Bedrock Edition instances.",
+		"searchPlaceholder": "Search screenshots by filename or instance...",
+		"allSources": "All Instances",
+		"refresh": "Refresh",
+		"refreshAria": "Refresh screenshots",
+		"openFolder": "Open Folder",
+		"loading": "Scanning screenshots...",
+		"loadError": "Unable to load screenshots",
+		"loadErrorDescription": "Failed to scan screenshot directories.",
+		"retry": "Try Again",
+		"emptyTitle": "No screenshots found",
+		"emptyDescription": "In-game screenshots from your Java and Bedrock instances will appear here.",
+		"emptyFilteredDescription": "Try adjusting your search query or instance filter.",
+		"sorts": {
+			"dateDesc": "Newest First",
+			"dateAsc": "Oldest First",
+			"nameAsc": "Name (A–Z)",
+			"nameDesc": "Name (Z–A)",
+			"sizeDesc": "Largest First",
+			"sizeAsc": "Smallest First"
 		},
-		"items": {
-			"shot-1": {
-				"title": "Twilight Spire Over Aldervale",
-				"capturedAt": "Today · 19:42"
-			},
-			"shot-2": {
-				"title": "Horizon Vulkan Volumetric Fog",
-				"capturedAt": "Yesterday · 22:15"
-			},
-			"shot-3": {
-				"title": "Automatic Brass Train Junction",
-				"capturedAt": "3 days ago"
-			},
-			"shot-4": {
-				"title": "Deep Slate Cavern Geode",
-				"capturedAt": "Last week"
-			}
+		"actions": {
+			"moreAria": "Screenshot actions",
+			"revealInFolder": "Show in Folder",
+			"copyImage": "Copy Image",
+			"copySuccess": "Image copied to clipboard",
+			"copyError": "Failed to copy image",
+			"delete": "Delete",
+			"showMore": "Show More ({{count}} remaining)",
+			"openFolderError": "Failed to open screenshots folder",
+			"revealError": "Failed to reveal screenshot file",
+			"deleteSuccess": "Screenshot deleted",
+			"deleteError": "Failed to delete screenshot"
 		},
-		"copyName": "Copy Name",
+		"deleteDialog": {
+			"title": "Delete screenshot?",
+			"description": "This permanently removes {{fileName}} from disk.",
+			"confirm": "Delete",
+			"deleting": "Deleting..."
+		},
 		"openLightboxAria": "Open {{title}} in lightbox",
 		"closeLightboxAria": "Close lightbox",
-		"dismissPreviewAria": "Dismiss screenshot preview"
+		"dismissPreviewAria": "Dismiss screenshot preview",
+		"previousAria": "Previous screenshot",
+		"nextAria": "Next screenshot"
 	},
 	"toastPicker": {
 		"screenPosition": "Screen Position",

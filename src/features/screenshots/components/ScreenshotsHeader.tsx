@@ -1,0 +1,210 @@
+import { useNavigate, useSearch } from "@tanstack/react-router"
+import { FolderOpen, RefreshCw } from "lucide-react"
+import { useCallback, useMemo } from "react"
+import { useTranslation } from "react-i18next"
+import { useInstances } from "@/features/play/api/instancesApi"
+import {
+	useAllScreenshots,
+	useOpenScreenshotsFolder,
+} from "@/features/screenshots/api/screenshotsApi"
+import {
+	buildScreenshotSourceOptions,
+	isScreenshotSortOption,
+	type ScreenshotSortOption,
+} from "@/features/screenshots/screenshotsModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/button"
+import SearchInput from "@/shared/ui/search-input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
+import { toast } from "@/shared/ui/sonner"
+
+const ALL_SOURCES_VALUE = "__all__"
+
+const ScreenshotsHeader = () => {
+	const { t } = useTranslation()
+	const navigate = useNavigate({ from: "/screenshots" })
+	const search = useSearch({ from: "/screenshots" })
+	const { data: screenshots = [], isFetching, refetch } = useAllScreenshots()
+	const { data: instances = [] } = useInstances()
+	const openFolderMutation = useOpenScreenshotsFolder()
+
+	const searchQuery = search.q ?? ""
+	const selectedInstanceId = search.instance ?? null
+	const sort: ScreenshotSortOption = search.sort ?? "date-desc"
+
+	const sourceOptions = useMemo(() => {
+		return buildScreenshotSourceOptions(screenshots, instances)
+	}, [instances, screenshots])
+
+	const sortLabels: Record<ScreenshotSortOption, string> = {
+		"date-desc": t("screenshots.sorts.dateDesc"),
+		"date-asc": t("screenshots.sorts.dateAsc"),
+		"name-asc": t("screenshots.sorts.nameAsc"),
+		"name-desc": t("screenshots.sorts.nameDesc"),
+		"size-desc": t("screenshots.sorts.sizeDesc"),
+		"size-asc": t("screenshots.sorts.sizeAsc"),
+	}
+
+	let selectedSourceLabel = `${t("screenshots.allSources")} (${screenshots.length})`
+	if (selectedInstanceId !== null) {
+		const matchedSource = sourceOptions.find((option) => {
+			return option.id === selectedInstanceId
+		})
+		if (matchedSource) {
+			selectedSourceLabel = `${matchedSource.name} (${matchedSource.count})`
+		}
+	}
+
+	const handleSearchChange = useCallback(
+		(nextQuery: string) => {
+			void navigate({
+				search: (prev) => {
+					return {
+						...prev,
+						q: nextQuery.length > 0 ? nextQuery : undefined,
+					}
+				},
+				replace: true,
+			})
+		},
+		[navigate],
+	)
+
+	const handleInstanceChange = useCallback(
+		(value: string | null) => {
+			if (value === null) {
+				return
+			}
+			void navigate({
+				search: (prev) => {
+					return {
+						...prev,
+						instance: value === ALL_SOURCES_VALUE ? undefined : value,
+					}
+				},
+				replace: true,
+			})
+		},
+		[navigate],
+	)
+
+	const handleSortChange = useCallback(
+		(value: string | null) => {
+			if (value === null || !isScreenshotSortOption(value)) {
+				return
+			}
+			void navigate({
+				search: (prev) => {
+					return {
+						...prev,
+						sort: value === "date-desc" ? undefined : value,
+					}
+				},
+				replace: true,
+			})
+		},
+		[navigate],
+	)
+
+	const handleRefresh = useCallback(() => {
+		void refetch()
+	}, [refetch])
+
+	const handleOpenFolder = useCallback(() => {
+		openFolderMutation.mutate(selectedInstanceId, {
+			onError: (err) => {
+				toast.error(t("screenshots.actions.openFolderError"), {
+					description: getApiErrorMessage(err, t("screenshots.actions.openFolderError")),
+				})
+			},
+		})
+	}, [openFolderMutation, selectedInstanceId, t])
+
+	return (
+		<div className="flex flex-col gap-3">
+			<div className="flex flex-wrap items-start justify-between gap-3">
+				<div className="min-w-0 flex-1">
+					<h1 className="text-lg font-semibold tracking-tight text-foreground">
+						{t("screenshots.title")}
+					</h1>
+					<p className="mt-0.5 text-xs text-muted-foreground">{t("screenshots.subtitle")}</p>
+				</div>
+
+				<div className="flex shrink-0 items-center gap-2">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						disabled={isFetching}
+						aria-label={t("screenshots.refreshAria")}
+						onClick={handleRefresh}
+						className="cursor-pointer rounded-xl px-3 text-xs"
+					>
+						<RefreshCw className={cn("size-3.5 shrink-0", isFetching && "animate-spin")} />
+						<span className="hidden sm:inline">{t("screenshots.refresh")}</span>
+					</Button>
+					{selectedInstanceId !== null ? (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={handleOpenFolder}
+							className="cursor-pointer rounded-xl px-3 text-xs"
+						>
+							<FolderOpen className="size-3.5 shrink-0" />
+							<span>{t("screenshots.openFolder")}</span>
+						</Button>
+					) : null}
+				</div>
+			</div>
+
+			<div className="flex flex-wrap items-center gap-2">
+				<div className="min-w-52 flex-1">
+					<SearchInput
+						value={searchQuery}
+						onChange={handleSearchChange}
+						placeholder={t("screenshots.searchPlaceholder")}
+					/>
+				</div>
+
+				<Select
+					value={selectedInstanceId ?? ALL_SOURCES_VALUE}
+					onValueChange={handleInstanceChange}
+				>
+					<SelectTrigger className="h-9 min-w-40 flex-1 rounded-xl text-xs sm:w-52 sm:flex-none md:h-8">
+						<SelectValue>{selectedSourceLabel}</SelectValue>
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value={ALL_SOURCES_VALUE}>
+							{t("screenshots.allSources")} ({screenshots.length})
+						</SelectItem>
+						{sourceOptions.map((option) => {
+							return (
+								<SelectItem key={option.id} value={option.id}>
+									{option.name} ({option.count})
+								</SelectItem>
+							)
+						})}
+					</SelectContent>
+				</Select>
+
+				<Select value={sort} onValueChange={handleSortChange}>
+					<SelectTrigger className="h-9 min-w-36 flex-1 rounded-xl text-xs sm:w-44 sm:flex-none md:h-8">
+						<SelectValue>{sortLabels[sort]}</SelectValue>
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value="date-desc">{t("screenshots.sorts.dateDesc")}</SelectItem>
+						<SelectItem value="date-asc">{t("screenshots.sorts.dateAsc")}</SelectItem>
+						<SelectItem value="name-asc">{t("screenshots.sorts.nameAsc")}</SelectItem>
+						<SelectItem value="name-desc">{t("screenshots.sorts.nameDesc")}</SelectItem>
+						<SelectItem value="size-desc">{t("screenshots.sorts.sizeDesc")}</SelectItem>
+						<SelectItem value="size-asc">{t("screenshots.sorts.sizeAsc")}</SelectItem>
+					</SelectContent>
+				</Select>
+			</div>
+		</div>
+	)
+}
+
+export default ScreenshotsHeader

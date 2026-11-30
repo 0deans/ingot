@@ -105,7 +105,7 @@ describe("i18n runtime & fallback configuration", () => {
 		expect(i18n.t("worlds.playWorld")).toBe("Play World")
 		expect(i18n.t("servers.addServer")).toBe("Add Server")
 		expect(i18n.t("skins.capePreset", { cape: "Migrator" })).toBe("Cape preset: Migrator")
-		expect(i18n.t("screenshots.copyName")).toBe("Copy Name")
+		expect(i18n.t("screenshots.openFolder")).toBe("Open Folder")
 		expect(i18n.t("toastPicker.screenPosition")).toBe("Screen Position")
 		expect(i18n.t("settings.customTheme.loadedPresetToast", { preset: "Dark" })).toBe(
 			"Loaded Dark preset into Custom theme.",
