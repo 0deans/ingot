@@ -1,4 +1,10 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query"
 import { accountKeys } from "@/features/settings/api/accountsApi"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
@@ -61,8 +67,12 @@ export const hasElyWebCredentialsQueryOptions = (accountId: string) => {
 	})
 }
 
-export const useElySkins = (params: ElySkinsQueryParams) => {
-	return useQuery(elySkinsQueryOptions(params))
+export const useElySkins = (params: ElySkinsQueryParams, enabled = true) => {
+	return useQuery({
+		...elySkinsQueryOptions(params),
+		enabled,
+		placeholderData: keepPreviousData,
+	})
 }
 
 export const useSkinDataUrl = (skinUrl: string) => {
@@ -108,6 +118,7 @@ export const useApplyElySkin = () => {
 		},
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: accountKeys.list() })
+			void queryClient.invalidateQueries({ queryKey: skinKeys.all })
 		},
 	})
 }
@@ -121,6 +132,7 @@ export const useUploadElySkin = () => {
 		},
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: accountKeys.list() })
+			void queryClient.invalidateQueries({ queryKey: skinKeys.all })
 		},
 	})
 }

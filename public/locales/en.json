@@ -778,43 +778,95 @@
 	},
 	"skins": {
 		"title": "Skins & Wardrobe",
-		"subtitlePrefix": "Manage player models and capes synced to",
+		"subtitle": "Browse, preview, and apply skins synced to your active account.",
+		"subtitleWithAccount": "Preview and apply skins for {{username}} ({{accountType}}).",
+		"tabs": {
+			"catalog": "Catalog",
+			"mySkins": "My Skins",
+			"upload": "Upload"
+		},
+		"searchPlaceholder": "Search skins by tag or name...",
+		"refresh": "Refresh",
+		"refreshAria": "Refresh skins catalog",
+		"modelFilter": {
+			"any": "All Models",
+			"classic": "Classic (4px)",
+			"slim": "Slim (3px)"
+		},
+		"sorts": {
+			"wearers": "Most Popular",
+			"latest": "Newest",
+			"views": "Most Viewed",
+			"cubes": "Most Liked"
+		},
 		"armGeometry": "Arm Geometry",
 		"classic4px": "Classic (4px)",
 		"slim3px": "Slim (3px)",
-		"classicShort": "Classic 4px",
-		"slimShort": "Slim 3px",
 		"classicBadge": "Classic",
 		"slimBadge": "Slim",
-		"capeLabel": "Cape: {{cape}}",
-		"equippedCape": "Equipped Cape",
-		"capePreset": "Cape preset: {{cape}}",
-		"equipped": "Equipped",
-		"select": "Select",
-		"capes": {
-			"Migrator": "Migrator",
-			"15th Anniversary": "15th Anniversary",
-			"Cherry Blossom": "Cherry Blossom",
-			"None": "None"
+		"currentSkinBadge": "Current Skin",
+		"pagination": {
+			"previous": "Previous",
+			"next": "Next",
+			"pageOf": "Page {{page}} of {{total}}"
 		},
-		"presets": {
-			"skin-emerald-smith": {
-				"name": "Ingot Artificer",
-				"subtitle": "Brushed dark iron armor with glowing emerald trim"
-			},
-			"skin-horizon-scout": {
-				"name": "Horizon Scout",
-				"subtitle": "Rust-native pilot suit with visor reflection layer"
-			},
-			"skin-nether-wanderer": {
-				"name": "Basalt Wanderer",
-				"subtitle": "Weathered expedition cloak for late-game survival"
-			},
-			"skin-amethyst-mage": {
-				"name": "Amethyst Archivist",
-				"subtitle": "Lightweight robes with layered crystal pauldrons"
+		"viewer": {
+			"idle": "Idle",
+			"walk": "Walk",
+			"run": "Run",
+			"pause": "Pause",
+			"outerLayer": "Outer Layer",
+			"autoRotate": "Auto-Rotate",
+			"resetCamera": "Reset View",
+			"downloadPng": "Download PNG",
+			"downloadSuccess": "Skin saved to downloads",
+			"downloadError": "Failed to save skin",
+			"loading": "Loading skin texture...",
+			"emptyPreview": "Select a skin to preview in 3D"
+		},
+		"apply": {
+			"button": "Apply to {{username}}",
+			"applying": "Applying...",
+			"success": "Skin applied to {{username}}",
+			"error": "Failed to apply skin",
+			"noAccount": "Sign in with a Microsoft or Ely.by account to apply skins.",
+			"offlineUnsupported": "Offline accounts cannot sync skins. Switch to a Microsoft or Ely.by account.",
+			"elyModelHint": "Ely.by detects the arm model automatically on upload."
+		},
+		"upload": {
+			"title": "Upload Custom Skin",
+			"description": "Upload a PNG skin file and apply it directly to your active account.",
+			"dropTitle": "Drop a PNG skin file here or click to browse",
+			"dropSubtitle": "PNG only · 64×64, 64×32, 128×128, or 128×64 · Max 2 MB",
+			"chooseFile": "Choose PNG File",
+			"clearFile": "Clear",
+			"submit": "Upload & Apply Skin",
+			"uploading": "Uploading...",
+			"success": "Custom skin uploaded and applied",
+			"error": "Failed to upload skin",
+			"validation": {
+				"invalidType": "Only PNG image files are supported.",
+				"tooLarge": "Skin file must be 2 MB or smaller.",
+				"invalidSignature": "File is not a valid PNG image.",
+				"invalidDimensions": "Skin dimensions must be 64×64, 64×32, 128×128, or 128×64 pixels (got {{width}}×{{height}})."
 			}
-		}
+		},
+		"elyPasswordDialog": {
+			"title": "Ely.by Password Required",
+			"description": "Enter your Ely.by account password for {{username}} to update your skin. It will be saved securely in your system keyring.",
+			"passwordLabel": "Ely.by Password",
+			"passwordPlaceholder": "Enter password...",
+			"confirm": "Continue",
+			"submitting": "Verifying..."
+		},
+		"loading": "Loading skins...",
+		"loadError": "Unable to load skins",
+		"loadErrorDescription": "Could not reach the Ely.by skins catalog.",
+		"retry": "Try Again",
+		"emptyCatalogTitle": "No skins found",
+		"emptyCatalogDescription": "Try adjusting your search query or model filter.",
+		"emptyMySkinsTitle": "No saved skins yet",
+		"emptyMySkinsDescription": "Your active account skin and Ely.by uploads will appear here."
 	},
 	"screenshots": {
 		"title": "Screenshots",

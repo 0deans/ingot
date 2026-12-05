@@ -1,5 +1,6 @@
 import { motion, type Transition } from "motion/react"
-import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { useActiveTabIndicator } from "@/shared/components/motion/useActiveTabIndicator"
 import { cn } from "@/shared/lib/utils"
 
 const PILL_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
@@ -13,7 +14,7 @@ export interface SegmentedOption<T extends string> {
 }
 
 interface SegmentedControlProps<T extends string> {
-	layoutId: string
+	layoutId?: string
 	options: SegmentedOption<T>[]
 	value: T
 	onChange: (value: T) => void
@@ -25,7 +26,6 @@ interface SegmentedControlProps<T extends string> {
 }
 
 const SegmentedControl = <T extends string>({
-	layoutId,
 	options,
 	value,
 	onChange,
@@ -35,20 +35,35 @@ const SegmentedControl = <T extends string>({
 	fullWidth = false,
 	className,
 }: SegmentedControlProps<T>) => {
+	const { containerRef, registerItem, indicator } = useActiveTabIndicator(value)
+
 	const activePillClass =
 		tone === "emerald" ? "border-primary/35 bg-primary/15" : "border-foreground/15 bg-foreground/10"
 	const activeTextClass = tone === "emerald" ? "text-primary" : "text-foreground"
 
 	return (
-		<motion.div
-			layoutScroll
+		<div
+			ref={containerRef}
 			className={cn(
-				"no-scrollbar max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-card/85 p-1",
+				"no-scrollbar relative max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-card/85 p-1",
 				fullWidth ? "flex w-full" : "inline-flex w-fit",
 				className,
 			)}
 			role="tablist"
 		>
+			{indicator && indicator.width > 0 ? (
+				<motion.span
+					aria-hidden="true"
+					initial={false}
+					animate={{ x: indicator.left, width: indicator.width }}
+					transition={indicator.shouldAnimate ? PILL_TRANSITION : INSTANT_TRANSITION}
+					className={cn(
+						"pointer-events-none absolute inset-y-1 left-0 rounded-lg border shadow-xs",
+						activePillClass,
+					)}
+				/>
+			) : null}
+
 			{options.map((opt) => {
 				const isActive = opt.value === value
 				const sizeClass = size === "sm" ? "h-8 px-2.5 text-xs md:h-7" : "h-9 px-3 text-xs md:h-8"
@@ -57,6 +72,9 @@ const SegmentedControl = <T extends string>({
 				return (
 					<button
 						key={opt.value}
+						ref={(el) => {
+							registerItem(opt.value, el)
+						}}
 						type="button"
 						role="tab"
 						aria-selected={isActive}
@@ -76,16 +94,6 @@ const SegmentedControl = <T extends string>({
 							textClass,
 						)}
 					>
-						{isActive ? (
-							<motion.span
-								layoutId={layoutId}
-								transition={PILL_TRANSITION}
-								className={cn(
-									"pointer-events-none absolute inset-0 rounded-lg border shadow-xs",
-									activePillClass,
-								)}
-							/>
-						) : null}
 						{opt.dotClass ? (
 							<span className={cn("relative z-10 h-2 w-2 shrink-0 rounded-full", opt.dotClass)} />
 						) : null}
@@ -111,7 +119,7 @@ const SegmentedControl = <T extends string>({
 					</button>
 				)
 			})}
-		</motion.div>
+		</div>
 	)
 }
 

@@ -1,96 +1,108 @@
-import { useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
+import { useNavigate, useSearch } from "@tanstack/react-router"
+import { useCallback, useState } from "react"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
-import SkinCanvas3D, { type ArmModel, type CapeId } from "@/features/skins/components/SkinCanvas3D"
-import SkinPresetGrid, {
-	type SkinPreset,
-	type SkinPresetId,
-} from "@/features/skins/components/SkinPresetGrid"
-
-const SKIN_PRESETS: readonly SkinPreset[] = [
-	{
-		id: "skin-emerald-smith",
-		nameKey: "skins.presets.skin-emerald-smith.name",
-		model: "classic",
-		cape: "Migrator",
-		gradient: "from-emerald-500/35 via-teal-600/20 to-zinc-900",
-		subtitleKey: "skins.presets.skin-emerald-smith.subtitle",
-	},
-	{
-		id: "skin-horizon-scout",
-		nameKey: "skins.presets.skin-horizon-scout.name",
-		model: "slim",
-		cape: "15th Anniversary",
-		gradient: "from-cyan-500/35 via-sky-600/20 to-zinc-900",
-		subtitleKey: "skins.presets.skin-horizon-scout.subtitle",
-	},
-	{
-		id: "skin-nether-wanderer",
-		nameKey: "skins.presets.skin-nether-wanderer.name",
-		model: "classic",
-		cape: "Cherry Blossom",
-		gradient: "from-rose-500/35 via-amber-600/20 to-zinc-900",
-		subtitleKey: "skins.presets.skin-nether-wanderer.subtitle",
-	},
-	{
-		id: "skin-amethyst-mage",
-		nameKey: "skins.presets.skin-amethyst-mage.name",
-		model: "slim",
-		cape: "None",
-		gradient: "from-violet-500/35 via-indigo-600/20 to-zinc-900",
-		subtitleKey: "skins.presets.skin-amethyst-mage.subtitle",
-	},
-]
-
-const CAPES: readonly CapeId[] = ["Migrator", "15th Anniversary", "Cherry Blossom", "None"]
+import ApplySkinBar from "@/features/skins/components/ApplySkinBar"
+import SkinsCatalogSection from "@/features/skins/components/SkinsCatalogSection"
+import SkinsToolbar from "@/features/skins/components/SkinsToolbar"
+import SkinViewer3D from "@/features/skins/components/SkinViewer3D"
+import UploadSkinPanel, {
+	type UploadedSkinPreview,
+} from "@/features/skins/components/UploadSkinPanel"
+import {
+	accountSupportsModelSelection,
+	type SkinArmModel,
+	type SkinDisplayItem,
+	type SkinsTab,
+} from "@/features/skins/skinsModel"
+import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
 
 const SkinsPage = () => {
-	const { t } = useTranslation()
+	const navigate = useNavigate({ from: "/skins" })
+	const search = useSearch({ from: "/skins" })
 	const { activeAccount } = useActiveAccount()
 
-	const [selectedSkinId, setSelectedSkinId] = useState<SkinPresetId>("skin-emerald-smith")
-	const [armModel, setArmModel] = useState<ArmModel>("classic")
-	const [selectedCape, setSelectedCape] = useState<CapeId>("Migrator")
+	const [selectedSkin, setSelectedSkin] = useState<SkinDisplayItem | null>(null)
+	const [uploadedPreview, setUploadedPreview] = useState<UploadedSkinPreview | null>(null)
+	const [armModel, setArmModel] = useState<SkinArmModel>("classic")
 
-	const activeSkin = useMemo(() => {
-		const foundPreset = SKIN_PRESETS.find((preset) => {
-			return preset.id === selectedSkinId
+	const tab: SkinsTab = search.tab ?? "catalog"
+
+	const handleSelectSkin = useCallback(
+		(skin: SkinDisplayItem) => {
+			setSelectedSkin(skin)
+			setArmModel(skin.isSlim ? "slim" : "classic")
+			void navigate({
+				search: (prev) => {
+					return { ...prev, skin: skin.key }
+				},
+				replace: true,
+			})
+		},
+		[navigate],
+	)
+
+	const handleUploadedSuccess = useCallback(() => {
+		void navigate({
+			search: (prev) => {
+				return { ...prev, tab: "my-skins", page: undefined }
+			},
+			replace: true,
 		})
-		return foundPreset ?? SKIN_PRESETS[0]
-	}, [selectedSkinId])
+	}, [navigate])
 
-	const handleSelectPreset = (preset: SkinPreset) => {
-		setSelectedSkinId(preset.id)
-		setArmModel(preset.model)
-		setSelectedCape(preset.cape)
+	let previewSkinUrl: string | null = null
+	let previewTitle = ""
+	if (tab === "upload" && uploadedPreview) {
+		previewSkinUrl = uploadedPreview.dataUrl
+		previewTitle = uploadedPreview.fileName
+	} else if (selectedSkin) {
+		previewSkinUrl = selectedSkin.skinUrl
+		previewTitle = selectedSkin.title
+	} else if (activeAccount?.skinUrl) {
+		previewSkinUrl = activeAccount.skinUrl
+		previewTitle = activeAccount.username
 	}
 
-	return (
-		<div className="flex flex-col gap-4">
-			<div>
-				<h1 className="text-lg font-semibold tracking-tight text-foreground">{t("skins.title")}</h1>
-				<p className="text-[12px] text-muted-foreground">
-					{t("skins.subtitlePrefix")}{" "}
-					<span className="font-medium text-foreground">{activeAccount?.username ?? "Player"}</span>
-					.
-				</p>
-			</div>
+	const allowModelToggle = accountSupportsModelSelection(activeAccount)
 
-			<div className="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_1fr]">
-				<SkinCanvas3D
-					skinName={t(activeSkin.nameKey)}
-					gradient={activeSkin.gradient}
-					armModel={armModel}
-					selectedCape={selectedCape}
-					capes={CAPES}
-					onArmModelChange={setArmModel}
-					onSelectCape={setSelectedCape}
-				/>
-				<SkinPresetGrid
-					presets={SKIN_PRESETS}
-					selectedId={selectedSkinId}
-					onSelect={handleSelectPreset}
-				/>
+	return (
+		<div className="mx-auto flex w-full max-w-6xl flex-col gap-5 pb-6">
+			<SkinsToolbar />
+
+			<div className="flex flex-col-reverse gap-5 lg:flex-row lg:items-start">
+				<div className="min-w-0 flex-1">
+					<ContentStateTransition stateKey={tab === "upload" ? "skins-upload" : "skins-browse"}>
+						{tab === "upload" ? (
+							<UploadSkinPanel
+								armModel={armModel}
+								uploadedPreview={uploadedPreview}
+								onPreviewChange={setUploadedPreview}
+								onUploadedSuccess={handleUploadedSuccess}
+							/>
+						) : (
+							<SkinsCatalogSection
+								selectedSkinKey={selectedSkin?.key ?? null}
+								onSelectSkin={handleSelectSkin}
+							/>
+						)}
+					</ContentStateTransition>
+				</div>
+
+				<aside className="flex w-full shrink-0 flex-col gap-3 lg:sticky lg:top-4 lg:w-80 xl:w-88">
+					<SkinViewer3D
+						skinUrl={previewSkinUrl}
+						skinTitle={previewTitle}
+						armModel={armModel}
+						allowModelToggle={allowModelToggle}
+						downloadUsername={activeAccount?.username ?? "skin"}
+						onArmModelChange={setArmModel}
+					/>
+
+					<AnimatedCollapse show={tab !== "upload"}>
+						<ApplySkinBar skin={selectedSkin} armModel={armModel} />
+					</AnimatedCollapse>
+				</aside>
 			</div>
 		</div>
 	)

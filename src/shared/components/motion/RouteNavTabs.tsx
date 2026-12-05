@@ -1,7 +1,8 @@
 import { Link, type LinkProps } from "@tanstack/react-router"
 import { type LucideIcon } from "lucide-react"
 import { motion, type Transition } from "motion/react"
-import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { useActiveTabIndicator } from "@/shared/components/motion/useActiveTabIndicator"
 import { cn } from "@/shared/lib/utils"
 
 const PILL_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
@@ -17,27 +18,46 @@ export interface RouteNavTabItem {
 
 interface RouteNavTabsProps {
 	ariaLabel: string
-	layoutId: string
+	layoutId?: string
 	items: readonly RouteNavTabItem[]
 	className?: string
 }
 
-const RouteNavTabs = ({ ariaLabel, layoutId, items, className }: RouteNavTabsProps) => {
+const RouteNavTabs = ({ ariaLabel, items, className }: RouteNavTabsProps) => {
+	const activeItem = items.find((item) => {
+		return item.isActive
+	})
+	const activeKey = activeItem?.key ?? ""
+	const { containerRef, registerItem, indicator } = useActiveTabIndicator<HTMLElement>(activeKey)
+
 	return (
-		<motion.nav
-			layoutScroll
+		<nav
+			ref={containerRef}
 			aria-label={ariaLabel}
 			className={cn(
-				"no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-sidebar/80 p-1",
+				"no-scrollbar relative inline-flex w-fit max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-sidebar/80 p-1",
 				className,
 			)}
 		>
+			{indicator && indicator.width > 0 ? (
+				<motion.span
+					aria-hidden="true"
+					initial={false}
+					animate={{ x: indicator.left, width: indicator.width }}
+					transition={indicator.shouldAnimate ? PILL_TRANSITION : INSTANT_TRANSITION}
+					className="pointer-events-none absolute inset-y-1 left-0 rounded-lg border border-primary/30 bg-primary/15 shadow-xs"
+				/>
+			) : null}
+
 			{items.map((item) => {
 				const Icon = item.icon
 
 				return (
 					<Link
 						key={item.key}
+						ref={(el) => {
+							registerItem(item.key, el)
+						}}
 						draggable={false}
 						{...item.link}
 						className={cn(
@@ -45,13 +65,6 @@ const RouteNavTabs = ({ ariaLabel, layoutId, items, className }: RouteNavTabsPro
 							item.isActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
 						)}
 					>
-						{item.isActive ? (
-							<motion.span
-								layoutId={layoutId}
-								transition={PILL_TRANSITION}
-								className="pointer-events-none absolute inset-0 rounded-lg border border-primary/30 bg-primary/15 shadow-xs"
-							/>
-						) : null}
 						{Icon ? <Icon className="relative z-10 size-3.5 shrink-0" /> : null}
 						<span className="relative z-10">{item.label}</span>
 						{item.count !== undefined ? (
@@ -69,7 +82,7 @@ const RouteNavTabs = ({ ariaLabel, layoutId, items, className }: RouteNavTabsPro
 					</Link>
 				)
 			})}
-		</motion.nav>
+		</nav>
 	)
 }
 
