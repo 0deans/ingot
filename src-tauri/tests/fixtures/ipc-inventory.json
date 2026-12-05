@@ -730,6 +730,13 @@
 			"destination": "content"
 		},
 		{
+			"name": "install_new_content_file",
+			"currentPath": "content",
+			"kind": "command",
+			"arguments": ["instance_id","project_type","download_url","filename"],
+			"destination": "content"
+		},
+		{
 			"name": "install_modpack_instance",
 			"currentPath": "content",
 			"kind": "command",

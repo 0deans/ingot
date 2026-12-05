@@ -1,4 +1,13 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQuery,
+	useQueryClient,
+} from "@tanstack/react-query"
+import { instanceContentKeys } from "@/features/instance-detail/api/instanceContentApi"
+import { buildContentSearchParams } from "@/features/modpacks/contentSearchParams"
+import type { ModpacksRouteSearch } from "@/features/modpacks/search"
 import { instanceKeys } from "@/features/play/api/instancesApi"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
@@ -12,6 +21,30 @@ export interface ContentSearchParams {
 	sort: string | null
 	page: number
 	pageSize: number
+}
+
+export interface InstallContentFileInput {
+	instanceId: string
+	projectType: string
+	downloadUrl: string
+	filename: string
+	mode: "create" | "replace"
+}
+
+export interface InstallModpackInstanceInput {
+	name: string
+	source: string
+	downloadUrl: string
+	filename: string
+}
+
+export const contentInstallKeys = {
+	file: (instanceId: string, filename: string) => {
+		return ["content-file-install", instanceId, filename] as const
+	},
+	pack: (name: string) => {
+		return ["modpack-install", name.trim().toLowerCase()] as const
+	},
 }
 
 export const contentKeys = {
@@ -40,6 +73,7 @@ export const contentSearchQueryOptions = (params: ContentSearchParams) => {
 			)
 		},
 		staleTime: STATIC_STALE_TIME_MS,
+		placeholderData: keepPreviousData,
 	})
 }
 
@@ -54,7 +88,8 @@ export const contentDetailsQueryOptions = (source: string, projectId: string) =>
 	})
 }
 
-export const useContentSearch = (params: ContentSearchParams) => {
+export const useContentSearch = (search: ModpacksRouteSearch) => {
+	const params = buildContentSearchParams(search)
 	return useQuery(contentSearchQueryOptions(params))
 }
 
@@ -62,14 +97,20 @@ export const useContentDetails = (source: string, projectId: string) => {
 	return useQuery(contentDetailsQueryOptions(source, projectId))
 }
 
-export const useInstallContentFile = () => {
+export const useInstallContentFile = (instanceId: string, filename: string) => {
+	const queryClient = useQueryClient()
+
 	return useMutation({
-		mutationFn: (input: {
-			instanceId: string
-			projectType: string
-			downloadUrl: string
-			filename: string
-		}) => {
+		mutationKey: contentInstallKeys.file(instanceId, filename),
+		mutationFn: (input: InstallContentFileInput) => {
+			if (input.mode === "create") {
+				return rpc.content.install_new_content_file(
+					input.instanceId,
+					input.projectType,
+					input.downloadUrl,
+					input.filename,
+				)
+			}
 			return rpc.content.install_content_file(
 				input.instanceId,
 				input.projectType,
@@ -77,19 +118,18 @@ export const useInstallContentFile = () => {
 				input.filename,
 			)
 		},
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: instanceContentKeys.all })
+		},
 	})
 }
 
-export const useInstallModpackInstance = () => {
+export const useInstallModpackInstance = (name: string) => {
 	const queryClient = useQueryClient()
 
 	return useMutation({
-		mutationFn: (input: {
-			name: string
-			source: string
-			downloadUrl: string
-			filename: string
-		}) => {
+		mutationKey: contentInstallKeys.pack(name),
+		mutationFn: (input: InstallModpackInstanceInput) => {
 			return rpc.content.install_modpack_instance(
 				input.name,
 				input.source,

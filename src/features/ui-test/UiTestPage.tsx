@@ -3,7 +3,10 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { TAG_LABEL_KEYS } from "@/features/play/types"
+import ControlsLabSection from "@/features/ui-test/components/ControlsLabSection"
+import SurfacesLabSection from "@/features/ui-test/components/SurfacesLabSection"
 import ToastLabSection from "@/features/ui-test/components/ToastLabSection"
+import TokensLabSection from "@/features/ui-test/components/TokensLabSection"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { cn } from "@/shared/lib/utils"
 import { useAppUpdateStore } from "@/shared/stores/useAppUpdateStore"
@@ -222,6 +225,9 @@ const UiTestPage = () => {
 				</div>
 			</section>
 
+			<ControlsLabSection />
+			<SurfacesLabSection />
+			<TokensLabSection />
 			<ToastLabSection />
 		</div>
 	)

@@ -34,6 +34,7 @@ import { Route as InstancesInstanceIdModsRouteImport } from './routes/instances/
 import { Route as InstancesInstanceIdSettingsRouteImport } from './routes/instances/$instanceId/settings'
 import { Route as InstancesInstanceIdVersionRouteImport } from './routes/instances/$instanceId/version'
 import { Route as InstancesInstanceIdWorldsRouteImport } from './routes/instances/$instanceId/worlds'
+import { Route as ModpacksSourceProjectIdRouteImport } from './routes/modpacks/$source/$projectId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,6 +167,11 @@ const InstancesInstanceIdWorldsRoute =
     path: '/worlds',
     getParentRoute: () => InstancesInstanceIdRouteRoute,
   } as any)
+const ModpacksSourceProjectIdRoute = ModpacksSourceProjectIdRouteImport.update({
+  id: '/modpacks/$source/$projectId',
+  path: '/modpacks/$source/$projectId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/instances/$instanceId/settings': typeof InstancesInstanceIdSettingsRoute
   '/instances/$instanceId/version': typeof InstancesInstanceIdVersionRoute
   '/instances/$instanceId/worlds': typeof InstancesInstanceIdWorldsRoute
+  '/modpacks/$source/$projectId': typeof ModpacksSourceProjectIdRoute
   '/instances/$instanceId/': typeof InstancesInstanceIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/instances/$instanceId/settings': typeof InstancesInstanceIdSettingsRoute
   '/instances/$instanceId/version': typeof InstancesInstanceIdVersionRoute
   '/instances/$instanceId/worlds': typeof InstancesInstanceIdWorldsRoute
+  '/modpacks/$source/$projectId': typeof ModpacksSourceProjectIdRoute
   '/instances/$instanceId': typeof InstancesInstanceIdIndexRoute
 }
 export interface FileRoutesById {
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/instances/$instanceId/settings': typeof InstancesInstanceIdSettingsRoute
   '/instances/$instanceId/version': typeof InstancesInstanceIdVersionRoute
   '/instances/$instanceId/worlds': typeof InstancesInstanceIdWorldsRoute
+  '/modpacks/$source/$projectId': typeof ModpacksSourceProjectIdRoute
   '/instances/$instanceId/': typeof InstancesInstanceIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/instances/$instanceId/settings'
     | '/instances/$instanceId/version'
     | '/instances/$instanceId/worlds'
+    | '/modpacks/$source/$projectId'
     | '/instances/$instanceId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/instances/$instanceId/settings'
     | '/instances/$instanceId/version'
     | '/instances/$instanceId/worlds'
+    | '/modpacks/$source/$projectId'
     | '/instances/$instanceId'
   id:
     | '__root__'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/instances/$instanceId/settings'
     | '/instances/$instanceId/version'
     | '/instances/$instanceId/worlds'
+    | '/modpacks/$source/$projectId'
     | '/instances/$instanceId/'
   fileRoutesById: FileRoutesById
 }
@@ -343,6 +355,7 @@ export interface RootRouteChildren {
   InstancesNewRoute: typeof InstancesNewRoute
   ModpacksProjectIdRoute: typeof ModpacksProjectIdRoute
   ModpacksIndexRoute: typeof ModpacksIndexRoute
+  ModpacksSourceProjectIdRoute: typeof ModpacksSourceProjectIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -522,6 +535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstancesInstanceIdWorldsRouteImport
       parentRoute: typeof InstancesInstanceIdRouteRoute
     }
+    '/modpacks/$source/$projectId': {
+      id: '/modpacks/$source/$projectId'
+      path: '/modpacks/$source/$projectId'
+      fullPath: '/modpacks/$source/$projectId'
+      preLoaderRoute: typeof ModpacksSourceProjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -585,6 +605,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstancesNewRoute: InstancesNewRoute,
   ModpacksProjectIdRoute: ModpacksProjectIdRoute,
   ModpacksIndexRoute: ModpacksIndexRoute,
+  ModpacksSourceProjectIdRoute: ModpacksSourceProjectIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,46 +1,73 @@
-import { Camera } from "lucide-react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { cn } from "@/shared/lib/utils"
+import type { ContentScreenshot } from "@/bindings"
+import ImageLightbox from "@/shared/components/ImageLightbox"
 
 interface ModpackGalleryProps {
+	screenshots: ContentScreenshot[]
 	packName: string
-	accentClass: string
 }
 
-type GalleryLabelKey =
-	| "modpacks.gallery.shaderPanorama"
-	| "modpacks.gallery.worldSpawn"
-	| "modpacks.gallery.telemetry"
-
-const SLIDE_LABEL_KEYS: readonly GalleryLabelKey[] = [
-	"modpacks.gallery.shaderPanorama",
-	"modpacks.gallery.worldSpawn",
-	"modpacks.gallery.telemetry",
-]
-
-const ModpackGallery = ({ packName, accentClass }: ModpackGalleryProps) => {
+const ModpackGallery = ({ screenshots, packName }: ModpackGalleryProps) => {
 	const { t } = useTranslation()
 
+	const [active, setActive] = useState<number | null>(null)
+
+	const screenshot = active === null ? undefined : screenshots[active]
+	const safeUrl = screenshot?.url.startsWith("https://") ? screenshot.url : null
+
 	return (
-		<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-			{SLIDE_LABEL_KEYS.map((labelKey) => {
-				return (
-					<div
-						key={labelKey}
-						className={cn(
-							"flex h-28 flex-col justify-between rounded-xl border border-border bg-linear-to-br p-3",
-							accentClass,
-						)}
-					>
-						<Camera className="size-4 opacity-80" />
-						<div>
-							<p className="truncate text-[11.5px] font-semibold text-foreground">{packName}</p>
-							<p className="text-[10px] text-muted-foreground">{t(labelKey)}</p>
-						</div>
-					</div>
-				)
-			})}
-		</div>
+		<section>
+			<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-2">
+				{screenshots.map((image, index) => {
+					return (
+						<button
+							type="button"
+							key={`${image.url}:${index}`}
+							onClick={() => {
+								setActive(index)
+							}}
+						>
+							<img
+								src={image.url}
+								alt={image.title ?? packName}
+								className="h-28 w-full rounded-xl object-cover"
+							/>
+						</button>
+					)
+				})}
+			</div>
+
+			<ImageLightbox
+				url={safeUrl}
+				alt={screenshot?.title ?? packName}
+				index={active ?? 0}
+				count={screenshots.length}
+				footer={screenshot?.title}
+				actions={
+					safeUrl ? (
+						<a href={safeUrl} target="_blank" rel="noopener noreferrer">
+							{t("modpacks.openOriginal", { defaultValue: "Open original" })}
+						</a>
+					) : null
+				}
+				onClose={() => {
+					setActive(null)
+				}}
+				onPrevious={() => {
+					setActive((previous) => {
+						return previous === null
+							? null
+							: (previous + screenshots.length - 1) % screenshots.length
+					})
+				}}
+				onNext={() => {
+					setActive((previous) => {
+						return previous === null ? null : (previous + 1) % screenshots.length
+					})
+				}}
+			/>
+		</section>
 	)
 }
 

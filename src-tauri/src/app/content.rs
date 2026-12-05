@@ -14,6 +14,42 @@ pub(crate) async fn install_content_file<R: Runtime>(
     download_url: &str,
     filename: &str,
 ) -> Result<String, ContentError> {
+    let directory = resolve_content_install_target(app, instance_id, project_type).await?;
+
+    content::install::install_content_file(
+        &super::state(app).http,
+        &directory,
+        project_type,
+        download_url,
+        filename,
+    )
+    .await
+}
+
+pub(crate) async fn install_new_content_file<R: Runtime>(
+    app: &AppHandle<R>,
+    instance_id: &str,
+    project_type: &str,
+    download_url: &str,
+    filename: &str,
+) -> Result<String, ContentError> {
+    let directory = resolve_content_install_target(app, instance_id, project_type).await?;
+
+    content::install::install_new_content_file(
+        &super::state(app).http,
+        &directory,
+        project_type,
+        download_url,
+        filename,
+    )
+    .await
+}
+
+async fn resolve_content_install_target<R: Runtime>(
+    app: &AppHandle<R>,
+    instance_id: &str,
+    project_type: &str,
+) -> Result<std::path::PathBuf, ContentError> {
     let handle = app.clone();
     let id = instance_id.to_owned();
     let crate::app::instances::ResolvedInstance {
@@ -34,14 +70,7 @@ pub(crate) async fn install_content_file<R: Runtime>(
         });
     }
 
-    content::install::install_content_file(
-        &super::state(app).http,
-        &directory,
-        project_type,
-        download_url,
-        filename,
-    )
-    .await
+    Ok(directory)
 }
 
 pub(crate) async fn install_modpack_instance<R: Runtime>(

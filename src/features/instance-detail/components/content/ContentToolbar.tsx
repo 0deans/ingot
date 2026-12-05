@@ -12,6 +12,8 @@ import {
 import type { StateFilter } from "@/features/instance-detail/components/content/contentModel"
 import { useInstanceContentContext } from "@/features/instance-detail/components/content/InstanceContentContext"
 import InstanceTabToolbar from "@/features/instance-detail/components/InstanceTabToolbar"
+import { getDiscoveryLoaderFilter } from "@/features/modpacks/compatibility"
+import { useInstances } from "@/features/play/api/instancesApi"
 import { prefetchQuery } from "@/shared/api/queryClient"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { cn } from "@/shared/lib/utils"
@@ -33,6 +35,7 @@ const ContentToolbar = () => {
 	const { scope, list, filters, selection, updates } = useInstanceContentContext()
 	const identifyMutation = useIdentifyInstanceContent()
 	const openFolderMutation = useOpenContentFolder()
+	const instances = useInstances()
 
 	const { instanceId, category, canHaveMods, setCategory } = scope
 	const { isPlaceholderData } = list
@@ -93,8 +96,34 @@ const ContentToolbar = () => {
 	)
 
 	const handleAddContent = useCallback(() => {
-		void navigate({ to: "/modpacks" })
-	}, [navigate])
+		if (category === "dataPack") {
+			void navigate({ to: "/modpacks" })
+			return
+		}
+
+		let contentCategory: "mod" | "resourcepack" | "shader" = "mod"
+		if (category === "resourcePack") {
+			contentCategory = "resourcepack"
+		} else if (category === "shaderPack") {
+			contentCategory = "shader"
+		}
+
+		const target = instances.data?.find((instance) => {
+			return instance.id === instanceId
+		})
+		const loader =
+			contentCategory === "mod" && target ? getDiscoveryLoaderFilter(target.loader) : undefined
+
+		void navigate({
+			to: "/modpacks",
+			search: {
+				category: contentCategory,
+				instance: instanceId,
+				version: target?.gameVersion,
+				loader,
+			},
+		})
+	}, [category, instanceId, instances.data, navigate])
 
 	const handleIdentifyMetadata = useCallback(() => {
 		if (isPlaceholderData) {

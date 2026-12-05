@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsUpDown, Settings, User } from "lucide-react"
 import { LayoutGroup, motion, type Transition } from "motion/react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { ACCOUNT_TYPE_LABEL_KEYS, getAccountInitials } from "@/features/accounts/accountModel"
@@ -11,6 +12,7 @@ import {
 	NAV_GROUP_ORDER,
 	getSidebarNavItems,
 	isNavItemActive,
+	type AppRoutePath,
 	type NavGroupId,
 	type NavItem,
 } from "@/features/shell/navigation"
@@ -24,14 +26,13 @@ import { useLauncherPrefsStore, type NavVariant } from "@/shared/stores/useLaunc
 
 interface DesktopSidebarProps {
 	variant: Exclude<NavVariant, "capsule">
-	compact: boolean
 	currentPath: string
 	layoutKey: string
 }
 
 const SIDEBAR_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
 
-const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSidebarProps) => {
+const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps) => {
 	const { t } = useTranslation()
 	const { railExpanded, showDeveloperPages, toggleRailExpanded } = useLauncherPrefsStore(
 		useShallow((s) => {
@@ -54,16 +55,13 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 		}),
 	)
 
+	const [hoveredPath, setHoveredPath] = useState<AppRoutePath | null>(null)
+
 	const accountOpen = isAnchoredOverlayOpen(activeOverlay, "account", layoutKey)
 	const items = getSidebarNavItems(showDeveloperPages)
-	const isIconOnly = (variant === "rail" && !railExpanded) || compact
+	const isIconOnly = variant === "rail" && !railExpanded
 	const isSequoia = variant === "sequoia"
-	let targetWidth = 224
-	if (isIconOnly) {
-		targetWidth = 64
-	} else if (compact) {
-		targetWidth = 196
-	}
+	const targetWidth = isIconOnly ? 64 : 224
 
 	const sectionsByGroup = NAV_GROUP_ORDER.map((groupId): { id: NavGroupId; items: NavItem[] } => {
 		const groupItems = items.filter((item) => {
@@ -93,6 +91,16 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 	const containerClass = isSequoia ? sequoiaContainerClass : dockedContainerClass
 
 	const isSettingsActive = isNavItemActive(currentPath, "/settings")
+	const activeItem = items.find((item) => {
+		return isNavItemActive(currentPath, item.path)
+	})
+	const activePath = isSettingsActive ? "/settings" : activeItem?.path
+	const hoveredItemIsVisible =
+		hoveredPath === "/settings" ||
+		items.some((item) => {
+			return item.path === hoveredPath
+		})
+	const highlightedPath = hoveredItemIsVisible ? hoveredPath : activePath
 	const outerTargetWidth = isSequoia ? targetWidth + 10 : targetWidth
 	const signInLabel = t("accounts.empty.signIn")
 	const accountTitle = activeAccount
@@ -152,6 +160,9 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 				<LayoutGroup id="desktop-sidebar">
 					<motion.nav
 						layoutScroll
+						onPointerLeave={() => {
+							setHoveredPath(null)
+						}}
 						className="scroll-fade-y-sm no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto py-2"
 					>
 						{groupedSections.map((section) => {
@@ -181,8 +192,10 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 												path={item.path}
 												label={t(item.labelKey)}
 												icon={item.icon}
-												isActive={isNavItemActive(currentPath, item.path)}
+												isActive={activePath === item.path}
+												hasPill={highlightedPath === item.path}
 												isIconOnly={isIconOnly}
+												onHover={setHoveredPath}
 												badgeText={badgeText}
 												badgeHighlight={showPlayRunningCount}
 												showCompactDot={showPlayRunningCount}
@@ -199,7 +212,9 @@ const DesktopSidebar = ({ variant, compact, currentPath, layoutKey }: DesktopSid
 								label={t("nav.items.settings.label")}
 								icon={Settings}
 								isActive={isSettingsActive}
+								hasPill={highlightedPath === "/settings"}
 								isIconOnly={isIconOnly}
+								onHover={setHoveredPath}
 							/>
 						</div>
 					</motion.nav>

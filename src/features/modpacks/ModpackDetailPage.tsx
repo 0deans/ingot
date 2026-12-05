@@ -1,95 +1,234 @@
-import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowLeft, Download } from "lucide-react"
-import { useState } from "react"
+import { getRouteApi, Link } from "@tanstack/react-router"
+import { ArrowLeft, Package } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { MODPACK_CATALOG } from "@/features/modpacks/components/ModpackCard"
+import type { UnifiedContentDetails } from "@/bindings"
+import { useContentDetails } from "@/features/modpacks/api/contentApi"
+import DownloadCount from "@/features/modpacks/components/DownloadCount"
 import ModpackGallery from "@/features/modpacks/components/ModpackGallery"
+import ModpacksLoading from "@/features/modpacks/components/ModpacksLoading"
+import ModpacksPageLayout from "@/features/modpacks/components/ModpacksPageLayout"
+import ProjectDescription from "@/features/modpacks/components/ProjectDescription"
+import ProjectVersions from "@/features/modpacks/components/ProjectVersions"
 import VersionInstallDrawer from "@/features/modpacks/components/VersionInstallDrawer"
-import NotFoundView from "@/shared/components/errors/NotFoundView"
-import { useInstancesStore } from "@/shared/stores/useInstancesStore"
-import { useProcessStore } from "@/shared/stores/useProcessStore"
+import { resolveLegacyContentId } from "@/features/modpacks/contentIdentity"
+import { contentSourceSchema } from "@/features/modpacks/search"
+import DetailHeader from "@/shared/components/DetailHeader"
+import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { Button } from "@/shared/ui/button"
 
 interface ModpackDetailPageProps {
+	source: string
 	projectId: string
 }
 
-const ModpackDetailPage = ({ projectId }: ModpackDetailPageProps) => {
-	const { t } = useTranslation()
-	const navigate = useNavigate()
-	const selectOrCreateByName = useInstancesStore((s) => {
-		return s.selectOrCreateByName
-	})
-	const spawnMockProcess = useProcessStore((s) => {
-		return s.spawnMockProcess
-	})
+type DetailSection = "overview" | "versions" | "gallery"
 
-	const [drawerOpen, setDrawerOpen] = useState(false)
+const modpackDetailRoute = getRouteApi("/modpacks/$source/$projectId")
 
-	const pack = MODPACK_CATALOG.find((item) => {
-		return item.id === projectId
-	})
-
-	if (!pack) {
-		return <NotFoundView />
+const getSupportedGameVersions = (project: UnifiedContentDetails): string[] => {
+	if (project.gameVersions.length > 0) {
+		return project.gameVersions
 	}
 
-	const handleInstallVersion = (versionLabel: string) => {
-		selectOrCreateByName({
-			name: pack.name,
-			version: versionLabel,
-			loader: pack.loader,
-			engine: pack.engine,
-			colorTag: pack.engine === "Horizon" ? "cyan" : "emerald",
+	const versions = new Set<string>()
+	for (const release of project.versions) {
+		for (const version of release.gameVersions) {
+			versions.add(version)
+		}
+	}
+	return [...versions]
+}
+
+const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
+	const { t } = useTranslation()
+	const prefersReducedMotion = useReducedMotion()
+	const search = modpackDetailRoute.useSearch()
+
+	const prefixedIdentity = resolveLegacyContentId(projectId)
+	const validSource = contentSourceSchema.safeParse(source).success
+	const validIdentity = validSource && (!prefixedIdentity || prefixedIdentity.source === source)
+	const cleanProjectId = prefixedIdentity?.projectId ?? projectId
+	const details = useContentDetails(validIdentity ? source : "", cleanProjectId)
+
+	const [drawerVersion, setDrawerVersion] = useState<string | null>(null)
+	const [section, setSection] = useState<DetailSection>("overview")
+
+	const supportedGameVersions = useMemo(() => {
+		if (!details.data) {
+			return []
+		}
+		return getSupportedGameVersions(details.data)
+	}, [details.data])
+
+	if (!validIdentity) {
+		return (
+			<ModpacksPageLayout>
+				<p role="alert">{t("modpacks.loadError", { defaultValue: "Could not load projects." })}</p>
+			</ModpacksPageLayout>
+		)
+	}
+
+	if (details.isPending) {
+		return (
+			<ModpacksPageLayout>
+				<ModpacksLoading variant="detail" />
+			</ModpacksPageLayout>
+		)
+	}
+
+	if (details.isError) {
+		return (
+			<ModpacksPageLayout>
+				<div role="alert">
+					{t("modpacks.loadError", { defaultValue: "Could not load projects." })}{" "}
+					<Button
+						type="button"
+						onClick={() => {
+							void details.refetch()
+						}}
+					>
+						{t("common.retry", { defaultValue: "Retry" })}
+					</Button>
+				</div>
+			</ModpacksPageLayout>
+		)
+	}
+
+	const project = details.data
+	const sectionOptions: SegmentedOption<DetailSection>[] = [
+		{ value: "overview", label: t("modpacks.overview", { defaultValue: "Overview" }) },
+		{ value: "versions", label: t("modpacks.versions", { defaultValue: "Versions" }) },
+	]
+	if (project.screenshots.length > 0) {
+		sectionOptions.push({
+			value: "gallery",
+			label: t("modpacks.galleryTitle", { defaultValue: "Gallery" }),
 		})
-		spawnMockProcess(t("modpacks.installTitle", { name: pack.name }), "instance", pack.engine)
-		void navigate({ to: "/" })
+	}
+
+	const safeWebsite = project.websiteUrl?.startsWith("https://") ? project.websiteUrl : null
+	let providerWebsite = safeWebsite
+	if (project.source === "modrinth" && project.slug) {
+		providerWebsite = `https://modrinth.com/${encodeURIComponent(project.projectType)}/${encodeURIComponent(project.slug)}`
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
-				<div className="flex min-w-0 items-center gap-3">
+		<ModpacksPageLayout>
+			<DetailHeader>
+				<div className="flex min-w-0 flex-1 items-center gap-3">
 					<Link
 						to="/modpacks"
+						search={search}
 						aria-label={t("modpacks.backToModpacksAria")}
-						className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+						className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground md:size-8"
 					>
 						<ArrowLeft className="size-4" />
 					</Link>
-					<div className="min-w-0">
-						<h1 className="truncate text-base font-semibold text-foreground">{pack.name}</h1>
-						<p className="truncate text-[11.5px] text-muted-foreground">
-							{pack.provider} · {t("modpacks.byAuthor", { author: pack.author })} ·{" "}
-							{t("modpacks.downloadsCount", { downloads: pack.downloads })}
-						</p>
+					<div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-foreground/5 md:size-10">
+						{project.iconUrl ? (
+							<img src={project.iconUrl} alt="" className="size-full object-cover" />
+						) : (
+							<Package aria-hidden="true" className="size-6 text-muted-foreground" />
+						)}
+					</div>
+					<div className="min-w-0 flex-1">
+						<h1 className="max-w-full truncate text-base font-semibold tracking-tight text-foreground @md:text-lg">
+							{project.title}
+						</h1>
+						<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground @md:text-xs">
+							<span className="wrap-break-word">
+								{project.author ? `${project.author} · ${project.source}` : project.source}
+							</span>
+							<DownloadCount count={project.downloads} />
+						</div>
 					</div>
 				</div>
+				<div className="flex w-full shrink-0 items-center justify-end gap-2 @sm:w-auto">
+					<Button
+						type="button"
+						onClick={() => {
+							setDrawerVersion("")
+						}}
+					>
+						{t("common.install")}
+					</Button>
+				</div>
+			</DetailHeader>
 
-				<button
-					type="button"
-					onClick={() => {
-						setDrawerOpen(true)
-					}}
-					className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-				>
-					<Download className="size-3.5" />
-					<span>{t("modpacks.chooseVersion")}</span>
-				</button>
-			</div>
-
-			<p className="text-[13px] leading-relaxed text-foreground/85">{t(pack.summaryKey)}</p>
-
-			<ModpackGallery packName={pack.name} accentClass={pack.accentClass} />
-
-			<VersionInstallDrawer
-				open={drawerOpen}
-				pack={pack}
-				onClose={() => {
-					setDrawerOpen(false)
-				}}
-				onInstallVersion={handleInstallVersion}
+			<SegmentedControl
+				value={section}
+				options={sectionOptions}
+				onChange={setSection}
+				tone="emerald"
+				className="max-w-full"
 			/>
-		</div>
+
+			<AnimatePresence initial={false} mode="wait">
+				<motion.div
+					key={section}
+					initial={{ opacity: 0 }}
+					animate={{ opacity: 1 }}
+					exit={{ opacity: 0 }}
+					transition={
+						prefersReducedMotion ? INSTANT_TRANSITION : { duration: 0.12, ease: SMOOTH_EASE }
+					}
+				>
+					{section === "overview" ? (
+						<div className="flex min-w-0 flex-col gap-4">
+							<p className="text-sm wrap-break-word">{project.description}</p>
+							{providerWebsite ? (
+								<a
+									href={providerWebsite}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-sm text-primary"
+								>
+									{t("modpacks.providerPage", { defaultValue: "Open provider page" })}
+								</a>
+							) : null}
+							{supportedGameVersions.length ? (
+								<p className="text-xs wrap-break-word">
+									{t("modpacks.version", { defaultValue: "Minecraft version" })}:{" "}
+									{supportedGameVersions.join(", ")}
+								</p>
+							) : null}
+							{(project.projectType === "mod" || project.projectType === "modpack") &&
+							project.loaders.length ? (
+								<p className="text-xs wrap-break-word">
+									{t("modpacks.loader", { defaultValue: "Loader" })}: {project.loaders.join(", ")}
+								</p>
+							) : null}
+							<ProjectDescription body={project.body} source={project.source} />
+						</div>
+					) : null}
+					{section === "versions" ? (
+						<ProjectVersions
+							key={`${project.source}:${project.id}`}
+							versions={project.versions}
+							projectType={project.projectType}
+							onInstall={setDrawerVersion}
+						/>
+					) : null}
+					{section === "gallery" && project.screenshots.length > 0 ? (
+						<ModpackGallery screenshots={project.screenshots} packName={project.title} />
+					) : null}
+				</motion.div>
+			</AnimatePresence>
+
+			{drawerVersion !== null ? (
+				<VersionInstallDrawer
+					item={project}
+					targetInstanceId={search.instance}
+					initialVersionId={drawerVersion}
+					onClose={() => {
+						setDrawerVersion(null)
+					}}
+				/>
+			) : null}
+		</ModpacksPageLayout>
 	)
 }
 

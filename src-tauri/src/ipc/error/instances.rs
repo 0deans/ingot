@@ -103,6 +103,7 @@ impl From<ingot_content::content::error::ContentError> for ApiError {
             | ContentError::UnsupportedLoader { .. }
             | ContentError::Zip(_) => Self::invalid_input(error.to_string()),
             ContentError::Io(error) => Self::storage_failure(error.to_string()),
+            ContentError::FileAlreadyExists(filename) => Self::conflict(filename),
             ContentError::Cleanup { .. } => Self::incomplete_recovery(error.to_string()),
             ContentError::ProvidersUnavailable { .. }
             | ContentError::Provider { .. }

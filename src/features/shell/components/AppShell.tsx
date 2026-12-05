@@ -27,9 +27,7 @@ const AppShell = () => {
 			return state.location.pathname
 		},
 	})
-	const breakpoint = useBreakpoint()
-	const isMobile = breakpoint === "mobile"
-	const isTablet = breakpoint === "tablet"
+	const isMobile = useBreakpoint() === "mobile"
 
 	const { navVariant, railExpanded, onboardingCompleted } = useLauncherPrefsStore(
 		useShallow((s) => {
@@ -123,7 +121,6 @@ const AppShell = () => {
 								<DesktopSidebar
 									key="desktop-sidebar"
 									variant={navVariant}
-									compact={isTablet}
 									currentPath={pathname}
 									layoutKey={currentLayoutKey}
 								/>

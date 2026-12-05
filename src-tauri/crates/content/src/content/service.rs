@@ -1,8 +1,89 @@
 use super::{
     parse_content_source_and_id, AtLauncherClient, ContentError, ContentSearchQuery,
     ContentSearchResult, CurseForgeClient, FtbClient, ModrinthClient, TechnicClient,
-    UnifiedContentDetails,
+    UnifiedContentDetails, UnifiedContentItem,
 };
+
+fn merge_provider_results(
+    modrinth: Vec<UnifiedContentItem>,
+    curseforge: Vec<UnifiedContentItem>,
+    sort: Option<&str>,
+) -> Vec<UnifiedContentItem> {
+    let mut combined = Vec::with_capacity(modrinth.len() + curseforge.len());
+
+    if matches!(sort, Some("relevance" | "newest")) {
+        let mut modrinth = modrinth.into_iter();
+        let mut curseforge = curseforge.into_iter();
+
+        loop {
+            let first = modrinth.next();
+            let second = curseforge.next();
+            if first.is_none() && second.is_none() {
+                break;
+            }
+            combined.extend(first);
+            combined.extend(second);
+        }
+        return combined;
+    }
+
+    combined.extend(modrinth);
+    combined.extend(curseforge);
+
+    if matches!(sort, Some("updated" | "recent")) {
+        combined.sort_by(|a, b| b.date_modified.cmp(&a.date_modified));
+    } else {
+        combined.sort_by_key(|item| std::cmp::Reverse(item.downloads));
+    }
+
+    combined
+}
+
+#[cfg(test)]
+mod merge_tests {
+    use super::{merge_provider_results, UnifiedContentItem};
+
+    fn item(id: &str, downloads: u64, date: &str) -> UnifiedContentItem {
+        UnifiedContentItem {
+            id: id.into(),
+            source: String::new(),
+            project_type: String::new(),
+            slug: String::new(),
+            title: String::new(),
+            description: String::new(),
+            author: String::new(),
+            icon_url: None,
+            downloads,
+            follows: None,
+            categories: Vec::new(),
+            latest_version: None,
+            game_versions: Vec::new(),
+            loaders: Vec::new(),
+            website_url: None,
+            date_modified: Some(date.into()),
+        }
+    }
+
+    #[test]
+    fn combined_search_respects_selected_order() {
+        let modrinth = vec![item("mr", 100, "2024-01-01")];
+        let curseforge = vec![item("cf", 1, "2025-01-01")];
+        let downloads =
+            merge_provider_results(modrinth.clone(), curseforge.clone(), Some("downloads"));
+        let updated = merge_provider_results(modrinth.clone(), curseforge.clone(), Some("updated"));
+
+        assert_eq!(downloads[0].id, "mr");
+        assert_eq!(updated[0].id, "cf");
+
+        let ranked = merge_provider_results(
+            vec![item("mr1", 1, ""), item("mr2", 100, "")],
+            vec![item("cf1", 50, ""), item("cf2", 2, "")],
+            Some("relevance"),
+        );
+        let ids: Vec<_> = ranked.iter().map(|item| item.id.as_str()).collect();
+        assert_eq!(ids, ["mr1", "cf1", "mr2", "cf2"]);
+    }
+}
 
 pub struct ContentSearchRequest {
     pub source: String,
@@ -145,7 +226,6 @@ impl ContentService {
             self.curseforge.search(&cf_query)
         );
 
-        let mut combined_items = Vec::new();
         let mut total_hits = 0;
 
         let (mr, cf) = match (res_mr, res_cf) {
@@ -171,10 +251,8 @@ impl ContentService {
         };
         total_hits += mr.total_hits;
         total_hits += cf.total_hits;
-        combined_items.extend(mr.items);
-        combined_items.extend(cf.items);
 
-        combined_items.sort_by_key(|a| std::cmp::Reverse(a.downloads));
+        let mut combined_items = merge_provider_results(mr.items, cf.items, sort.as_deref());
         combined_items.truncate(page_size as usize);
 
         Ok(ContentSearchResult {

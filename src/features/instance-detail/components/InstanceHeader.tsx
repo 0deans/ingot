@@ -37,6 +37,7 @@ import {
 	getLoaderLabel,
 } from "@/features/play/instanceModel"
 import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
+import DetailHeader from "@/shared/components/DetailHeader"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -76,10 +77,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 	const handleLaunch = () => {
 		useInstanceRuntimeStore
 			.getState()
-			.setInitialLaunchProgress(
-				instance.id,
-				t("instanceDetail.preparingLaunch"),
-			)
+			.setInitialLaunchProgress(instance.id, t("instanceDetail.preparingLaunch"))
 		launchMutation.mutate(
 			{ instanceId: instance.id, quickPlay: null },
 			{
@@ -207,7 +205,7 @@ const InstanceHeader = ({
 	const playtimeLabel = formatPlaytimeSeconds(instance.totalPlayTimeSeconds)
 
 	return (
-		<header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 @sm:flex-nowrap @md:p-4 @xl:p-5">
+		<DetailHeader>
 			<div className="flex min-w-0 flex-1 items-center gap-3">
 				<Link
 					to="/"
@@ -237,9 +235,7 @@ const InstanceHeader = ({
 						{isRunning ? (
 							<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
 								<span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
-								<span className="hidden @sm:inline">
-									{t("instanceDetail.statusRunning")}
-								</span>
+								<span className="hidden @sm:inline">{t("instanceDetail.statusRunning")}</span>
 							</span>
 						) : null}
 					</div>
@@ -297,9 +293,7 @@ const InstanceHeader = ({
 							}}
 						>
 							<GitBranch className="size-3.5" />
-							<span>
-								{t("instanceDetail.changeVersionMenu")}
-							</span>
+							<span>{t("instanceDetail.changeVersionMenu")}</span>
 						</DropdownMenuItem>
 
 						<DropdownMenuItem
@@ -311,9 +305,7 @@ const InstanceHeader = ({
 							}}
 						>
 							<PackageOpen className="size-3.5" />
-							<span>
-								{t("play.contextMenu.exportInstance")}
-							</span>
+							<span>{t("play.contextMenu.exportInstance")}</span>
 						</DropdownMenuItem>
 
 						<DropdownMenuItem disabled={isDuplicating} onClick={onDuplicate}>
@@ -323,9 +315,7 @@ const InstanceHeader = ({
 								<Copy className="size-3.5" />
 							)}
 							<span>
-								{isDuplicating
-									? t("instanceDetail.duplicating")
-									: t("play.contextMenu.duplicate")}
+								{isDuplicating ? t("instanceDetail.duplicating") : t("play.contextMenu.duplicate")}
 							</span>
 						</DropdownMenuItem>
 
@@ -350,9 +340,7 @@ const InstanceHeader = ({
 									}}
 								>
 									<LayoutGrid className="size-3.5" />
-									<span>
-										{t("play.contextMenu.shortcutApplications")}
-									</span>
+									<span>{t("play.contextMenu.shortcutApplications")}</span>
 								</DropdownMenuItem>
 								<DropdownMenuItem
 									onClick={() => {
@@ -367,9 +355,7 @@ const InstanceHeader = ({
 							<DropdownMenuSub>
 								<DropdownMenuSubTrigger>
 									<Monitor className="size-3.5" />
-									<span>
-										{t("play.contextMenu.createShortcut")}
-									</span>
+									<span>{t("play.contextMenu.createShortcut")}</span>
 								</DropdownMenuSubTrigger>
 								<DropdownMenuSubContent>
 									<DropdownMenuItem
@@ -378,9 +364,7 @@ const InstanceHeader = ({
 										}}
 									>
 										<Monitor className="size-3.5" />
-										<span>
-											{t("play.contextMenu.shortcutDesktop")}
-										</span>
+										<span>{t("play.contextMenu.shortcutDesktop")}</span>
 									</DropdownMenuItem>
 									<DropdownMenuItem
 										onClick={() => {
@@ -388,9 +372,7 @@ const InstanceHeader = ({
 										}}
 									>
 										<LayoutGrid className="size-3.5" />
-										<span>
-											{t("play.contextMenu.shortcutApplications")}
-										</span>
+										<span>{t("play.contextMenu.shortcutApplications")}</span>
 									</DropdownMenuItem>
 									<DropdownMenuItem
 										onClick={() => {
@@ -417,7 +399,7 @@ const InstanceHeader = ({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
-		</header>
+		</DetailHeader>
 	)
 }
 

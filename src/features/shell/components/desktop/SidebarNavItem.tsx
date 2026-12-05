@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router"
 import { type LucideIcon } from "lucide-react"
-import { motion, type Transition } from "motion/react"
+import { motion } from "motion/react"
 import { type AppRoutePath } from "@/features/shell/navigation"
-import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { NAV_PILL_TRANSITION } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 
 interface SidebarNavItemProps {
@@ -10,20 +10,22 @@ interface SidebarNavItemProps {
 	label: string
 	icon: LucideIcon
 	isActive: boolean
+	hasPill: boolean
 	isIconOnly: boolean
+	onHover: (path: AppRoutePath) => void
 	badgeText?: string
 	badgeHighlight?: boolean
 	showCompactDot?: boolean
 }
-
-const PILL_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
 
 const SidebarNavItem = ({
 	path,
 	label,
 	icon: Icon,
 	isActive,
+	hasPill,
 	isIconOnly,
+	onHover,
 	badgeText,
 	badgeHighlight = false,
 	showCompactDot = false,
@@ -36,19 +38,23 @@ const SidebarNavItem = ({
 		<Link
 			to={path}
 			title={isIconOnly ? label : undefined}
+			onPointerEnter={(event) => {
+				if (event.pointerType !== "touch") {
+					onHover(path)
+				}
+			}}
 			className={cn(
 				"relative flex h-9 items-center rounded-xl",
 				isIconOnly ? "justify-center px-2" : "gap-2.5 px-2.5",
-				isActive
-					? "text-sidebar-foreground"
-					: "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+				isActive || hasPill ? "text-sidebar-foreground" : "text-muted-foreground",
 			)}
 		>
-			{isActive ? (
+			{hasPill ? (
 				<motion.span
-					layoutId="sidebar-active-pill"
-					transition={PILL_TRANSITION}
-					className="absolute inset-0 rounded-xl border border-foreground/12 bg-foreground/10 shadow-xs"
+					aria-hidden="true"
+					layoutId="sidebar-nav-pill"
+					transition={NAV_PILL_TRANSITION}
+					className="pointer-events-none absolute inset-0 rounded-xl border border-foreground/12 bg-foreground/10 shadow-xs"
 				/>
 			) : null}
 

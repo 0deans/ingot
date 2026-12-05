@@ -94,6 +94,50 @@ fn modpack_publication_preserves_metadata_error_type_and_leaves_working_instance
 }
 
 #[test]
+fn new_content_publication_installs_when_destination_is_absent() {
+    let root = tempfile::tempdir().unwrap();
+    let destination = root.path().join("mod.jar");
+
+    super::publish_new_content_file(&destination, b"new").unwrap();
+    assert_eq!(std::fs::read(&destination).unwrap(), b"new");
+}
+
+#[tokio::test]
+async fn new_content_install_detects_existing_file_before_downloading() {
+    let root = tempfile::tempdir().unwrap();
+    let directory = root.path().join("mods");
+    std::fs::create_dir(&directory).unwrap();
+    std::fs::write(directory.join("mod.jar"), b"existing").unwrap();
+
+    let error = super::install_new_content_file(
+        &reqwest::Client::new(),
+        root.path(),
+        "mod",
+        "not-a-url",
+        "mod.jar",
+    )
+    .await
+    .unwrap_err();
+    assert!(matches!(error, super::ContentError::FileAlreadyExists(_)));
+    assert_eq!(
+        std::fs::read(directory.join("mod.jar")).unwrap(),
+        b"existing"
+    );
+}
+
+#[test]
+fn new_content_publication_rejects_existing_file_without_replacing_it() {
+    let root = tempfile::tempdir().unwrap();
+    let destination = root.path().join("mod.jar");
+    std::fs::write(&destination, b"old").unwrap();
+
+    let error = super::publish_new_content_file(&destination, b"new").unwrap_err();
+    assert!(matches!(error, super::ContentError::FileAlreadyExists(_)));
+    assert_eq!(std::fs::read(&destination).unwrap(), b"old");
+    assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 1);
+}
+
+#[test]
 fn individual_content_replacement_is_atomic_and_cleans_failed_staging() {
     let root = tempfile::tempdir().unwrap();
     let destination = root.path().join("mod.jar");

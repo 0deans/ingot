@@ -46,6 +46,9 @@ pub enum ContentError {
     #[error("Invalid filename: '{0}'")]
     InvalidFilename(String),
 
+    #[error("A content file named '{0}' already exists")]
+    FileAlreadyExists(String),
+
     #[error("Modpack archive missing required manifest ({0})")]
     MissingManifest(&'static str),
 

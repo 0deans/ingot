@@ -566,11 +566,26 @@
 	},
 	"modpacks": {
 		"title": "Modpacks Browser",
-		"subtitle": "Curated Modrinth and CurseForge profiles ready for 1-click instance creation.",
+		"subtitle": "Discover modpacks, mods, resource packs, and shaders.",
 		"sources": {
 			"all": "All Sources",
 			"modrinth": "Modrinth",
-			"curseforge": "CurseForge"
+			"curseforge": "CurseForge",
+			"ftb": "FTB",
+			"technic": "Technic",
+			"atlauncher": "ATLauncher"
+		},
+		"categories": {
+			"modpack": "Modpacks",
+			"mod": "Mods",
+			"resourcepack": "Resource Packs",
+			"shader": "Shaders"
+		},
+		"sorts": {
+			"downloads": "Downloads",
+			"relevance": "Relevance",
+			"updated": "Recently updated",
+			"newest": "Newest"
 		},
 		"channels": {
 			"Release": "Release",
@@ -611,7 +626,7 @@
 				"summary": "Creature catching seamlessly integrated into vanilla biomes with custom structures."
 			}
 		},
-		"searchPlaceholder": "Search modpacks by title, tag, or gameplay style...",
+		"searchPlaceholder": "Search projects...",
 		"byAuthor": "by {{author}}",
 		"downloadsCount": "{{downloads}} downloads",
 		"backToModpacksAria": "Back to Modpacks",

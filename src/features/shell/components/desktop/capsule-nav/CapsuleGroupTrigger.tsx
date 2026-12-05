@@ -6,6 +6,7 @@ import {
 	type NavGroupSection,
 } from "@/features/shell/components/desktop/capsule-nav/capsuleNavModel"
 import { NAV_GROUP_LABEL_KEYS, type NavGroupId } from "@/features/shell/navigation"
+import { NAV_PILL_TRANSITION } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 
 interface CapsuleGroupTriggerProps {
@@ -70,12 +71,7 @@ const CapsuleGroupTrigger = ({
 			{hasPill ? (
 				<motion.span
 					layoutId="capsule-active-pill"
-					transition={{
-						type: "spring",
-						stiffness: 440,
-						damping: 34,
-						mass: 0.85,
-					}}
+					transition={NAV_PILL_TRANSITION}
 					className="absolute inset-0 rounded-full bg-foreground/12 shadow-xs ring-1 ring-border"
 				/>
 			) : null}

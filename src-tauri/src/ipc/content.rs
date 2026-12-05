@@ -34,6 +34,14 @@ pub trait ContentApi {
         filename: String,
     ) -> Result<String, ApiError>;
 
+    async fn install_new_content_file(
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+        project_type: String,
+        download_url: String,
+        filename: String,
+    ) -> Result<String, ApiError>;
+
     async fn install_modpack_instance(
         app_handle: tauri::AppHandle<impl Runtime>,
         name: String,
@@ -96,6 +104,25 @@ impl ContentApi for ContentApiImpl {
         filename: String,
     ) -> Result<String, ApiError> {
         content::install_content_file(
+            &app_handle,
+            &instance_id,
+            &project_type,
+            &download_url,
+            &filename,
+        )
+        .await
+        .map_err(ApiError::from)
+    }
+
+    async fn install_new_content_file(
+        self,
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+        project_type: String,
+        download_url: String,
+        filename: String,
+    ) -> Result<String, ApiError> {
+        content::install_new_content_file(
             &app_handle,
             &instance_id,
             &project_type,

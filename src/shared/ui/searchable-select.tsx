@@ -4,6 +4,7 @@ import { type CSSProperties, useDeferredValue, useEffect, useMemo, useState } fr
 import { useTranslation } from "react-i18next"
 import { cn } from "@/shared/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover"
+import { selectTriggerClassName } from "@/shared/ui/select-trigger-styles"
 
 export interface SearchableSelectOption {
 	value: string
@@ -11,6 +12,8 @@ export interface SearchableSelectOption {
 	group?: string
 	badge?: string
 	keywords?: string[]
+	disabled?: boolean
+	disabledReason?: string
 }
 
 interface SearchableSelectProps {
@@ -108,12 +111,14 @@ const SearchableSelectRow = ({
 	return (
 		<button
 			type="button"
+			disabled={row.option.disabled}
+			title={row.option.disabledReason}
 			onClick={() => {
 				onSelect(row.option.value)
 			}}
 			style={rowStyle}
 			className={cn(
-				"flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 text-left text-xs transition-colors",
+				"flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50",
 				isSelected
 					? "bg-primary/12 font-medium text-foreground"
 					: "text-foreground/85 hover:bg-foreground/8",
@@ -248,20 +253,13 @@ const SearchableSelect = ({
 						type="button"
 						disabled={disabled}
 						aria-expanded={open}
-						className={cn(
-							"flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-background/80 px-3 text-xs whitespace-nowrap transition-colors outline-none select-none hover:bg-foreground/6 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30 dark:hover:bg-input/50",
-							className,
-						)}
+						data-size="default"
+						className={cn(selectTriggerClassName, "w-full min-w-0", className)}
 					>
 						<span className={cn("truncate text-left", !selectedOption && "text-muted-foreground")}>
 							{triggerLabel}
 						</span>
-						<ChevronDown
-							className={cn(
-								"size-4 shrink-0 text-muted-foreground transition-transform",
-								open && "rotate-180",
-							)}
-						/>
+						<ChevronDown className="pointer-events-none size-4 text-muted-foreground" />
 					</button>
 				}
 			/>

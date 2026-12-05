@@ -187,6 +187,49 @@ pub async fn install_content_file(
     download_url: &str,
     filename: &str,
 ) -> Result<String, ContentError> {
+    install_content_file_with_policy(
+        client,
+        instance_dir,
+        project_type,
+        download_url,
+        filename,
+        ContentPublication::Replace,
+    )
+    .await
+}
+
+pub async fn install_new_content_file(
+    client: &reqwest::Client,
+    instance_dir: &Path,
+    project_type: &str,
+    download_url: &str,
+    filename: &str,
+) -> Result<String, ContentError> {
+    install_content_file_with_policy(
+        client,
+        instance_dir,
+        project_type,
+        download_url,
+        filename,
+        ContentPublication::Create,
+    )
+    .await
+}
+
+#[derive(Clone, Copy)]
+enum ContentPublication {
+    Replace,
+    Create,
+}
+
+async fn install_content_file_with_policy(
+    client: &reqwest::Client,
+    instance_dir: &Path,
+    project_type: &str,
+    download_url: &str,
+    filename: &str,
+    publication: ContentPublication,
+) -> Result<String, ContentError> {
     let subfolder = target_subfolder_for_project_type(project_type);
     let directory = instance_dir.join(subfolder);
     let filename = filename.to_owned();
@@ -195,17 +238,54 @@ pub async fn install_content_file(
         let target = ingot_core::safe_enclosed_filename(&directory, &filename)
             .ok_or_else(|| ContentError::InvalidFilename(filename.clone()))?;
         fs::create_dir_all(&directory).map_err(ContentError::Io)?;
+
+        if matches!(publication, ContentPublication::Create) {
+            match fs::symlink_metadata(&target) {
+                Ok(_) => return Err(ContentError::FileAlreadyExists(filename)),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(ContentError::Io(error)),
+            }
+        }
+
         Ok::<_, ContentError>(target)
     })
     .await
     .map_err(ContentError::Task)??;
 
     let bytes = support::fetch(client, download_url).await?;
-    tokio::task::spawn_blocking(move || publish_content_file(&target_file, &bytes))
-        .await
-        .map_err(ContentError::Task)??;
+    tokio::task::spawn_blocking(move || match publication {
+        ContentPublication::Replace => publish_content_file(&target_file, &bytes),
+        ContentPublication::Create => publish_new_content_file(&target_file, &bytes),
+    })
+    .await
+    .map_err(ContentError::Task)??;
 
     Ok(format!("Installed {clean_name} into {subfolder}"))
+}
+
+fn publish_new_content_file(destination: &Path, bytes: &[u8]) -> Result<(), ContentError> {
+    use std::io::Write;
+
+    let directory = destination
+        .parent()
+        .ok_or(ContentError::MissingField("destination directory"))?;
+    let filename = destination
+        .file_name()
+        .ok_or(ContentError::MissingField("destination filename"))?
+        .to_string_lossy()
+        .into_owned();
+
+    let mut staged = tempfile::NamedTempFile::new_in(directory).map_err(ContentError::Io)?;
+    staged.write_all(bytes).map_err(ContentError::Io)?;
+    staged.as_file().sync_all().map_err(ContentError::Io)?;
+
+    staged.persist_noclobber(destination).map_err(|error| {
+        if error.error.kind() == std::io::ErrorKind::AlreadyExists {
+            return ContentError::FileAlreadyExists(filename);
+        }
+        ContentError::Io(error.error)
+    })?;
+    Ok(())
 }
 
 fn publish_content_file(destination: &Path, bytes: &[u8]) -> Result<(), ContentError> {

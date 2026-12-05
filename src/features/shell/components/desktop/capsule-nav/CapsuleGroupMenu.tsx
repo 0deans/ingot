@@ -102,7 +102,7 @@ const CapsuleGroupMenu = ({
 							height: panelHeight ?? "auto",
 						}}
 						transition={{ duration: 0.22, ease: PANEL_SPRING_EASE }}
-						className="ingot-glass-elevated relative overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-xl ring-1 ring-border"
+						className="relative overflow-hidden rounded-xl border border-(--ingot-border-strong) bg-popover text-popover-foreground shadow-xl ring-1 ring-border"
 					>
 						<AnimatePresence initial={false} mode="popLayout" custom={slideDirection}>
 							<motion.div
