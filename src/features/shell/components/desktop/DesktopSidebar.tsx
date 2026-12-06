@@ -3,7 +3,8 @@ import { motion, useReducedMotion, type Transition } from "motion/react"
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
-import { ACCOUNT_TYPE_LABEL_KEYS, getAccountInitials } from "@/features/accounts/accountModel"
+import { AccountAvatar } from "@/features/accounts/AccountAvatar"
+import { ACCOUNT_TYPE_LABEL_KEYS } from "@/features/accounts/accountModel"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import SidebarNavItem from "@/features/shell/components/desktop/SidebarNavItem"
 import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
@@ -281,14 +282,10 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 						)}
 					>
 						{activeAccount ? (
-							<div
-								className={cn(
-									"flex size-7 shrink-0 items-center justify-center rounded-lg bg-linear-to-br text-[11px] font-bold text-white shadow-inner",
-									activeAccount.avatarBg,
-								)}
-							>
-								{getAccountInitials(activeAccount.username)}
-							</div>
+							<AccountAvatar
+								account={activeAccount}
+								className="size-7 rounded-lg text-[11px] shadow-inner"
+							/>
 						) : (
 							<div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-foreground/10 text-muted-foreground">
 								<User className="size-3.5" />

@@ -2,7 +2,7 @@ import { Boxes, User } from "lucide-react"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
-import { getAccountInitials } from "@/features/accounts/accountModel"
+import { AccountAvatar } from "@/features/accounts/AccountAvatar"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import NotificationBellButton from "@/features/shell/components/notifications/NotificationBellButton"
 import UpdatePillButton from "@/features/shell/components/UpdatePillButton"
@@ -132,12 +132,14 @@ const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 					aria-label={accountAriaLabel}
 					className={cn(
 						"flex size-8 cursor-pointer items-center justify-center rounded-full shadow-inner ring-1 ring-border",
-						activeAccount
-							? cn("bg-linear-to-br text-[11px] font-bold text-white", activeAccount.avatarBg)
-							: "bg-foreground/10 text-muted-foreground",
+						!activeAccount && "bg-foreground/10 text-muted-foreground",
 					)}
 				>
-					{activeAccount ? getAccountInitials(activeAccount.username) : <User className="size-4" />}
+					{activeAccount ? (
+						<AccountAvatar account={activeAccount} className="size-full rounded-full text-[11px]" />
+					) : (
+						<User className="size-4" />
+					)}
 				</button>
 			</div>
 		</header>

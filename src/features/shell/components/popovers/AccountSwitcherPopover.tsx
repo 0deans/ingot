@@ -2,11 +2,8 @@ import { Check, Loader2, Plus, ShieldCheck, User, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useEffect, type CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
-import {
-	ACCOUNT_TYPE_LABEL_KEYS,
-	getAccountInitials,
-	type UiAccountProfile,
-} from "@/features/accounts/accountModel"
+import { AccountAvatar } from "@/features/accounts/AccountAvatar"
+import { ACCOUNT_TYPE_LABEL_KEYS, type UiAccountProfile } from "@/features/accounts/accountModel"
 import AnimatedHeight from "@/shared/components/motion/AnimatedHeight"
 import { cn } from "@/shared/lib/utils"
 
@@ -80,14 +77,10 @@ const AccountSwitcherList = ({
 								: "text-popover-foreground/80 hover:bg-foreground/6",
 						)}
 					>
-						<div
-							className={cn(
-								"flex size-7 shrink-0 items-center justify-center rounded-lg bg-linear-to-br text-[11px] font-bold text-white shadow-inner",
-								account.avatarBg,
-							)}
-						>
-							{getAccountInitials(account.username)}
-						</div>
+						<AccountAvatar
+							account={account}
+							className="size-7 rounded-lg text-[11px] shadow-inner"
+						/>
 						<div className="min-w-0 flex-1">
 							<div className="flex items-center gap-1.5">
 								<span className="truncate text-[12.5px] font-medium">{account.username}</span>

@@ -3,7 +3,8 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
-import { ACCOUNT_TYPE_LABEL_KEYS, getAccountInitials } from "@/features/accounts/accountModel"
+import { AccountAvatar } from "@/features/accounts/AccountAvatar"
+import { ACCOUNT_TYPE_LABEL_KEYS } from "@/features/accounts/accountModel"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import CapsuleGroupedNav from "@/features/shell/components/desktop/CapsuleGroupedNav"
 import NotificationBellButton from "@/features/shell/components/notifications/NotificationBellButton"
@@ -207,14 +208,10 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 							className="flex h-7 cursor-pointer items-center gap-1 rounded-full border border-border bg-foreground/5 p-1 text-[11.5px] font-medium text-foreground transition-colors hover:bg-foreground/10 xl:gap-1.5 xl:pr-2 xl:pl-1"
 						>
 							{activeAccount ? (
-								<span
-									className={cn(
-										"flex size-5 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-[9px] leading-none font-bold tracking-tight text-white",
-										activeAccount.avatarBg,
-									)}
-								>
-									{getAccountInitials(activeAccount.username)}
-								</span>
+								<AccountAvatar
+									account={activeAccount}
+									className="size-5 rounded-full text-[9px] leading-none tracking-tight"
+								/>
 							) : (
 								<span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-muted-foreground">
 									<User className="size-3" />

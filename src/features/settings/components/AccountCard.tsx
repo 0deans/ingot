@@ -1,11 +1,8 @@
 import { Check, Loader2, ShieldCheck, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import {
-	ACCOUNT_TYPE_LABEL_KEYS,
-	getAccountInitials,
-	type UiAccountProfile,
-} from "@/features/accounts/accountModel"
+import { AccountAvatar } from "@/features/accounts/AccountAvatar"
+import { ACCOUNT_TYPE_LABEL_KEYS, type UiAccountProfile } from "@/features/accounts/accountModel"
 import { useRemoveAccount, useSetActiveAccount } from "@/features/settings/api/accountsApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import { cn } from "@/shared/lib/utils"
@@ -65,14 +62,7 @@ const AccountCard = ({ account, isActive }: AccountCardProps) => {
 				onClick={handleSelect}
 				className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left disabled:cursor-default disabled:opacity-60"
 			>
-				<div
-					className={cn(
-						"flex size-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br text-[11px] font-bold text-white",
-						account.avatarBg,
-					)}
-				>
-					{getAccountInitials(account.username)}
-				</div>
+				<AccountAvatar account={account} className="size-8 rounded-lg text-[11px]" />
 				<div className="min-w-0 flex-1">
 					<div className="flex items-center gap-1">
 						<span className="truncate text-[12.5px] font-medium text-foreground">
