@@ -18,8 +18,8 @@ export const serverWorldDataKeys = {
 	mapDimensions: (serverId: string) => {
 		return [...serverWorldDataKeys.all, serverId, "mapDimensions"] as const
 	},
-	mapTile: (serverId: string, dimension: string, x: number, z: number) => {
-		return [...serverWorldDataKeys.all, serverId, "mapTile", dimension, x, z] as const
+	mapTile: (serverId: string, dimension: string, x: number, z: number, revision?: number) => {
+		return [...serverWorldDataKeys.all, serverId, "mapTile", dimension, x, z, revision] as const
 	},
 	bedrockPacks: (serverId: string) => {
 		return [...serverWorldDataKeys.all, serverId, "bedrockPacks"] as const
@@ -78,9 +78,15 @@ export const mapDimensionsQueryOptions = (serverId: string) => {
 	})
 }
 
-export const mapTileQueryOptions = (serverId: string, dimension: string, x: number, z: number) => {
+export const mapTileQueryOptions = (
+	serverId: string,
+	dimension: string,
+	x: number,
+	z: number,
+	revision?: number,
+) => {
 	return queryOptions({
-		queryKey: serverWorldDataKeys.mapTile(serverId, dimension, x, z),
+		queryKey: serverWorldDataKeys.mapTile(serverId, dimension, x, z, revision),
 		queryFn: () => {
 			return rpc.servers.map.get_map_tile(serverId, dimension, x, z)
 		},

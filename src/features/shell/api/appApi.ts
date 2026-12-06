@@ -26,6 +26,7 @@ export const leftoverServersQueryOptions = () => {
 			return rpc.app.get_leftover_servers()
 		},
 		staleTime: 0,
+		refetchOnWindowFocus: true,
 	})
 }
 
@@ -36,6 +37,7 @@ export const quitBlockersQueryOptions = () => {
 			return rpc.app.get_quit_blockers()
 		},
 		staleTime: 0,
+		refetchOnWindowFocus: true,
 	})
 }
 

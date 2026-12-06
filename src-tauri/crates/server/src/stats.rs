@@ -177,8 +177,7 @@ pub async fn stats(
 pub const HISTORY_LEN: usize = 60;
 const SAMPLE_INTERVAL: Duration = Duration::from_secs(2);
 
-/// Recent samples per running server. Recorded in the background so the graphs keep
-/// their history while the UI shows other pages (or other servers).
+/// Recent samples from each server's latest run, retained after it exits.
 static HISTORIES: LazyLock<Mutex<HashMap<String, VecDeque<ServerStats>>>> =
     LazyLock::new(Default::default);
 /// Servers with a sampler task running
@@ -192,8 +191,8 @@ async fn running_pid(pm: &ServerProcessManager, server_id: &str) -> Option<u32> 
         .map(|s| s.pid)
 }
 
-/// Starts recording stats for a server unless already recording. The task ends (and
-/// drops the history) once the server stops; a restart begins a fresh history.
+/// Starts recording stats for a server unless already recording.
+/// The first sample from a new process replaces the previous run's history.
 pub fn ensure_sampler(pm: ServerProcessManager, server_id: &str, has_tps: bool) {
     {
         let Ok(mut sampling) = SAMPLING.lock() else {
@@ -212,21 +211,25 @@ pub fn ensure_sampler(pm: ServerProcessManager, server_id: &str, has_tps: bool) 
             match running_pid(&pm, &server_id).await {
                 Some(pid) => {
                     missing = 0;
-                    if last_pid.is_some_and(|last| last != pid) {
-                        // New process (restart, wake from sleep): old numbers don't apply
-                        if let Ok(mut h) = HISTORIES.lock() {
-                            h.remove(&server_id);
-                        }
-                    }
-                    last_pid = Some(pid);
                     let sample = stats(&pm, &server_id, pid, has_tps).await;
+                    let active = pm.servers.lock().await;
+                    if active
+                        .get(&server_id)
+                        .is_none_or(|server| server.pid != pid)
+                    {
+                        continue;
+                    }
                     if let Ok(mut h) = HISTORIES.lock() {
                         let history = h.entry(server_id.clone()).or_default();
+                        if last_pid != Some(pid) {
+                            history.clear();
+                        }
                         if history.len() >= HISTORY_LEN {
                             history.pop_front();
                         }
                         history.push_back(sample);
                     }
+                    last_pid = Some(pid);
                 }
                 None => {
                     missing += 1;
@@ -237,13 +240,16 @@ pub fn ensure_sampler(pm: ServerProcessManager, server_id: &str, has_tps: bool) 
             }
             tokio::time::sleep(SAMPLE_INTERVAL).await;
         }
-        if let Ok(mut h) = HISTORIES.lock() {
-            h.remove(&server_id);
-        }
         if let Ok(mut sampling) = SAMPLING.lock() {
             sampling.remove(&server_id);
         }
     });
+}
+
+pub fn forget_history(server_id: &str) {
+    if let Ok(mut histories) = HISTORIES.lock() {
+        histories.remove(server_id);
+    }
 }
 
 /// Recorded samples, oldest first
@@ -289,6 +295,41 @@ fn lan_score(name: &str, ip: std::net::Ipv4Addr) -> Option<u32> {
             .any(|p| name.contains(p));
     let home_range = ip.octets()[0] == 192;
     Some(u32::from(physical) * 2 + u32::from(home_range))
+}
+
+#[derive(serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LanEndpoint {
+    pub interface_name: String,
+    pub host: String,
+}
+
+fn shareable_address(ip: std::net::IpAddr) -> bool {
+    if ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() {
+        return false;
+    }
+    match ip {
+        std::net::IpAddr::V4(ip) => !ip.is_link_local() && !ip.is_broadcast(),
+        std::net::IpAddr::V6(ip) => !ip.is_unicast_link_local(),
+    }
+}
+
+pub fn lan_endpoints() -> std::io::Result<Vec<LanEndpoint>> {
+    let interfaces = if_addrs::get_if_addrs()?;
+    let mut addresses = std::collections::BTreeSet::new();
+    for interface in interfaces {
+        let ip = interface.ip();
+        if interface.is_oper_up() && shareable_address(ip) {
+            addresses.insert((interface.name, ip));
+        }
+    }
+    Ok(addresses
+        .into_iter()
+        .map(|(interface_name, ip)| LanEndpoint {
+            interface_name,
+            host: ip.to_string(),
+        })
+        .collect())
 }
 
 /// This device's address on the local network
@@ -343,6 +384,23 @@ mod tests {
 #[cfg(test)]
 mod lan_tests {
     use std::net::Ipv4Addr;
+
+    #[test]
+    fn excludes_addresses_that_cannot_be_shared_as_plain_hosts() {
+        for address in [
+            "127.0.0.1",
+            "0.0.0.0",
+            "169.254.10.1",
+            "::1",
+            "fe80::1",
+            "ff02::1",
+        ] {
+            assert!(!super::shareable_address(address.parse().unwrap()));
+        }
+        for address in ["192.168.1.4", "10.0.0.5", "fd12::5"] {
+            assert!(super::shareable_address(address.parse().unwrap()));
+        }
+    }
 
     #[test]
     fn prefers_wifi_over_vpn() {

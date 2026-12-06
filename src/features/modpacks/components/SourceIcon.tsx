@@ -1,4 +1,4 @@
-import { Compass, Flame, Globe, Package, Rocket, Wrench } from "lucide-react"
+import { Compass, Flame, Globe, Package, Rocket, Warehouse, Wrench } from "lucide-react"
 
 interface SourceIconProps {
 	source: string
@@ -9,6 +9,8 @@ const SourceIcon = ({ source }: SourceIconProps) => {
 	switch (source) {
 		case "modrinth":
 			return <Compass aria-hidden="true" className={iconClass} />
+		case "hangar":
+			return <Warehouse aria-hidden="true" className={iconClass} />
 		case "curseforge":
 			return <Flame aria-hidden="true" className={iconClass} />
 		case "technic":

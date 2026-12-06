@@ -1,146 +1,134 @@
-import { Plus } from "lucide-react"
-import { useState } from "react"
+import { getRouteApi, Link, Navigate } from "@tanstack/react-router"
+import { Plus, RefreshCw } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { useActiveAccount } from "@/features/accounts/useActiveAccount"
-import LocalServerCreatorModal from "@/features/servers/components/LocalServerCreatorModal"
-import ServerRow, { type ServerEntry } from "@/features/servers/components/ServerRow"
-import { useInstancesStore } from "@/shared/stores/useInstancesStore"
-import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
-import { useProcessStore } from "@/shared/stores/useProcessStore"
+import { useServers } from "@/features/servers/api/serversApi"
+import ServerList from "@/features/servers/components/ServerList"
+import ServerWorkspace from "@/features/servers/components/ServerWorkspace"
+import { useServerRuntime } from "@/features/servers/hooks/useServerRuntime"
+import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { cn } from "@/shared/lib/utils"
+import { Button, buttonVariants } from "@/shared/ui/button"
 
-const INITIAL_SERVERS: ServerEntry[] = [
-	{
-		id: "srv-ingot-smp",
-		name: "Ingot Community SMP",
-		address: "play.ingot-smp.net",
-		motd: "Season 4 · Proximity Voice + Fresh Nether Reset",
-		motdKey: "servers.catalog.srv-ingot-smp.motd",
-		playersOnline: 48,
-		playersMax: 120,
-		pingMs: 18,
-		version: "1.21.4",
-		instanceName: "Fabulously Optimized",
-		engine: "Java",
-	},
-	{
-		id: "srv-horizon-lab",
-		name: "Horizon Rust Staging Realm",
-		address: "rust.ingot.gg:25575",
-		motd: "Dedicated Vulkan client protocol · 60 TPS Stress Test",
-		motdKey: "servers.catalog.srv-horizon-lab.motd",
-		playersOnline: 19,
-		playersMax: 200,
-		pingMs: 24,
-		version: "0.9.4-alpha",
-		instanceName: "Horizon Engine Nightly",
-		engine: "Horizon",
-	},
-	{
-		id: "srv-create-brass",
-		name: "Brassworks Guild",
-		address: "brass.guildcraft.org",
-		motd: "Automated train logistics and space station docking",
-		motdKey: "servers.catalog.srv-create-brass.motd",
-		playersOnline: 14,
-		playersMax: 40,
-		pingMs: 42,
-		version: "1.18.2",
-		instanceName: "Create: Astral",
-		engine: "Java",
-	},
-	{
-		id: "srv-hypixel",
-		name: "Hypixel Network",
-		address: "mc.hypixel.net",
-		motd: "SkyBlock, BedWars & Competitive Duels",
-		motdKey: "servers.catalog.srv-hypixel.motd",
-		playersOnline: 38410,
-		playersMax: 100000,
-		pingMs: 61,
-		version: "1.8.9",
-		instanceName: "Hypixel 1.8.9 PvP",
-		engine: "Java",
-	},
-]
+const serversRoute = getRouteApi("/servers")
 
 const ServersPage = () => {
 	const { t } = useTranslation()
-	const selectOrCreateByName = useInstancesStore((s) => {
-		return s.selectOrCreateByName
-	})
-	const launchInstance = useProcessStore((s) => {
-		return s.launchInstance
-	})
-	const { activeAccount } = useActiveAccount()
-	const ramGb = useLauncherPrefsStore((s) => {
-		return s.ramGb
-	})
+	const search = serversRoute.useSearch()
+	const directory = useServers()
+	const runtime = useServerRuntime()
 
-	const [servers, setServers] = useState<ServerEntry[]>(INITIAL_SERVERS)
-	const [creatorOpen, setCreatorOpen] = useState(false)
-
-	const handleConnect = (server: ServerEntry) => {
-		selectOrCreateByName({
-			name: server.instanceName,
-			version: server.version,
-			loader: server.engine === "Horizon" ? "Horizon Native" : "Fabric",
-			engine: server.engine,
-			colorTag: server.engine === "Horizon" ? "rose" : "cyan",
-		})
-		const { instances, selectedId } = useInstancesStore.getState()
-		const target = instances.find((inst) => {
-			return inst.id === selectedId
-		})
-		if (target) {
-			launchInstance({
-				instance: target,
-				username: activeAccount?.username ?? "Player",
-				ramGb,
-			})
+	const servers = directory.data ?? []
+	const selectedId = search.server ?? search.delete
+	const selected = servers.find((server) => {
+		return server.id === selectedId
+	})
+	const selectionMissing = Boolean(selectedId) && !selected && directory.isSuccess
+	const refreshing = directory.isFetching || runtime.isFetching
+	const getStatus = (serverId: string): ServerRuntimeStatus => {
+		if (!directory.isSuccess) {
+			return "unknown"
 		}
+		return runtime.getStatus(serverId)
 	}
 
-	const handleCreateServer = (created: ServerEntry) => {
-		setServers((prev) => {
-			return [created, ...prev]
-		})
+	const handleRefresh = () => {
+		void Promise.all([directory.refetch(), runtime.refresh()])
+	}
+
+	const filters = { q: search.q, core: search.core }
+	if (search.action === "new") {
+		return <Navigate to="/servers/new" search={filters} replace />
 	}
 
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<h1 className="text-lg font-semibold tracking-tight text-foreground">
-						{t("servers.title")}
-					</h1>
-					<p className="text-[12px] text-muted-foreground">{t("servers.subtitle")}</p>
+		<div className="@container mx-auto flex w-full max-w-6xl flex-col gap-4 pb-6">
+			{!selected && (
+				<header className="flex flex-wrap items-start justify-between gap-3">
+					<div className="min-w-0">
+						<h1 className="text-lg font-semibold tracking-tight">{t("servers.title")}</h1>
+						<p className="text-xs text-muted-foreground">
+							{directory.isSuccess
+								? t("servers.count", { count: servers.length })
+								: t("servers.subtitle")}
+						</p>
+					</div>
+
+					<div className="flex min-w-0 flex-wrap gap-2">
+						<Button
+							type="button"
+							variant="outline"
+							disabled={refreshing}
+							onClick={handleRefresh}
+							aria-label={t("common.refresh")}
+							title={t("common.refresh")}
+							className="min-h-11 min-w-11 pointer-fine:min-h-0 pointer-fine:min-w-0"
+						>
+							<RefreshCw aria-hidden="true" />
+							<span className="hidden @sm:inline">{t("common.refresh")}</span>
+						</Button>
+						<Link
+							to="/servers/new"
+							search={filters}
+							className={cn(
+								buttonVariants(),
+								"min-h-11 max-w-full whitespace-normal pointer-fine:min-h-0",
+							)}
+						>
+							<Plus aria-hidden="true" />
+							{t("servers.addServer")}
+						</Link>
+					</div>
+				</header>
+			)}
+
+			{directory.isPending && (
+				<p role="status" className="text-sm text-muted-foreground">
+					{t("common.loading")}
+				</p>
+			)}
+			{directory.isError && (
+				<div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 p-3 text-sm">
+					<p role="alert">{getApiErrorMessage(directory.error, t("servers.loadFailed"))}</p>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={handleRefresh}
+						disabled={refreshing}
+					>
+						{t("common.retry")}
+					</Button>
 				</div>
-
-				<button
-					type="button"
-					onClick={() => {
-						setCreatorOpen(true)
-					}}
-					className="flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+			)}
+			{runtime.error && (
+				<div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 p-3 text-sm">
+					<p role="alert">{getApiErrorMessage(runtime.error, t("servers.statusFailed"))}</p>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={handleRefresh}
+						disabled={refreshing}
+					>
+						{t("common.retry")}
+					</Button>
+				</div>
+			)}
+			{selectionMissing && (
+				<p
+					role="status"
+					className="rounded-xl border border-border p-3 text-sm text-muted-foreground"
 				>
-					<Plus className="size-3.5" />
-					<span>{t("servers.addServer")}</span>
-				</button>
-			</div>
+					{t("servers.missing")}
+				</p>
+			)}
 
-			<div className="flex flex-col gap-2.5">
-				{servers.map((server) => {
-					return <ServerRow key={server.id} server={server} onConnect={handleConnect} />
-				})}
-			</div>
-
-			<LocalServerCreatorModal
-				open={creatorOpen}
-				onClose={() => {
-					setCreatorOpen(false)
-				}}
-				onCreateServer={handleCreateServer}
-			/>
+			{selected ? (
+				<ServerWorkspace key={selected.id} server={selected} status={getStatus(selected.id)} />
+			) : (
+				directory.data && <ServerList servers={servers} getStatus={getStatus} />
+			)}
 		</div>
 	)
 }

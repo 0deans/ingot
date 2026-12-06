@@ -106,7 +106,7 @@ impl PlayitAdapter for NativePlayitAdapter {
             let version = format!("ingot {}", env!("CARGO_PKG_VERSION"));
             let body = serde_json::json!({
                 "code": code,
-                "agent_type": "self-managed",
+                "agent_type": "assignable",
                 "version": version
             });
             let data = super::api::api_call(client, "/claim/setup", body, None).await?;

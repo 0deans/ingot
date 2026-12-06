@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
 import OnboardingFlow from "@/features/onboarding/components/OnboardingFlow"
 import DockedLaunchBar from "@/features/play/components/DockedLaunchBar"
+import LeftoverServersDialog from "@/features/servers/components/LeftoverServersDialog"
 import DesktopSidebar from "@/features/shell/components/desktop/DesktopSidebar"
 import SidebarErrorFallback from "@/features/shell/components/desktop/SidebarErrorFallback"
 import WindowsTitlebar from "@/features/shell/components/desktop/WindowsTitlebar"
@@ -166,6 +167,9 @@ const AppShell = () => {
 
 			<ErrorBoundary resetKey={currentLayoutKey} fallback={null}>
 				<ShellOverlays currentPath={pathname} layoutKey={currentLayoutKey} isMobile={isMobile} />
+			</ErrorBoundary>
+			<ErrorBoundary fallback={null}>
+				<LeftoverServersDialog />
 			</ErrorBoundary>
 
 			<ErrorBoundary resetKey={onboardingCompleted ? "done" : "open"} fallback={null}>

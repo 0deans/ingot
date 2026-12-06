@@ -1,80 +1,106 @@
-import { Play, Server, Signal, Users } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { Network, Settings2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import type { InstanceEngine } from "@/shared/stores/useInstancesStore"
-
-export type ServerMotdKey =
-	| "servers.catalog.srv-ingot-smp.motd"
-	| "servers.catalog.srv-horizon-lab.motd"
-	| "servers.catalog.srv-create-brass.motd"
-	| "servers.catalog.srv-hypixel.motd"
-
-export interface ServerEntry {
-	id: string
-	name: string
-	address: string
-	motd: string
-	motdKey?: ServerMotdKey
-	playersOnline: number
-	playersMax: number
-	pingMs: number
-	version: string
-	instanceName: string
-	engine: InstanceEngine
-}
+import type { ServerConfig } from "@/bindings"
+import { useServerProperties } from "@/features/servers/api/serverConfigApi"
+import { useServerIcon } from "@/features/servers/api/serversApi"
+import ServerConnectionAddresses from "@/features/servers/components/ServerConnectionAddresses"
+import ServerIcon from "@/features/servers/components/ServerIcon"
+import ServerLifecycleButton from "@/features/servers/components/ServerLifecycleButton"
+import ServerMotd from "@/features/servers/components/ServerMotd"
+import ServerStatusBadge from "@/features/servers/components/ServerStatusBadge"
+import { SERVER_CORE_LABELS, type ServerRuntimeStatus } from "@/features/servers/serverModel"
+import { Button, buttonVariants } from "@/shared/ui/button"
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover"
 
 interface ServerRowProps {
-	server: ServerEntry
-	onConnect: (server: ServerEntry) => void
+	server: ServerConfig
+	status: ServerRuntimeStatus
 }
 
-const ServerRow = ({ server, onConnect }: ServerRowProps) => {
+const ServerRow = ({ server, status }: ServerRowProps) => {
 	const { t } = useTranslation()
+	const properties = useServerProperties(server.id)
+	const icon = useServerIcon(server.id)
+
+	const motd = properties.data?.motd.trim()
+	const settingsLabel = t("servers.openSettings", {
+		name: server.name,
+		defaultValue: "Settings for {{name}}",
+	})
 
 	return (
-		<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/65 px-4 py-3 transition-colors hover:border-foreground/20 hover:bg-card">
-			<div className="flex min-w-0 items-center gap-3">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/6 text-primary">
-					<Server className="size-4.5" />
-				</div>
-				<div className="min-w-0">
-					<div className="flex items-center gap-2">
-						<h2 className="truncate text-[14px] font-semibold text-foreground">{server.name}</h2>
-						<span className="rounded-md bg-foreground/8 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-							{server.address}
-						</span>
-					</div>
-					<p className="mt-0.5 truncate text-[12px] text-muted-foreground">
-						{server.motdKey ? t(server.motdKey) : server.motd}
+		<article className="grid min-w-0 items-center gap-x-3 gap-y-2.5 rounded-2xl border border-border bg-card/65 px-3 py-2.5 transition-colors focus-within:border-foreground/20 hover:border-foreground/20 @3xl:grid-cols-[minmax(0,1fr)_auto]">
+			<Link
+				from="/servers"
+				to="/servers"
+				search={(previous) => {
+					return { ...previous, server: server.id, tab: undefined }
+				}}
+				resetScroll={false}
+				aria-label={server.name}
+				className="group/server flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring"
+			>
+				<span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-foreground/6 text-primary transition-colors group-hover/server:bg-foreground/10">
+					<ServerIcon core={server.core} src={icon.data} fallbackSize={20} />
+				</span>
+				<div className="min-w-0 flex-1">
+					<h2 className="text-sm font-semibold wrap-anywhere text-foreground transition-colors group-hover/server:text-primary">
+						{server.name}
+					</h2>
+					{motd && <ServerMotd motd={motd} compact />}
+					<p className="text-xs wrap-anywhere text-muted-foreground">
+						{SERVER_CORE_LABELS[server.core]} · {server.gameVersion}
 					</p>
 				</div>
-			</div>
-
-			<div className="flex items-center gap-4">
-				<div className="flex items-center gap-3 text-[11.5px] text-muted-foreground">
-					<span className="flex items-center gap-1 tabular-nums">
-						<Users className="size-3.5 text-muted-foreground" />
-						<span>
-							{server.playersOnline}/{server.playersMax}
-						</span>
-					</span>
-					<span className="flex items-center gap-1 text-primary tabular-nums">
-						<Signal className="size-3.5" />
-						<span>{server.pingMs} ms</span>
-					</span>
+			</Link>
+			<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/70 pt-2 @3xl:border-t-0 @3xl:pt-0">
+				<div className="flex min-w-0 flex-wrap items-center gap-1">
+					<Popover>
+						<PopoverTrigger
+							render={
+								<Button
+									variant="ghost"
+									size="sm"
+									className="text-muted-foreground pointer-coarse:min-h-11"
+								/>
+							}
+						>
+							<Network aria-hidden="true" />
+							{t("servers.addresses.action", { defaultValue: "Addresses" })}
+						</PopoverTrigger>
+						<PopoverContent align="start" className="w-80 max-w-[calc(100vw-1.5rem)]">
+							<ServerConnectionAddresses
+								server={server}
+								heading={
+									<PopoverTitle className="min-w-0 wrap-anywhere">{server.name}</PopoverTitle>
+								}
+							/>
+						</PopoverContent>
+					</Popover>
+					<Link
+						from="/servers"
+						to="/servers"
+						search={(previous) => {
+							return { ...previous, server: server.id, tab: "settings" }
+						}}
+						resetScroll={false}
+						aria-label={settingsLabel}
+						className={buttonVariants({
+							variant: "ghost",
+							size: "icon-sm",
+							className: "text-muted-foreground pointer-coarse:size-11",
+						})}
+					>
+						<Settings2 aria-hidden="true" />
+					</Link>
 				</div>
-
-				<button
-					type="button"
-					onClick={() => {
-						onConnect(server)
-					}}
-					className="flex h-8 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-				>
-					<Play className="size-3.5 fill-current" />
-					<span>{t("servers.connect")}</span>
-				</button>
+				<div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+					<ServerStatusBadge status={status} />
+					<ServerLifecycleButton serverId={server.id} status={status} />
+				</div>
 			</div>
-		</div>
+		</article>
 	)
 }
 

@@ -5,6 +5,7 @@ import { instanceKeys } from "@/features/play/api/instancesApi"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import { serverKeys } from "@/features/servers/api/serversApi"
 import { settingsKeys } from "@/features/settings/api/settingsApi"
+import { appKeys } from "@/features/shell/api/appApi"
 import { rpc } from "@/shared/api/rpc"
 import { i18n } from "@/shared/i18n/i18n"
 import { isTauriRuntime } from "@/shared/lib/tauriCommands"
@@ -50,7 +51,10 @@ export const useBackendEventBridge = () => {
 							return instance.id === event.instanceId
 						})
 						const instanceName = foundInstance?.name ?? event.instanceId
-						const title = i18n.t("play.crashAlert.title", { name: instanceName, code: event.exitCode ?? "?" })
+						const title = i18n.t("play.crashAlert.title", {
+							name: instanceName,
+							code: event.exitCode ?? "?",
+						})
 						useNotificationStore.getState().pushNotification({
 							title,
 							message: event.description || undefined,
@@ -63,9 +67,15 @@ export const useBackendEventBridge = () => {
 						})
 						scheduleInstanceSync()
 					}),
-					rpc.events.on_server_status_changed.on(() => {
+					rpc.events.on_server_status_changed.on((event) => {
 						void queryClient.invalidateQueries({ queryKey: serverKeys.running() })
 						void queryClient.invalidateQueries({ queryKey: serverKeys.list() })
+						void queryClient.invalidateQueries({ queryKey: serverKeys.logs(event.serverId) })
+						void queryClient.invalidateQueries({ queryKey: serverKeys.stats(event.serverId) })
+						void queryClient.invalidateQueries({ queryKey: appKeys.quitBlockers() })
+					}),
+					rpc.events.on_leftover_servers.on(() => {
+						void queryClient.invalidateQueries({ queryKey: appKeys.leftoverServers() })
 					}),
 					rpc.events.on_memory_changed.on((nextMemory) => {
 						queryClient.setQueryData(settingsKeys.memory(), nextMemory)

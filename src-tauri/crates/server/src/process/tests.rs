@@ -258,6 +258,31 @@ pub(super) async fn server_fixture(pid: u32) -> super::models::ActiveServer {
 }
 
 #[tokio::test]
+async fn console_output_remains_available_after_exit_and_is_replaced_by_the_next_run() {
+    let manager = ServerProcessManager::new();
+    let first = server_fixture(20).await;
+    first
+        .log_history
+        .lock()
+        .await
+        .push("shutdown complete".into());
+    manager.insert_server(first).await;
+    assert!(manager.remove_if_pid_matches("server", 20).await);
+    assert_eq!(
+        manager.get_server_logs("server").await,
+        ["shutdown complete"]
+    );
+
+    let next = server_fixture(30).await;
+    next.log_history.lock().await.push("started again".into());
+    manager.insert_server(next).await;
+    assert!(!manager.remove_if_pid_matches("server", 20).await);
+    assert_eq!(manager.get_server_logs("server").await, ["started again"]);
+    assert!(manager.remove_if_pid_matches("server", 30).await);
+    assert_eq!(manager.get_server_logs("server").await, ["started again"]);
+}
+
+#[tokio::test]
 async fn stale_exit_does_not_remove_replacement_server() {
     let server = server_fixture(20).await;
     let manager = ServerProcessManager::new();

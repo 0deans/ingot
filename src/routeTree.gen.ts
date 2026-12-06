@@ -22,6 +22,7 @@ import { Route as InstancesInstanceIdRouteRouteImport } from './routes/instances
 import { Route as InstancesNewRouteImport } from './routes/instances/new'
 import { Route as ModpacksIndexRouteImport } from './routes/modpacks/index'
 import { Route as ModpacksProjectIdRouteImport } from './routes/modpacks/$projectId'
+import { Route as ServersNewRouteImport } from './routes/servers/new'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as SettingsAccountsRouteImport } from './routes/settings/accounts'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
@@ -102,6 +103,11 @@ const ModpacksProjectIdRoute = ModpacksProjectIdRouteImport.update({
   path: '/modpacks/$projectId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServersNewRoute = ServersNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => ServersRoute,
+} as any)
 const SettingsIndexRoute = SettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -178,7 +184,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRouteRouteWithChildren
   '/news': typeof NewsRoute
   '/screenshots': typeof ScreenshotsRoute
-  '/servers': typeof ServersRoute
+  '/servers': typeof ServersRouteWithChildren
   '/skins': typeof SkinsRoute
   '/worlds': typeof WorldsRoute
   '/instances/$instanceId': typeof InstancesInstanceIdRouteRouteWithChildren
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/accounts/add': typeof AccountsAddRoute
   '/instances/new': typeof InstancesNewRoute
   '/modpacks/$projectId': typeof ModpacksProjectIdRoute
+  '/servers/new': typeof ServersNewRoute
   '/settings/accounts': typeof SettingsAccountsRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/game': typeof SettingsGameRoute
@@ -205,13 +212,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/news': typeof NewsRoute
   '/screenshots': typeof ScreenshotsRoute
-  '/servers': typeof ServersRoute
+  '/servers': typeof ServersRouteWithChildren
   '/skins': typeof SkinsRoute
   '/worlds': typeof WorldsRoute
   '/ui-test': typeof DevUiTestRoute
   '/accounts/add': typeof AccountsAddRoute
   '/instances/new': typeof InstancesNewRoute
   '/modpacks/$projectId': typeof ModpacksProjectIdRoute
+  '/servers/new': typeof ServersNewRoute
   '/settings/accounts': typeof SettingsAccountsRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/game': typeof SettingsGameRoute
@@ -233,7 +241,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRouteRouteWithChildren
   '/news': typeof NewsRoute
   '/screenshots': typeof ScreenshotsRoute
-  '/servers': typeof ServersRoute
+  '/servers': typeof ServersRouteWithChildren
   '/skins': typeof SkinsRoute
   '/worlds': typeof WorldsRoute
   '/instances/$instanceId': typeof InstancesInstanceIdRouteRouteWithChildren
@@ -241,6 +249,7 @@ export interface FileRoutesById {
   '/accounts/add': typeof AccountsAddRoute
   '/instances/new': typeof InstancesNewRoute
   '/modpacks/$projectId': typeof ModpacksProjectIdRoute
+  '/servers/new': typeof ServersNewRoute
   '/settings/accounts': typeof SettingsAccountsRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/game': typeof SettingsGameRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/accounts/add'
     | '/instances/new'
     | '/modpacks/$projectId'
+    | '/servers/new'
     | '/settings/accounts'
     | '/settings/appearance'
     | '/settings/game'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/accounts/add'
     | '/instances/new'
     | '/modpacks/$projectId'
+    | '/servers/new'
     | '/settings/accounts'
     | '/settings/appearance'
     | '/settings/game'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/accounts/add'
     | '/instances/new'
     | '/modpacks/$projectId'
+    | '/servers/new'
     | '/settings/accounts'
     | '/settings/appearance'
     | '/settings/game'
@@ -346,7 +358,7 @@ export interface RootRouteChildren {
   SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   NewsRoute: typeof NewsRoute
   ScreenshotsRoute: typeof ScreenshotsRoute
-  ServersRoute: typeof ServersRoute
+  ServersRoute: typeof ServersRouteWithChildren
   SkinsRoute: typeof SkinsRoute
   WorldsRoute: typeof WorldsRoute
   InstancesInstanceIdRouteRoute: typeof InstancesInstanceIdRouteRouteWithChildren
@@ -450,6 +462,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/modpacks/$projectId'
       preLoaderRoute: typeof ModpacksProjectIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/servers/new': {
+      id: '/servers/new'
+      path: '/new'
+      fullPath: '/servers/new'
+      preLoaderRoute: typeof ServersNewRouteImport
+      parentRoute: typeof ServersRoute
     }
     '/settings/': {
       id: '/settings/'
@@ -565,6 +584,17 @@ const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
   SettingsRouteRouteChildren,
 )
 
+interface ServersRouteChildren {
+  ServersNewRoute: typeof ServersNewRoute
+}
+
+const ServersRouteChildren: ServersRouteChildren = {
+  ServersNewRoute: ServersNewRoute,
+}
+
+const ServersRouteWithChildren =
+  ServersRoute._addFileChildren(ServersRouteChildren)
+
 interface InstancesInstanceIdRouteRouteChildren {
   InstancesInstanceIdExportRoute: typeof InstancesInstanceIdExportRoute
   InstancesInstanceIdLogsRoute: typeof InstancesInstanceIdLogsRoute
@@ -596,7 +626,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRouteRoute: SettingsRouteRouteWithChildren,
   NewsRoute: NewsRoute,
   ScreenshotsRoute: ScreenshotsRoute,
-  ServersRoute: ServersRoute,
+  ServersRoute: ServersRouteWithChildren,
   SkinsRoute: SkinsRoute,
   WorldsRoute: WorldsRoute,
   InstancesInstanceIdRouteRoute: InstancesInstanceIdRouteRouteWithChildren,

@@ -317,7 +317,13 @@ pub(crate) async fn delete_server_guarded<R: Runtime>(
     run_with_maintenance(app, &target_id, move || {
         delete_server(&app_handle, &server_id, delete_files)
     })
-    .await
+    .await?;
+    crate::app::state(app)
+        .servers
+        .forget_console_history(&target_id)
+        .await;
+    ingot_server::stats::forget_history(&target_id);
+    Ok(())
 }
 
 /// Reserves exclusive maintenance ownership before updating server configuration off the async runtime.

@@ -1,4 +1,6 @@
+import { useMutationState } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import {
@@ -6,7 +8,15 @@ import {
 	useKillInstanceProcess,
 	useRunningInstances,
 } from "@/features/play/api/instancesApi"
-import { getColorTagDefinition, getLoaderLabel } from "@/features/play/instanceModel"
+import {
+	formatPlaytimeSeconds,
+	getColorTagDefinition,
+	getLoaderLabel,
+} from "@/features/play/instanceModel"
+import { serverKeys, useRunningServers, useServers } from "@/features/servers/api/serversApi"
+import { useServerLifecycleActions } from "@/features/servers/hooks/useServerLifecycleActions"
+import { SERVER_CORE_LABELS } from "@/features/servers/serverModel"
+import { useQuitBlockers } from "@/features/shell/api/appApi"
 import { type RunningProcess, useProcessStore } from "@/shared/stores/useProcessStore"
 
 const buildInstanceProcessKey = (instanceId: string, pid: number): string => {
@@ -16,6 +26,17 @@ const buildInstanceProcessKey = (instanceId: string, pid: number): string => {
 export const useShellRunningProcesses = () => {
 	const instancesQuery = useInstances()
 	const runningQuery = useRunningInstances()
+	const serversQuery = useServers()
+	const runningServersQuery = useRunningServers()
+	const blockers = useQuitBlockers()
+	const changeServerState = useServerLifecycleActions()
+	const { t } = useTranslation()
+	const stoppingServers = useMutationState({
+		filters: { mutationKey: [...serverKeys.lifecycle(), "stop"], status: "pending" },
+		select: (mutation) => {
+			return mutation.state.variables
+		},
+	})
 	const { activeAccount } = useActiveAccount()
 	const killProcessMutation = useKillInstanceProcess()
 	const { storeProcesses, stopStoreProcess, stopAllStoreProcesses, spawnMockProcess } =
@@ -95,13 +116,96 @@ export const useShellRunningProcesses = () => {
 		})
 	}, [activeAccount?.username, instances, runningList])
 
+	const serverProcesses = useMemo(() => {
+		const configs = new Map(
+			serversQuery.data?.map((server) => {
+				return [server.id, server] as const
+			}),
+		)
+		const processes = new Map<string, { serverId: string; row: RunningProcess }>()
+		for (const running of runningServersQuery.data ?? []) {
+			if (running.status === "stopped" || running.status === "sleeping") {
+				continue
+			}
+			const config = configs.get(running.serverId)
+			const id = `server:${running.serverId}:${running.pid}`
+			processes.set(id, {
+				serverId: running.serverId,
+				row: {
+					id,
+					name: config?.name ?? running.serverId,
+					kind: "server",
+					engine: config ? SERVER_CORE_LABELS[config.core] : t("shell.processes.serverBadge"),
+					account: t("shell.processes.serverPort", {
+						defaultValue: "Port {{port}}",
+						port: running.port,
+					}),
+					pid: running.pid,
+					ram: "—",
+					cpu: "—",
+					uptime: formatPlaytimeSeconds(running.uptimeSeconds),
+					colorDot: "bg-sky-500",
+					logs: [],
+					serverStatus: running.status,
+				},
+			})
+		}
+		const activeIds = new Set(
+			Array.from(processes.values(), ({ serverId }) => {
+				return serverId
+			}),
+		)
+		for (const server of blockers.data?.servers ?? []) {
+			if (!server.sleeping || activeIds.has(server.serverId)) {
+				continue
+			}
+			const config = configs.get(server.serverId)
+			const id = `server:${server.serverId}:sleeping`
+			processes.set(id, {
+				serverId: server.serverId,
+				row: {
+					id,
+					name: server.name,
+					kind: "server",
+					engine: config ? SERVER_CORE_LABELS[config.core] : t("shell.processes.serverBadge"),
+					account: t("shell.processes.waitingForPlayers", { defaultValue: "Waiting for players" }),
+					pid: 0,
+					ram: "—",
+					cpu: "—",
+					uptime: "",
+					colorDot: "bg-sky-500",
+					logs: [],
+					serverStatus: "sleeping",
+				},
+			})
+		}
+		return processes
+	}, [blockers.data, runningServersQuery.data, serversQuery.data, t])
+
 	const runningProcesses = useMemo<RunningProcess[]>(() => {
-		return [...instanceProcesses, ...storeProcesses]
-	}, [instanceProcesses, storeProcesses])
+		const serverRows = Array.from(serverProcesses.values(), ({ row }) => {
+			return row
+		})
+		return [...instanceProcesses, ...serverRows, ...storeProcesses]
+	}, [instanceProcesses, serverProcesses, storeProcesses])
+
+	const stopServer = useCallback(
+		(serverId: string) => {
+			return changeServerState(serverId, "stop")
+		},
+		[changeServerState],
+	)
 
 	const stopProcess = useCallback(
 		(id: string) => {
 			if (stoppingIds.has(id)) {
+				return
+			}
+			const server = serverProcesses.get(id)
+			if (server) {
+				if (server.row.serverStatus === "running" || server.row.serverStatus === "sleeping") {
+					void stopServer(server.serverId)
+				}
 				return
 			}
 			const realProcess = runningLookup.get(id)
@@ -124,7 +228,14 @@ export const useShellRunningProcesses = () => {
 			}
 			stopStoreProcess(id)
 		},
-		[killProcessMutation, runningLookup, stopStoreProcess, stoppingIds],
+		[
+			killProcessMutation,
+			runningLookup,
+			serverProcesses,
+			stopServer,
+			stopStoreProcess,
+			stoppingIds,
+		],
 	)
 
 	const stopAllProcesses = useCallback(async () => {
@@ -146,17 +257,36 @@ export const useShellRunningProcesses = () => {
 					pid: running.pid,
 				})
 			})
-			await Promise.allSettled(killPromises)
+			const stopPromises = Array.from(serverProcesses.values()).flatMap(({ row, serverId }) => {
+				return row.serverStatus === "running" || row.serverStatus === "sleeping"
+					? [stopServer(serverId)]
+					: []
+			})
+			await Promise.allSettled([...killPromises, ...stopPromises])
 			stopAllStoreProcesses()
 		} finally {
 			setIsStoppingAll(false)
 			setStoppingIds(new Set())
 		}
-	}, [killProcessMutation, runningList, runningProcesses, stopAllStoreProcesses])
+	}, [
+		killProcessMutation,
+		runningList,
+		runningProcesses,
+		serverProcesses,
+		stopAllStoreProcesses,
+		stopServer,
+	])
+
+	const pendingIds = new Set(stoppingIds)
+	for (const [id, server] of serverProcesses) {
+		if (stoppingServers.includes(server.serverId)) {
+			pendingIds.add(id)
+		}
+	}
 
 	return {
 		runningProcesses,
-		stoppingIds,
+		stoppingIds: pendingIds,
 		isStoppingAll,
 		stopProcess,
 		stopAllProcesses,

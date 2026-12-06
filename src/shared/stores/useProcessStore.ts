@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import type { ServerStatus } from "@/bindings"
 import { i18n } from "@/shared/i18n/i18n"
 import { COLOR_TAGS, type GameInstance } from "@/shared/stores/useInstancesStore"
 
@@ -16,6 +17,7 @@ export interface RunningProcess {
 	uptime: string
 	colorDot: string
 	logs: string[]
+	serverStatus?: ServerStatus
 }
 
 const INITIAL_RUNNING_PROCESSES: RunningProcess[] = []

@@ -2,7 +2,7 @@
 use super::{get_server_process_manager, is_server_running, server_with_config};
 use crate::app::server_lifecycle::core_has_tps;
 use crate::ipc::ApiError;
-use ingot_server::stats::{self, ServerStats};
+use ingot_server::stats::{self, LanEndpoint, ServerStats};
 use ingot_server::storage::{self, ServerStorage};
 use tauri::Runtime;
 
@@ -16,6 +16,8 @@ pub trait ServerMetricsApi {
 
     /// This device's LAN IP, for inviting players on the same network.
     async fn get_lan_address() -> Result<Option<String>, ApiError>;
+
+    async fn get_lan_endpoints() -> Result<Vec<LanEndpoint>, ApiError>;
 
     /// Disk space used by the server folder, by category, and space left on the device.
     async fn get_server_storage(
@@ -47,6 +49,13 @@ impl ServerMetricsApi for ServerMetricsApiImpl {
 
     async fn get_lan_address(self) -> Result<Option<String>, ApiError> {
         Ok(stats::lan_address())
+    }
+
+    async fn get_lan_endpoints(self) -> Result<Vec<LanEndpoint>, ApiError> {
+        tauri::async_runtime::spawn_blocking(stats::lan_endpoints)
+            .await
+            .map_err(|error| ApiError::internal(error.to_string()))?
+            .map_err(|error| ApiError::internal(error.to_string()))
     }
 
     async fn get_server_storage(

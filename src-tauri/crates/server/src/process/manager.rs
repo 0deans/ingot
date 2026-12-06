@@ -9,9 +9,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::AsyncWriteExt;
 use tokio::sync::Mutex;
 
+type ConsoleHistory = Arc<Mutex<Vec<String>>>;
+
 #[derive(Clone, Default)]
 pub struct ServerProcessManager {
     pub(crate) servers: Arc<Mutex<HashMap<String, ActiveServer>>>,
+    previous_logs: Arc<Mutex<HashMap<String, ConsoleHistory>>>,
     pub(crate) sleeping_servers: Arc<Mutex<HashSet<String>>>,
     /// Servers between "Start" and a spawned process (jar download, sandbox setup).
     /// A std Mutex so the guard in `launch_server` can release it in `Drop`.
@@ -21,12 +24,7 @@ pub struct ServerProcessManager {
 
 impl ServerProcessManager {
     pub fn new() -> Self {
-        Self {
-            servers: Arc::new(Mutex::new(HashMap::new())),
-            sleeping_servers: Arc::new(Mutex::new(HashSet::new())),
-            starting_servers: Arc::new(std::sync::Mutex::new(HashMap::new())),
-            paused_starts: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
-        }
+        Self::default()
     }
 
     pub async fn get_running_servers(&self) -> Vec<RunningServerSummary> {
@@ -185,8 +183,10 @@ impl ServerProcessManager {
     pub async fn remove_if_pid_matches(&self, server_id: &str, pid: u32) -> bool {
         let mut guard = self.servers.lock().await;
         if guard.get(server_id).is_some_and(|server| server.pid == pid) {
+            let mut previous_logs = self.previous_logs.lock().await;
             if let Some(server) = guard.remove(server_id) {
                 server.cancel_tasks();
+                previous_logs.insert(server_id.to_owned(), server.log_history);
             }
             return true;
         }
@@ -209,13 +209,24 @@ impl ServerProcessManager {
     }
 
     pub async fn get_server_logs(&self, server_id: &str) -> Vec<String> {
-        let guard = self.servers.lock().await;
-        if let Some(s) = guard.get(server_id) {
-            let logs = s.log_history.lock().await;
-            logs.clone()
-        } else {
-            Vec::new()
+        let active = self
+            .servers
+            .lock()
+            .await
+            .get(server_id)
+            .map(|server| server.log_history.clone());
+        let history = match active {
+            Some(logs) => Some(logs),
+            None => self.previous_logs.lock().await.get(server_id).cloned(),
+        };
+        match history {
+            Some(lines) => lines.lock().await.clone(),
+            None => Vec::new(),
         }
+    }
+
+    pub async fn forget_console_history(&self, server_id: &str) {
+        self.previous_logs.lock().await.remove(server_id);
     }
 
     pub async fn get_server_online_players(&self, server_id: &str) -> Vec<String> {

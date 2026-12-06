@@ -21,7 +21,6 @@ import {
 	hasUnreadByLevel,
 	useNotificationStore,
 } from "@/shared/stores/useNotificationStore"
-import { calculateTotalProcessRamMb } from "@/shared/stores/useProcessStore"
 
 interface WindowsTitlebarProps {
 	currentPath: string
@@ -68,9 +67,6 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 	const updateOpen = isAnchoredOverlayOpen(activeOverlay, "update", layoutKey)
 	const showUpdatePill = availableUpdate !== null && !dismissed
 	const activeProcessesCount = runningProcesses.length
-	const totalProcessRamMb = useMemo(() => {
-		return calculateTotalProcessRamMb(runningProcesses)
-	}, [runningProcesses])
 	const unreadNotificationsCount = useMemo(() => {
 		return countUnreadNotifications(notifications)
 	}, [notifications])
@@ -83,10 +79,6 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 
 	const isCapsule = navVariant === "capsule"
 	const hasRunning = activeProcessesCount > 0
-	const totalRamLabel =
-		totalProcessRamMb >= 1024
-			? `${(totalProcessRamMb / 1024).toFixed(1)} GB`
-			: `${totalProcessRamMb} MB`
 	const statusLabel = hasRunning
 		? t("shell.statusActive", { count: activeProcessesCount })
 		: t("shell.statusIdle")
@@ -254,10 +246,7 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 							hasRunning ? "animate-pulse bg-primary" : "bg-muted-foreground",
 						)}
 					/>
-					<span className="tabular-nums">
-						{statusLabel}
-						{hasRunning ? <span className="hidden md:inline"> · {totalRamLabel}</span> : null}
-					</span>
+					<span className="tabular-nums">{statusLabel}</span>
 				</button>
 
 				<NotificationBellButton

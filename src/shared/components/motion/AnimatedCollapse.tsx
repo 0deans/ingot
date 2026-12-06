@@ -7,9 +7,16 @@ interface AnimatedCollapseProps {
 	children: ReactNode
 	className?: string
 	innerClassName?: string
+	keepMounted?: boolean
 }
 
-const AnimatedCollapse = ({ show, children, className, innerClassName }: AnimatedCollapseProps) => {
+const AnimatedCollapse = ({
+	show,
+	children,
+	className,
+	innerClassName,
+	keepMounted,
+}: AnimatedCollapseProps) => {
 	const shouldReduceMotion = useReducedMotion()
 	const [prevShow, setPrevShow] = useState(show)
 	const [isExpanded, setIsExpanded] = useState(show)
@@ -62,7 +69,7 @@ const AnimatedCollapse = ({ show, children, className, innerClassName }: Animate
 		}
 	}
 
-	const shouldRender = show || isExiting
+	const shouldRender = show || isExiting || keepMounted
 	if (!shouldRender) {
 		return null
 	}
@@ -71,6 +78,7 @@ const AnimatedCollapse = ({ show, children, className, innerClassName }: Animate
 		<div
 			onTransitionEnd={handleTransitionEnd}
 			aria-hidden={!show}
+			inert={!show}
 			className={cn(
 				"grid ease-[cubic-bezier(0.22,1,0.36,1)]",
 				shouldReduceMotion
@@ -80,7 +88,7 @@ const AnimatedCollapse = ({ show, children, className, innerClassName }: Animate
 				className,
 			)}
 		>
-			<div className="min-h-0 overflow-hidden">
+			<div className={cn("min-h-0 overflow-clip", isExpanded && "[overflow-clip-margin:4px]")}>
 				<div className={innerClassName}>{children}</div>
 			</div>
 		</div>

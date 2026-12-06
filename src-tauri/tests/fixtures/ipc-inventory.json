@@ -408,6 +408,13 @@
 			"destination": "servers.metrics"
 		},
 		{
+			"name": "get_lan_endpoints",
+			"currentPath": "servers.metrics",
+			"kind": "command",
+			"arguments": [],
+			"destination": "servers.metrics"
+		},
+		{
 			"name": "get_launcher_behavior",
 			"currentPath": "settings",
 			"kind": "command",

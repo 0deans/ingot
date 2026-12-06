@@ -158,7 +158,10 @@ const ActiveProcessesPopover = ({
 									</motion.div>
 								) : null}
 								{processes.map((proc) => {
-									const isStopping = isStoppingAll || Boolean(stoppingIds?.has(proc.id))
+									const isStopping =
+										isStoppingAll ||
+										proc.serverStatus === "stopping" ||
+										Boolean(stoppingIds?.has(proc.id))
 									return (
 										<motion.div
 											key={proc.id}
@@ -184,15 +187,27 @@ const ActiveProcessesPopover = ({
 														</span>
 													</div>
 													<p className="mt-0.5 truncate text-[11px] text-foreground/70">
-														{proc.engine} · {proc.uptime}
+														{proc.engine} ·{" "}
+														{proc.serverStatus
+															? t(`servers.status.${proc.serverStatus}`)
+															: proc.uptime}
+														{proc.serverStatus === "running" && ` · ${proc.uptime}`}
 													</p>
 													<div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] font-medium text-foreground/75">
-														<span className="whitespace-nowrap">
-															{t("shell.processes.ram", { ram: proc.ram })}
-														</span>
-														<span className="whitespace-nowrap">
-															{t("shell.processes.cpu", { cpu: proc.cpu })}
-														</span>
+														{proc.serverStatus ? (
+															proc.pid > 0 && (
+																<span className="whitespace-nowrap">PID {proc.pid}</span>
+															)
+														) : (
+															<>
+																<span className="whitespace-nowrap">
+																	{t("shell.processes.ram", { ram: proc.ram })}
+																</span>
+																<span className="whitespace-nowrap">
+																	{t("shell.processes.cpu", { cpu: proc.cpu })}
+																</span>
+															</>
+														)}
 														{proc.account ? (
 															<span className="truncate">
 																{formatProcessAccountLabel(proc.account, t)}
@@ -202,7 +217,7 @@ const ActiveProcessesPopover = ({
 												</div>
 												<button
 													type="button"
-													disabled={isStopping}
+													disabled={isStopping || proc.serverStatus === "starting"}
 													onClick={() => {
 														onStopProcess(proc.id)
 													}}
@@ -228,7 +243,7 @@ const ActiveProcessesPopover = ({
 						</div>
 
 						<AnimatePresence initial={false}>
-							{processes.length > 0 ? (
+							{processes.length > 1 ? (
 								<motion.div
 									key="stop-all-footer"
 									initial={{ opacity: 0, height: 0 }}

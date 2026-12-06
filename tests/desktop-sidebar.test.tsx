@@ -65,11 +65,14 @@ test("moves one sidebar highlight through hovered links and returns it to the ac
 	const modpacks = screen.getByRole("link", { name: "Modpacks" })
 	const servers = screen.getByRole("link", { name: "Servers" })
 	const settings = screen.getByRole("link", { name: "Settings" })
+	const pill = navigation.querySelector(':scope > span[aria-hidden="true"]')
+	expect(pill).toBeTruthy()
 
 	const expectHighlightedLink = (link: HTMLElement) => {
-		const highlights = navigation.querySelectorAll('a > span[aria-hidden="true"]')
+		const highlights = navigation.querySelectorAll('a[data-highlighted="true"]')
 		expect(highlights).toHaveLength(1)
-		expect(highlights[0]?.parentElement).toBe(link)
+		expect(highlights[0]).toBe(link)
+		expect(navigation.querySelector(':scope > span[aria-hidden="true"]')).toBe(pill)
 	}
 
 	expectHighlightedLink(modpacks)

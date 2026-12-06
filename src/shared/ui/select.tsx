@@ -64,9 +64,9 @@ function SelectContent({
 	alignOffset = 0,
 	alignItemWithTrigger = false,
 	collisionPadding = 12,
+	fitOptions = false,
 	...props
-}: SelectPrimitive.Popup.Props &
-	Pick<
+}: SelectPrimitive.Popup.Props & { fitOptions?: boolean } & Pick<
 		SelectPrimitive.Positioner.Props,
 		"align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger" | "collisionPadding"
 	>) {
@@ -86,6 +86,8 @@ function SelectContent({
 					data-align-trigger={alignItemWithTrigger}
 					className={cn(
 						"relative isolate z-50 w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-hidden rounded-xl border border-border bg-popover/95 text-popover-foreground shadow-xl backdrop-blur-xl duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+						fitOptions &&
+							"w-max max-w-[min(20rem,var(--available-width))] **:data-[slot=select-item-text]:wrap-anywhere **:data-[slot=select-item-text]:whitespace-normal",
 						className,
 					)}
 					{...props}
@@ -119,7 +121,10 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
 			)}
 			{...props}
 		>
-			<SelectPrimitive.ItemText className="block min-w-0 flex-1 truncate">
+			<SelectPrimitive.ItemText
+				data-slot="select-item-text"
+				className="block min-w-0 flex-1 truncate"
+			>
 				{children}
 			</SelectPrimitive.ItemText>
 			<SelectPrimitive.ItemIndicator

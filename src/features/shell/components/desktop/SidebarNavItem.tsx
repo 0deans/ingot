@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { type LucideIcon } from "lucide-react"
-import { motion } from "motion/react"
 import { type AppRoutePath } from "@/features/shell/navigation"
-import { NAV_PILL_TRANSITION } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 
 interface SidebarNavItemProps {
@@ -13,6 +11,7 @@ interface SidebarNavItemProps {
 	hasPill: boolean
 	isIconOnly: boolean
 	onHover: (path: AppRoutePath) => void
+	registerItem: (path: AppRoutePath, element: HTMLAnchorElement | null) => void
 	badgeText?: string
 	badgeHighlight?: boolean
 	showCompactDot?: boolean
@@ -26,6 +25,7 @@ const SidebarNavItem = ({
 	hasPill,
 	isIconOnly,
 	onHover,
+	registerItem,
 	badgeText,
 	badgeHighlight = false,
 	showCompactDot = false,
@@ -37,7 +37,11 @@ const SidebarNavItem = ({
 	return (
 		<Link
 			to={path}
+			ref={(element) => {
+				registerItem(path, element)
+			}}
 			title={isIconOnly ? label : undefined}
+			data-highlighted={hasPill || undefined}
 			onPointerEnter={(event) => {
 				if (event.pointerType !== "touch") {
 					onHover(path)
@@ -46,18 +50,10 @@ const SidebarNavItem = ({
 			className={cn(
 				"relative flex h-9 items-center rounded-xl",
 				isIconOnly ? "justify-center px-2" : "gap-2.5 px-2.5",
-				isActive || hasPill ? "text-sidebar-foreground" : "text-muted-foreground",
+				"text-muted-foreground data-highlighted:text-sidebar-foreground",
+				isActive && "text-sidebar-foreground",
 			)}
 		>
-			{hasPill ? (
-				<motion.span
-					aria-hidden="true"
-					layoutId="sidebar-nav-pill"
-					transition={NAV_PILL_TRANSITION}
-					className="pointer-events-none absolute inset-0 rounded-xl border border-foreground/12 bg-foreground/10 shadow-xs"
-				/>
-			) : null}
-
 			<Icon className={cn("relative z-10 size-4 shrink-0", isActive && "text-sidebar-primary")} />
 
 			{!isIconOnly ? (

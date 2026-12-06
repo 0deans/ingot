@@ -10,11 +10,17 @@ export const serverKeys = {
 	running: () => {
 		return [...serverKeys.all, "running"] as const
 	},
+	lifecycle: () => {
+		return [...serverKeys.all, "lifecycle"] as const
+	},
 	logs: (serverId: string) => {
 		return [...serverKeys.all, serverId, "logs"] as const
 	},
 	stats: (serverId: string) => {
 		return [...serverKeys.all, serverId, "stats"] as const
+	},
+	playerHistory: (serverId: string) => {
+		return [...serverKeys.all, serverId, "playerHistory"] as const
 	},
 	storage: (serverId: string) => {
 		return [...serverKeys.all, serverId, "storage"] as const
@@ -28,11 +34,14 @@ export const serverKeys = {
 	icon: (serverId: string) => {
 		return [...serverKeys.all, serverId, "icon"] as const
 	},
+	iconEdit: (serverId: string) => {
+		return [...serverKeys.all, serverId, "iconEdit"] as const
+	},
 	ping: (port: number) => {
 		return [...serverKeys.all, "ping", port] as const
 	},
-	lanAddress: () => {
-		return [...serverKeys.all, "lanAddress"] as const
+	lanEndpoints: () => {
+		return [...serverKeys.all, "lanEndpoints"] as const
 	},
 }
 
@@ -42,6 +51,7 @@ export const serversQueryOptions = () => {
 		queryFn: () => {
 			return rpc.servers.get_servers()
 		},
+		refetchOnWindowFocus: true,
 	})
 }
 
@@ -52,6 +62,7 @@ export const runningServersQueryOptions = () => {
 			return rpc.servers.get_running_servers()
 		},
 		staleTime: 0,
+		refetchOnWindowFocus: true,
 	})
 }
 
@@ -144,8 +155,17 @@ export const useCreateServer = () => {
 				input.memoryMaxMb,
 			)
 		},
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: serverKeys.list() })
+		onSuccess: (createdServer) => {
+			queryClient.setQueryData<ServerConfig[]>(serverKeys.list(), (servers) => {
+				const alreadyListed = servers?.some((server) => {
+					return server.id === createdServer.id
+				})
+				if (!servers || alreadyListed) {
+					return servers
+				}
+				return [...servers, createdServer]
+			})
+			return queryClient.invalidateQueries({ queryKey: serverKeys.list() })
 		},
 	})
 }
@@ -170,7 +190,14 @@ export const useDeleteServer = () => {
 		mutationFn: (input: { serverId: string; deleteFiles: boolean }) => {
 			return rpc.servers.delete_server(input.serverId, input.deleteFiles)
 		},
-		onSuccess: () => {
+		onSuccess: (_data, { serverId }) => {
+			queryClient.removeQueries({ queryKey: serverKeys.iconEdit(serverId) })
+			queryClient.removeQueries({ queryKey: serverKeys.playerHistory(serverId) })
+			queryClient.setQueryData<ServerConfig[]>(serverKeys.list(), (servers) => {
+				return servers?.filter((server) => {
+					return server.id !== serverId
+				})
+			})
 			void queryClient.invalidateQueries({ queryKey: serverKeys.all })
 		},
 	})
@@ -180,11 +207,12 @@ export const useStartServer = () => {
 	const queryClient = useQueryClient()
 
 	return useMutation({
+		mutationKey: [...serverKeys.lifecycle(), "start"],
 		mutationFn: (serverId: string) => {
 			return rpc.servers.start_server(serverId)
 		},
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: serverKeys.running() })
+		onSettled: () => {
+			return queryClient.invalidateQueries({ queryKey: serverKeys.running() })
 		},
 	})
 }
@@ -193,11 +221,12 @@ export const useStopServer = () => {
 	const queryClient = useQueryClient()
 
 	return useMutation({
+		mutationKey: [...serverKeys.lifecycle(), "stop"],
 		mutationFn: (serverId: string) => {
 			return rpc.servers.stop_server(serverId)
 		},
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: serverKeys.running() })
+		onSettled: () => {
+			return queryClient.invalidateQueries({ queryKey: serverKeys.running() })
 		},
 	})
 }
@@ -262,12 +291,14 @@ export const serverPingQueryOptions = (port: number) => {
 	})
 }
 
-export const lanAddressQueryOptions = () => {
+export const lanEndpointsQueryOptions = () => {
 	return queryOptions({
-		queryKey: serverKeys.lanAddress(),
+		queryKey: serverKeys.lanEndpoints(),
 		queryFn: () => {
-			return rpc.servers.metrics.get_lan_address()
+			return rpc.servers.metrics.get_lan_endpoints()
 		},
+		staleTime: 0,
+		refetchOnWindowFocus: true,
 	})
 }
 
@@ -309,8 +340,8 @@ export const usePingServer = (port: number) => {
 	return useQuery(serverPingQueryOptions(port))
 }
 
-export const useLanAddress = () => {
-	return useQuery(lanAddressQueryOptions())
+export const useLanEndpoints = () => {
+	return useQuery(lanEndpointsQueryOptions())
 }
 
 export const usePutServerToSleep = () => {

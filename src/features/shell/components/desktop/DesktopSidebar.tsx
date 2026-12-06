@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsUpDown, Settings, User } from "lucide-react"
-import { LayoutGroup, motion, type Transition } from "motion/react"
-import { useState } from "react"
+import { motion, useReducedMotion, type Transition } from "motion/react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { ACCOUNT_TYPE_LABEL_KEYS, getAccountInitials } from "@/features/accounts/accountModel"
@@ -20,7 +20,7 @@ import {
 	isAnchoredOverlayOpen,
 	useShellOverlayStore,
 } from "@/features/shell/stores/useShellOverlayStore"
-import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore, type NavVariant } from "@/shared/stores/useLauncherPrefsStore"
 
@@ -31,9 +31,11 @@ interface DesktopSidebarProps {
 }
 
 const SIDEBAR_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
+const PILL_TRANSITION: Transition = { type: "spring", stiffness: 720, damping: 42, mass: 0.7 }
 
 const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps) => {
 	const { t } = useTranslation()
+	const reducedMotion = useReducedMotion()
 	const { railExpanded, showDeveloperPages, toggleRailExpanded } = useLauncherPrefsStore(
 		useShallow((s) => {
 			return {
@@ -55,7 +57,19 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 		}),
 	)
 
+	const navRef = useRef<HTMLElement>(null)
+	const navItemsRef = useRef(new Map<AppRoutePath, HTMLAnchorElement>())
+
 	const [hoveredPath, setHoveredPath] = useState<AppRoutePath | null>(null)
+	const [pillTop, setPillTop] = useState<number | null>(null)
+
+	const registerItem = useCallback((path: AppRoutePath, element: HTMLAnchorElement | null) => {
+		if (element) {
+			navItemsRef.current.set(path, element)
+		} else {
+			navItemsRef.current.delete(path)
+		}
+	}, [])
 
 	const accountOpen = isAnchoredOverlayOpen(activeOverlay, "account", layoutKey)
 	const items = getSidebarNavItems(showDeveloperPages)
@@ -101,6 +115,29 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 			return item.path === hoveredPath
 		})
 	const highlightedPath = hoveredItemIsVisible ? hoveredPath : activePath
+
+	useLayoutEffect(() => {
+		const nav = navRef.current
+		const target = highlightedPath ? navItemsRef.current.get(highlightedPath) : undefined
+		if (!nav || !target) {
+			setPillTop(null)
+			return
+		}
+
+		const measure = () => {
+			setPillTop(target.offsetTop)
+		}
+		measure()
+		if (typeof ResizeObserver === "undefined") {
+			return
+		}
+		const observer = new ResizeObserver(measure)
+		observer.observe(nav)
+		return () => {
+			observer.disconnect()
+		}
+	}, [highlightedPath, isIconOnly, showDeveloperPages])
+
 	const outerTargetWidth = isSequoia ? targetWidth + 10 : targetWidth
 	const signInLabel = t("accounts.empty.signIn")
 	const accountTitle = activeAccount
@@ -157,68 +194,77 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 					</div>
 				) : null}
 
-				<LayoutGroup id="desktop-sidebar">
-					<motion.nav
-						layoutScroll
-						onPointerLeave={() => {
-							setHoveredPath(null)
-						}}
-						className="scroll-fade-y-sm no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto py-2"
-					>
-						{groupedSections.map((section) => {
-							return (
-								<div key={section.id} className="flex flex-col gap-0.5">
-									{!isIconOnly ? (
-										<div className="overflow-hidden px-2.5 pt-1 pb-1 text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
-											{t(NAV_GROUP_LABEL_KEYS[section.id])}
-										</div>
-									) : (
-										<div className="mx-auto my-1 h-px w-6 bg-sidebar-border first:hidden" />
-									)}
+				<nav
+					ref={navRef}
+					onPointerLeave={() => {
+						setHoveredPath(null)
+					}}
+					className="scroll-fade-y-sm relative no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto py-2"
+				>
+					{pillTop !== null && (
+						<motion.span
+							aria-hidden="true"
+							initial={false}
+							animate={{ y: pillTop }}
+							transition={reducedMotion ? INSTANT_TRANSITION : PILL_TRANSITION}
+							className="pointer-events-none absolute inset-x-0 top-0 h-9 rounded-xl border border-foreground/12 bg-foreground/10 shadow-xs"
+						/>
+					)}
+					{groupedSections.map((section) => {
+						return (
+							<div key={section.id} className="flex flex-col gap-0.5">
+								{!isIconOnly ? (
+									<div className="overflow-hidden px-2.5 pt-1 pb-1 text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
+										{t(NAV_GROUP_LABEL_KEYS[section.id])}
+									</div>
+								) : (
+									<div className="mx-auto my-1 h-px w-6 bg-sidebar-border first:hidden" />
+								)}
 
-									{section.items.map((item) => {
-										const showPlayRunningCount = item.path === "/" && runningCount > 0
-										let badgeText = item.badge
-										if (item.badgeKey) {
-											badgeText = t(item.badgeKey)
-										}
-										if (showPlayRunningCount) {
-											badgeText = String(runningCount)
-										}
+								{section.items.map((item) => {
+									const showPlayRunningCount = item.path === "/" && runningCount > 0
+									let badgeText = item.badge
+									if (item.badgeKey) {
+										badgeText = t(item.badgeKey)
+									}
+									if (showPlayRunningCount) {
+										badgeText = String(runningCount)
+									}
 
-										return (
-											<SidebarNavItem
-												key={item.path}
-												path={item.path}
-												label={t(item.labelKey)}
-												icon={item.icon}
-												isActive={activePath === item.path}
-												hasPill={highlightedPath === item.path}
-												isIconOnly={isIconOnly}
-												onHover={setHoveredPath}
-												badgeText={badgeText}
-												badgeHighlight={showPlayRunningCount}
-												showCompactDot={showPlayRunningCount}
-											/>
-										)
-									})}
-								</div>
-							)
-						})}
+									return (
+										<SidebarNavItem
+											key={item.path}
+											path={item.path}
+											label={t(item.labelKey)}
+											icon={item.icon}
+											isActive={activePath === item.path}
+											hasPill={highlightedPath === item.path}
+											isIconOnly={isIconOnly}
+											onHover={setHoveredPath}
+											registerItem={registerItem}
+											badgeText={badgeText}
+											badgeHighlight={showPlayRunningCount}
+											showCompactDot={showPlayRunningCount}
+										/>
+									)
+								})}
+							</div>
+						)
+					})}
 
-						<div className="mt-auto border-t border-sidebar-border pt-2">
-							<SidebarNavItem
-								path="/settings"
-								label={t("nav.items.settings.label")}
-								icon={Settings}
-								isActive={isSettingsActive}
-								hasPill={highlightedPath === "/settings"}
-								isIconOnly={isIconOnly}
-								onHover={setHoveredPath}
-							/>
-						</div>
-					</motion.nav>
-				</LayoutGroup>
+					<div className="mt-auto border-t border-sidebar-border pt-2">
+						<SidebarNavItem
+							path="/settings"
+							label={t("nav.items.settings.label")}
+							icon={Settings}
+							isActive={isSettingsActive}
+							hasPill={highlightedPath === "/settings"}
+							isIconOnly={isIconOnly}
+							onHover={setHoveredPath}
+							registerItem={registerItem}
+						/>
+					</div>
+				</nav>
 
 				<div className="mt-1 flex flex-col pt-1">
 					<button
