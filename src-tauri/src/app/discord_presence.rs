@@ -7,6 +7,7 @@ use std::{
 };
 
 use discord_presence::{event_handler::EventCallbackHandle, Client};
+use ingot_minecraft::instance::ModLoaderType;
 use ingot_minecraft::launcher::models::RunningInstanceSummary;
 use ingot_settings::models::{DiscordAppearance, DiscordIcon, IntegrationSettings};
 use tauri::{AppHandle, Runtime};
@@ -155,10 +156,42 @@ pub(crate) fn start<R: Runtime>(app: AppHandle<R>) {
     });
 }
 
-fn activity_image(appearance: &DiscordAppearance, instance_icon: Option<&str>) -> Option<String> {
+fn loader_artwork(loader: &ModLoaderType) -> Option<&'static str> {
+    match loader {
+        ModLoaderType::Fabric => Some("https://avatars.githubusercontent.com/u/21025855"),
+        ModLoaderType::Quilt => Some("https://avatars.githubusercontent.com/u/78571508"),
+        ModLoaderType::NeoForge => Some("https://avatars.githubusercontent.com/u/138629134"),
+        ModLoaderType::Forge => Some("https://avatars.githubusercontent.com/u/1390178"),
+        ModLoaderType::Vanilla | ModLoaderType::Horizon => None,
+    }
+}
+
+fn instance_artwork<'a>(icon: Option<&'a str>, loader: &ModLoaderType) -> Option<&'a str> {
+    let icon = icon.unwrap_or_default().trim();
+    if icon.is_empty() {
+        return loader_artwork(loader);
+    }
+    if let Some(preset) = icon
+        .strip_prefix("preset:")
+        .or_else(|| icon.strip_prefix("loader:"))
+    {
+        let loader = serde_json::from_value::<ModLoaderType>(serde_json::Value::String(
+            preset.trim().to_ascii_lowercase(),
+        ))
+        .ok()?;
+        return loader_artwork(&loader);
+    }
+    Some(icon)
+}
+
+fn activity_image(
+    appearance: &DiscordAppearance,
+    instance_icon: Option<&str>,
+    loader: &ModLoaderType,
+) -> Option<String> {
     let source = match appearance.icon {
         DiscordIcon::Ingot => return None,
-        DiscordIcon::Instance => instance_icon?,
+        DiscordIcon::Instance => instance_artwork(instance_icon, loader)?,
         DiscordIcon::Custom => appearance.custom_icon_url.as_deref()?,
     };
     // Only publish shareable artwork. Local icons and private links use the application icon.
@@ -213,7 +246,7 @@ fn activity_snapshot<R: Runtime>(
     Some((
         id,
         Activity {
-            image: activity_image(&appearance, instance.icon.as_deref()),
+            image: activity_image(&appearance, instance.icon.as_deref(), &instance.loader),
             title,
             version,
             started_at: (!appearance.hide_elapsed_time).then_some(game.started_at),
@@ -229,20 +262,31 @@ mod tests {
     fn artwork_follows_the_selected_source_and_falls_back_for_local_icons() {
         let mut appearance = DiscordAppearance::default();
         let icon = Some("https://example.org/pack.png");
-        assert_eq!(activity_image(&appearance, icon), None);
+        assert_eq!(
+            activity_image(&appearance, icon, &ModLoaderType::Fabric),
+            None
+        );
         appearance.icon = DiscordIcon::Instance;
-        assert_eq!(activity_image(&appearance, icon).as_deref(), icon);
-        for local in [
-            "preset:fabric",
-            "data:image/png;base64,AA",
-            "https://example.org/a?token=x",
-        ] {
-            assert_eq!(activity_image(&appearance, Some(local)), None);
+        assert_eq!(
+            activity_image(&appearance, icon, &ModLoaderType::Fabric).as_deref(),
+            icon
+        );
+        for icon in [None, Some("preset:fabric"), Some("loader:fabric")] {
+            assert_eq!(
+                activity_image(&appearance, icon, &ModLoaderType::Fabric).as_deref(),
+                Some("https://avatars.githubusercontent.com/u/21025855")
+            );
+        }
+        for local in ["data:image/png;base64,AA", "https://example.org/a?token=x"] {
+            assert_eq!(
+                activity_image(&appearance, Some(local), &ModLoaderType::Fabric),
+                None
+            );
         }
         appearance.icon = DiscordIcon::Custom;
         appearance.custom_icon_url = Some("https://example.org/custom.png".into());
         assert_eq!(
-            activity_image(&appearance, icon),
+            activity_image(&appearance, icon, &ModLoaderType::Fabric),
             appearance.custom_icon_url
         );
     }

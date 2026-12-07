@@ -21,6 +21,10 @@ const LOADER_ASSET_MAP: Record<string, { src: string; alt: string }> = {
 	horizon: { src: "/loaders/horizon.svg", alt: "Horizon" },
 }
 
+export const getLoaderIconAsset = (loader: string) => {
+	return LOADER_ASSET_MAP[loader.toLowerCase()] ?? LOADER_ASSET_MAP.vanilla
+}
+
 export const LoaderIcon = ({
 	loader,
 	size = 20,
@@ -30,7 +34,7 @@ export const LoaderIcon = ({
 	...props
 }: LoaderIconProps) => {
 	const normalized = String(loader).toLowerCase()
-	const asset = LOADER_ASSET_MAP[normalized] ?? LOADER_ASSET_MAP.vanilla
+	const asset = getLoaderIconAsset(normalized)
 	const dimension = typeof size === "number" ? `${size}px` : size
 
 	return (

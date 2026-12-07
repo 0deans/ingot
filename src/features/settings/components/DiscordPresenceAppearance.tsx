@@ -2,6 +2,7 @@ import { Box, Check, Gamepad2, Gem, ImageIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { DiscordAppearance, DiscordIcon } from "@/bindings"
+import { getLoaderIconAsset } from "@/features/play/components/LoaderIcon"
 import { useSelectedInstance } from "@/features/play/hooks/useInstanceRuntime"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { Button } from "@/shared/ui/button"
@@ -51,7 +52,12 @@ const DiscordPresenceAppearance = ({
 	let imageUrl: string | null = null
 	if (icon === "instance") imageUrl = shareableImage(selectedInstance?.icon)
 	if (icon === "custom") imageUrl = shareableImage(savedUrl)
-	const exampleIcon = icon === "instance" ? "/loaders/vanilla.svg" : "/ingot.svg"
+	const presetLoader = selectedInstance?.icon
+		?.trim()
+		.match(/^(?:preset|loader):(.+)$/)?.[1]
+		?.trim()
+	const exampleLoader = presetLoader || selectedInstance?.loader || "vanilla"
+	const exampleIcon = icon === "instance" ? getLoaderIconAsset(exampleLoader).src : "/ingot.svg"
 	const previewImage = imageUrl && failedImage !== imageUrl ? imageUrl : exampleIcon
 
 	const fields = [
