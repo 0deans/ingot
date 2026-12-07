@@ -1,4 +1,3 @@
-import { X } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useTranslation } from "react-i18next"
 import type { LaunchProgressEvent } from "@/bindings"
@@ -8,7 +7,6 @@ interface InstanceCardFooterProps {
 	progress: LaunchProgressEvent | null
 	totalPlayTimeSeconds: number
 	lastPlayed: number | null
-	onCancelLaunch: () => void
 }
 
 const FOOTER_SWAP_TRANSITION: Transition = { duration: 0.15, ease: "easeOut" }
@@ -18,7 +16,6 @@ const InstanceCardFooter = ({
 	progress,
 	totalPlayTimeSeconds,
 	lastPlayed,
-	onCancelLaunch,
 }: InstanceCardFooterProps) => {
 	const { t } = useTranslation()
 
@@ -40,23 +37,7 @@ const InstanceCardFooter = ({
 				>
 					<div className="flex items-center justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground">
 						<span className="truncate">{progress.detail || progress.phase}</span>
-						<div className="flex shrink-0 items-center gap-1.5">
-							{progressPct !== null ? <span>{progressPct}%</span> : null}
-							<button
-								type="button"
-								aria-label={t("play.contextMenu.cancelLaunch")}
-								onClick={(e) => {
-									e.stopPropagation()
-									onCancelLaunch()
-								}}
-								onDoubleClick={(e) => {
-									e.stopPropagation()
-								}}
-								className="inline-flex size-4 cursor-pointer items-center justify-center rounded text-amber-500 hover:bg-amber-500/15 hover:text-amber-400"
-							>
-								<X className="size-3" />
-							</button>
-						</div>
+						{progressPct !== null ? <span className="shrink-0">{progressPct}%</span> : null}
 					</div>
 					<div className="h-1 w-full overflow-hidden rounded-full bg-foreground/10">
 						<motion.div

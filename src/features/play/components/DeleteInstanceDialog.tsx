@@ -58,8 +58,7 @@ const DeleteInstanceDialog = ({
 							{t("play.deleteModal.title")}
 						</DialogTitle>
 						<DialogDescription className="text-xs leading-relaxed text-muted-foreground">
-							{t(
-								"play.deleteModal.description")}
+							{t("play.deleteModal.description")}
 						</DialogDescription>
 					</div>
 				</DialogHeader>

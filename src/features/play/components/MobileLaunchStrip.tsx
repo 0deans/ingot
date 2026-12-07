@@ -27,9 +27,7 @@ const buildLaunchStripViewModel = (
 ): LaunchStripViewModel => {
 	if (target.kind === "bedrock") {
 		const versionLabel =
-			target.isInstalled && target.version
-				? `v${target.version}`
-				: t("bedrock.notInstalled")
+			target.isInstalled && target.version ? `v${target.version}` : t("bedrock.notInstalled")
 
 		let playLabel = t("common.install")
 		if (target.isLaunching) {

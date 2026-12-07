@@ -156,10 +156,7 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 			<AnimatedCollapse show={isRunning}>
 				<div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
 					<AlertTriangle className="size-4 shrink-0" />
-					<span>
-						{t(
-							"instanceExport.runningWarning")}
-					</span>
+					<span>{t("instanceExport.runningWarning")}</span>
 				</div>
 			</AnimatedCollapse>
 

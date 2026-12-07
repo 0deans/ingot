@@ -150,6 +150,27 @@ async fn settings_namespace_dispatches_and_preserves_errors_and_storage() {
         memory
     );
 
+    let integrations = invoke(
+        &webview,
+        "TauRPC__settings.set_integration_preferences",
+        json!({"settings":{"assetWorkers":"twelve","discordPresence":false}}),
+    )
+    .unwrap();
+    assert_eq!(integrations["settings"]["assetWorkers"], "twelve");
+    assert_eq!(
+        invoke(
+            &webview,
+            "TauRPC__settings.get_integration_preferences",
+            json!({})
+        )
+        .unwrap(),
+        integrations
+    );
+    assert_eq!(
+        invoke(&webview, "TauRPC__settings.get_memory_settings", json!({})).unwrap(),
+        memory
+    );
+
     let saved = std::fs::read(dir.path().join("settings.json")).unwrap();
     let error = invoke(
         &webview,

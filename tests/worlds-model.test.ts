@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { WorldSummary } from "@/bindings"
-import {
-	countWorldsByInstance,
-	filterWorlds,
-	sortWorlds,
-} from "@/features/worlds/worldsModel"
+import { countWorldsByInstance, filterWorlds, sortWorlds } from "@/features/worlds/worldsModel"
 
 const WORLDS: WorldSummary[] = [
 	{

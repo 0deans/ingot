@@ -46,14 +46,10 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 	const isRefreshing = statusQuery.isFetching
 
 	const editionLabel =
-		edition === "preview"
-			? t("bedrock.editionPreviewShort")
-			: t("bedrock.editionRetailShort")
+		edition === "preview" ? t("bedrock.editionPreviewShort") : t("bedrock.editionRetailShort")
 
 	const editionFullLabel =
-		edition === "preview"
-			? t("bedrock.editionPreview")
-			: t("bedrock.editionRetail")
+		edition === "preview" ? t("bedrock.editionPreview") : t("bedrock.editionRetail")
 
 	const tagStyle = getColorTagDefinition("cyan")
 
@@ -94,9 +90,7 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 			<PlayCard.Header>
 				<PlayCard.Identity>
 					<img src="/loaders/bedrock.svg" alt="" className="size-4.5 shrink-0" />
-					<PlayCard.Title>
-						{t("bedrock.title")}
-					</PlayCard.Title>
+					<PlayCard.Title>{t("bedrock.title")}</PlayCard.Title>
 				</PlayCard.Identity>
 				<PlayCard.Actions>
 					<DropdownMenu>
@@ -136,9 +130,7 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 							) : (
 								<DropdownMenuItem disabled={installMutation.isPending} onClick={handleInstall}>
 									<Download className="size-3.5" />
-									<span>
-										{t("bedrock.installFromStore")}
-									</span>
+									<span>{t("bedrock.installFromStore")}</span>
 								</DropdownMenuItem>
 							)}
 
@@ -151,9 +143,7 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 										}}
 									>
 										<FolderOpen className="size-3.5" />
-										<span>
-											{t("bedrock.openWorldsFolder")}
-										</span>
+										<span>{t("bedrock.openWorldsFolder")}</span>
 									</DropdownMenuItem>
 									<DropdownMenuItem
 										onClick={() => {
@@ -161,9 +151,7 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 										}}
 									>
 										<FolderOpen className="size-3.5" />
-										<span>
-											{t("bedrock.openResourcePacks")}
-										</span>
+										<span>{t("bedrock.openResourcePacks")}</span>
 									</DropdownMenuItem>
 								</>
 							) : null}
@@ -179,22 +167,16 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 			</PlayCard.Header>
 
 			<PlayCard.Meta>
-				<PlayCard.Badge className={BEDROCK_BADGE_CLASS}>
-					{t("bedrock.engineLabel")}
-				</PlayCard.Badge>
+				<PlayCard.Badge className={BEDROCK_BADGE_CLASS}>{t("bedrock.engineLabel")}</PlayCard.Badge>
 				<PlayCard.Subtitle>{subtitle}</PlayCard.Subtitle>
 			</PlayCard.Meta>
 
 			<PlayCard.Footer className="justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground">
 				<span className="truncate">
-					{isInstalled
-						? t("bedrock.readyToPlay")
-						: t("bedrock.notInstalled")}
+					{isInstalled ? t("bedrock.readyToPlay") : t("bedrock.notInstalled")}
 				</span>
 				<span className="shrink-0 truncate">
-					{isInstalled
-						? editionFullLabel
-						: t("bedrock.msStoreEdition")}
+					{isInstalled ? editionFullLabel : t("bedrock.msStoreEdition")}
 				</span>
 			</PlayCard.Footer>
 		</PlayCard>

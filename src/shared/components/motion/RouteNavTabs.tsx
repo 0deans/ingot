@@ -35,7 +35,7 @@ const RouteNavTabs = ({ ariaLabel, items, className }: RouteNavTabsProps) => {
 			ref={containerRef}
 			aria-label={ariaLabel}
 			className={cn(
-				"no-scrollbar relative inline-flex w-fit max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-sidebar/80 p-1",
+				"relative no-scrollbar inline-flex w-fit max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-sidebar/80 p-1",
 				className,
 			)}
 		>

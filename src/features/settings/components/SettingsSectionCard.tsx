@@ -20,6 +20,13 @@ interface SettingsSectionCardHeadingProps {
 	description?: string
 }
 
+interface SettingsSectionCardRowProps {
+	title: string
+	description?: string
+	children: ReactNode
+	footer?: ReactNode
+}
+
 interface SettingsSectionCardOverrideToggleProps {
 	label: string
 	checked: boolean
@@ -100,6 +107,26 @@ const SettingsSectionCardBody = ({ className, children }: SettingsSectionCardSlo
 	return <div className={cn("pt-3", className)}>{children}</div>
 }
 
+const SettingsSectionCardRow = ({
+	title,
+	description,
+	children,
+	footer,
+}: SettingsSectionCardRowProps) => {
+	return (
+		<div className="min-w-0 rounded-xl border border-border bg-foreground/3 px-3 py-2.5">
+			<div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+				<div className="min-w-0 flex-1">
+					<p className="text-xs font-medium text-foreground">{title}</p>
+					{description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+				</div>
+				{children}
+			</div>
+			{footer}
+		</div>
+	)
+}
+
 const SettingsSectionCardCollapsibleBody = ({
 	open,
 	children,
@@ -116,6 +143,7 @@ const SettingsSectionCard = Object.assign(SettingsSectionCardRoot, {
 	Heading: SettingsSectionCardHeading,
 	OverrideToggle: SettingsSectionCardOverrideToggle,
 	Body: SettingsSectionCardBody,
+	Row: SettingsSectionCardRow,
 	CollapsibleBody: SettingsSectionCardCollapsibleBody,
 })
 

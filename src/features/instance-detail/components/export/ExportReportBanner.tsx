@@ -20,14 +20,11 @@ const ExportReportBanner = ({ report }: ExportReportBannerProps) => {
 					</div>
 					<p className="mt-1 font-mono text-[11px] break-all">{report.outputPath}</p>
 					<p className="mt-1">
-						{t(
-							"instanceExport.completeStats",
-							{
-								total: report.totalFiles,
-								resolved: report.resolvedFiles,
-								embedded: report.embeddedFiles,
-							},
-						)}
+						{t("instanceExport.completeStats", {
+							total: report.totalFiles,
+							resolved: report.resolvedFiles,
+							embedded: report.embeddedFiles,
+						})}
 					</p>
 				</section>
 			) : null}

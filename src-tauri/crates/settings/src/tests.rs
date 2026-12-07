@@ -26,6 +26,46 @@ fn legacy_settings_fill_only_new_fields_with_defaults() {
     assert_eq!(legacy.launcher_behavior, LauncherBehavior::KeepOpen);
     assert_eq!(legacy.window, WindowSettings::default());
     assert_eq!(legacy.sync, SyncSettings::default());
+    assert!(!legacy.integrations.discord_presence);
+    assert_eq!(legacy.integrations.asset_workers.count(), 8);
+}
+
+#[test]
+fn integration_preferences_persist_and_reject_invalid_values() {
+    use crate::models::AssetWorkers;
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    let repository = SettingsRepository::new(path.clone());
+    for (preset, expected) in [
+        (AssetWorkers::Four, 4),
+        (AssetWorkers::Eight, 8),
+        (AssetWorkers::Twelve, 12),
+    ] {
+        repository
+            .update(|settings| {
+                settings.integrations.asset_workers = preset;
+                settings.integrations.discord_presence = true;
+                settings.integrations.discord_appearance.hide_elapsed_time = true;
+                Ok(())
+            })
+            .unwrap();
+        let reloaded = SettingsRepository::new(path.clone()).load().unwrap();
+        assert_eq!(reloaded.integrations.asset_workers.count(), expected);
+        assert!(reloaded.integrations.discord_presence);
+        assert!(reloaded.integrations.discord_appearance.hide_elapsed_time);
+    }
+    assert!(serde_json::from_str::<AssetWorkers>("7").is_err());
+    let old_settings: crate::models::IntegrationSettings = serde_json::from_str(
+        r#"{"discordPresence":true,"discordApplicationId":"123456789012345678","assetWorkers":"four"}"#,
+    )
+    .unwrap();
+    assert!(old_settings.discord_presence);
+    assert_eq!(old_settings.asset_workers.count(), 4);
+    assert!(serde_json::to_value(old_settings)
+        .unwrap()
+        .get("discordApplicationId")
+        .is_none());
 }
 
 #[test]

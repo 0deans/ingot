@@ -240,10 +240,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs">
 					<div className="flex min-w-0 items-center gap-2.5 text-amber-700 dark:text-amber-300">
 						<AlertTriangle className="size-4 shrink-0" />
-						<span className="font-medium">
-							{t(
-								"instanceDetail.versionIncompleteBanner")}
-						</span>
+						<span className="font-medium">{t("instanceDetail.versionIncompleteBanner")}</span>
 					</div>
 					<Link
 						to="/instances/$instanceId/version"

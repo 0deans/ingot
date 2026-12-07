@@ -121,10 +121,7 @@ const ContentUpdatesDialog = () => {
 							{t("instanceDetail.content.updatesAvailable")}
 						</DialogTitle>
 						<DialogDescription className="text-xs leading-relaxed text-muted-foreground">
-							{t(
-								"instanceDetail.content.updatesDescription",
-								{ count: candidates.length },
-							)}
+							{t("instanceDetail.content.updatesDescription", { count: candidates.length })}
 						</DialogDescription>
 					</div>
 				</DialogHeader>
@@ -269,9 +266,7 @@ const ContentUpdatesDialog = () => {
 										className="inline-flex items-center gap-1.5"
 									>
 										<Loader2 className="size-3.5 animate-spin" />
-										<span>
-											{t("instanceDetail.content.applyingUpdates")}
-										</span>
+										<span>{t("instanceDetail.content.applyingUpdates")}</span>
 									</motion.span>
 								) : (
 									<motion.span

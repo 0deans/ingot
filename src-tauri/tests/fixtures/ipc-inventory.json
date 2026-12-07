@@ -639,6 +639,13 @@
 			"destination": "skins"
 		},
 		{
+			"name": "get_integration_preferences",
+			"currentPath": "settings",
+			"kind": "command",
+			"arguments": [],
+			"destination": "settings"
+		},
+		{
 			"name": "get_sync_settings",
 			"currentPath": "settings",
 			"kind": "command",
@@ -1232,6 +1239,13 @@
 			"kind": "command",
 			"arguments": ["server_id","entries"],
 			"destination": "servers.config"
+		},
+		{
+			"name": "set_integration_preferences",
+			"currentPath": "settings",
+			"kind": "command",
+			"arguments": ["settings"],
+			"destination": "settings"
 		},
 		{
 			"name": "set_sync_settings",

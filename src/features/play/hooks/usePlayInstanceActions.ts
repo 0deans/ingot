@@ -38,10 +38,7 @@ export const usePlayInstanceActions = () => {
 		) => {
 			useInstanceRuntimeStore
 				.getState()
-				.setInitialLaunchProgress(
-					instance.id,
-					t("instanceDetail.preparingLaunch"),
-				)
+				.setInitialLaunchProgress(instance.id, t("instanceDetail.preparingLaunch"))
 			mutateLaunch(
 				{ instanceId: instance.id, quickPlay: quickPlay ?? null },
 				{

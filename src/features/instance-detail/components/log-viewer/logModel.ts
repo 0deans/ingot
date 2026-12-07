@@ -95,7 +95,9 @@ export const parseLiveLine = (line: InstanceLogLine): ParsedDisplayLine => {
 	return parsed
 }
 
-export const parseFileLines = (fileContent: InstanceLogFileContent | undefined): ParsedDisplayLine[] => {
+export const parseFileLines = (
+	fileContent: InstanceLogFileContent | undefined,
+): ParsedDisplayLine[] => {
 	if (!fileContent) {
 		return []
 	}

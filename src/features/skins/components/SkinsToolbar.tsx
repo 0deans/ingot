@@ -15,19 +15,11 @@ import {
 } from "@/features/skins/skinsModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
-import SegmentedControl, {
-	type SegmentedOption,
-} from "@/shared/components/motion/SegmentedControl"
+import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/shared/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 
 const SORT_TRANSITION: Transition = { duration: 0.2, ease: SMOOTH_EASE }
 

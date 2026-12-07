@@ -45,7 +45,7 @@ const SegmentedControl = <T extends string>({
 		<div
 			ref={containerRef}
 			className={cn(
-				"no-scrollbar relative max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-card/85 p-1",
+				"relative no-scrollbar max-w-full scroll-fade-x items-center gap-0.5 overflow-x-auto rounded-xl border border-border bg-card/85 p-1",
 				fullWidth ? "flex w-full" : "inline-flex w-fit",
 				className,
 			)}

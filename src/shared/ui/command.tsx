@@ -43,8 +43,7 @@ function CommandDialog({
 }) {
 	const { t } = useTranslation()
 	const resolvedTitle = title ?? t("common.commandPalette")
-	const resolvedDescription =
-		description ?? t("common.commandPaletteDescription")
+	const resolvedDescription = description ?? t("common.commandPaletteDescription")
 
 	return (
 		<Dialog {...props}>

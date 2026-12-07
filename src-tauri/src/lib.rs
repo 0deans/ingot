@@ -92,6 +92,7 @@ pub fn run() {
             app::lifecycle::set_direct_launch_session(_app.handle(), is_direct_launch);
             #[cfg(desktop)]
             {
+                app::discord_presence::start(_app.handle().clone());
                 app::cli_waiter::start_server(_app.handle());
                 if let Err(e) = _app
                     .handle()

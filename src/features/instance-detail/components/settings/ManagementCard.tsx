@@ -66,8 +66,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 				{t("instanceSettings.management.title")}
 			</h2>
 			<p className="mt-0.5 text-xs text-muted-foreground">
-				{t(
-					"instanceSettings.management.description")}
+				{t("instanceSettings.management.description")}
 			</p>
 
 			<div className="mt-4 flex flex-wrap items-center gap-2">

@@ -88,8 +88,7 @@ const ExportContentSelectionCard = ({
 						{t("instanceExport.includedContent")}
 					</h3>
 					<p className="mt-0.5 text-xs text-muted-foreground">
-						{t(
-							"instanceExport.includedContentDesc")}
+						{t("instanceExport.includedContentDesc")}
 					</p>
 				</div>
 				<span className="font-mono text-xs text-muted-foreground tabular-nums">

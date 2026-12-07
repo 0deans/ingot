@@ -383,4 +383,92 @@ mod tests {
         assert_eq!(std::fs::read(dest).unwrap(), b"previous");
         assert_eq!(std::fs::read_dir(temp.path()).unwrap().count(), 1);
     }
+
+    #[tokio::test]
+    async fn batch_presets_bound_the_first_wave_of_requests() {
+        use std::sync::{
+            atomic::{AtomicUsize, Ordering},
+            Arc,
+        };
+        use tokio::sync::{mpsc, Semaphore};
+
+        let deadline = std::time::Duration::from_secs(10);
+        for limit in [4, 8, 12] {
+            let total = limit + 2;
+            let temp = tempfile::tempdir().unwrap();
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}/asset", listener.local_addr().unwrap());
+            let release = Arc::new(Semaphore::new(0));
+            let active = Arc::new(AtomicUsize::new(0));
+            let peak = Arc::new(AtomicUsize::new(0));
+            let (arrived_tx, mut arrived_rx) = mpsc::channel(total);
+            let server_release = release.clone();
+            let server_peak = peak.clone();
+            let server = tokio::spawn(async move {
+                let mut requests = tokio::task::JoinSet::new();
+                for _ in 0..total {
+                    let (mut socket, _) = listener.accept().await.unwrap();
+                    let release = server_release.clone();
+                    let active = active.clone();
+                    let peak = server_peak.clone();
+                    let arrived = arrived_tx.clone();
+                    requests.spawn(async move {
+                        let mut reader = tokio::io::BufReader::new(&mut socket);
+                        let mut line = String::new();
+                        loop {
+                            line.clear();
+                            let bytes = tokio::io::AsyncBufReadExt::read_line(&mut reader, &mut line)
+                                .await
+                                .unwrap();
+                            if bytes == 0 || line == "\r\n" {
+                                break;
+                            }
+                        }
+                        let count = active.fetch_add(1, Ordering::SeqCst) + 1;
+                        peak.fetch_max(count, Ordering::SeqCst);
+                        arrived.send(()).await.unwrap();
+                        release.acquire().await.unwrap().forget();
+                        active.fetch_sub(1, Ordering::SeqCst);
+                        socket
+                            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\nConnection: close\r\n\r\nx")
+                            .await
+                            .unwrap();
+                    });
+                }
+                while let Some(request) = requests.join_next().await {
+                    request.unwrap();
+                }
+            });
+            let tasks = (0..total)
+                .map(|index| DownloadTask {
+                    url: url.clone(),
+                    dest: temp.path().join(format!("{index}.asset")),
+                    size: Some(1),
+                    sha1: None,
+                })
+                .collect();
+            let batch = tokio::spawn(async move {
+                run_batch(&reqwest::Client::new(), tasks, limit, None).await
+            });
+            tokio::time::timeout(deadline, async {
+                for _ in 0..limit {
+                    arrived_rx.recv().await.unwrap();
+                }
+            })
+            .await
+            .unwrap();
+            release.add_permits(total);
+            tokio::time::timeout(deadline, batch)
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+            tokio::time::timeout(deadline, server)
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(peak.load(Ordering::SeqCst), limit);
+            assert_eq!(std::fs::read_dir(temp.path()).unwrap().count(), total);
+        }
+    }
 }

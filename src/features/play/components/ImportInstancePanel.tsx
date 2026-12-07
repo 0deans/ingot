@@ -224,10 +224,7 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 	)
 
 	const handleBrowseCustomFolder = useCallback(() => {
-		toast.info(
-			t(
-				"instances.import.pastePathHint"),
-		)
+		toast.info(t("instances.import.pastePathHint"))
 	}, [t])
 
 	const handleImport = useCallback(async () => {
@@ -317,8 +314,7 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 								void handleDetectCustomFolder(customFolderPath)
 							}
 						}}
-						placeholder={t(
-							"instances.import.customPathPlaceholder")}
+						placeholder={t("instances.import.customPathPlaceholder")}
 						className="min-w-0 flex-1"
 					/>
 					<div className="flex shrink-0 items-center gap-2">
@@ -388,14 +384,11 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 										<div className="min-w-0 flex-1">
 											<p className="truncate text-sm font-medium">{instance.name}</p>
 											<p className="truncate text-xs text-muted-foreground">
-												{t(
-													"instances.import.instanceSummary",
-													{
-														version: instance.gameVersion,
-														mods: instance.modsCount,
-														saves: instance.savesCount,
-													},
-												)}
+												{t("instances.import.instanceSummary", {
+													version: instance.gameVersion,
+													mods: instance.modsCount,
+													saves: instance.savesCount,
+												})}
 											</p>
 										</div>
 										{isSelected ? <Check className="size-4 shrink-0 text-primary" /> : null}

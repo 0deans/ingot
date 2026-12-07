@@ -5,6 +5,8 @@ pub(crate) mod cli;
 #[cfg(any(desktop, test))]
 pub(crate) mod cli_waiter;
 pub(crate) mod content;
+#[cfg(desktop)]
+pub(crate) mod discord_presence;
 pub(crate) mod events;
 pub(crate) mod games;
 pub(crate) mod importer;

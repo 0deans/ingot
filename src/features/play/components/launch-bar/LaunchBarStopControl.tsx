@@ -30,9 +30,7 @@ const LaunchBarStopControl = ({
 	const runningCount = runningInstances.length
 	const isRunning = runningCount > 0
 	const stopLabel =
-		runningCount > 1
-			? t("play.launchBar.stopAll", { count: runningCount })
-			: t("common.stop")
+		runningCount > 1 ? t("play.launchBar.stopAll", { count: runningCount }) : t("common.stop")
 
 	return (
 		<AnimatePresence initial={false} mode="popLayout">

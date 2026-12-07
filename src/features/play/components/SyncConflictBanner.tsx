@@ -34,9 +34,7 @@ const SyncConflictBanner = ({ open, conflict, onResolved, onDismiss }: SyncConfl
 							<p className="font-semibold text-foreground">
 								{t("play.syncConflict.title", { name: conflict.instance.name })}
 							</p>
-							<p className="text-[11px] text-muted-foreground">
-								{t("play.syncConflict.subtitle")}
-							</p>
+							<p className="text-[11px] text-muted-foreground">{t("play.syncConflict.subtitle")}</p>
 						</div>
 					</div>
 					<div className="flex flex-wrap items-center gap-2">

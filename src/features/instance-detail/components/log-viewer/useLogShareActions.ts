@@ -6,7 +6,10 @@ import {
 	useSanitizeLogText,
 	useUploadLogPaste,
 } from "@/features/instance-detail/api/instanceLogsApi"
-import type { LogSourceMode, ParsedDisplayLine } from "@/features/instance-detail/components/log-viewer/logModel"
+import type {
+	LogSourceMode,
+	ParsedDisplayLine,
+} from "@/features/instance-detail/components/log-viewer/logModel"
 import { toast } from "@/shared/ui/sonner"
 
 interface UseLogShareActionsParams {

@@ -232,9 +232,7 @@ export const InstanceContentProvider = ({ instanceId, children }: InstanceConten
 			setUpdateCandidates(result.updates)
 			setShowUpdatesDialog(result.updates.length > 0)
 			if (result.updates.length === 0) {
-				toast.info(
-					t("instanceDetail.content.upToDate"),
-				)
+				toast.info(t("instanceDetail.content.upToDate"))
 			}
 		} catch (err: unknown) {
 			if (checkRequestIdRef.current !== requestId) {

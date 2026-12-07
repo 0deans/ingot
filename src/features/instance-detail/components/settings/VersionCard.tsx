@@ -64,9 +64,7 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 
 			<div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
 				<GitBranch className="size-3.5" />
-				<span className="hidden @sm:inline">
-					{t("instanceSettings.versionCard.change")}
-				</span>
+				<span className="hidden @sm:inline">{t("instanceSettings.versionCard.change")}</span>
 				<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
 			</div>
 		</Link>

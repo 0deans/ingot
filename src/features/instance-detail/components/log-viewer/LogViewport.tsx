@@ -137,9 +137,7 @@ const LogViewport = () => {
 
 	if (source.error) {
 		const errorMessage =
-			source.error instanceof Error
-				? source.error.message
-				: t("instanceDetail.logs.loadError")
+			source.error instanceof Error ? source.error.message : t("instanceDetail.logs.loadError")
 		return (
 			<div className="relative overflow-hidden rounded-2xl border border-border bg-card">
 				<div className="flex h-64 flex-col items-center justify-center gap-2 p-8 text-center">
@@ -156,14 +154,11 @@ const LogViewport = () => {
 				? t("instanceDetail.logs.noOutputYet")
 				: t("instanceDetail.logs.noMatchingLines")
 
-		let emptyDescription: string = t(
-			"instanceDetail.logs.emptyFilesDescription")
+		let emptyDescription: string = t("instanceDetail.logs.emptyFilesDescription")
 		if (source.totalSourceLines > 0) {
-			emptyDescription = t(
-				"instanceDetail.logs.emptyFilteredDescription")
+			emptyDescription = t("instanceDetail.logs.emptyFilteredDescription")
 		} else if (sourceMode === "live") {
-			emptyDescription = t(
-				"instanceDetail.logs.emptyLiveDescription")
+			emptyDescription = t("instanceDetail.logs.emptyLiveDescription")
 		}
 
 		return (

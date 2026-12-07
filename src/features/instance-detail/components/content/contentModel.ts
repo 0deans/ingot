@@ -74,35 +74,28 @@ export const getCategoryEmptyCopy = (
 			return {
 				label: t("instanceDetail.content.categories.mod"),
 				title: t("instanceDetail.content.emptyByCategory.mod.title"),
-				description: t(
-					"instanceDetail.content.emptyByCategory.mod.description"),
+				description: t("instanceDetail.content.emptyByCategory.mod.description"),
 			}
 		}
 		case "resourcePack": {
 			return {
 				label: t("instanceDetail.content.categories.resourcePack"),
-				title: t(
-					"instanceDetail.content.emptyByCategory.resourcePack.title"),
-				description: t(
-					"instanceDetail.content.emptyByCategory.resourcePack.description"),
+				title: t("instanceDetail.content.emptyByCategory.resourcePack.title"),
+				description: t("instanceDetail.content.emptyByCategory.resourcePack.description"),
 			}
 		}
 		case "shaderPack": {
 			return {
 				label: t("instanceDetail.content.categories.shaderPack"),
-				title: t(
-					"instanceDetail.content.emptyByCategory.shaderPack.title"),
-				description: t(
-					"instanceDetail.content.emptyByCategory.shaderPack.description"),
+				title: t("instanceDetail.content.emptyByCategory.shaderPack.title"),
+				description: t("instanceDetail.content.emptyByCategory.shaderPack.description"),
 			}
 		}
 		case "dataPack": {
 			return {
 				label: t("instanceDetail.content.categories.dataPack"),
-				title: t(
-					"instanceDetail.content.emptyByCategory.dataPack.title"),
-				description: t(
-					"instanceDetail.content.emptyByCategory.dataPack.description"),
+				title: t("instanceDetail.content.emptyByCategory.dataPack.title"),
+				description: t("instanceDetail.content.emptyByCategory.dataPack.description"),
 			}
 		}
 	}

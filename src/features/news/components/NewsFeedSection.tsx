@@ -179,7 +179,7 @@ const NewsFeedSection = () => {
 				{filteredPatchNotes.length > 0 ? (
 					<section className="flex flex-col gap-3">
 						<div className="flex items-center gap-2">
-							<h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+							<h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
 								{t("news.sections.patchNotes")}
 							</h2>
 							<span className="rounded-md bg-foreground/6 px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground tabular-nums">
@@ -188,13 +188,7 @@ const NewsFeedSection = () => {
 						</div>
 						<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
 							{visiblePatchNotes.map((note) => {
-								return (
-									<PatchNoteCard
-										key={note.id}
-										note={note}
-										onReadNotes={handleReadPatchNote}
-									/>
-								)
+								return <PatchNoteCard key={note.id} note={note} onReadNotes={handleReadPatchNote} />
 							})}
 						</div>
 						{filteredPatchNotes.length > visiblePatchNotes.length ? (
@@ -218,7 +212,7 @@ const NewsFeedSection = () => {
 				{filteredArticles.length > 0 ? (
 					<section className="flex flex-col gap-3">
 						<div className="flex items-center gap-2">
-							<h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+							<h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
 								{t("news.sections.articles")}
 							</h2>
 							<span className="rounded-md bg-foreground/6 px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground tabular-nums">

@@ -65,9 +65,7 @@ const PlanCategoryCard = ({ title, items, tone, icon: Icon }: PlanCategoryCardPr
 						</span>
 					)
 				})}
-				{items.length === 0 ? (
-					<span className="italic opacity-70">{t("common.none")}</span>
-				) : null}
+				{items.length === 0 ? <span className="italic opacity-70">{t("common.none")}</span> : null}
 			</div>
 			{hiddenCount > 0 ? (
 				<button
@@ -151,10 +149,7 @@ const VersionPlanCard = ({
 					{displayedPlan.downgrade ? (
 						<div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
 							<AlertTriangle className="mt-0.5 size-4 shrink-0" />
-							<span>
-								{t(
-									"instanceVersion.downgradeWarning")}
-							</span>
+							<span>{t("instanceVersion.downgradeWarning")}</span>
 						</div>
 					) : null}
 

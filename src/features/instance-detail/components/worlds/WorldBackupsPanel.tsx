@@ -41,16 +41,12 @@ const WorldBackupsList = ({ instanceId, folderName }: WorldBackupsListProps) => 
 	}
 	if (isError) {
 		return (
-			<p className="text-[11px] text-destructive">
-				{t("instanceDetail.worlds.loadBackupsError")}
-			</p>
+			<p className="text-[11px] text-destructive">{t("instanceDetail.worlds.loadBackupsError")}</p>
 		)
 	}
 	if (!backups || backups.length === 0) {
 		return (
-			<p className="text-[11px] text-muted-foreground">
-				{t("instanceDetail.worlds.noBackups")}
-			</p>
+			<p className="text-[11px] text-muted-foreground">{t("instanceDetail.worlds.noBackups")}</p>
 		)
 	}
 
@@ -95,10 +91,9 @@ const WorldBackupsList = ({ instanceId, folderName }: WorldBackupsListProps) => 
 													setConfirmDeleteFile(null)
 												},
 												onError: (err) => {
-													toast.error(
-														t("instanceDetail.worlds.deleteBackupError"),
-														{ description: String(err) },
-													)
+													toast.error(t("instanceDetail.worlds.deleteBackupError"), {
+														description: String(err),
+													})
 												},
 											},
 										)
@@ -154,10 +149,9 @@ const WorldBackupsPanel = ({ instanceId, folderName }: WorldBackupsPanelProps) =
 							{ instanceId, folderName },
 							{
 								onError: (err) => {
-									toast.error(
-										t("instanceDetail.worlds.createBackupError"),
-										{ description: String(err) },
-									)
+									toast.error(t("instanceDetail.worlds.createBackupError"), {
+										description: String(err),
+									})
 								},
 							},
 						)

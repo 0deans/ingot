@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { type SyncSettings, type WindowSettings } from "@/bindings"
+import { type IntegrationSettings, type SyncSettings, type WindowSettings } from "@/bindings"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
 
@@ -20,6 +20,30 @@ export const settingsKeys = {
 	sync: () => {
 		return [...settingsKeys.all, "sync"] as const
 	},
+	integrations: () => {
+		return [...settingsKeys.all, "integrations"] as const
+	},
+}
+
+export const useIntegrationPreferences = () => {
+	return useQuery({
+		queryKey: settingsKeys.integrations(),
+		queryFn: () => {
+			return rpc.settings.get_integration_preferences()
+		},
+	})
+}
+
+export const useSetIntegrationPreferences = () => {
+	const client = useQueryClient()
+	return useMutation({
+		mutationFn: (settings: IntegrationSettings) => {
+			return rpc.settings.set_integration_preferences(settings)
+		},
+		onSuccess: (preferences) => {
+			client.setQueryData(settingsKeys.integrations(), preferences)
+		},
+	})
 }
 
 export const systemMemoryQueryOptions = () => {

@@ -25,8 +25,7 @@ const ContentListEmptyState = () => {
 			})
 		: categoryCopy.title
 	const emptyDescription = isFilteredEmpty
-		? t(
-				"instanceDetail.content.emptyFilteredDescription")
+		? t("instanceDetail.content.emptyFilteredDescription")
 		: categoryCopy.description
 
 	return (
@@ -157,8 +156,7 @@ const ContentListBody = ({ headerStackEl }: ContentListBodyProps) => {
 	}
 
 	if (list.isError) {
-		const message =
-			list.error instanceof Error ? list.error.message : t("common.unknownError")
+		const message = list.error instanceof Error ? list.error.message : t("common.unknownError")
 		return (
 			<div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-xs text-destructive">
 				{t("instanceDetail.content.loadError", {

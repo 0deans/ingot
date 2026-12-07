@@ -10,25 +10,21 @@ import { cn } from "@/shared/lib/utils"
 interface LaunchBarIdentityProps {
 	target: SelectedLaunchTarget
 	username: string
-	ramGb: number
 }
 
 const IDENTITY_TRANSITION: Transition = { duration: 0.2, ease: SMOOTH_EASE }
 const BADGE_TRANSITION: Transition = { duration: 0.16, ease: "easeOut" }
 const STATUS_SWAP_TRANSITION: Transition = { duration: 0.15, ease: "easeOut" }
 
-const LaunchBarIdentity = ({ target, username, ramGb }: LaunchBarIdentityProps) => {
+const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 	const { t } = useTranslation()
 
 	const isBedrock = target.kind === "bedrock"
 	const targetId = isBedrock ? "bedrock" : target.instance.id
-	const targetName = isBedrock
-		? t("bedrock.title")
-		: target.instance.name
+	const targetName = isBedrock ? t("bedrock.title") : target.instance.name
 	const targetIcon = isBedrock ? "preset:bedrock" : target.instance.icon
 	const targetLoader = isBedrock ? "vanilla" : target.instance.loader
 	const tagStyle = getColorTagDefinition(isBedrock ? "cyan" : target.instance.colorTag)
-	const runtimeLabel = isBedrock ? "Bedrock Edition" : target.instance.jvmArgs || `JVM ${ramGb} GB`
 
 	const runningCount = isBedrock ? 0 : target.runningInstances.length
 	const progress = isBedrock ? null : target.progress
@@ -106,7 +102,8 @@ const LaunchBarIdentity = ({ target, username, ramGb }: LaunchBarIdentityProps) 
 								className="block truncate"
 							>
 								{t("play.launchBar.playingAs")}{" "}
-								<span className="font-medium text-foreground">{username}</span> • {runtimeLabel}
+								<span className="font-medium text-foreground">{username}</span>
+								{isBedrock ? " • Bedrock Edition" : null}
 							</motion.span>
 						)}
 					</AnimatePresence>

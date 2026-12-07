@@ -74,10 +74,7 @@ const WorldCard = ({
 	const handleQuickPlay = () => {
 		useInstanceRuntimeStore
 			.getState()
-			.setInitialLaunchProgress(
-				instanceId,
-				t("instanceDetail.preparingLaunch"),
-			)
+			.setInitialLaunchProgress(instanceId, t("instanceDetail.preparingLaunch"))
 		launchMutation.mutate(
 			{
 				instanceId,

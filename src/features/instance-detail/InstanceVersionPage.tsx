@@ -167,10 +167,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 			<AnimatedCollapse show={isRunning} innerClassName="pb-4">
 				<div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
 					<AlertTriangle className="size-4 shrink-0" />
-					<span>
-						{t(
-							"instanceVersion.runningReadOnly")}
-					</span>
+					<span>{t("instanceVersion.runningReadOnly")}</span>
 				</div>
 			</AnimatedCollapse>
 
@@ -186,9 +183,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 						<GitBranch className="size-4" />
 					</div>
 					<div className="min-w-0">
-						<h2 className="text-sm font-semibold text-foreground">
-							{t("instanceVersion.title")}
-						</h2>
+						<h2 className="text-sm font-semibold text-foreground">{t("instanceVersion.title")}</h2>
 						<p className="mt-0.5 text-xs text-muted-foreground">
 							{t("instanceVersion.current")} {getLoaderLabel(instance.loader)}{" "}
 							{instance.gameVersion}
@@ -280,8 +275,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 										? t("common.loading")
 										: t("instanceVersion.latestRecommended")
 								}
-								searchPlaceholder={t(
-									"instanceVersion.searchLoaderVersion")}
+								searchPlaceholder={t("instanceVersion.searchLoaderVersion")}
 								emptyLabel={t("instanceVersion.noMatchingVersions")}
 								onValueChange={(value) => {
 									setLoaderVersionOverride(value === AUTO_LOADER_VERSION ? null : value)

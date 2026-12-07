@@ -1218,9 +1218,15 @@
 		"network": {
 			"title": "Integrations & Downloads",
 			"discordTitle": "Discord Rich Presence",
-			"discordDescription": "Broadcast active instance & pack details while playing.",
+			"activityIcon": "Activity icon",
+			"iconChoices": { "ingot": "Ingot", "instance": "Instance artwork", "custom": "Custom image" },
+			"iconDescriptions": { "ingot": "Use the launcher logo.", "instance": "Use online instance artwork when available.", "custom": "Use an image from a public URL." },
+			"imageUrl": "Public image URL",
+			"applyIcon": "Apply",
+			"invalidIconUrl": "Use an HTTPS image link up to 256 characters without credentials, a query, or a fragment.",
+			"discordDescription": "Show your active instance, Minecraft version, and elapsed play time on Discord.",
 			"workersTitle": "Concurrent Asset Workers",
-			"workersDescription": "Parallel HTTP/2 streams during mod sync."
+			"workersDescription": "Maximum simultaneous Minecraft asset downloads per launch. Applies to the next launch."
 		},
 		"general": {
 			"behavior": {

@@ -178,11 +178,7 @@ const InstanceCardMenu = ({
 					}}
 				>
 					<Play className="size-3.5 fill-current text-primary" />
-					<span>
-						{isRunning
-							? t("play.launchBar.launchAnother")
-							: t("common.launch")}
-					</span>
+					<span>{isRunning ? t("play.launchBar.launchAnother") : t("common.launch")}</span>
 				</DropdownMenuItem>
 
 				{isLaunching ? (
@@ -291,9 +287,7 @@ const InstanceCardMenu = ({
 					<DropdownMenuSub>
 						<DropdownMenuSubTrigger>
 							<Monitor className="size-3.5" />
-							<span>
-								{t("play.contextMenu.createShortcut")}
-							</span>
+							<span>{t("play.contextMenu.createShortcut")}</span>
 						</DropdownMenuSubTrigger>
 						<DropdownMenuSubContent>
 							<ShortcutMenuItems instanceId={instance.id} onCreateShortcut={handleCreateShortcut} />

@@ -48,15 +48,25 @@ pub struct LaunchPreparation {
 
 use super::progress::ProgressCallback;
 
+pub struct LaunchDirectories<'a> {
+    pub cache: &'a Path,
+    pub assets: &'a Path,
+    pub libraries: &'a Path,
+}
+
 pub async fn prepare_launch_environment(
     effects: &impl PreparationEffects,
     client: &reqwest::Client,
     instance: &InstanceConfig,
-    cache_dir: &Path,
-    assets_dir: &Path,
-    libraries_dir: &Path,
+    directories: LaunchDirectories<'_>,
+    asset_workers: ingot_settings::models::AssetWorkers,
     report_prog: ProgressCallback,
 ) -> Result<LaunchPreparation, super::models::LaunchError> {
+    let LaunchDirectories {
+        cache: cache_dir,
+        assets: assets_dir,
+        libraries: libraries_dir,
+    } = directories;
     fs::create_dir_all(cache_dir)?;
     fs::create_dir_all(assets_dir)?;
     fs::create_dir_all(libraries_dir)?;
@@ -258,7 +268,13 @@ pub async fn prepare_launch_environment(
                     );
                 })
             };
-            download_files_concurrent(client, missing_assets, 24, Some(asset_cb)).await?;
+            download_files_concurrent(
+                client,
+                missing_assets,
+                asset_workers.count(),
+                Some(asset_cb),
+            )
+            .await?;
         }
     }
 

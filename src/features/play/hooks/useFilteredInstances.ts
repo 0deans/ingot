@@ -130,8 +130,7 @@ export const useFilteredInstances = ({
 				const items = groupsMap.get(key) ?? []
 				return {
 					key,
-					title:
-						key === ungroupedKey ? t("play.ungroupedHeading") : key,
+					title: key === ungroupedKey ? t("play.ungroupedHeading") : key,
 					items,
 				}
 			})

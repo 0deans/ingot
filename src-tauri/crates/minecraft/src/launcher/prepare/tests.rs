@@ -140,9 +140,12 @@ async fn prepare(
         effects,
         &client,
         instance,
-        &directory.join("cache"),
-        &directory.join("assets"),
-        &directory.join("libraries"),
+        super::LaunchDirectories {
+            cache: &directory.join("cache"),
+            assets: &directory.join("assets"),
+            libraries: &directory.join("libraries"),
+        },
+        ingot_settings::models::AssetWorkers::Eight,
         Arc::new(|_, _, _, _| {}),
     )
     .await
@@ -242,9 +245,12 @@ async fn invalid_cached_asset_stops_preparation_without_network_or_authenticatio
         &effects,
         &client,
         &instance,
-        &directory.path().join("cache"),
-        &directory.path().join("assets"),
-        &directory.path().join("libraries"),
+        super::LaunchDirectories {
+            cache: &directory.path().join("cache"),
+            assets: &directory.path().join("assets"),
+            libraries: &directory.path().join("libraries"),
+        },
+        ingot_settings::models::AssetWorkers::Eight,
         Arc::new(|_, _, _, _| {}),
     )
     .await;
@@ -358,9 +364,12 @@ async fn preparation_missing_loader_version_unresolvable_fails_with_loader_versi
         &effects,
         &client,
         &instance,
-        &directory.path().join("cache"),
-        &directory.path().join("assets"),
-        &directory.path().join("libraries"),
+        super::LaunchDirectories {
+            cache: &directory.path().join("cache"),
+            assets: &directory.path().join("assets"),
+            libraries: &directory.path().join("libraries"),
+        },
+        ingot_settings::models::AssetWorkers::Eight,
         Arc::new(|_, _, _, _| {}),
     )
     .await;

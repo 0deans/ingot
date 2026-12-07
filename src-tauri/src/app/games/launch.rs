@@ -7,7 +7,7 @@ use ingot_minecraft::instance::InstanceConfig;
 use ingot_minecraft::launcher::models::{
     InstanceStatusEvent, LaunchError, LaunchProgressEvent, QuickPlayOptions, StatusFn,
 };
-use ingot_minecraft::launcher::prepare::prepare_launch_environment;
+use ingot_minecraft::launcher::prepare::{prepare_launch_environment, LaunchDirectories};
 use ingot_minecraft::launcher::process::ProcessManager;
 use ingot_minecraft::launcher::progress::{make_progress_reporter, ProgressCallback};
 use ingot_minecraft::launcher::service::{
@@ -241,6 +241,7 @@ async fn prepare_launch_command<R: Runtime>(
                 instance,
                 instance_dir,
                 data_dir,
+                global_settings.integrations.asset_workers,
                 report_prog,
             )
             .await?
@@ -249,9 +250,12 @@ async fn prepare_launch_command<R: Runtime>(
                 &NativePreparation::new(app),
                 client,
                 instance,
-                &cache_dir,
-                &assets_dir,
-                &libraries_dir,
+                LaunchDirectories {
+                    cache: &cache_dir,
+                    assets: &assets_dir,
+                    libraries: &libraries_dir,
+                },
+                global_settings.integrations.asset_workers,
                 report_prog.clone(),
             )
             .await?;

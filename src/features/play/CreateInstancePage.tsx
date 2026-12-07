@@ -115,10 +115,7 @@ const CreateInstancePage = () => {
 					<h1 className="text-lg font-semibold tracking-tight text-foreground">
 						{t("instances.newPage.title")}
 					</h1>
-					<p className="text-xs text-muted-foreground">
-						{t(
-							"instances.newPage.subtitle")}
-					</p>
+					<p className="text-xs text-muted-foreground">{t("instances.newPage.subtitle")}</p>
 				</div>
 			</div>
 

@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router"
-import { Loader2, Play, SlidersHorizontal, Terminal, X } from "lucide-react"
+import { Loader2, Play, X } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
@@ -10,7 +9,6 @@ import { useSelectedLaunchTarget } from "@/features/play/hooks/useSelectedLaunch
 import { isVersionAtLeast } from "@/features/play/instanceModel"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
-import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { Button } from "@/shared/ui/button"
 
 const BAR_CONTAINER_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
@@ -20,9 +18,6 @@ const LAUNCH_TEXT_TRANSITION: Transition = { duration: 0.12, ease: "easeOut" }
 
 const DockedLaunchBar = () => {
 	const { t } = useTranslation()
-	const ramGb = useLauncherPrefsStore((s) => {
-		return s.ramGb
-	})
 	const { activeAccount } = useActiveAccount()
 	const { target, actions } = useSelectedLaunchTarget()
 
@@ -80,7 +75,7 @@ const DockedLaunchBar = () => {
 						: "@md:flex-row @md:items-center @md:justify-between @md:gap-4 @md:py-3",
 				)}
 			>
-				<LaunchBarIdentity target={target} username={username} ramGb={ramGb} />
+				<LaunchBarIdentity target={target} username={username} />
 
 				<motion.div
 					layout
@@ -90,34 +85,6 @@ const DockedLaunchBar = () => {
 						isRunning ? "w-full @2xl:w-auto" : "w-full @md:w-auto",
 					)}
 				>
-					{isJava ? (
-						<div className="hidden shrink-0 items-center gap-1.5 @lg:flex">
-							{isRunning || isLaunching ? (
-								<Link
-									to="/instances/$instanceId/logs"
-									params={{ instanceId: target.instance.id }}
-									title={t("play.contextMenu.viewLogs")}
-									aria-label={t("play.contextMenu.viewLogs")}
-									className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-foreground/5 px-3 text-xs font-medium text-foreground transition-colors hover:bg-foreground/10"
-								>
-									<Terminal className="size-3.5 text-primary" />
-									<span className="hidden @3xl:inline">
-										{t("instanceDetail.tabs.logs")}
-									</span>
-								</Link>
-							) : null}
-							<Link
-								to="/instances/$instanceId/mods"
-								params={{ instanceId: target.instance.id }}
-								title={t("play.contextMenu.manage")}
-								aria-label={t("play.contextMenu.manage")}
-								className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
-							>
-								<SlidersHorizontal className="size-4" />
-							</Link>
-						</div>
-					) : null}
-
 					<LaunchBarStopControl
 						instanceName={isJava ? target.instance.name : ""}
 						runningInstances={runningInstances}

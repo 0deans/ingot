@@ -81,8 +81,7 @@ const IdentityCard = ({
 						{t("instanceSettings.identity.title")}
 					</h2>
 					<p className="mt-0.5 text-xs text-muted-foreground">
-						{t(
-							"instanceSettings.identity.description")}
+						{t("instanceSettings.identity.description")}
 					</p>
 				</div>
 			</div>

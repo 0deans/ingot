@@ -56,14 +56,9 @@ const ExportMetadataCard = ({
 					<PackageOpen className="size-4" />
 				</div>
 				<div className="min-w-0">
-					<h2 className="text-sm font-semibold text-foreground">
-						{t("instanceExport.title")}
-					</h2>
+					<h2 className="text-sm font-semibold text-foreground">{t("instanceExport.title")}</h2>
 					<p className="mt-0.5 text-xs text-muted-foreground">
-						{t(
-							"instanceExport.subtitle",
-							{ name: instanceName },
-						)}
+						{t("instanceExport.subtitle", { name: instanceName })}
 					</p>
 				</div>
 			</div>
@@ -150,8 +145,7 @@ const ExportMetadataCard = ({
 										onChange={(event) => {
 											onMetadataChange({ destinationPath: event.target.value })
 										}}
-										placeholder={t(
-											"instanceExport.destPlaceholder")}
+										placeholder={t("instanceExport.destPlaceholder")}
 									/>
 								</div>
 							</div>
@@ -165,8 +159,7 @@ const ExportMetadataCard = ({
 									onChange={(event) => {
 										onMetadataChange({ summary: event.target.value })
 									}}
-									placeholder={t(
-										"instanceExport.summaryPlaceholder")}
+									placeholder={t("instanceExport.summaryPlaceholder")}
 								/>
 							</div>
 						</div>

@@ -1,73 +1,135 @@
 import { Sliders } from "lucide-react"
-import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { AssetWorkers } from "@/bindings"
+import {
+	useIntegrationPreferences,
+	useSetIntegrationPreferences,
+} from "@/features/settings/api/settingsApi"
+import DiscordPresenceAppearance from "@/features/settings/components/DiscordPresenceAppearance"
+import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { Button } from "@/shared/ui/button"
 import { Switch } from "@/shared/ui/switch"
 
-const WORKER_OPTIONS = [4, 8, 12]
+const WORKER_OPTIONS: Record<AssetWorkers, number> = { four: 4, eight: 8, twelve: 12 }
+const WORKER_PRESETS: AssetWorkers[] = ["four", "eight", "twelve"]
 
 const IntegrationsNetworkCard = () => {
 	const { t } = useTranslation()
-	const [discordRpc, setDiscordRpc] = useState(true)
-	const [concurrentDownloads, setConcurrentDownloads] = useState(8)
+	const preferences = useIntegrationPreferences()
+	const update = useSetIntegrationPreferences()
+
+	const settings = preferences.data?.settings
+	const presenceEnabled = settings?.discordPresence ?? false
+
+	const busy = update.isPending
+	const error = update.error ?? preferences.error
+	let discordDescription = t("settings.network.discordDescription")
+	if (preferences.data && !preferences.data.discordSupported) {
+		discordDescription = t("settings.network.discordDesktopOnly", {
+			defaultValue: "Discord presence is available in the desktop launcher.",
+		})
+	} else if (preferences.data && !preferences.data.discordConfigured) {
+		discordDescription = t("settings.network.discordUnavailable", {
+			defaultValue: "Discord presence is unavailable in this build.",
+		})
+	}
 
 	return (
-		<section className="@container flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5 backdrop-blur-md sm:p-4">
-			<div className="flex items-center gap-2.5">
-				<div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-foreground/5 text-primary">
-					<Sliders className="size-4" />
-				</div>
-				<h2 className="text-[13.5px] font-semibold text-foreground">
-					{t("settings.network.title")}
-				</h2>
-			</div>
-
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5">
-				<div className="min-w-0 flex-1">
-					<p className="text-[12.5px] font-medium text-foreground">
-						{t("settings.network.discordTitle")}
-					</p>
-					<p className="text-[11px] leading-relaxed text-muted-foreground">
-						{t("settings.network.discordDescription")}
-					</p>
-				</div>
-				<Switch
-					checked={discordRpc}
-					onCheckedChange={setDiscordRpc}
-					aria-label={t("settings.network.discordTitle")}
-				/>
-			</div>
-
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5">
-				<div className="min-w-0 flex-1">
-					<p className="text-[12.5px] font-medium text-foreground">
-						{t("settings.network.workersTitle")}
-					</p>
-					<p className="text-[11px] leading-relaxed text-muted-foreground">
-						{t("settings.network.workersDescription")}
-					</p>
-				</div>
-				<div className="flex shrink-0 items-center gap-1.5">
-					{WORKER_OPTIONS.map((count) => {
-						const isSelected = concurrentDownloads === count
-						return (
-							<Button
-								key={count}
-								type="button"
-								variant={isSelected ? "default" : "secondary"}
-								size="xs"
-								onClick={() => {
-									setConcurrentDownloads(count)
-								}}
-								className="cursor-pointer rounded-md px-2.5 text-[11px] font-semibold"
-							>
-								{count}
-							</Button>
+		<SettingsSectionCard>
+			<SettingsSectionCard.Header>
+				<SettingsSectionCard.Heading icon={Sliders} title={t("settings.network.title")} />
+			</SettingsSectionCard.Header>
+			<SettingsSectionCard.Body className="grid gap-3">
+				<SettingsSectionCard.Row
+					title={t("settings.network.discordTitle")}
+					description={discordDescription}
+					footer={
+						settings &&
+						preferences.data?.discordConfigured && (
+							<AnimatedCollapse show={presenceEnabled} innerClassName="pt-3">
+								<DiscordPresenceAppearance
+									appearance={settings.discordAppearance}
+									disabled={busy}
+									onChange={(discordAppearance) => {
+										update.mutate({ ...settings, discordAppearance })
+									}}
+								/>
+							</AnimatedCollapse>
 						)
-					})}
-				</div>
-			</div>
-		</section>
+					}
+				>
+					<Switch
+						checked={presenceEnabled}
+						disabled={
+							!settings ||
+							busy ||
+							!preferences.data?.discordSupported ||
+							(!preferences.data.discordConfigured && !presenceEnabled)
+						}
+						onCheckedChange={(discordPresence) => {
+							if (settings) {
+								update.mutate({ ...settings, discordPresence })
+							}
+						}}
+						aria-label={t("settings.network.discordTitle")}
+					/>
+				</SettingsSectionCard.Row>
+				<SettingsSectionCard.Row
+					title={t("settings.network.workersTitle")}
+					description={t("settings.network.workersDescription")}
+				>
+					<div className="flex shrink-0 items-center gap-1.5">
+						{WORKER_PRESETS.map((preset) => {
+							const isSelected = settings?.assetWorkers === preset
+							return (
+								<Button
+									key={preset}
+									type="button"
+									variant={isSelected ? "default" : "secondary"}
+									size="xs"
+									aria-pressed={isSelected}
+									disabled={!settings || busy}
+									onClick={() => {
+										if (settings && !isSelected) {
+											update.mutate({ ...settings, assetWorkers: preset })
+										}
+									}}
+									className="cursor-pointer rounded-md px-2.5 text-[11px] font-semibold"
+								>
+									{WORKER_OPTIONS[preset]}
+								</Button>
+							)
+						})}
+					</div>
+				</SettingsSectionCard.Row>
+				{error && (
+					<div className="flex flex-wrap items-center gap-2">
+						<p role="alert" className="text-xs wrap-anywhere text-destructive">
+							{getApiErrorMessage(
+								error,
+								t("settings.network.preferencesFailed", {
+									defaultValue: "Could not update integration settings.",
+								}),
+							)}
+						</p>
+						{preferences.isError && (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => {
+									void preferences.refetch()
+								}}
+							>
+								{t("common.retry")}
+							</Button>
+						)}
+					</div>
+				)}
+			</SettingsSectionCard.Body>
+		</SettingsSectionCard>
 	)
 }
 

@@ -103,6 +103,7 @@ pub(super) async fn ensure_minecraft_files<FProg>(
     version: &str,
     client_sha1: &str,
     pinned_manifest_path: &Path,
+    asset_workers: ingot_settings::models::AssetWorkers,
     report_prog: Arc<FProg>,
 ) -> Result<(), HorizonError>
 where
@@ -150,7 +151,14 @@ where
     }
 
     ensure_minecraft_libraries(client, data_dir, pinned_manifest_path, report_prog.clone()).await?;
-    ensure_minecraft_assets(client, data_dir, pinned_manifest_path, report_prog).await?;
+    ensure_minecraft_assets(
+        client,
+        data_dir,
+        pinned_manifest_path,
+        asset_workers,
+        report_prog,
+    )
+    .await?;
 
     Ok(())
 }
@@ -191,6 +199,7 @@ async fn ensure_minecraft_assets<FProg>(
     client: &reqwest::Client,
     data_dir: &Path,
     pinned_manifest_path: &Path,
+    asset_workers: ingot_settings::models::AssetWorkers,
     report_prog: Arc<FProg>,
 ) -> Result<(), HorizonError>
 where
@@ -230,7 +239,7 @@ where
         })
     };
 
-    download_files_concurrent(client, tasks, 24, Some(dl_cb))
+    download_files_concurrent(client, tasks, asset_workers.count(), Some(dl_cb))
         .await
         .map_err(|e| HorizonError::Preparation(format!("Failed to download assets: {e}")))?;
 

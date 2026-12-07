@@ -1,8 +1,8 @@
 import { AppWindow, Layers, Minimize2, Power, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
-import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore, type LauncherBehavior } from "@/shared/stores/useLauncherPrefsStore"
+import SettingsChoiceCard from "./SettingsChoiceCard"
 
 interface BehaviorOptionDef {
 	id: LauncherBehavior
@@ -75,51 +75,16 @@ const LauncherBehaviorCard = () => {
 					const isSelected = launcherBehavior === option.id
 
 					return (
-						<button
+						<SettingsChoiceCard
 							key={option.id}
-							type="button"
-							role="radio"
-							aria-checked={isSelected}
-							onClick={() => {
+							icon={Icon}
+							title={t(option.titleKey)}
+							description={t(option.descriptionKey)}
+							isSelected={isSelected}
+							onSelect={() => {
 								setLauncherBehavior(option.id)
 							}}
-							className={cn(
-								"flex cursor-pointer flex-col gap-1.5 rounded-xl border p-3.5 text-left transition-colors",
-								isSelected
-									? "border-primary/50 bg-primary/10"
-									: "border-border bg-foreground/3 hover:bg-foreground/6",
-							)}
-						>
-							<div className="flex items-center justify-between gap-2">
-								<div className="flex items-center gap-2">
-									<Icon
-										className={cn(
-											"size-4 shrink-0",
-											isSelected ? "text-primary" : "text-muted-foreground",
-										)}
-									/>
-									<span className="text-[12.5px] font-semibold text-foreground">
-										{t(option.titleKey)}
-									</span>
-								</div>
-
-								<span
-									aria-hidden="true"
-									className={cn(
-										"flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-										isSelected ? "border-primary bg-primary" : "border-border bg-transparent",
-									)}
-								>
-									{isSelected ? (
-										<span className="size-1.5 rounded-full bg-primary-foreground" />
-									) : null}
-								</span>
-							</div>
-
-							<p className="text-[11px] leading-relaxed text-muted-foreground">
-								{t(option.descriptionKey)}
-							</p>
-						</button>
+						/>
 					)
 				})}
 			</div>

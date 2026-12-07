@@ -23,9 +23,7 @@ const UnsavedChangesBar = ({
 	return (
 		<AnimatedCollapse show={show} className="sticky bottom-3 z-20" innerClassName="p-1">
 			<div className="ingot-glass-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
-				<span className="font-medium text-foreground">
-					{t("instanceSettings.unsavedChanges")}
-				</span>
+				<span className="font-medium text-foreground">{t("instanceSettings.unsavedChanges")}</span>
 				<div className="flex items-center gap-2">
 					<Button
 						type="button"
@@ -49,11 +47,7 @@ const UnsavedChangesBar = ({
 						) : (
 							<Save className="size-3.5" />
 						)}
-						<span>
-							{isPending
-								? t("common.saving")
-								: t("common.saveChanges")}
-						</span>
+						<span>{isPending ? t("common.saving") : t("common.saveChanges")}</span>
 					</Button>
 				</div>
 			</div>

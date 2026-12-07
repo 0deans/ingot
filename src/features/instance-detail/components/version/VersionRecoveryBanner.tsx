@@ -81,17 +81,13 @@ const VersionRecoveryBanner = ({
 						<div className="min-w-0">
 							<p>
 								{versionTx?.isIncomplete
-									? t(
-											"instanceVersion.incompleteMigration")
-									: t(
-											"instanceVersion.backupAvailable",
-											{
-												fromLoader: versionBackup?.fromLoader ?? "",
-												fromVer: versionBackup?.fromGameVersion ?? "",
-												toLoader: versionBackup?.toLoader ?? "",
-												toVer: versionBackup?.toGameVersion ?? "",
-											},
-										)}
+									? t("instanceVersion.incompleteMigration")
+									: t("instanceVersion.backupAvailable", {
+											fromLoader: versionBackup?.fromLoader ?? "",
+											fromVer: versionBackup?.fromGameVersion ?? "",
+											toLoader: versionBackup?.toLoader ?? "",
+											toVer: versionBackup?.toGameVersion ?? "",
+										})}
 							</p>
 						</div>
 					</div>

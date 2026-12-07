@@ -29,9 +29,7 @@ const DimensionResetDialog = ({ target, onOpenChange }: DimensionResetDialogProp
 	const resetMutation = useResetWorldDimension()
 
 	const dimensionLabel =
-		target?.dimension === "nether"
-			? t("worlds.dimensions.nether")
-			: t("worlds.dimensions.theEnd")
+		target?.dimension === "nether" ? t("worlds.dimensions.nether") : t("worlds.dimensions.theEnd")
 
 	const handleConfirm = () => {
 		if (!target) {

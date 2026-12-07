@@ -114,6 +114,58 @@ pub struct SyncSettings {
     pub initialized_categories: Vec<String>,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum AssetWorkers {
+    Four,
+    #[default]
+    Eight,
+    Twelve,
+}
+
+impl AssetWorkers {
+    pub fn count(self) -> usize {
+        match self {
+            Self::Four => 4,
+            Self::Eight => 8,
+            Self::Twelve => 12,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase", default)]
+pub struct IntegrationSettings {
+    pub discord_presence: bool,
+    pub discord_appearance: DiscordAppearance,
+    pub asset_workers: AssetWorkers,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DiscordAppearance {
+    pub icon: DiscordIcon,
+    pub custom_icon_url: Option<String>,
+    pub hide_instance_name: bool,
+    pub hide_game_version: bool,
+    pub hide_elapsed_time: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum DiscordIcon {
+    #[default]
+    Ingot,
+    Instance,
+    Custom,
+}
+
+impl IntegrationSettings {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LauncherSettings {
@@ -124,6 +176,8 @@ pub struct LauncherSettings {
     pub window: WindowSettings,
     #[serde(default)]
     pub sync: SyncSettings,
+    #[serde(default, skip_serializing_if = "IntegrationSettings::is_default")]
+    pub integrations: IntegrationSettings,
 }
 
 impl LauncherSettings {

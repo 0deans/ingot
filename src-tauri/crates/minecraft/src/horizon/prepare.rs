@@ -102,6 +102,7 @@ pub async fn prepare_horizon_resources<FProg>(
     client: &reqwest::Client,
     engine_dir: &Path,
     data_dir: &Path,
+    asset_workers: ingot_settings::models::AssetWorkers,
     report_prog: FProg,
 ) -> Result<PathBuf, HorizonError>
 where
@@ -142,6 +143,7 @@ where
         &lock.minecraft.version,
         &lock.minecraft.client_sha1,
         &pinned_manifest,
+        asset_workers,
         report_prog.clone(),
     )
     .await?;

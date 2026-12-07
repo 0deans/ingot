@@ -58,10 +58,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs">
 					<div className="flex min-w-0 items-center gap-2 text-amber-700 dark:text-amber-300">
 						<ShieldAlert className="size-4 shrink-0" />
-						<span className="font-medium">
-							{t(
-								"instanceSettings.sync.conflictNotice")}
-						</span>
+						<span className="font-medium">{t("instanceSettings.sync.conflictNotice")}</span>
 					</div>
 					<div className="flex flex-wrap items-center gap-1.5">
 						<Button
@@ -97,9 +94,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 									{ instanceId, resolution: "use_shared" },
 									{
 										onSuccess: () => {
-											toast.success(
-												t("instanceSettings.sync.resolvedShared"),
-											)
+											toast.success(t("instanceSettings.sync.resolvedShared"))
 										},
 										onError: (err) => {
 											toast.error(t("instanceSettings.sync.resolveError"), {
@@ -184,9 +179,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 					}}
 					className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-1 py-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 				>
-					<span>
-						{t("instanceSettings.sync.advancedExport")}
-					</span>
+					<span>{t("instanceSettings.sync.advancedExport")}</span>
 					<ChevronDown
 						className={cn("size-4 transition-transform duration-200", showAdvanced && "rotate-180")}
 					/>
@@ -209,12 +202,9 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 											{
 												onSuccess: () => {
 													toast.success(
-														t(
-															"instanceSettings.sync.exportedCategory",
-															{
-																label: category.label,
-															},
-														),
+														t("instanceSettings.sync.exportedCategory", {
+															label: category.label,
+														}),
 													)
 												},
 												onError: (err) => {

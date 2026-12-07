@@ -84,9 +84,7 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 						)}
 					>
 						<SlidersHorizontal className="size-3.5 shrink-0" />
-						<span className="hidden @md:inline">
-							{t("play.toolbar.viewButton")}
-						</span>
+						<span className="hidden @md:inline">{t("play.toolbar.viewButton")}</span>
 						{state.activeFilterCount > 0 ? (
 							<span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary/20 px-1 font-mono text-[10px] font-semibold text-primary">
 								{state.activeFilterCount}

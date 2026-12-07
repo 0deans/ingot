@@ -16,6 +16,7 @@ pub(super) async fn prepare_horizon_game_command<R: Runtime>(
     instance: &InstanceConfig,
     instance_dir: &Path,
     data_dir: &Path,
+    asset_workers: ingot_settings::models::AssetWorkers,
     report_prog: &ProgressCallback,
 ) -> Result<(tokio::process::Command, Option<HorizonSessionGuard>), LaunchError> {
     let cache_dir = data_dir.join("cache");
@@ -78,6 +79,7 @@ pub(super) async fn prepare_horizon_game_command<R: Runtime>(
         client,
         engine_folder,
         data_dir,
+        asset_workers,
         move |step, curr, total, msg| {
             prep_prog(step, curr as u64, total as u64, msg);
         },

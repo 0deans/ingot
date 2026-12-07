@@ -3,7 +3,6 @@ import { memo, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import type { InstanceConfig } from "@/bindings"
-import { useCancelLaunch } from "@/features/play/api/instancesApi"
 import InstanceCardFooter from "@/features/play/components/InstanceCardFooter"
 import InstanceCardMenu from "@/features/play/components/InstanceCardMenu"
 import InstanceIcon from "@/features/play/components/InstanceIcon"
@@ -71,7 +70,6 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 	const { t } = useTranslation()
 	const router = useRouter()
 	const navigate = useNavigate()
-	const { mutate: mutateCancelLaunch } = useCancelLaunch()
 	const { isSelected, setSelectedInstanceId } = useInstanceRuntimeStore(
 		useShallow((state) => {
 			return {
@@ -110,11 +108,6 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 			to: "/instances/$instanceId/mods",
 			params: { instanceId: instance.id },
 		})
-	}
-
-	const handleCancelLaunch = () => {
-		useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
-		mutateCancelLaunch(instance.id)
 	}
 
 	return (
@@ -163,7 +156,6 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 					progress={progress}
 					totalPlayTimeSeconds={instance.totalPlayTimeSeconds}
 					lastPlayed={instance.lastPlayed}
-					onCancelLaunch={handleCancelLaunch}
 				/>
 			</PlayCard.Footer>
 		</PlayCard>

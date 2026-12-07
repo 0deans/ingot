@@ -53,10 +53,7 @@ export const isValidSkinDimensions = (width: number, height: number): boolean =>
 	})
 }
 
-export const validateSkinPngBytes = (
-	bytes: Uint8Array,
-	mimeType: string,
-): SkinValidationResult => {
+export const validateSkinPngBytes = (bytes: Uint8Array, mimeType: string): SkinValidationResult => {
 	if (mimeType.length > 0 && mimeType !== "image/png") {
 		return { ok: false, error: { kind: "invalidType" } }
 	}

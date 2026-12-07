@@ -121,26 +121,22 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 		return null
 	}
 
-	const inheritedMemorySummary = t(
-		"instanceSettings.memory.inheritedSummary",
-		{ min: globalMinMb, max: globalMaxMb },
-	)
+	const inheritedMemorySummary = t("instanceSettings.memory.inheritedSummary", {
+		min: globalMinMb,
+		max: globalMaxMb,
+	})
 
-	const inheritedWindowSummary = t(
-		"instanceSettings.window.inheritedSummary",
-		{
-			width: globalWidth,
-			height: globalHeight,
-			mode: globalFullscreen
-				? t("settings.general.window.fullscreenTitle")
-				: t("instanceSettings.window.windowedMode"),
-		},
-	)
+	const inheritedWindowSummary = t("instanceSettings.window.inheritedSummary", {
+		width: globalWidth,
+		height: globalHeight,
+		mode: globalFullscreen
+			? t("settings.general.window.fullscreenTitle")
+			: t("instanceSettings.window.windowedMode"),
+	})
 
-	const inheritedSyncSummary = t(
-		"instanceSettings.sync.inheritedSummary",
-		{ count: countEnabledSyncCategories(globalSync) },
-	)
+	const inheritedSyncSummary = t("instanceSettings.sync.inheritedSummary", {
+		count: countEnabledSyncCategories(globalSync),
+	})
 
 	return (
 		<form
@@ -154,10 +150,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 			<AnimatedCollapse show={isRunning}>
 				<div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
 					<AlertTriangle className="size-4 shrink-0" />
-					<span>
-						{t(
-							"instanceSettings.runningReadOnly")}
-					</span>
+					<span>{t("instanceSettings.runningReadOnly")}</span>
 				</div>
 			</AnimatedCollapse>
 
@@ -245,8 +238,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 										title={t("instanceSettings.memory.title")}
 										description={
 											memValues.overrideMemory
-												? t(
-														"instanceSettings.memory.description")
+												? t("instanceSettings.memory.description")
 												: inheritedMemorySummary
 										}
 									/>
@@ -314,8 +306,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 										}
 									/>
 									<SettingsSectionCard.OverrideToggle
-										label={t(
-											"instanceSettings.window.overrideLabel")}
+										label={t("instanceSettings.window.overrideLabel")}
 										checked={winValues.overrideWindow}
 										disabled={isRunning}
 										onCheckedChange={(enabled) => {
@@ -369,8 +360,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 										}
 									/>
 									<SettingsSectionCard.OverrideToggle
-										label={t(
-											"instanceSettings.sync.overrideLabel")}
+										label={t("instanceSettings.sync.overrideLabel")}
 										checked={syncValues.overrideSync}
 										disabled={isRunning}
 										onCheckedChange={(enabled) => {
