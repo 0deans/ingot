@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { InstanceConfig, SyncConflictInfo } from "@/bindings"
 import { useDeleteInstance, useLaunchInstance } from "@/features/play/api/instancesApi"
+import { reportLaunchError } from "@/features/play/api/reportLaunchError"
 import type { InstanceCardActions } from "@/features/play/components/InstanceCardActionsContext"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import { rpc } from "@/shared/api/rpc"
@@ -42,7 +43,8 @@ export const usePlayInstanceActions = () => {
 			mutateLaunch(
 				{ instanceId: instance.id, quickPlay: quickPlay ?? null },
 				{
-					onError: () => {
+					onError: (error) => {
+						reportLaunchError(error)
 						useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
 					},
 				},

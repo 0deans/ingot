@@ -11,6 +11,7 @@ import {
 	useKillInstanceProcess,
 	useLaunchInstance,
 } from "@/features/play/api/instancesApi"
+import { reportLaunchError } from "@/features/play/api/reportLaunchError"
 import {
 	useInstanceLaunchProgress,
 	useInstanceRuntimeStore,
@@ -121,7 +122,8 @@ export const useSelectedLaunchTarget = (): UseSelectedLaunchTargetResult => {
 			launchMutation.mutate(
 				{ instanceId: launchId, quickPlay: quickPlay ?? null },
 				{
-					onError: () => {
+					onError: (error) => {
+						reportLaunchError(error)
 						useInstanceRuntimeStore.getState().clearLaunchProgress(launchId)
 					},
 				},

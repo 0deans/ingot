@@ -15,6 +15,7 @@ ingot-core = { workspace = true }
 ingot-settings = { workspace = true }
 ingot-artifacts = { workspace = true }
 base64 = { workspace = true }
+ring = "0.17"
 fastnbt = { workspace = true }
 flate2 = { workspace = true }
 image = { workspace = true }

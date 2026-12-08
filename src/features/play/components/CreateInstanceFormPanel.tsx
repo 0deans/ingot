@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form"
+import { useQueryClient } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useCallback, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -8,6 +9,7 @@ import {
 	useInstances,
 	useUpdateInstance,
 } from "@/features/play/api/instancesApi"
+import { horizonReleasesQueryOptions, useHorizonReleases } from "@/features/play/api/versionsApi"
 import CreateInstanceCustomizationSection, {
 	type InstanceCustomizationValue,
 } from "@/features/play/components/create/CreateInstanceCustomizationSection"
@@ -46,6 +48,8 @@ const DEFAULT_FORM_VALUES: CreateInstanceFormValues = {
 
 const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) => {
 	const { t } = useTranslation()
+	const queryClient = useQueryClient()
+	const { data: horizonReleases = [] } = useHorizonReleases()
 	const breakpoint = useBreakpoint()
 	const { data: instances = [] } = useInstances()
 	const createInstance = useCreateInstance()
@@ -93,16 +97,22 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 				const trimmedName = value.name.trim()
 				const trimmedVersion = value.gameVersion.trim()
 				const trimmedLoaderVersion = value.loaderVersion.trim()
-				const resolvedLoaderVersion =
-					value.loader === "vanilla" ||
-					value.loader === "horizon" ||
-					trimmedLoaderVersion.length === 0
-						? null
-						: trimmedLoaderVersion
+				let resolvedLoaderVersion = trimmedLoaderVersion || null
+				let gameVersion = trimmedVersion
+				if (value.loader === "vanilla") resolvedLoaderVersion = null
+				if (value.loader === "horizon") {
+					const releases = await queryClient.ensureQueryData(horizonReleasesQueryOptions())
+					const selected = releases.find((release) => {
+						return release.tag === trimmedVersion
+					})
+					if (!selected) throw new Error(t("instances.create.noVersions"))
+					gameVersion = selected.targetGameVersion
+					resolvedLoaderVersion = selected.tag
+				}
 
 				const created = await createInstance.mutateAsync({
 					name: trimmedName,
-					gameVersion: trimmedVersion,
+					gameVersion,
 					loader: value.loader,
 					loaderVersion: resolvedLoaderVersion,
 				})
@@ -150,10 +160,15 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 			setSubmitError(null)
 			if (!hasCustomNameRef.current) {
 				const currentLoader = form.getFieldValue("loader")
-				form.setFieldValue("name", `${getLoaderLabel(currentLoader)} ${versionId}`)
+				const release = horizonReleases.find((item) => {
+					return item.tag === versionId
+				})
+				const displayVersion =
+					currentLoader === "horizon" ? (release?.name ?? versionId) : versionId
+				form.setFieldValue("name", `${getLoaderLabel(currentLoader)} ${displayVersion}`)
 			}
 		},
-		[form],
+		[form, horizonReleases],
 	)
 
 	const handleLoaderVersionChange = useCallback(
@@ -276,9 +291,16 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 					>
 						{(previewValues) => {
 							const resolvedTag = getColorTagDefinition(previewValues.colorTag)
+							const horizonRelease = horizonReleases.find((release) => {
+								return release.tag === previewValues.gameVersion
+							})
+							const previewVersion =
+								previewValues.loader === "horizon"
+									? (horizonRelease?.name ?? previewValues.gameVersion)
+									: previewValues.gameVersion
 							const previewName =
 								previewValues.name.trim() ||
-								`${getLoaderLabel(previewValues.loader)} ${previewValues.gameVersion || "1.21"}`
+								`${getLoaderLabel(previewValues.loader)} ${previewVersion || "1.21"}`
 
 							return (
 								<>
@@ -307,7 +329,7 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 												<p className="truncate text-xs font-bold text-foreground">{previewName}</p>
 												<p className="truncate font-mono text-[10.5px] text-muted-foreground">
 													{getLoaderEngine(previewValues.loader)} ·{" "}
-													{getLoaderLabel(previewValues.loader)} {previewValues.gameVersion || "—"}
+													{getLoaderLabel(previewValues.loader)} {previewVersion || "—"}
 												</p>
 											</div>
 										</div>

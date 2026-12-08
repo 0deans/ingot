@@ -186,7 +186,7 @@ pub async fn fetch_horizon_releases(
         .and_then(|val| val.to_str().ok())
         .map(|s| s.to_string());
 
-    let raw_releases: Vec<GithubRelease> = response.json().await?;
+    let raw_releases: Vec<GithubRelease> = response.error_for_status()?.json().await?;
     let expected_asset = target_platform_asset_name();
 
     let mut parsed_releases = Vec::new();

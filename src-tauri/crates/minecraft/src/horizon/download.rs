@@ -17,6 +17,34 @@ pub fn client_binary_name() -> &'static str {
     }
 }
 
+pub fn installed_horizon_engine(
+    engines_dir: &Path,
+    tag: &str,
+) -> Result<Option<PathBuf>, HorizonError> {
+    let directory = engines_dir.join("horizon").join(sanitize_tag_for_fs(tag));
+    installed_binary(&directory)
+}
+
+fn installed_binary(directory: &Path) -> Result<Option<PathBuf>, HorizonError> {
+    let entries = match fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let name = client_binary_name();
+    let direct = directory.join(name);
+    if direct.is_file() {
+        return Ok(Some(direct));
+    }
+    for entry in entries {
+        let nested = entry?.path().join(name);
+        if nested.is_file() {
+            return Ok(Some(nested));
+        }
+    }
+    Ok(None)
+}
+
 pub async fn ensure_horizon_engine<FProg>(
     client: &reqwest::Client,
     engines_dir: &Path,
@@ -28,23 +56,8 @@ where
 {
     let sanitized_tag = sanitize_tag_for_fs(&release.tag);
     let target_dir = engines_dir.join("horizon").join(&sanitized_tag);
-    let expected_binary = client_binary_name();
-
-    let candidate_direct = target_dir.join(expected_binary);
-    if candidate_direct.is_file() {
-        return Ok(candidate_direct);
-    }
-
-    if let Ok(entries) = fs::read_dir(&target_dir) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                let nested = path.join(expected_binary);
-                if nested.is_file() {
-                    return Ok(nested);
-                }
-            }
-        }
+    if let Some(binary) = installed_binary(&target_dir)? {
+        return Ok(binary);
     }
 
     let download_url = release
@@ -73,6 +86,8 @@ where
 
     let bytes = response.bytes().await?;
 
+    super::catalog::verify_archive(client, release, &bytes).await?;
+
     report_prog(
         "Extracting Horizon",
         80,
@@ -84,35 +99,13 @@ where
 
     extract_engine_archive(&bytes, download_url, &target_dir)?;
 
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let perms = fs::Permissions::from_mode(0o755);
-        if candidate_direct.is_file() {
-            let _ = fs::set_permissions(&candidate_direct, perms);
+    if let Some(binary) = installed_binary(&target_dir)? {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&binary, fs::Permissions::from_mode(0o755))?;
         }
-    }
-
-    if candidate_direct.is_file() {
-        return Ok(candidate_direct);
-    }
-
-    if let Ok(entries) = fs::read_dir(&target_dir) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                let nested = path.join(expected_binary);
-                if nested.is_file() {
-                    #[cfg(unix)]
-                    {
-                        use std::os::unix::fs::PermissionsExt;
-                        let perms = fs::Permissions::from_mode(0o755);
-                        let _ = fs::set_permissions(&nested, perms);
-                    }
-                    return Ok(nested);
-                }
-            }
-        }
+        return Ok(binary);
     }
 
     Err(HorizonError::ExecutableNotFound(

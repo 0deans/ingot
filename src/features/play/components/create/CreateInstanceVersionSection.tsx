@@ -11,6 +11,7 @@ import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { MOD_LOADERS, getLoaderLabel } from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { cn } from "@/shared/lib/utils"
+import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
 import SearchableSelect, { type SearchableSelectOption } from "@/shared/ui/searchable-select"
 import { Switch } from "@/shared/ui/switch"
@@ -93,15 +94,19 @@ const CreateInstanceVersionSection = ({
 	const { t } = useTranslation()
 	const needsLoaderVersion = loader !== "vanilla" && loader !== "horizon"
 	const { data: gameVersions = [], isLoading: isLoadingGameVersions } = useGameVersions()
-	const { data: horizonReleases = [], isLoading: isLoadingHorizonReleases } = useHorizonReleases(
-		loader === "horizon",
-	)
+	const {
+		data: horizonReleases = [],
+		error: horizonError,
+		refetch: retryHorizon,
+		isLoading: isLoadingHorizonReleases,
+	} = useHorizonReleases(loader === "horizon")
 	const { data: loaderVersions = [], isLoading: isLoadingLoaderVersions } = useLoaderVersions(
 		needsLoaderVersion ? gameVersion : "",
 		loader,
 	)
 
 	const [showSnapshots, setShowSnapshots] = useState(false)
+	const [showHorizonNightlies, setShowHorizonNightlies] = useState(true)
 	const [showAllVersions, setShowAllVersions] = useState(false)
 	const [versionSearch, setVersionSearch] = useState("")
 	const deferredVersionSearch = useDeferredValue(versionSearch)
@@ -116,7 +121,7 @@ const CreateInstanceVersionSection = ({
 				}
 			})
 			return mapped.filter((item) => {
-				return showSnapshots || item.type === "release"
+				return showHorizonNightlies || item.type === "release"
 			})
 		}
 
@@ -126,7 +131,7 @@ const CreateInstanceVersionSection = ({
 		return matching.map((entry) => {
 			return { id: entry.id, label: entry.id, type: entry.type }
 		})
-	}, [gameVersions, horizonReleases, loader, showSnapshots])
+	}, [gameVersions, horizonReleases, loader, showSnapshots, showHorizonNightlies])
 
 	const defaultVersion = useMemo(() => {
 		return resolveDefaultVersion(loader, gameVersions, horizonReleases)
@@ -156,7 +161,10 @@ const CreateInstanceVersionSection = ({
 	)
 
 	useEffect(() => {
-		if (defaultVersion.length === 0) {
+		if (allVersions.length === 0) {
+			if (gameVersion && loader === "horizon" && !isLoadingHorizonReleases) {
+				onGameVersionChange("")
+			}
 			return
 		}
 		const stillValidForLoader = allVersions.some((item) => {
@@ -165,7 +173,14 @@ const CreateInstanceVersionSection = ({
 		if (gameVersion.length === 0 || !stillValidForLoader) {
 			onGameVersionChange(defaultVersion)
 		}
-	}, [allVersions, defaultVersion, gameVersion, onGameVersionChange])
+	}, [
+		allVersions,
+		defaultVersion,
+		gameVersion,
+		loader,
+		isLoadingHorizonReleases,
+		onGameVersionChange,
+	])
 
 	useEffect(() => {
 		if (effectiveLoaderVersion !== loaderVersion) {
@@ -230,9 +245,13 @@ const CreateInstanceVersionSection = ({
 					</span>
 					<label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground select-none">
 						<Switch
-							checked={showSnapshots}
+							checked={loader === "horizon" ? showHorizonNightlies : showSnapshots}
 							onCheckedChange={(checked) => {
-								setShowSnapshots(checked)
+								if (loader === "horizon") {
+									setShowHorizonNightlies(checked)
+								} else {
+									setShowSnapshots(checked)
+								}
 								setShowAllVersions(false)
 							}}
 						/>
@@ -259,13 +278,34 @@ const CreateInstanceVersionSection = ({
 							<Loader2 className="size-4 animate-spin" />
 							<span>{t("common.loading")}</span>
 						</div>
+					) : loader === "horizon" && horizonError && horizonReleases.length === 0 ? (
+						<div role="alert" className="grid justify-items-center gap-2 py-4 text-xs">
+							<span>{t("instances.create.horizonUnavailable")}</span>
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								onClick={() => {
+									void retryHorizon()
+								}}
+							>
+								{t("common.retry")}
+							</Button>
+						</div>
 					) : filteredVersions.length === 0 ? (
 						<p className="py-6 text-center text-xs text-muted-foreground">
 							{t("instances.create.noVersions")}
 						</p>
 					) : (
 						<>
-							<div className="grid grid-cols-2 gap-1 @sm:grid-cols-3">
+							<div
+								className={cn(
+									"grid gap-1",
+									loader === "horizon"
+										? "grid-cols-1 @2xl:grid-cols-2"
+										: "grid-cols-2 @sm:grid-cols-3",
+								)}
+							>
 								{displayedVersions.map((item) => {
 									const isSelected = gameVersion === item.id
 									return (
@@ -276,13 +316,21 @@ const CreateInstanceVersionSection = ({
 												onGameVersionChange(item.id)
 											}}
 											className={cn(
-												"flex h-8 cursor-pointer items-center justify-between rounded-lg px-2.5 text-xs transition-colors md:h-7",
+												"flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-xs transition-colors",
+												loader === "horizon" ? "min-h-8 py-1.5" : "h-8 md:h-7",
 												isSelected
 													? "bg-primary font-medium text-primary-foreground"
 													: "text-foreground/85 hover:bg-muted/60",
 											)}
 										>
-											<span className="truncate">{item.label}</span>
+											<span
+												className={cn(
+													"min-w-0",
+													loader === "horizon" ? "wrap-anywhere" : "truncate",
+												)}
+											>
+												{item.label}
+											</span>
 											{item.type !== "release" ? (
 												<span
 													className={cn(

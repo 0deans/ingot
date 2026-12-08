@@ -1,3 +1,5 @@
+mod catalog;
+pub use catalog::available_releases;
 pub mod download;
 pub mod launch;
 pub mod manifest;

@@ -1,7 +1,7 @@
 use super::preparation::NativePreparation;
 use ingot_minecraft::horizon::{
-    build_horizon_command, create_session_file, ensure_horizon_engine, fetch_horizon_releases,
-    prepare_horizon_resources, HorizonChannel, HorizonError, HorizonRelease, HorizonSessionGuard,
+    build_horizon_command, create_session_file, ensure_horizon_engine, prepare_horizon_resources,
+    HorizonError, HorizonSessionGuard,
 };
 use ingot_minecraft::instance::InstanceConfig;
 use ingot_minecraft::launcher::models::LaunchError;
@@ -22,53 +22,8 @@ pub(super) async fn prepare_horizon_game_command<R: Runtime>(
     let cache_dir = data_dir.join("cache");
     let engines_dir = data_dir.join("engines");
 
-    report_prog(
-        "Resolving Horizon",
-        1,
-        10,
-        "Fetching Horizon release metadata...",
-    );
-
-    let releases = fetch_horizon_releases(client, &cache_dir).await?;
-
-    let selected_release = if let Some(ref ver) = instance.loader_version {
-        releases
-            .iter()
-            .find(|r| r.tag == *ver || r.name == *ver)
-            .cloned()
-            .unwrap_or_else(|| HorizonRelease {
-                tag: ver.clone(),
-                name: ver.clone(),
-                published_at: None,
-                channel: HorizonChannel::Nightly,
-                target_game_version: instance.game_version.clone(),
-                asset_url: Some(format!(
-                    "https://github.com/horizon-rust/horizon/releases/download/{}/{}",
-                    ver,
-                    ingot_minecraft::horizon::manifest::target_platform_asset_name()
-                )),
-                asset_name: Some(
-                    ingot_minecraft::horizon::manifest::target_platform_asset_name().to_string(),
-                ),
-                asset_size: None,
-            })
-    } else {
-        releases
-            .first()
-            .cloned()
-            .ok_or_else(|| HorizonError::AssetNotFound("latest".to_string()))?
-    };
-
-    let prog = report_prog.clone();
-    let executable: PathBuf = ensure_horizon_engine(
-        client,
-        &engines_dir,
-        &selected_release,
-        move |step, curr, total, msg| {
-            prog(step, curr as u64, total as u64, msg);
-        },
-    )
-    .await?;
+    let executable =
+        resolve_engine(client, instance, &cache_dir, &engines_dir, report_prog).await?;
 
     let engine_folder = executable
         .parent()
@@ -119,6 +74,58 @@ pub(super) async fn prepare_horizon_game_command<R: Runtime>(
     Ok((command, session_guard))
 }
 
+async fn resolve_engine(
+    client: &reqwest::Client,
+    instance: &InstanceConfig,
+    cache_dir: &Path,
+    engines_dir: &Path,
+    report_prog: &ProgressCallback,
+) -> Result<PathBuf, HorizonError> {
+    if let Some(tag) = &instance.loader_version {
+        if let Some(binary) =
+            ingot_minecraft::horizon::download::installed_horizon_engine(engines_dir, tag)?
+        {
+            return Ok(binary);
+        }
+    }
+    report_prog(
+        "Resolving Horizon",
+        1,
+        10,
+        "Fetching Horizon release metadata...",
+    );
+
+    let data_dir = cache_dir
+        .parent()
+        .ok_or_else(|| HorizonError::Preparation("Invalid cache directory".into()))?;
+    let releases = ingot_minecraft::horizon::available_releases(client, data_dir).await?;
+
+    let selected_release = if let Some(ref ver) = instance.loader_version {
+        releases
+            .iter()
+            .find(|r| r.tag == *ver || r.name == *ver)
+            .cloned()
+            .ok_or_else(|| HorizonError::AssetNotFound(ver.clone()))?
+    } else {
+        releases
+            .iter()
+            .find(|release| release.asset_url.is_some())
+            .cloned()
+            .ok_or_else(|| HorizonError::AssetNotFound("latest".to_string()))?
+    };
+
+    let prog = report_prog.clone();
+    ensure_horizon_engine(
+        client,
+        engines_dir,
+        &selected_release,
+        move |step, curr, total, msg| {
+            prog(step, curr as u64, total as u64, msg);
+        },
+    )
+    .await
+}
+
 fn link_instance_resources(prepared_dir: &Path, instance_dir: &Path, version: &str) {
     let target = instance_dir
         .join(".local")
@@ -137,5 +144,41 @@ fn link_instance_resources(prepared_dir: &Path, instance_dir: &Path, version: &s
     #[cfg(unix)]
     {
         let _ = std::os::unix::fs::symlink(prepared_dir, &target);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ingot_minecraft::instance::{prepare_instance, ModLoaderType};
+
+    #[tokio::test]
+    async fn pinned_installed_engine_skips_release_lookup() {
+        let root = tempfile::tempdir().unwrap();
+        let tag = "nightly-fixture";
+        let package = root.path().join("horizon").join(tag).join("package");
+        std::fs::create_dir_all(&package).unwrap();
+        let binary = package.join(ingot_minecraft::horizon::download::client_binary_name());
+        std::fs::write(&binary, []).unwrap();
+        let instance = prepare_instance(
+            "Fixture".into(),
+            "26.3".into(),
+            ModLoaderType::Horizon,
+            Some(tag.into()),
+        )
+        .unwrap();
+        let progress: ProgressCallback = std::sync::Arc::new(|_, _, _, _| {
+            panic!("installed engine should skip release resolution")
+        });
+        let result = resolve_engine(
+            &reqwest::Client::new(),
+            &instance,
+            root.path(),
+            root.path(),
+            &progress,
+        )
+        .await
+        .unwrap();
+        assert_eq!(result, binary);
     }
 }

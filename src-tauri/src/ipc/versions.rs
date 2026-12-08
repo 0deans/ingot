@@ -86,10 +86,9 @@ impl VersionsApi for VersionsApiImpl {
             let data_dir = app_handle.path().app_data_dir().map_err(|e| {
                 ApiError::storage_failure(format!("Failed to get app data directory: {e}"))
             })?;
-            let cache_dir = data_dir.join("cache");
-            let releases = ingot_minecraft::horizon::fetch_horizon_releases(
+            let releases = ingot_minecraft::horizon::available_releases(
                 get_http_client(&app_handle),
-                &cache_dir,
+                &data_dir,
             )
             .await
             .map_err(ApiError::from)?;
@@ -117,8 +116,7 @@ impl VersionsApi for VersionsApiImpl {
         let data_dir = app_handle.path().app_data_dir().map_err(|e| {
             ApiError::storage_failure(format!("Failed to get app data directory: {e}"))
         })?;
-        let cache_dir = data_dir.join("cache");
-        ingot_minecraft::horizon::fetch_horizon_releases(get_http_client(&app_handle), &cache_dir)
+        ingot_minecraft::horizon::available_releases(get_http_client(&app_handle), &data_dir)
             .await
             .map_err(ApiError::from)
     }
