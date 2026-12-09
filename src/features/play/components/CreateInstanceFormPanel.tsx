@@ -147,11 +147,16 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 			if (!hasCustomNameRef.current) {
 				const currentVersion = form.getFieldValue("gameVersion")
 				if (currentVersion.length > 0) {
-					form.setFieldValue("name", `${getLoaderLabel(nextLoader)} ${currentVersion}`)
+					const release = horizonReleases.find((item) => {
+						return item.tag === currentVersion
+					})
+					const displayVersion =
+						nextLoader === "horizon" ? (release?.name ?? currentVersion) : currentVersion
+					form.setFieldValue("name", `${getLoaderLabel(nextLoader)} ${displayVersion}`)
 				}
 			}
 		},
-		[form],
+		[form, horizonReleases],
 	)
 
 	const handleGameVersionChange = useCallback(
