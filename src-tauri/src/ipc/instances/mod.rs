@@ -249,6 +249,13 @@ impl InstancesApi for InstancesApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         instance_id: String,
     ) -> Result<(), ApiError> {
+        #[cfg(target_os = "android")]
+        if crate::app::games::request_horizon_android_stop(&app_handle, &instance_id, None)
+            .map_err(ApiError::from)?
+        {
+            return Ok(());
+        }
+
         get_process_manager(&app_handle)
             .kill_instance(&instance_id)
             .await
@@ -261,6 +268,13 @@ impl InstancesApi for InstancesApiImpl {
         instance_id: String,
         pid: u32,
     ) -> Result<(), ApiError> {
+        #[cfg(target_os = "android")]
+        if crate::app::games::request_horizon_android_stop(&app_handle, &instance_id, Some(pid))
+            .map_err(ApiError::from)?
+        {
+            return Ok(());
+        }
+
         get_process_manager(&app_handle)
             .kill_instance_process(&instance_id, pid)
             .await

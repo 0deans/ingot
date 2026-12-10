@@ -28,6 +28,7 @@ import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { resolveFormError } from "@/shared/i18n/formI18n"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
@@ -49,6 +50,7 @@ const DEFAULT_FORM_VALUES: CreateInstanceFormValues = {
 const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) => {
 	const { t } = useTranslation()
 	const queryClient = useQueryClient()
+	const isAndroid = isAndroidApp()
 	const { data: horizonReleases = [] } = useHorizonReleases()
 	const breakpoint = useBreakpoint()
 	const { data: instances = [] } = useInstances()
@@ -86,7 +88,10 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 	}, [existingInstanceNames])
 
 	const form = useForm({
-		defaultValues: DEFAULT_FORM_VALUES,
+		defaultValues: {
+			...DEFAULT_FORM_VALUES,
+			loader: isAndroid ? "horizon" : DEFAULT_FORM_VALUES.loader,
+		},
 		validators: {
 			onChange: formSchema,
 			onSubmit: formSchema,

@@ -40,6 +40,12 @@ pub(crate) enum GameLaunchError {
     TransactionInspection(#[source] Box<ingot_version_change::VersionChangeError>),
 }
 
+enum PreparedGameLaunch {
+    Native(tokio::process::Command, Option<HorizonSessionGuard>),
+    #[cfg(target_os = "android")]
+    HorizonAndroid(super::android::PreparedHorizonAndroidLaunch),
+}
+
 impl GameLaunchError {
     pub(crate) fn is_reservation_cancelled(&self) -> bool {
         matches!(self, Self::Launcher(LaunchError::ReservationCancelled))
@@ -72,6 +78,17 @@ where
     )
     .await?;
     let instance = reservation.instance;
+
+    #[cfg(target_os = "android")]
+    if instance.loader != ingot_minecraft::instance::ModLoaderType::Horizon {
+        return Err(
+            LaunchError::Horizon(ingot_minecraft::horizon::HorizonError::Preparation(
+                "Android currently supports Horizon instances only.".to_owned(),
+            ))
+            .into(),
+        );
+    }
+
     let starting_guard = reservation.ownership;
     let reservation_id = starting_guard.reservation_id();
     if let Some(tx) = on_reserved {
@@ -90,7 +107,7 @@ where
 
     let global_settings = system::load_settings(&app).map_err(LaunchError::Settings)?;
 
-    let (command, session_guard) = tokio::select! {
+    let prepared = tokio::select! {
         biased;
         _ = process_manager.wait_for_starting_cancelled(&instance_id, reservation_id) => {
             return Err(LaunchError::ReservationCancelled.into());
@@ -154,53 +171,123 @@ where
         LogLevel::Launcher,
     );
 
-    let (mut child, pid) = spawn_and_commit_process(command, starting_guard, now).await?;
-    crate::running::add(&app, crate::running::Kind::Game, &instance_id, pid, now);
+    match prepared {
+        PreparedGameLaunch::Native(command, session_guard) => {
+            let (mut child, pid) = spawn_and_commit_process(command, starting_guard, now).await?;
+            crate::running::add(&app, crate::running::Kind::Game, &instance_id, pid, now);
 
-    let (log_tx, log_rx) = tokio::sync::mpsc::channel::<(String, LogLevel)>(1024);
-    let mut reader_handles = Vec::new();
-    if let Some(handle) = spawn_log_reader(child.stdout.take(), log_tx.clone()) {
-        reader_handles.push(handle);
+            let (log_tx, log_rx) = tokio::sync::mpsc::channel::<(String, LogLevel)>(1024);
+            let mut reader_handles = Vec::new();
+            if let Some(handle) = spawn_log_reader(child.stdout.take(), log_tx.clone()) {
+                reader_handles.push(handle);
+            }
+            if let Some(handle) = spawn_log_reader(child.stderr.take(), log_tx.clone()) {
+                reader_handles.push(handle);
+            }
+            drop(log_tx);
+            reader_handles.push(spawn_log_batcher(
+                log_rx,
+                &app,
+                &process_manager,
+                &instance_id,
+            ));
+
+            on_status(InstanceStatusEvent {
+                instance_id: instance_id.clone(),
+                is_running: true,
+                pid,
+                started_at: now,
+            });
+
+            handle_launcher_behavior_on_launch(
+                &app,
+                global_settings.launcher_behavior.as_str(),
+                &instance_id,
+                launched_from_cli,
+            );
+
+            spawn_exit_monitor(ExitMonitorContext {
+                app,
+                process_manager,
+                instance,
+                child,
+                pid,
+                started_at: now,
+                launched_from_cli,
+                reader_handles,
+                session_guard,
+                on_status: Arc::new(on_status),
+            });
+
+            Ok(pid)
+        }
+        #[cfg(target_os = "android")]
+        PreparedGameLaunch::HorizonAndroid(prepared) => {
+            let files = super::android::HorizonAndroidSessionFiles::create(
+                &data_dir,
+                &instance_id,
+                &prepared.arguments,
+            )?;
+            starting_guard.check_active()?;
+            super::android::start_activity(&app, &files, &data_dir).await?;
+            let pid = match super::android::wait_for_running(
+                &process_manager,
+                &instance_id,
+                reservation_id,
+                &files,
+                &report_prog,
+            )
+            .await
+            {
+                Ok(pid) => pid,
+                Err(error) => return Err(error.into()),
+            };
+            let Some(proc_start) = crate::running::process_start(pid) else {
+                let _ = files.write_stop_request();
+                return Err(LaunchError::Horizon(
+                    ingot_minecraft::horizon::HorizonError::Preparation(
+                        "Horizon Android did not report a live native process.".into(),
+                    ),
+                )
+                .into());
+            };
+            if let Err(error) = files.record_active_session(&instance_id, pid) {
+                let _ = files.write_stop_request();
+                return Err(error.into());
+            }
+            if let Err(error) = starting_guard.commit(pid, now) {
+                let _ = files.write_stop_request();
+                return Err(error.into());
+            }
+
+            crate::running::add(&app, crate::running::Kind::Game, &instance_id, pid, now);
+            on_status(InstanceStatusEvent {
+                instance_id: instance_id.clone(),
+                is_running: true,
+                pid,
+                started_at: now,
+            });
+            handle_launcher_behavior_on_launch(
+                &app,
+                global_settings.launcher_behavior.as_str(),
+                &instance_id,
+                launched_from_cli,
+            );
+            super::android::spawn_monitor(
+                app,
+                process_manager,
+                instance,
+                files,
+                pid,
+                proc_start,
+                now,
+                launched_from_cli,
+                prepared.session_guard,
+                Arc::new(on_status),
+            );
+            Ok(pid)
+        }
     }
-    if let Some(handle) = spawn_log_reader(child.stderr.take(), log_tx.clone()) {
-        reader_handles.push(handle);
-    }
-    drop(log_tx);
-    reader_handles.push(spawn_log_batcher(
-        log_rx,
-        &app,
-        &process_manager,
-        &instance_id,
-    ));
-
-    on_status(InstanceStatusEvent {
-        instance_id: instance_id.clone(),
-        is_running: true,
-        pid,
-        started_at: now,
-    });
-
-    handle_launcher_behavior_on_launch(
-        &app,
-        global_settings.launcher_behavior.as_str(),
-        &instance_id,
-        launched_from_cli,
-    );
-
-    spawn_exit_monitor(ExitMonitorContext {
-        app,
-        process_manager,
-        instance,
-        child,
-        pid,
-        started_at: now,
-        launched_from_cli,
-        reader_handles,
-        session_guard,
-        on_status: Arc::new(on_status),
-    });
-
-    Ok(pid)
 }
 
 struct LaunchCommandInput<'a, R: Runtime> {
@@ -217,7 +304,7 @@ struct LaunchCommandInput<'a, R: Runtime> {
 
 async fn prepare_launch_command<R: Runtime>(
     input: LaunchCommandInput<'_, R>,
-) -> Result<(tokio::process::Command, Option<HorizonSessionGuard>), LaunchError> {
+) -> Result<PreparedGameLaunch, LaunchError> {
     let LaunchCommandInput {
         app,
         client,
@@ -233,9 +320,18 @@ async fn prepare_launch_command<R: Runtime>(
     let assets_dir = data_dir.join("assets");
     let libraries_dir = data_dir.join("libraries");
 
-    let (mut command, session_guard) =
-        if instance.loader == ingot_minecraft::instance::ModLoaderType::Horizon {
-            super::horizon::prepare_horizon_game_command(
+    if instance.loader == ingot_minecraft::instance::ModLoaderType::Horizon {
+        #[cfg(target_os = "android")]
+        {
+            let prepared =
+                super::android::prepare_launch(app, instance, instance_dir, data_dir, quick_play)
+                    .await?;
+            return Ok(PreparedGameLaunch::HorizonAndroid(prepared));
+        }
+
+        #[cfg(not(target_os = "android"))]
+        {
+            let (command, session_guard) = super::horizon::prepare_horizon_game_command(
                 app,
                 client,
                 instance,
@@ -244,42 +340,40 @@ async fn prepare_launch_command<R: Runtime>(
                 global_settings.integrations.asset_workers,
                 report_prog,
             )
-            .await?
-        } else {
-            let prep = prepare_launch_environment(
-                &NativePreparation::new(app),
-                client,
-                instance,
-                LaunchDirectories {
-                    cache: &cache_dir,
-                    assets: &assets_dir,
-                    libraries: &libraries_dir,
-                },
-                global_settings.integrations.asset_workers,
-                report_prog.clone(),
-            )
             .await?;
+            return Ok(PreparedGameLaunch::Native(command, session_guard));
+        }
+    }
 
-            let context = CommandContext {
-                instance,
-                settings: global_settings,
-                instance_dir,
-                cache_dir: &cache_dir,
-                assets_dir: &assets_dir,
-                libraries_dir: &libraries_dir,
-                quick_play,
-            };
-            (
-                prepare_game_command(client, &prep, context, report_prog).await?,
-                None,
-            )
-        };
+    let prep = prepare_launch_environment(
+        &NativePreparation::new(app),
+        client,
+        instance,
+        LaunchDirectories {
+            cache: &cache_dir,
+            assets: &assets_dir,
+            libraries: &libraries_dir,
+        },
+        global_settings.integrations.asset_workers,
+        report_prog.clone(),
+    )
+    .await?;
 
+    let context = CommandContext {
+        instance,
+        settings: global_settings,
+        instance_dir,
+        cache_dir: &cache_dir,
+        assets_dir: &assets_dir,
+        libraries_dir: &libraries_dir,
+        quick_play,
+    };
+    let mut command = prepare_game_command(client, &prep, context, report_prog).await?;
     for (key, value) in extra_env {
         command.env(key, value);
     }
 
-    Ok((command, session_guard))
+    Ok(PreparedGameLaunch::Native(command, None))
 }
 
 fn emit_instance_log<R: Runtime>(

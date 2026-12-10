@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { isAndroidApp } from "@/shared/lib/platform"
 
 export type BreakpointTier = "mobile" | "tablet" | "desktop"
 
@@ -19,6 +20,9 @@ const resolveBreakpoint = (width: number): BreakpointTier => {
 const getSnapshot = (): BreakpointTier => {
 	if (typeof window === "undefined") {
 		return "desktop"
+	}
+	if (isAndroidApp()) {
+		return "mobile"
 	}
 	return resolveBreakpoint(window.innerWidth)
 }

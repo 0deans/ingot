@@ -3,7 +3,7 @@
 	"identifier": "me.odean.ingot",
 	"productName": "Ingot",
 	"build": {
-		"beforeDevCommand": "node scripts/prepare-android.cjs && pnpm dev",
-		"beforeBuildCommand": "node scripts/prepare-android.cjs && pnpm build"
+		"beforeDevCommand": "node scripts/prepare-horizon-android.mjs && node scripts/prepare-android.cjs && pnpm dev",
+		"beforeBuildCommand": "node scripts/prepare-horizon-android.mjs && node scripts/prepare-android.cjs && pnpm build"
 	}
 }

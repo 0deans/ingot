@@ -120,6 +120,8 @@ pub async fn finish_game<R: Runtime>(
                 &instance_exit.id,
                 pid,
             );
+            #[cfg(target_os = "android")]
+            crate::app::games::cleanup_horizon_android_session(&app_exit, &instance_exit.id, pid);
             let mut had_crash = false;
             let mut vc_crash = None;
             let mut inst_crash = None;

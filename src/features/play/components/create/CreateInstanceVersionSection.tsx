@@ -10,6 +10,7 @@ import {
 import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { MOD_LOADERS, getLoaderLabel } from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -92,6 +93,11 @@ const CreateInstanceVersionSection = ({
 	onLoaderVersionChange,
 }: CreateInstanceVersionSectionProps) => {
 	const { t } = useTranslation()
+	const availableLoaders = isAndroidApp()
+		? MOD_LOADERS.filter((item) => {
+				return item.id === "horizon"
+			})
+		: MOD_LOADERS
 	const needsLoaderVersion = loader !== "vanilla" && loader !== "horizon"
 	const { data: gameVersions = [], isLoading: isLoadingGameVersions } = useGameVersions()
 	const {
@@ -201,7 +207,7 @@ const CreateInstanceVersionSection = ({
 					{t("instances.create.loaderLabel")}
 				</span>
 				<div className="grid grid-cols-1 gap-2 @xs:grid-cols-2 @sm:grid-cols-3">
-					{MOD_LOADERS.map((item) => {
+					{availableLoaders.map((item) => {
 						const isSelected = loader === item.id
 						return (
 							<button

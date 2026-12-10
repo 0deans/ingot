@@ -8,6 +8,7 @@ import {
 } from "@/features/play/api/bedrockApi"
 import PlayCard from "@/features/play/components/PlayCard"
 import { getColorTagDefinition } from "@/features/play/instanceModel"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -36,7 +37,7 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 
 	const status = statusQuery.data
 
-	if (status && status.platform !== "windows" && status.platform !== "android") {
+	if (isAndroidApp() || (status && status.platform !== "windows")) {
 		return null
 	}
 

@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/Rewixx-png/horizon-android.git",
+  "commit": "cb2cd02e374fbe7aee374380c849849aa4548726",
+  "gameVersion": "26.3",
+  "abi": "arm64-v8a",
+  "target": "aarch64-linux-android"
+}

@@ -358,6 +358,7 @@ impl From<ingot_minecraft::horizon::HorizonError> for ApiError {
             HorizonError::Transport(_) => Self::provider_unavailable(error.to_string()),
             HorizonError::Io(_) => Self::storage_failure(error.to_string()),
             HorizonError::AssetNotFound(_) => Self::not_found(error.to_string()),
+            HorizonError::UnsupportedPlatform => Self::invalid_input(error.to_string()),
             HorizonError::Json(_)
             | HorizonError::Extraction(_)
             | HorizonError::ExecutableNotFound(_)

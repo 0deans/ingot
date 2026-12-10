@@ -1,4 +1,4 @@
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::Deserialize;
 use std::path::Path;
 
@@ -25,6 +25,7 @@ struct Catalog {
 #[derive(Deserialize)]
 struct Tag {
     tag: String,
+    #[cfg(not(target_os = "android"))]
     title: String,
     files: Vec<File>,
 }
@@ -36,6 +37,7 @@ struct File {
     size: u64,
 }
 
+#[cfg(not(target_os = "android"))]
 fn release_display_name(tag: &str, title: &str) -> String {
     let Some(nightly) = tag.strip_prefix("nightly-") else {
         return title.to_owned();
@@ -112,10 +114,32 @@ async fn fetch_catalog(client: &reqwest::Client) -> Result<Catalog, HorizonError
     verify_catalog(&bytes)
 }
 
+#[cfg(target_os = "android")]
+pub async fn available_releases(
+    _client: &reqwest::Client,
+    _data: &Path,
+) -> Result<Vec<HorizonRelease>, HorizonError> {
+    Ok(vec![HorizonRelease {
+        tag: super::manifest::ANDROID_EMBEDDED_HORIZON_TAG.to_owned(),
+        name: "Horizon Android (Ingot)".to_owned(),
+        published_at: None,
+        channel: super::models::HorizonChannel::Stable,
+        target_game_version: "26.3".to_owned(),
+        asset_url: None,
+        asset_name: Some("libhorizon_android.so".to_owned()),
+        asset_size: None,
+    }])
+}
+
+#[cfg(not(target_os = "android"))]
 pub async fn available_releases(
     client: &reqwest::Client,
     _data: &Path,
 ) -> Result<Vec<HorizonRelease>, HorizonError> {
+    let Some(expected_asset) = super::manifest::target_platform_asset_name() else {
+        return Ok(Vec::new());
+    };
+
     let catalog = fetch_catalog(client).await?;
 
     Ok(catalog
@@ -136,7 +160,7 @@ pub async fn available_releases(
             let file = tag
                 .files
                 .into_iter()
-                .find(|file| file.name == super::manifest::target_platform_asset_name())?;
+                .find(|file| file.name == expected_asset)?;
             let url = format!("https://dl.playhorizon.dev/{}/{}", tag.tag, file.name);
             let name = release_display_name(&tag.tag, &tag.title);
             Some(HorizonRelease {

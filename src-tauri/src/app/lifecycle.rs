@@ -241,6 +241,21 @@ pub(crate) fn request_quit<R: Runtime>(app: &tauri::AppHandle<R>) {
             if is_direct_launch_session(&app) {
                 let pm = get_process_manager(&app);
                 for running in pm.get_running_instances().await {
+                    #[cfg(target_os = "android")]
+                    match crate::app::games::request_horizon_android_stop(
+                        &app,
+                        &running.instance_id,
+                        Some(running.pid),
+                    ) {
+                        Ok(true) => continue,
+                        Ok(false) => {}
+                        Err(error) => {
+                            eprintln!(
+                                "[Lifecycle] Could not request a graceful Horizon Android stop: {error}"
+                            );
+                            continue;
+                        }
+                    }
                     let _ = pm.kill_instance(&running.instance_id).await;
                 }
             }

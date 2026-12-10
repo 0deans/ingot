@@ -81,6 +81,10 @@ async fn resolve_engine(
     engines_dir: &Path,
     report_prog: &ProgressCallback,
 ) -> Result<PathBuf, HorizonError> {
+    if ingot_minecraft::horizon::manifest::target_platform_asset_name().is_none() {
+        return Err(HorizonError::UnsupportedPlatform);
+    }
+
     if let Some(tag) = &instance.loader_version {
         if let Some(binary) =
             ingot_minecraft::horizon::download::installed_horizon_engine(engines_dir, tag)?

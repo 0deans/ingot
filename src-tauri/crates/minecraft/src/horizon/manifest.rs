@@ -8,6 +8,7 @@ const GITHUB_RELEASES_URL: &str =
     "https://api.github.com/repos/horizon-rust/horizon/releases?per_page=100";
 const CACHE_TTL: Duration = Duration::from_secs(15 * 60);
 const DEFAULT_HORIZON_TARGET_MC_VERSION: &str = "26.3";
+pub const ANDROID_EMBEDDED_HORIZON_TAG: &str = "android-cb2cd02e374f";
 
 #[derive(Debug, Deserialize)]
 struct GithubReleaseAsset {
@@ -47,18 +48,18 @@ pub fn parse_horizon_channel(tag: &str) -> Option<HorizonChannel> {
     }
 }
 
-pub fn target_platform_asset_name() -> &'static str {
+pub fn target_platform_asset_name() -> Option<&'static str> {
     #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
     {
-        "horizon-windows-x64.zip"
+        Some("horizon-windows-x64.zip")
     }
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     {
-        "horizon-linux-x86_64.tar.gz"
+        Some("horizon-linux-x86_64.tar.gz")
     }
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     {
-        "horizon-macos-arm64.zip"
+        Some("horizon-macos-arm64.zip")
     }
     #[cfg(not(any(
         all(target_os = "windows", target_arch = "x86_64"),
@@ -66,7 +67,7 @@ pub fn target_platform_asset_name() -> &'static str {
         all(target_os = "macos", target_arch = "aarch64")
     )))]
     {
-        "horizon-windows-x64.zip"
+        None
     }
 }
 
@@ -83,6 +84,10 @@ pub async fn fetch_horizon_releases(
     client: &reqwest::Client,
     cache_dir: &Path,
 ) -> Result<Vec<HorizonRelease>, HorizonError> {
+    let Some(expected_asset) = target_platform_asset_name() else {
+        return Ok(Vec::new());
+    };
+
     let cache_key = cache_dir.to_path_buf();
     if let Ok(guard) = horizon_memory_cache().read() {
         if let Some((cached_at, releases)) = guard.get(&cache_key) {
@@ -187,8 +192,6 @@ pub async fn fetch_horizon_releases(
         .map(|s| s.to_string());
 
     let raw_releases: Vec<GithubRelease> = response.error_for_status()?.json().await?;
-    let expected_asset = target_platform_asset_name();
-
     let mut parsed_releases = Vec::new();
     for release in raw_releases {
         let Some(channel) = parse_horizon_channel(&release.tag_name) else {

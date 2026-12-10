@@ -3,9 +3,9 @@ use super::{find_instance, get_http_client, get_process_manager};
 use crate::app::instances::resolve_registered_instance_readonly;
 use crate::ipc::ApiError;
 use ingot_minecraft::logs::{
-    list_instance_log_files, prepare_sanitized_log, read_instance_log_file, sanitize_log_content,
-    upload_prepared_log, InstanceLogFileContent, InstanceLogFileSummary, InstanceLogLine, LogError,
-    LogFileKind, PasteEndpoints, PasteProvider, PasteUploadResult, SanitizeContext,
+    InstanceLogFileContent, InstanceLogFileSummary, InstanceLogLine, LogError, LogFileKind,
+    PasteEndpoints, PasteProvider, PasteUploadResult, SanitizeContext, list_instance_log_files,
+    prepare_sanitized_log, read_instance_log_file, sanitize_log_content, upload_prepared_log,
 };
 use tauri::Runtime;
 

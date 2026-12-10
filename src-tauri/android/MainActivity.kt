@@ -7,14 +7,21 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import dev.horizon.android.HorizonActivity
 import java.io.File
+import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,6 +30,15 @@ class MainActivity : TauriActivity() {
       navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
     )
     super.onCreate(savedInstanceState)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      window.attributes = window.attributes.apply {
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+      }
+    }
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+      systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+      hide(WindowInsetsCompat.Type.statusBars())
+    }
 
     try {
       val libDir = applicationInfo.nativeLibraryDir
@@ -42,8 +58,10 @@ class MainActivity : TauriActivity() {
         val insets = windowInsets.getInsets(
           WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
         )
-        view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
-        windowInsets
+        // Draw into the cutout on either rotation while keeping navigation controls reachable.
+        val navigation = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+        view.setPadding(navigation.left, navigation.top, navigation.right, navigation.bottom)
+        windowInsets.inset(insets.left, insets.top, insets.right, insets.bottom)
       }
     }
   }
@@ -67,6 +85,9 @@ class MainActivity : TauriActivity() {
  */
 class HostBridge(private val context: Context) {
   @JavascriptInterface
+  fun isAndroidApp(): Boolean = true
+
+  @JavascriptInterface
   fun start(title: String, detail: String) {
     ServerHostService.start(context, title, detail)
   }
@@ -74,6 +95,59 @@ class HostBridge(private val context: Context) {
   @JavascriptInterface
   fun stop() {
     ServerHostService.stop(context)
+  }
+
+  @JavascriptInterface
+  fun launchHorizonSession(ticket: String, appDataDirectory: String) {
+    if (!ticket.matches(Regex("[0-9a-fA-F-]{36}"))) return
+    val appDataDirectoryFile = try {
+      File(appDataDirectory).canonicalFile
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not resolve the Horizon data directory", error)
+      return
+    }
+    val privateFilesDirectory = try {
+      context.dataDir.canonicalFile
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not resolve the private application directory", error)
+      return
+    }
+    val isInsidePrivateDirectory = appDataDirectoryFile == privateFilesDirectory ||
+      appDataDirectoryFile.path.startsWith(privateFilesDirectory.path + File.separator)
+    if (!appDataDirectoryFile.isDirectory || !isInsidePrivateDirectory) {
+      android.util.Log.e("Ingot", "Refusing an invalid Horizon data directory")
+      return
+    }
+    try {
+      val intent = Intent().apply {
+        setClassName(context, "dev.horizon.android.HorizonActivity")
+        putExtra(HorizonActivity.EXTRA_INGOT_TICKET, ticket)
+        putExtra(HorizonActivity.EXTRA_INGOT_HOME, appDataDirectoryFile.path)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(intent)
+    } catch (error: Exception) {
+      val statusFile = File(File(appDataDirectoryFile, "horizon-launch"), "$ticket.status.json")
+      val status = JSONObject()
+        .put("state", "failed")
+        .put("message", "Could not start Horizon Android: ${error.message ?: error.javaClass.simpleName}")
+      try {
+        val directory = statusFile.parentFile
+        if (directory == null || (!directory.isDirectory && !directory.mkdirs())) {
+          throw IllegalStateException("Could not create Horizon launch directory")
+        }
+        val temporary = File(directory, "$ticket.status.tmp")
+        temporary.writeText(status.toString())
+        if (statusFile.exists() && !statusFile.delete()) {
+          throw IllegalStateException("Could not replace Horizon launch status")
+        }
+        if (!temporary.renameTo(statusFile)) {
+          throw IllegalStateException("Could not publish Horizon launch status")
+        }
+      } catch (writeError: Exception) {
+        android.util.Log.e("Ingot", "Could not report Horizon launch failure", writeError)
+      }
+    }
   }
 
   /** Opens the system share sheet with plain text (e.g. a server invite) */

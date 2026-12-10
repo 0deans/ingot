@@ -30,6 +30,8 @@ pub enum HorizonError {
     Json(#[from] serde_json::Error),
     #[error("No compatible Horizon asset found for tag {0}")]
     AssetNotFound(String),
+    #[error("Horizon is not available on this platform")]
+    UnsupportedPlatform,
     #[error("Failed to extract Horizon engine archive: {0}")]
     Extraction(String),
     #[error("Horizon client executable not found in extracted directory: {0}")]
