@@ -1,22 +1,29 @@
-import { Cpu } from "lucide-react"
+import { Cpu, Loader2 } from "lucide-react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useShallow } from "zustand/react/shallow"
+import {
+	useMemorySettings,
+	useSetMemorySettings,
+	useSystemMemory,
+} from "@/features/settings/api/settingsApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
+import {
+	clampMemoryRange,
+	formatRamGb,
+	getMaxAllocatableMemoryMb,
+	RAM_PRESETS_GB,
+	type JavaMemoryRangeValue,
+} from "@/features/settings/lib/memoryAllocation"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
-import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { Button } from "@/shared/ui/button"
-
-const RAM_PRESETS = [4, 6, 8, 12, 16]
-
-export interface JavaMemoryRangeValue {
-	minRamMb: number
-	maxRamMb: number
-}
+import { toast } from "@/shared/ui/sonner"
 
 export interface JavaMemoryRangeControlsProps {
 	rangeValue: JavaMemoryRangeValue
-	maxSystemRamMb?: number
+	maxSystemRamMb: number
 	onRangeChange: (next: JavaMemoryRangeValue) => void
+	onRangeCommit?: (next: JavaMemoryRangeValue) => void
 	customJvmArgsText?: string
 	disabled?: boolean
 }
@@ -38,6 +45,7 @@ interface MemoryRangeSliderProps {
 	maxMb: number
 	disabled: boolean
 	onChange: (nextMb: number) => void
+	onCommit: () => void
 }
 
 const MemoryRangeSlider = ({
@@ -46,6 +54,7 @@ const MemoryRangeSlider = ({
 	maxMb,
 	disabled,
 	onChange,
+	onCommit,
 }: MemoryRangeSliderProps) => {
 	return (
 		<div className="flex flex-col gap-1.5 rounded-xl border border-border bg-foreground/3 p-3">
@@ -65,6 +74,8 @@ const MemoryRangeSlider = ({
 				onChange={(event) => {
 					onChange(Number(event.target.value))
 				}}
+				onPointerUp={onCommit}
+				onKeyUp={onCommit}
 				aria-label={label}
 				className="w-full accent-primary"
 			/>
@@ -74,43 +85,57 @@ const MemoryRangeSlider = ({
 
 export const JavaMemoryRangeControls = ({
 	rangeValue,
-	maxSystemRamMb = 16384,
+	maxSystemRamMb,
 	onRangeChange,
+	onRangeCommit,
 	customJvmArgsText,
 	disabled = false,
 }: JavaMemoryRangeControlsProps) => {
 	const { t } = useTranslation()
+	const latestRangeRef = useRef(rangeValue)
 
-	const safeMaxSystem = Math.max(1024, maxSystemRamMb)
-	const currentMin = Math.min(rangeValue.minRamMb, rangeValue.maxRamMb)
-	const currentMax = Math.max(rangeValue.minRamMb, rangeValue.maxRamMb)
-	const availablePresets = RAM_PRESETS.filter((gb) => {
+	const safeMaxSystem = Math.max(256, maxSystemRamMb)
+	const clampedRange = clampMemoryRange(rangeValue, safeMaxSystem)
+	const currentMin = clampedRange.minRamMb
+	const currentMax = clampedRange.maxRamMb
+	const availablePresets = RAM_PRESETS_GB.filter((gb) => {
 		return gb * 1024 <= safeMaxSystem
 	})
 
+	const commitLatestRange = () => {
+		onRangeCommit?.(latestRangeRef.current)
+	}
+
 	const handleMinChange = (nextMinRaw: number) => {
 		const clampedMin = Math.max(256, Math.min(safeMaxSystem, nextMinRaw))
-		onRangeChange({
+		const nextRange = {
 			minRamMb: clampedMin,
 			maxRamMb: Math.max(clampedMin, currentMax),
-		})
+		}
+		latestRangeRef.current = nextRange
+		onRangeChange(nextRange)
 	}
 
 	const handleMaxChange = (nextMaxRaw: number) => {
 		const clampedMax = Math.max(256, Math.min(safeMaxSystem, nextMaxRaw))
-		onRangeChange({
+		const nextRange = {
 			minRamMb: Math.min(currentMin, clampedMax),
 			maxRamMb: clampedMax,
-		})
+		}
+		latestRangeRef.current = nextRange
+		onRangeChange(nextRange)
 	}
 
 	const handlePresetGb = (gb: number) => {
-		const maxMb = gb * 1024
-		const minMb = Math.max(512, Math.floor(maxMb / 2))
-		onRangeChange({ minRamMb: minMb, maxRamMb: maxMb })
+		const maxRamMb = gb * 1024
+		const minRamMb = Math.max(512, Math.floor(maxRamMb / 2))
+		const nextRange = { minRamMb, maxRamMb }
+		latestRangeRef.current = nextRange
+		onRangeChange(nextRange)
+		onRangeCommit?.(nextRange)
 	}
 
-	const extraArgs = customJvmArgsText?.trim() ? ` ${customJvmArgsText.trim()}` : ""
+	const extraArgs = customJvmArgsText?.trim() ? customJvmArgsText.trim().split(/\s+/) : []
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -149,6 +174,7 @@ export const JavaMemoryRangeControls = ({
 					maxMb={safeMaxSystem}
 					disabled={disabled}
 					onChange={handleMinChange}
+					onCommit={commitLatestRange}
 				/>
 				<MemoryRangeSlider
 					label={t("instanceSettings.memory.maxRam")}
@@ -156,11 +182,20 @@ export const JavaMemoryRangeControls = ({
 					maxMb={safeMaxSystem}
 					disabled={disabled}
 					onChange={handleMaxChange}
+					onCommit={commitLatestRange}
 				/>
 			</div>
 
-			<div className="rounded-xl border border-border bg-foreground/4 p-3 font-mono text-[11px] leading-relaxed wrap-break-word text-muted-foreground">
-				-Xms{currentMin}M -Xmx{currentMax}M{extraArgs}
+			<div className="rounded-xl border border-border bg-foreground/4 p-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+				<code className="block break-all">-Xms{currentMin}M</code>
+				<code className="block break-all">-Xmx{currentMax}M</code>
+				{extraArgs.map((argument) => {
+					return (
+						<code key={argument} className="block break-all">
+							{argument}
+						</code>
+					)
+				})}
 			</div>
 		</div>
 	)
@@ -168,67 +203,102 @@ export const JavaMemoryRangeControls = ({
 
 const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 	const { t } = useTranslation()
-	const { ramGb, setRamGb } = useLauncherPrefsStore(
-		useShallow((s) => {
-			return {
-				ramGb: s.ramGb,
-				setRamGb: s.setRamGb,
-			}
-		}),
-	)
+	const isAndroid = isAndroidApp()
+	const systemMemoryQuery = useSystemMemory()
+	const memorySettingsQuery = useMemorySettings(!isAndroid)
+	const updateMemorySettings = useSetMemorySettings()
+	const [draftRange, setDraftRange] = useState<JavaMemoryRangeValue | null>(null)
+
+	const maxSystemRamMb = getMaxAllocatableMemoryMb(systemMemoryQuery.data?.totalMb ?? 0)
+	const isMemoryReady = (isAndroid || memorySettingsQuery.data !== undefined) && maxSystemRamMb > 0
+	const isLoading = systemMemoryQuery.isPending || (!isAndroid && memorySettingsQuery.isPending)
+	const isError =
+		systemMemoryQuery.isError || (!isAndroid && memorySettingsQuery.isError) || maxSystemRamMb === 0
+	const rangeValue =
+		draftRange ??
+		(memorySettingsQuery.data && maxSystemRamMb > 0
+			? clampMemoryRange(memorySettingsQuery.data, maxSystemRamMb)
+			: { minRamMb: 2048, maxRamMb: 4096 })
+	const title = isAndroid
+		? t("settings.java.androidTitle", { defaultValue: "Device Memory" })
+		: t("settings.java.title", {
+				ramGb: isMemoryReady ? rangeValue.maxRamMb / 1024 : "—",
+			})
+	const description = isAndroid
+		? t("settings.java.androidManagedDescription", {
+				defaultValue: "Horizon Android manages game memory automatically.",
+			})
+		: undefined
+
+	const handleRangeCommit = (nextRange: JavaMemoryRangeValue) => {
+		if (!isMemoryReady || disabled) {
+			return
+		}
+
+		updateMemorySettings.mutate(nextRange, {
+			onSuccess: () => {
+				setDraftRange(null)
+			},
+			onError: (error) => {
+				setDraftRange(null)
+				toast.error(
+					t("settings.java.memorySaveError", { defaultValue: "Could not save memory settings." }),
+					{
+						description: String(error),
+					},
+				)
+			},
+		})
+	}
 
 	return (
 		<SettingsSectionCard>
 			<SettingsSectionCard.Header>
-				<SettingsSectionCard.Heading icon={Cpu} title={t("settings.java.title", { ramGb })} />
+				<SettingsSectionCard.Heading icon={Cpu} title={title} description={description} />
 			</SettingsSectionCard.Header>
 			<SettingsSectionCard.Body>
-				<div className="flex flex-col gap-4">
-					<input
-						type="range"
-						min={2}
-						max={32}
-						step={1}
-						value={ramGb}
-						disabled={disabled}
-						onChange={(event) => {
-							setRamGb(Number(event.target.value))
-						}}
-						aria-label={t("settings.java.sliderAriaLabel")}
-						className="w-full accent-primary"
-					/>
-
-					<div className="flex flex-wrap gap-2">
-						{RAM_PRESETS.map((preset) => {
-							const isSelected = ramGb === preset
-							return (
-								<Button
-									key={preset}
-									type="button"
-									variant="outline"
-									size="sm"
-									disabled={disabled}
-									onClick={() => {
-										setRamGb(preset)
-									}}
-									className={cn(
-										"cursor-pointer rounded-md text-[12px]",
-										isSelected
-											? "border-primary/45 bg-primary/18 text-primary hover:bg-primary/22 hover:text-primary"
-											: "bg-foreground/5 text-foreground/80 hover:bg-foreground/10",
-									)}
-								>
-									{preset} GB
-								</Button>
-							)
+				{isLoading ? (
+					<div role="status" className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
+						<Loader2 className="size-3.5 animate-spin" />
+						<span>{t("common.loading")}</span>
+					</div>
+				) : isError || !isMemoryReady ? (
+					<p role="alert" className="py-2 text-xs text-destructive">
+						{t("settings.java.memoryUnavailable", {
+							defaultValue: "Could not detect device memory. Memory settings are unavailable.",
 						})}
+					</p>
+				) : isAndroid ? (
+					<div className="flex flex-col gap-1 rounded-xl border border-border bg-foreground/3 p-3 text-xs">
+						<p className="font-medium text-foreground">
+							{t("settings.java.deviceRamLabel", { defaultValue: "Detected device RAM" })}:{" "}
+							{formatRamGb(systemMemoryQuery.data?.totalMb ?? 0)} GB
+						</p>
+						<p className="text-muted-foreground">
+							{t("settings.java.androidManagedDescription", {
+								defaultValue: "Horizon Android manages game memory automatically.",
+							})}
+						</p>
 					</div>
-
-					<div className="rounded-xl border border-border bg-foreground/4 p-3 font-mono text-[11px] leading-relaxed wrap-break-word text-muted-foreground">
-						-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -Xms{Math.max(1, Math.floor(ramGb / 2))}G
-						-Xmx{ramGb}G
-					</div>
-				</div>
+				) : (
+					<>
+						<p className="mb-3 text-[11px] text-muted-foreground">
+							{t("settings.java.deviceRamSummary", {
+								deviceGb: formatRamGb(systemMemoryQuery.data?.totalMb ?? 0),
+								maxGb: formatRamGb(maxSystemRamMb),
+								defaultValue:
+									"Detected {{deviceGb}} GB device RAM. Up to {{maxGb}} GB can be assigned to Java.",
+							})}
+						</p>
+						<JavaMemoryRangeControls
+							rangeValue={rangeValue}
+							maxSystemRamMb={maxSystemRamMb}
+							disabled={disabled || updateMemorySettings.isPending}
+							onRangeChange={setDraftRange}
+							onRangeCommit={handleRangeCommit}
+						/>
+					</>
+				)}
 			</SettingsSectionCard.Body>
 		</SettingsSectionCard>
 	)

@@ -12,8 +12,6 @@ export const ONBOARDING_STEPS: readonly OnboardingStepId[] = [
 
 export const ONBOARDING_EASE = [0.22, 1, 0.36, 1] as const
 
-export const RAM_PRESETS_GB = [2, 4, 6, 8, 12] as const
-
 export interface OnboardingThemeOption {
 	id: Exclude<AppThemeId, "custom">
 	labelKey:

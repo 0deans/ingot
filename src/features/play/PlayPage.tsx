@@ -21,6 +21,7 @@ import {
 } from "@/features/play/hooks/useFilteredInstances"
 import { useSelectedInstance } from "@/features/play/hooks/useInstanceRuntime"
 import { usePlayInstanceActions } from "@/features/play/hooks/usePlayInstanceActions"
+import { isAndroidApp } from "@/shared/lib/platform"
 
 const EMPTY_INSTANCES: InstanceConfig[] = []
 const LIST_FADE_TRANSITION: Transition = { duration: 0.15 }
@@ -57,7 +58,7 @@ const PlayPageContent = () => {
 	}, [instances])
 
 	const showBedrockCard = useMemo(() => {
-		return shouldShowBedrockCard(filters.engine, filters.tag, filters.query)
+		return !isAndroidApp() && shouldShowBedrockCard(filters.engine, filters.tag, filters.query)
 	}, [filters.engine, filters.query, filters.tag])
 
 	const handleNewInstance = useCallback(() => {

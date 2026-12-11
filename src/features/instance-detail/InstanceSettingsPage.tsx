@@ -30,8 +30,13 @@ import { GameDataSyncControls } from "@/features/settings/components/GameDataSyn
 import { JavaMemoryRangeControls } from "@/features/settings/components/JavaMemoryCard"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { WindowDisplayControls } from "@/features/settings/components/WindowDisplayCard"
+import {
+	clampMemoryRange,
+	getMaxAllocatableMemoryMb,
+} from "@/features/settings/lib/memoryAllocation"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { resolveFormError } from "@/shared/i18n/formI18n"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { toast } from "@/shared/ui/sonner"
 
 interface InstanceSettingsPageProps {
@@ -42,9 +47,10 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 	const { t } = useTranslation()
 	const { data: instances = [] } = useInstances()
 	const { instance } = useInstanceById(instanceId)
+	const supportsJavaMemorySettings = !(isAndroidApp() && instance?.loader === "horizon")
 	const isRunning = useIsInstanceRunning(instanceId)
-	const systemMemoryQuery = useSystemMemory()
-	const globalMemoryQuery = useMemorySettings()
+	const systemMemoryQuery = useSystemMemory(supportsJavaMemorySettings)
+	const globalMemoryQuery = useMemorySettings(supportsJavaMemorySettings)
 	const globalWindowQuery = useWindowSettings()
 	const globalSyncQuery = useSyncSettings()
 	const versionTxQuery = useInstanceVersionTransactionStatus(instanceId)
@@ -52,8 +58,9 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 
 	const lastSyncedDefaultValuesRef = useRef<InstanceSettingsFormValues | null>(null)
 
-	const maxSystemRamMb = systemMemoryQuery.data?.totalMb ?? 16384
-	const globalMinMb = globalMemoryQuery.data?.minRamMb ?? 1024
+	const maxSystemRamMb = getMaxAllocatableMemoryMb(systemMemoryQuery.data?.totalMb ?? 0)
+	const memorySettingsReady = globalMemoryQuery.data !== undefined && maxSystemRamMb > 0
+	const globalMinMb = globalMemoryQuery.data?.minRamMb ?? 2048
 	const globalMaxMb = globalMemoryQuery.data?.maxRamMb ?? 4096
 	const globalFullscreen = globalWindowQuery.data?.fullscreen ?? false
 	const globalWidth = globalWindowQuery.data?.width ?? 1280
@@ -65,7 +72,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 	}, [instances])
 
 	const defaultValues = useMemo<InstanceSettingsFormValues>(() => {
-		return buildInstanceSettingsDefaults(instance, {
+		const values = buildInstanceSettingsDefaults(instance, {
 			minRamMb: globalMinMb,
 			maxRamMb: globalMaxMb,
 			fullscreen: globalFullscreen,
@@ -73,7 +80,29 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 			height: globalHeight,
 			sync: globalSync,
 		})
-	}, [globalFullscreen, globalHeight, globalMaxMb, globalMinMb, globalSync, globalWidth, instance])
+		if (maxSystemRamMb === 0) {
+			return values
+		}
+
+		const memoryRange = clampMemoryRange(
+			{ minRamMb: values.memoryMinMb, maxRamMb: values.memoryMaxMb },
+			maxSystemRamMb,
+		)
+		return {
+			...values,
+			memoryMinMb: memoryRange.minRamMb,
+			memoryMaxMb: memoryRange.maxRamMb,
+		}
+	}, [
+		globalFullscreen,
+		globalHeight,
+		globalMaxMb,
+		globalMinMb,
+		globalSync,
+		globalWidth,
+		instance,
+		maxSystemRamMb,
+	])
 
 	const form = useForm({
 		defaultValues,
@@ -218,69 +247,84 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 					}}
 				</form.Subscribe>
 
-				<form.Subscribe
-					selector={(state) => {
-						return {
-							overrideMemory: state.values.overrideMemory,
-							memoryMinMb: state.values.memoryMinMb,
-							memoryMaxMb: state.values.memoryMaxMb,
-							javaPath: state.values.javaPath,
-							jvmArgsText: state.values.jvmArgsText,
-						}
-					}}
-				>
-					{(memValues) => {
-						return (
-							<SettingsSectionCard>
-								<SettingsSectionCard.Header>
-									<SettingsSectionCard.Heading
-										icon={Cpu}
-										title={t("instanceSettings.memory.title")}
-										description={
-											memValues.overrideMemory
-												? t("instanceSettings.memory.description")
-												: inheritedMemorySummary
-										}
-									/>
-									<SettingsSectionCard.OverrideToggle
-										label={t("instanceSettings.memory.overrideLabel")}
-										checked={memValues.overrideMemory}
+				{supportsJavaMemorySettings ? (
+					<form.Subscribe
+						selector={(state) => {
+							return {
+								overrideMemory: state.values.overrideMemory,
+								memoryMinMb: state.values.memoryMinMb,
+								memoryMaxMb: state.values.memoryMaxMb,
+								javaPath: state.values.javaPath,
+								jvmArgsText: state.values.jvmArgsText,
+							}
+						}}
+					>
+						{(memValues) => {
+							return (
+								<SettingsSectionCard>
+									<SettingsSectionCard.Header>
+										<SettingsSectionCard.Heading
+											icon={Cpu}
+											title={t("instanceSettings.memory.title")}
+											description={
+												memValues.overrideMemory
+													? t("instanceSettings.memory.description")
+													: inheritedMemorySummary
+											}
+										/>
+										<SettingsSectionCard.OverrideToggle
+											label={t("instanceSettings.memory.overrideLabel")}
+											checked={memValues.overrideMemory}
+											disabled={isRunning}
+											onCheckedChange={(enabled) => {
+												form.setFieldValue("overrideMemory", enabled)
+											}}
+										/>
+									</SettingsSectionCard.Header>
+									<SettingsSectionCard.CollapsibleBody open={memValues.overrideMemory}>
+										{memorySettingsReady ? (
+											<JavaMemoryRangeControls
+												rangeValue={{
+													minRamMb: memValues.memoryMinMb,
+													maxRamMb: memValues.memoryMaxMb,
+												}}
+												maxSystemRamMb={maxSystemRamMb}
+												customJvmArgsText={memValues.jvmArgsText}
+												disabled={isRunning}
+												onRangeChange={(next) => {
+													form.setFieldValue("memoryMinMb", next.minRamMb)
+													form.setFieldValue("memoryMaxMb", next.maxRamMb)
+												}}
+											/>
+										) : systemMemoryQuery.isError || globalMemoryQuery.isError ? (
+											<p role="alert" className="text-xs text-destructive">
+												{t("settings.java.memoryUnavailable", {
+													defaultValue:
+														"Could not detect device memory. Memory settings are unavailable.",
+												})}
+											</p>
+										) : (
+											<p role="status" className="text-xs text-muted-foreground">
+												{t("common.loading")}
+											</p>
+										)}
+									</SettingsSectionCard.CollapsibleBody>
+									<AdvancedJavaSection
+										javaPath={memValues.javaPath}
+										jvmArgsText={memValues.jvmArgsText}
 										disabled={isRunning}
-										onCheckedChange={(enabled) => {
-											form.setFieldValue("overrideMemory", enabled)
+										onJavaPathChange={(next) => {
+											form.setFieldValue("javaPath", next)
+										}}
+										onJvmArgsTextChange={(next) => {
+											form.setFieldValue("jvmArgsText", next)
 										}}
 									/>
-								</SettingsSectionCard.Header>
-								<SettingsSectionCard.CollapsibleBody open={memValues.overrideMemory}>
-									<JavaMemoryRangeControls
-										rangeValue={{
-											minRamMb: memValues.memoryMinMb,
-											maxRamMb: memValues.memoryMaxMb,
-										}}
-										maxSystemRamMb={maxSystemRamMb}
-										customJvmArgsText={memValues.jvmArgsText}
-										disabled={isRunning}
-										onRangeChange={(next) => {
-											form.setFieldValue("memoryMinMb", next.minRamMb)
-											form.setFieldValue("memoryMaxMb", next.maxRamMb)
-										}}
-									/>
-								</SettingsSectionCard.CollapsibleBody>
-								<AdvancedJavaSection
-									javaPath={memValues.javaPath}
-									jvmArgsText={memValues.jvmArgsText}
-									disabled={isRunning}
-									onJavaPathChange={(next) => {
-										form.setFieldValue("javaPath", next)
-									}}
-									onJvmArgsTextChange={(next) => {
-										form.setFieldValue("jvmArgsText", next)
-									}}
-								/>
-							</SettingsSectionCard>
-						)
-					}}
-				</form.Subscribe>
+								</SettingsSectionCard>
+							)
+						}}
+					</form.Subscribe>
+				) : null}
 
 				<form.Subscribe
 					selector={(state) => {

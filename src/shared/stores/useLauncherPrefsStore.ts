@@ -80,7 +80,6 @@ const syncPrefsSchema = z.object({
 	syncCommandHistory: z.boolean(),
 	syncCreativeHotbars: z.boolean(),
 })
-const ramGbSchema = z.number().min(1).max(64)
 const persistedObjectSchema = z.record(z.string(), z.unknown())
 
 interface PersistedLauncherPrefs {
@@ -90,7 +89,6 @@ interface PersistedLauncherPrefs {
 	language: LauncherLanguagePreference
 	showDeveloperPages: boolean
 	enableDevContextMenu: boolean
-	ramGb: number
 	railExpanded: boolean
 	customTheme: CustomThemeConfig
 	launcherBehavior: LauncherBehavior
@@ -107,7 +105,6 @@ interface LauncherPrefsState extends PersistedLauncherPrefs {
 	setLanguage: (language: LauncherLanguagePreference) => void
 	setShowDeveloperPages: (enabled: boolean) => void
 	setEnableDevContextMenu: (enabled: boolean) => void
-	setRamGb: (ramGb: number) => void
 	toggleRailExpanded: () => void
 	setCustomTheme: (config: CustomThemeConfig) => void
 	updateCustomThemeColor: (key: keyof CustomThemeColors, value: string) => void
@@ -131,7 +128,6 @@ export const useLauncherPrefsStore = create<LauncherPrefsState>()(
 				language: "system",
 				showDeveloperPages: import.meta.env.DEV,
 				enableDevContextMenu: import.meta.env.DEV,
-				ramGb: 6,
 				railExpanded: false,
 				customTheme: DEFAULT_CUSTOM_THEME,
 				launcherBehavior: "keepOpen",
@@ -172,13 +168,6 @@ export const useLauncherPrefsStore = create<LauncherPrefsState>()(
 				},
 				setEnableDevContextMenu: (enableDevContextMenu) => {
 					set({ enableDevContextMenu: Boolean(enableDevContextMenu) })
-				},
-				setRamGb: (ramGb) => {
-					const parsed = ramGbSchema.safeParse(ramGb)
-					if (!parsed.success) {
-						return
-					}
-					set({ ramGb: parsed.data })
 				},
 				toggleRailExpanded: () => {
 					set((state) => {
@@ -296,7 +285,6 @@ export const useLauncherPrefsStore = create<LauncherPrefsState>()(
 					language: state.language,
 					showDeveloperPages: state.showDeveloperPages,
 					enableDevContextMenu: state.enableDevContextMenu,
-					ramGb: state.ramGb,
 					railExpanded: state.railExpanded,
 					customTheme: state.customTheme,
 					launcherBehavior: state.launcherBehavior,
@@ -319,7 +307,6 @@ export const useLauncherPrefsStore = create<LauncherPrefsState>()(
 				const parsedLanguage = languagePreferenceSchema.safeParse(raw.language)
 				const parsedDevPages = z.boolean().safeParse(raw.showDeveloperPages)
 				const parsedDevMenu = z.boolean().safeParse(raw.enableDevContextMenu)
-				const parsedRam = ramGbSchema.safeParse(raw.ramGb)
 				const parsedRail = z.boolean().safeParse(raw.railExpanded)
 				const parsedTheme = customThemeConfigSchema.safeParse(raw.customTheme)
 				const parsedBehavior = launcherBehaviorSchema.safeParse(raw.launcherBehavior)
@@ -340,7 +327,6 @@ export const useLauncherPrefsStore = create<LauncherPrefsState>()(
 					enableDevContextMenu: parsedDevMenu.success
 						? parsedDevMenu.data
 						: currentState.enableDevContextMenu,
-					ramGb: parsedRam.success ? parsedRam.data : currentState.ramGb,
 					railExpanded: parsedRail.success ? parsedRail.data : currentState.railExpanded,
 					customTheme: parsedTheme.success ? parsedTheme.data : currentState.customTheme,
 					launcherBehavior: parsedBehavior.success

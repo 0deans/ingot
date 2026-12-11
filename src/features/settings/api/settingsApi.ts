@@ -1,7 +1,12 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type IntegrationSettings, type SyncSettings, type WindowSettings } from "@/bindings"
+import {
+	clampMemoryRange,
+	getMaxAllocatableMemoryMb,
+} from "@/features/settings/lib/memoryAllocation"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
+import { isAndroidApp } from "@/shared/lib/platform"
 
 export const settingsKeys = {
 	all: ["settings"] as const,
@@ -59,8 +64,29 @@ export const systemMemoryQueryOptions = () => {
 export const memorySettingsQueryOptions = () => {
 	return queryOptions({
 		queryKey: settingsKeys.memory(),
-		queryFn: () => {
-			return rpc.settings.get_memory_settings()
+		queryFn: async () => {
+			const [savedSettings, systemMemory] = await Promise.all([
+				rpc.settings.get_memory_settings(),
+				rpc.settings.get_system_memory(),
+			])
+			if (isAndroidApp()) {
+				return savedSettings
+			}
+
+			const maxAllocatableMemoryMb = getMaxAllocatableMemoryMb(systemMemory.totalMb)
+			if (maxAllocatableMemoryMb === 0) {
+				throw new Error("Device memory capacity is unavailable.")
+			}
+
+			const safeSettings = clampMemoryRange(savedSettings, maxAllocatableMemoryMb)
+			const settingsMatchDevice =
+				safeSettings.minRamMb === savedSettings.minRamMb &&
+				safeSettings.maxRamMb === savedSettings.maxRamMb
+			if (settingsMatchDevice) {
+				return savedSettings
+			}
+
+			return rpc.settings.set_memory_settings(safeSettings.minRamMb, safeSettings.maxRamMb)
 		},
 		staleTime: STATIC_STALE_TIME_MS,
 	})
@@ -96,12 +122,12 @@ export const syncSettingsQueryOptions = () => {
 	})
 }
 
-export const useSystemMemory = () => {
-	return useQuery(systemMemoryQueryOptions())
+export const useSystemMemory = (enabled = true) => {
+	return useQuery({ ...systemMemoryQueryOptions(), enabled })
 }
 
-export const useMemorySettings = () => {
-	return useQuery(memorySettingsQueryOptions())
+export const useMemorySettings = (enabled = true) => {
+	return useQuery({ ...memorySettingsQueryOptions(), enabled })
 }
 
 export const useSetMemorySettings = () => {

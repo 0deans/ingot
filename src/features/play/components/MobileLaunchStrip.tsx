@@ -8,8 +8,9 @@ import {
 	useSelectedLaunchTarget,
 } from "@/features/play/hooks/useSelectedLaunchTarget"
 import { getColorTagDefinition } from "@/features/play/instanceModel"
+import { useMemorySettings } from "@/features/settings/api/settingsApi"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
-import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 
 interface LaunchStripViewModel {
 	dotClassName: string | undefined
@@ -22,7 +23,7 @@ interface LaunchStripViewModel {
 
 const buildLaunchStripViewModel = (
 	target: SelectedLaunchTarget,
-	ramGb: number,
+	ramGb: number | undefined,
 	t: TFunction,
 ): LaunchStripViewModel => {
 	if (target.kind === "bedrock") {
@@ -48,12 +49,16 @@ const buildLaunchStripViewModel = (
 
 	const colorDef = getColorTagDefinition(target.instance.colorTag)
 	const playLabel = target.isLaunching ? t("common.launching") : t("common.play")
+	let subtitle = target.instance.gameVersion
+	if (ramGb !== undefined) {
+		subtitle = `${subtitle} · ${t("shell.mobileRam", { ramGb })}`
+	}
 
 	return {
 		dotClassName: colorDef.isCustom ? undefined : colorDef.dotClass,
 		dotStyle: colorDef.isCustom ? { backgroundColor: colorDef.hex } : undefined,
 		title: target.instance.name,
-		subtitle: `${target.instance.gameVersion} · ${t("shell.mobileRam", { ramGb })}`,
+		subtitle,
 		isRunning: target.isRunning,
 		playLabel,
 	}
@@ -61,16 +66,17 @@ const buildLaunchStripViewModel = (
 
 const MobileLaunchStrip = () => {
 	const { t } = useTranslation()
-	const ramGb = useLauncherPrefsStore((s) => {
-		return s.ramGb
-	})
+	const isAndroid = isAndroidApp()
+	const memorySettingsQuery = useMemorySettings(!isAndroid)
+	const maxRamGb =
+		!isAndroid && memorySettingsQuery.data ? memorySettingsQuery.data.maxRamMb / 1024 : undefined
 	const { target, actions } = useSelectedLaunchTarget()
 
 	if (target === null) {
 		return null
 	}
 
-	const view = buildLaunchStripViewModel(target, ramGb, t)
+	const view = buildLaunchStripViewModel(target, maxRamGb, t)
 
 	const identityContent = (
 		<>
