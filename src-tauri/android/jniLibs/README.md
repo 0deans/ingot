@@ -1,9 +1,13 @@
 # Bundled Android binaries
 
-Android 10+ only lets an app run programs that ship inside its APK, so these are
-committed here and copied into the Android project by `scripts/prepare-android.cjs`.
-Everything else Ingot runs on Android (Java, Pumpkin, playit) is downloaded when first
-needed and started through PRoot, inside its Linux sandbox.
+These bundled binaries are copied into the Android project by
+`scripts/prepare-android.cjs`. Android 10+ restricts executing writable binaries,
+so the packaged PRoot libraries run the downloaded Linux tools inside their sandbox.
+Horizon uses a separate path: the APK contains a small native bootstrap, while the
+versioned Horizon library is downloaded from Ingot's GitHub release, checksum-verified,
+stored read-only in app-private storage, and loaded by that bootstrap. This runtime
+delivery path is for Ingot's sideloaded Android distribution; Google Play has separate
+restrictions on downloading executable code.
 
 Android only unpacks files named `lib*.so`, hence the renames.
 

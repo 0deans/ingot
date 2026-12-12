@@ -26,5 +26,5 @@
 		}
 	},
 	"include": ["**/*"],
-	"exclude": ["src-tauri", "dist"]
+	"exclude": ["tests", "src-tauri", "dist"]
 }

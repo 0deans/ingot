@@ -12,6 +12,7 @@ class HorizonActivity : NativeActivity() {
   companion object {
     const val EXTRA_INGOT_TICKET = "me.odean.ingot.HORIZON_TICKET"
     const val EXTRA_INGOT_HOME = "me.odean.ingot.HORIZON_HOME"
+    const val EXTRA_INGOT_RUNTIME = "me.odean.ingot.HORIZON_RUNTIME"
     private const val DOCUMENT_REQUEST = 4101
     private val ticketPattern = Regex("[0-9a-fA-F-]{36}")
   }
@@ -46,7 +47,13 @@ class HorizonActivity : NativeActivity() {
       }
     }
     super.onCreate(savedInstanceState)
-    if (ticket != null) handler.post(stopCheck)
+    if (ticket != null) {
+      if (launchReportedFailure()) {
+        finish()
+        return
+      }
+      handler.post(stopCheck)
+    }
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -98,6 +105,19 @@ class HorizonActivity : NativeActivity() {
       }
     } catch (error: Exception) {
       writeFailure(activeTicket, home, error)
+    }
+  }
+
+  private fun launchReportedFailure(): Boolean {
+    val activeTicket = ticket ?: return false
+    val home = ingotHome ?: return false
+    val statusFile = File(File(home, "horizon-launch"), "$activeTicket.status.json")
+    if (!statusFile.isFile) return false
+    return try {
+      JSONObject(statusFile.readText()).optString("state") == "failed"
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not inspect Horizon launch status", error)
+      false
     }
   }
 

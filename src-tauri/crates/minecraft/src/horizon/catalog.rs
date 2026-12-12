@@ -1,4 +1,4 @@
-use base64::{Engine, engine::general_purpose::STANDARD};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Deserialize;
 use std::path::Path;
 
@@ -116,19 +116,10 @@ async fn fetch_catalog(client: &reqwest::Client) -> Result<Catalog, HorizonError
 
 #[cfg(target_os = "android")]
 pub async fn available_releases(
-    _client: &reqwest::Client,
-    _data: &Path,
+    client: &reqwest::Client,
+    data: &Path,
 ) -> Result<Vec<HorizonRelease>, HorizonError> {
-    Ok(vec![HorizonRelease {
-        tag: super::manifest::ANDROID_EMBEDDED_HORIZON_TAG.to_owned(),
-        name: "Horizon Android (Ingot)".to_owned(),
-        published_at: None,
-        channel: super::models::HorizonChannel::Stable,
-        target_game_version: "26.3".to_owned(),
-        asset_url: None,
-        asset_name: Some("libhorizon_android.so".to_owned()),
-        asset_size: None,
-    }])
+    super::android_runtime::available_releases(client, data).await
 }
 
 #[cfg(not(target_os = "android"))]

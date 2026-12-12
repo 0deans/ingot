@@ -21,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.horizon.android.HorizonActivity
 import java.io.File
+import java.io.FileOutputStream
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
@@ -84,6 +85,10 @@ class MainActivity : TauriActivity() {
  * app as cached once it leaves the screen and cuts off its network access.
  */
 class HostBridge(private val context: Context) {
+  companion object {
+    private const val DEV_RUNTIME_SENTINEL = "ingot-bundled-horizon-development-runtime"
+  }
+
   @JavascriptInterface
   fun isAndroidApp(): Boolean = true
 
@@ -98,7 +103,7 @@ class HostBridge(private val context: Context) {
   }
 
   @JavascriptInterface
-  fun launchHorizonSession(ticket: String, appDataDirectory: String) {
+  fun launchHorizonSession(ticket: String, appDataDirectory: String, runtimeLibraryPath: String) {
     if (!ticket.matches(Regex("[0-9a-fA-F-]{36}"))) return
     val appDataDirectoryFile = try {
       File(appDataDirectory).canonicalFile
@@ -118,36 +123,117 @@ class HostBridge(private val context: Context) {
       android.util.Log.e("Ingot", "Refusing an invalid Horizon data directory")
       return
     }
+    val runtimeLibrary = try {
+      if (runtimeLibraryPath == DEV_RUNTIME_SENTINEL) {
+        installBundledDevelopmentRuntime(appDataDirectoryFile)
+      } else {
+        File(runtimeLibraryPath).canonicalFile
+      }
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not resolve the Horizon Android runtime", error)
+      writeLaunchFailure(
+        appDataDirectoryFile,
+        ticket,
+        "Could not prepare the selected Horizon Android runtime",
+      )
+      return
+    }
+    val runtimeDirectory = File(appDataDirectoryFile, "engines/horizon-android").canonicalFile
+    val isInsideRuntimeDirectory = runtimeLibrary.path.startsWith(
+      runtimeDirectory.path + File.separator,
+    )
+    if (!isInsideRuntimeDirectory || runtimeLibrary.name != "libhorizon_runtime.so" ||
+      !runtimeLibrary.isFile || runtimeLibrary.canWrite()
+    ) {
+      android.util.Log.e("Ingot", "Refusing an invalid Horizon Android runtime")
+      writeLaunchFailure(
+        appDataDirectoryFile,
+        ticket,
+        "The selected Horizon Android runtime is invalid",
+      )
+      return
+    }
     try {
       val intent = Intent().apply {
         setClassName(context, "dev.horizon.android.HorizonActivity")
         putExtra(HorizonActivity.EXTRA_INGOT_TICKET, ticket)
         putExtra(HorizonActivity.EXTRA_INGOT_HOME, appDataDirectoryFile.path)
+        putExtra(HorizonActivity.EXTRA_INGOT_RUNTIME, runtimeLibrary.path)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
       context.startActivity(intent)
     } catch (error: Exception) {
-      val statusFile = File(File(appDataDirectoryFile, "horizon-launch"), "$ticket.status.json")
-      val status = JSONObject()
-        .put("state", "failed")
-        .put("message", "Could not start Horizon Android: ${error.message ?: error.javaClass.simpleName}")
-      try {
-        val directory = statusFile.parentFile
-        if (directory == null || (!directory.isDirectory && !directory.mkdirs())) {
-          throw IllegalStateException("Could not create Horizon launch directory")
-        }
-        val temporary = File(directory, "$ticket.status.tmp")
-        temporary.writeText(status.toString())
-        if (statusFile.exists() && !statusFile.delete()) {
-          throw IllegalStateException("Could not replace Horizon launch status")
-        }
-        if (!temporary.renameTo(statusFile)) {
-          throw IllegalStateException("Could not publish Horizon launch status")
-        }
-      } catch (writeError: Exception) {
-        android.util.Log.e("Ingot", "Could not report Horizon launch failure", writeError)
-      }
+      writeLaunchFailure(
+        appDataDirectoryFile,
+        ticket,
+        "Could not start Horizon Android: ${error.message ?: error.javaClass.simpleName}",
+      )
     }
+  }
+
+  private fun writeLaunchFailure(appDataDirectory: File, ticket: String, message: String) {
+    val statusFile = File(File(appDataDirectory, "horizon-launch"), "$ticket.status.json")
+    val status = JSONObject()
+      .put("state", "failed")
+      .put("message", message)
+    try {
+      val directory = statusFile.parentFile
+      if (directory == null || (!directory.isDirectory && !directory.mkdirs())) {
+        throw IllegalStateException("Could not create Horizon launch directory")
+      }
+      val temporary = File(directory, "$ticket.status.tmp")
+      temporary.writeText(status.toString())
+      if (statusFile.exists() && !statusFile.delete()) {
+        throw IllegalStateException("Could not replace Horizon launch status")
+      }
+      if (!temporary.renameTo(statusFile)) {
+        throw IllegalStateException("Could not publish Horizon launch status")
+      }
+    } catch (writeError: Exception) {
+      android.util.Log.e("Ingot", "Could not report Horizon launch failure", writeError)
+    }
+  }
+
+  @Synchronized
+  private fun installBundledDevelopmentRuntime(appDataDirectory: File): File {
+    val runtimeDirectory = File(
+      appDataDirectory,
+      "engines/horizon-android/android-local-development",
+    )
+    if (!runtimeDirectory.isDirectory && !runtimeDirectory.mkdirs()) {
+      throw IllegalStateException("Could not create the local Horizon runtime directory")
+    }
+    val destination = File(runtimeDirectory, "libhorizon_runtime.so")
+    val apkModifiedAt = File(context.applicationInfo.sourceDir).lastModified()
+    if (apkModifiedAt > 0 && destination.isFile && !destination.canWrite() &&
+      destination.lastModified() == apkModifiedAt
+    ) {
+      return destination.canonicalFile
+    }
+    val temporary = File.createTempFile("horizon-runtime-", ".partial", runtimeDirectory)
+    try {
+      FileOutputStream(temporary).use { output ->
+        if (!temporary.setReadOnly()) {
+          throw IllegalStateException("Could not protect the local Horizon runtime")
+        }
+        context.assets.open("horizon-runtime/libhorizon_runtime.so").use { input ->
+          input.copyTo(output)
+        }
+        if (apkModifiedAt > 0 && !temporary.setLastModified(apkModifiedAt)) {
+          throw IllegalStateException("Could not record the bundled Horizon runtime version")
+        }
+        output.fd.sync()
+      }
+      if (!temporary.renameTo(destination)) {
+        throw IllegalStateException("Could not publish the local Horizon runtime")
+      }
+    } catch (error: Exception) {
+      if (!temporary.delete()) {
+        error.addSuppressed(IllegalStateException("Could not remove the partial Horizon runtime"))
+      }
+      throw error
+    }
+    return destination.canonicalFile
   }
 
   /** Opens the system share sheet with plain text (e.g. a server invite) */

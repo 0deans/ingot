@@ -124,6 +124,27 @@ jobs:
           releaseAssetNamePattern: ${{ matrix.mobile == 'android' && '[name]_[version]_[arch][ext]' || '' }}
           args: ${{ matrix.args }}
 
+      - name: Upload versioned Horizon Android runtime
+        if: matrix.mobile == 'android'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          game_version=$(jq -r '.gameVersion' src-tauri/android/horizon-android.json)
+          abi=$(jq -r '.abi' src-tauri/android/horizon-android.json)
+          commit=$(jq -r '.commit' src-tauri/android/horizon-android.json)
+          integration=$(sha256sum src-tauri/android/horizon-android-ingot.patch | cut -c1-12)
+          tag="android-${commit:0:12}-$integration"
+          title="Horizon Android $game_version (${commit:0:12}, integration $integration)"
+          asset="horizon-android-mc-$game_version-$abi.so"
+          path="src-tauri/target/android-prototypes/horizon-runtime/$asset"
+          test -s "$path"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$path" --target "$GITHUB_SHA" --latest=false \
+              --title "$title" --notes "Ingot's patched Horizon Android runtime for Minecraft $game_version, built from Horizon commit $commit with integration patch $integration."
+          elif ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+            gh release upload "$tag" "$path"
+          fi
+
       - name: Clean up Android keystore
         if: always() && matrix.mobile == 'android'
         run: rm -f "$RUNNER_TEMP/ingot.keystore"

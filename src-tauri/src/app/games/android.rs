@@ -3,7 +3,9 @@ mod session;
 mod status;
 
 use super::exit::finish_game;
-use ingot_minecraft::horizon::{create_session_file, HorizonSessionGuard};
+use ingot_minecraft::horizon::{
+    available_releases, create_session_file, HorizonRelease, HorizonSessionGuard,
+};
 use ingot_minecraft::instance::InstanceConfig;
 use ingot_minecraft::launcher::models::{LaunchError, QuickPlayOptions, StatusFn};
 use ingot_minecraft::launcher::prepare::PreparationEffects;
@@ -11,6 +13,7 @@ use ingot_minecraft::launcher::process::ProcessManager;
 pub(super) use session::HorizonAndroidSessionFiles;
 use status::HorizonAndroidLaunchState;
 use std::path::Path;
+use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, Runtime};
 
@@ -37,15 +40,18 @@ pub(super) fn cleanup_finished_session<R: Runtime>(
 
 pub(super) struct PreparedHorizonAndroidLaunch {
     pub(super) arguments: Vec<String>,
+    pub(super) runtime_path: PathBuf,
     pub(super) session_guard: Option<HorizonSessionGuard>,
 }
 
 pub(super) async fn prepare_launch<R: Runtime>(
     app: &AppHandle<R>,
+    client: &reqwest::Client,
     instance: &InstanceConfig,
     instance_dir: &Path,
     data_dir: &Path,
     quick_play: Option<&QuickPlayOptions>,
+    report_progress: &ingot_minecraft::launcher::progress::ProgressCallback,
 ) -> Result<PreparedHorizonAndroidLaunch, LaunchError> {
     if instance.game_version != GAME_VERSION {
         return Err(android_error(format!(
@@ -53,13 +59,50 @@ pub(super) async fn prepare_launch<R: Runtime>(
             instance.game_version
         )));
     }
-    if instance.loader_version.as_deref().is_some_and(|version| {
-        version != ingot_minecraft::horizon::manifest::ANDROID_EMBEDDED_HORIZON_TAG
-    }) {
-        return Err(android_error(
-            "This Horizon Android build does not match the selected Horizon version.",
-        ));
-    }
+    let runtime_root = data_dir.join("engines").join("horizon-android");
+    let installed_runtime = match instance.loader_version.as_deref() {
+        Some(tag) => {
+            ingot_minecraft::horizon::android_runtime::installed_runtime_path(&runtime_root, tag)
+                .await?
+        }
+        None => None,
+    };
+    let runtime_path = if let Some(runtime_path) = installed_runtime {
+        report_progress(
+            "Horizon ready",
+            1,
+            1,
+            "Using the installed Horizon Android runtime.",
+        );
+        runtime_path
+    } else {
+        let releases = available_releases(client, data_dir).await?;
+        let selected_release =
+            select_android_release(&releases, instance.loader_version.as_deref())?;
+        let progress = report_progress.clone();
+        let runtime_path = ingot_minecraft::horizon::android_runtime::ensure_runtime(
+            client,
+            data_dir,
+            &runtime_root,
+            &selected_release,
+            move |step, current, total, detail| {
+                progress(step, current as u64, total as u64, detail);
+            },
+        )
+        .await?;
+        if instance.loader_version.as_deref()
+            == Some(ingot_minecraft::horizon::manifest::ANDROID_EMBEDDED_HORIZON_TAG)
+            && runtime_path
+                != Path::new(ingot_minecraft::horizon::android_runtime::DEV_RUNTIME_SENTINEL)
+        {
+            ingot_minecraft::horizon::android_runtime::cache_legacy_runtime_tag(
+                &runtime_root,
+                &selected_release.tag,
+            )
+            .await?;
+        }
+        runtime_path
+    };
 
     let prep = super::preparation::NativePreparation::new(app);
     let auth = prep.resolve_auth().await?;
@@ -125,6 +168,7 @@ pub(super) async fn prepare_launch<R: Runtime>(
 
     Ok(PreparedHorizonAndroidLaunch {
         arguments,
+        runtime_path,
         session_guard,
     })
 }
@@ -133,6 +177,7 @@ pub(super) async fn start_activity<R: Runtime>(
     app: &AppHandle<R>,
     files: &HorizonAndroidSessionFiles,
     data_dir: &Path,
+    runtime_path: &Path,
 ) -> Result<(), LaunchError> {
     let window = app
         .get_webview_window("main")
@@ -146,12 +191,42 @@ pub(super) async fn start_activity<R: Runtime>(
                 "Could not encode Horizon Android data path: {error}"
             ))
         })?;
+    let runtime_path = serde_json::to_string(&runtime_path.to_string_lossy().into_owned())
+        .map_err(|error| {
+            android_error(format!(
+                "Could not encode Horizon Android runtime path: {error}"
+            ))
+        })?;
     let script = format!(
-        "(() => {{ const host = window.IngotHost; if (!host || !host.launchHorizonSession) {{ throw new Error('Horizon Android bridge is unavailable'); }} host.launchHorizonSession({ticket}, {data_dir}); }})()"
+        "(() => {{ const host = window.IngotHost; if (!host || !host.launchHorizonSession) {{ throw new Error('Horizon Android bridge is unavailable'); }} host.launchHorizonSession({ticket}, {data_dir}, {runtime_path}); }})()"
     );
     window.eval(&script).map_err(|error| {
         android_error(format!("Could not request Horizon Android launch: {error}"))
     })
+}
+
+fn select_android_release(
+    releases: &[HorizonRelease],
+    selected_tag: Option<&str>,
+) -> Result<HorizonRelease, LaunchError> {
+    if let Some(tag) = selected_tag {
+        if let Some(release) = releases.iter().find(|release| release.tag == tag) {
+            return Ok(release.clone());
+        }
+        if tag == ingot_minecraft::horizon::manifest::ANDROID_EMBEDDED_HORIZON_TAG {
+            if let Some(latest_release) = releases.first() {
+                return Ok(latest_release.clone());
+            }
+        }
+        return Err(android_error(
+            "The selected Horizon Android version is not available.",
+        ));
+    }
+
+    releases
+        .first()
+        .cloned()
+        .ok_or_else(|| android_error("No Horizon Android versions are published yet."))
 }
 
 pub(super) async fn wait_for_running(

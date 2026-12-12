@@ -33,7 +33,9 @@ pub(crate) enum GameLaunchError {
     #[error(transparent)]
     Launcher(#[from] LaunchError),
 
-    #[error("Version change transaction is in incomplete state: {0:?}. Please recover or revert it first.")]
+    #[error(
+        "Version change transaction is in incomplete state: {0:?}. Please recover or revert it first."
+    )]
     IncompleteTransaction(ingot_version_change::TransactionPhase),
 
     #[error("Cannot inspect version change recovery state: {0}")]
@@ -229,7 +231,7 @@ where
                 &prepared.arguments,
             )?;
             starting_guard.check_active()?;
-            super::android::start_activity(&app, &files, &data_dir).await?;
+            super::android::start_activity(&app, &files, &data_dir, &prepared.runtime_path).await?;
             let pid = match super::android::wait_for_running(
                 &process_manager,
                 &instance_id,
@@ -323,9 +325,16 @@ async fn prepare_launch_command<R: Runtime>(
     if instance.loader == ingot_minecraft::instance::ModLoaderType::Horizon {
         #[cfg(target_os = "android")]
         {
-            let prepared =
-                super::android::prepare_launch(app, instance, instance_dir, data_dir, quick_play)
-                    .await?;
+            let prepared = super::android::prepare_launch(
+                app,
+                client,
+                instance,
+                instance_dir,
+                data_dir,
+                quick_play,
+                report_prog,
+            )
+            .await?;
             return Ok(PreparedGameLaunch::HorizonAndroid(prepared));
         }
 

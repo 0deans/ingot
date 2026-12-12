@@ -1,3 +1,4 @@
+pub mod android_runtime;
 mod catalog;
 pub use catalog::available_releases;
 pub mod download;

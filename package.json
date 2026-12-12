@@ -10,7 +10,7 @@
 		"dev": "vite",
 		"preview": "vite preview",
 		"android:dev": "tauri android dev --host 127.0.0.1",
-		"build": "typecheck && vite build",
+		"build": "pnpm typecheck && vite build",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit",
 		"lint": "oxlint",

@@ -36,6 +36,7 @@ dist-ssr
 
 # Horizon Android build outputs staged into Tauri's generated Android project
 /src-tauri/gen/android/app/src/main/assets/engine-data.zip
+/src-tauri/gen/android/app/src/main/assets/horizon-runtime/libhorizon_runtime.so
 /src-tauri/gen/android/app/src/main/assets/Horizon-LICENSE.txt
 /src-tauri/gen/android/app/src/main/assets/Horizon-THIRD-PARTY-NOTICES.txt
 /src-tauri/gen/android/app/src/main/java/dev/horizon/android/HorizonActivity.kt

@@ -26,8 +26,10 @@ const ANDROID_GENERATED_DIR = path.join(
 )
 const HORIZON_PATCH = path.join(ROOT_DIR, "src-tauri", "android", "horizon-android-ingot.patch")
 const HORIZON_ACTIVITY = path.join(ROOT_DIR, "src-tauri", "android", "HorizonActivity.kt")
+const HORIZON_BOOTSTRAP = path.join(ROOT_DIR, "src-tauri", "android", "horizon_bootstrap.c")
 const GAME_VERSION = ANDROID_CONFIG.gameVersion
 const HORIZON_TARGET = ANDROID_CONFIG.target
+const RUNTIME_ASSET = `horizon-android-mc-${GAME_VERSION}-${ANDROID_CONFIG.abi}.so`
 
 const rootFiles = new Set([
 	"attributes.json",
@@ -401,6 +403,7 @@ const stageHorizonAndroid = () => {
 	)
 	const compilerSuffix = process.platform === "win32" ? ".cmd" : ""
 	const clang = path.join(ndkBin, `aarch64-linux-android28-clang${compilerSuffix}`)
+	const nativeClang = path.join(ndkBin, `clang${process.platform === "win32" ? ".exe" : ""}`)
 	const clangxx = path.join(ndkBin, `aarch64-linux-android28-clang++${compilerSuffix}`)
 	const ar = path.join(ndkBin, `llvm-ar${process.platform === "win32" ? ".exe" : ""}`)
 	const cargoTarget = HORIZON_TARGET.replaceAll("-", "_")
@@ -425,27 +428,66 @@ const stageHorizonAndroid = () => {
 		},
 	)
 
-	const libraryPath = path.join(
+	const runtimeLibraryPath = path.join(
 		HORIZON_ROOT,
 		"target",
 		HORIZON_TARGET,
 		"fast",
 		"libhorizon_android.so",
 	)
+	const runtimeAssetDirectory = path.join(
+		ROOT_DIR,
+		"src-tauri",
+		"target",
+		"android-prototypes",
+		"horizon-runtime",
+	)
+	const runtimeAssetPath = path.join(runtimeAssetDirectory, RUNTIME_ASSET)
 	const assetPath = prepareEngineData()
 	const jniDirectory = path.join(ANDROID_GENERATED_DIR, "jniLibs", ANDROID_CONFIG.abi)
 	const assetsDirectory = path.join(ANDROID_GENERATED_DIR, "assets")
+	const bundledRuntimeDirectory = path.join(assetsDirectory, "horizon-runtime")
+	const bundledRuntimePath = path.join(bundledRuntimeDirectory, "libhorizon_runtime.so")
 	const javaDirectory = path.join(ANDROID_GENERATED_DIR, "java", "dev", "horizon", "android")
 	fs.mkdirSync(jniDirectory, { recursive: true })
 	fs.mkdirSync(assetsDirectory, { recursive: true })
 	fs.mkdirSync(javaDirectory, { recursive: true })
+	fs.mkdirSync(runtimeAssetDirectory, { recursive: true })
 	const libraryDestination = path.join(jniDirectory, "libhorizon_android.so")
-	fs.copyFileSync(libraryPath, libraryDestination)
+	fs.copyFileSync(runtimeLibraryPath, runtimeAssetPath)
+	run(path.join(ndkBin, `llvm-strip${process.platform === "win32" ? ".exe" : ""}`), [
+		"--strip-unneeded",
+		runtimeAssetPath,
+	])
+	run(nativeClang, [
+		"--target=aarch64-linux-android28",
+		"-shared",
+		"-fPIC",
+		"-O2",
+		"-Wall",
+		"-Wextra",
+		"-Werror",
+		"-Wl,--no-undefined",
+		HORIZON_BOOTSTRAP,
+		"-landroid",
+		"-llog",
+		"-ldl",
+		"-o",
+		libraryDestination,
+	])
 	run(path.join(ndkBin, `llvm-strip${process.platform === "win32" ? ".exe" : ""}`), [
 		"--strip-unneeded",
 		libraryDestination,
 	])
 	fs.copyFileSync(assetPath, path.join(assetsDirectory, "engine-data.zip"))
+	const bundleDevelopmentRuntime =
+		process.argv.includes("--dev") || process.env.TAURI_ENV_DEBUG === "true"
+	if (bundleDevelopmentRuntime) {
+		fs.mkdirSync(bundledRuntimeDirectory, { recursive: true })
+		fs.copyFileSync(runtimeAssetPath, bundledRuntimePath)
+	} else if (fs.existsSync(bundledRuntimePath)) {
+		fs.rmSync(bundledRuntimePath)
+	}
 	fs.copyFileSync(
 		path.join(HORIZON_ROOT, "LICENSE"),
 		path.join(assetsDirectory, "Horizon-LICENSE.txt"),
@@ -478,7 +520,7 @@ const main = () => {
 		run(python.command, [...python.prefix, "tools/android_prepare.py"], { cwd: HORIZON_ROOT })
 	}
 	stageHorizonAndroid()
-	console.log("Horizon Android runtime, game data, and isolated Activity are ready.")
+	console.log(`Horizon Android bootstrap, game data, and ${RUNTIME_ASSET} release asset are ready.`)
 }
 
 try {
