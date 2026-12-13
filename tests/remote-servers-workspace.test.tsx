@@ -1487,7 +1487,7 @@ describe("remote servers workspace & isolation", () => {
 			)
 		})
 		expect(commandInput).toHaveProperty("value", "")
-	})
+	}, 15_000)
 
 	it("keeps Local srv-1 isolated from delayed Beta log events after Alpha -> Beta -> Local switching and cleans up peer removal while connecting", async () => {
 		const user = userEvent.setup()

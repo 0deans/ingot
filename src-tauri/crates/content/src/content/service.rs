@@ -39,52 +39,6 @@ fn merge_provider_results(
     combined
 }
 
-#[cfg(test)]
-mod merge_tests {
-    use super::{merge_provider_results, UnifiedContentItem};
-
-    fn item(id: &str, downloads: u64, date: &str) -> UnifiedContentItem {
-        UnifiedContentItem {
-            id: id.into(),
-            source: String::new(),
-            project_type: String::new(),
-            slug: String::new(),
-            title: String::new(),
-            description: String::new(),
-            author: String::new(),
-            icon_url: None,
-            downloads,
-            follows: None,
-            categories: Vec::new(),
-            latest_version: None,
-            game_versions: Vec::new(),
-            loaders: Vec::new(),
-            website_url: None,
-            date_modified: Some(date.into()),
-        }
-    }
-
-    #[test]
-    fn combined_search_respects_selected_order() {
-        let modrinth = vec![item("mr", 100, "2024-01-01")];
-        let curseforge = vec![item("cf", 1, "2025-01-01")];
-        let downloads =
-            merge_provider_results(modrinth.clone(), curseforge.clone(), Some("downloads"));
-        let updated = merge_provider_results(modrinth.clone(), curseforge.clone(), Some("updated"));
-
-        assert_eq!(downloads[0].id, "mr");
-        assert_eq!(updated[0].id, "cf");
-
-        let ranked = merge_provider_results(
-            vec![item("mr1", 1, ""), item("mr2", 100, "")],
-            vec![item("cf1", 50, ""), item("cf2", 2, "")],
-            Some("relevance"),
-        );
-        let ids: Vec<_> = ranked.iter().map(|item| item.id.as_str()).collect();
-        assert_eq!(ids, ["mr1", "cf1", "mr2", "cf2"]);
-    }
-}
-
 pub struct ContentSearchRequest {
     pub source: String,
     pub project_type: String,
@@ -285,5 +239,51 @@ impl ContentService {
         } else {
             Err(ContentError::UnknownSource(source.to_string()))
         }
+    }
+}
+
+#[cfg(test)]
+mod merge_tests {
+    use super::{merge_provider_results, UnifiedContentItem};
+
+    fn item(id: &str, downloads: u64, date: &str) -> UnifiedContentItem {
+        UnifiedContentItem {
+            id: id.into(),
+            source: String::new(),
+            project_type: String::new(),
+            slug: String::new(),
+            title: String::new(),
+            description: String::new(),
+            author: String::new(),
+            icon_url: None,
+            downloads,
+            follows: None,
+            categories: Vec::new(),
+            latest_version: None,
+            game_versions: Vec::new(),
+            loaders: Vec::new(),
+            website_url: None,
+            date_modified: Some(date.into()),
+        }
+    }
+
+    #[test]
+    fn combined_search_respects_selected_order() {
+        let modrinth = vec![item("mr", 100, "2024-01-01")];
+        let curseforge = vec![item("cf", 1, "2025-01-01")];
+        let downloads =
+            merge_provider_results(modrinth.clone(), curseforge.clone(), Some("downloads"));
+        let updated = merge_provider_results(modrinth.clone(), curseforge.clone(), Some("updated"));
+
+        assert_eq!(downloads[0].id, "mr");
+        assert_eq!(updated[0].id, "cf");
+
+        let ranked = merge_provider_results(
+            vec![item("mr1", 1, ""), item("mr2", 100, "")],
+            vec![item("cf1", 50, ""), item("cf2", 2, "")],
+            Some("relevance"),
+        );
+        let ids: Vec<_> = ranked.iter().map(|item| item.id.as_str()).collect();
+        assert_eq!(ids, ["mr1", "cf1", "mr2", "cf2"]);
     }
 }
