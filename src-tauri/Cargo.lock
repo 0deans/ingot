@@ -2518,7 +2518,7 @@ dependencies = [
 
 [[package]]
 name = "ingot"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "base64 0.23.1",
  "discord-presence",
@@ -2557,7 +2557,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-accounts"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "base64 0.23.1",
  "ingot-core",
@@ -2575,7 +2575,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-artifacts"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "flate2",
  "ingot-core",
@@ -2597,7 +2597,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-content"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "ingot-artifacts",
  "ingot-core",
@@ -2619,7 +2619,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-core"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -2633,7 +2633,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-minecraft"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "base64 0.23.1",
  "fastnbt",
@@ -2662,7 +2662,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-remote"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "if-addrs",
  "iroh",
@@ -2680,7 +2680,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-sandbox"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "flate2",
  "ingot-core",
@@ -2696,7 +2696,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-server"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "base64 0.23.1",
  "if-addrs",
@@ -2723,7 +2723,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-server-map"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "base64 0.23.1",
  "bedrock-world",
@@ -2739,7 +2739,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-settings"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -2750,14 +2750,14 @@ dependencies = [
 
 [[package]]
 name = "ingot-test-support"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "tokio",
 ]
 
 [[package]]
 name = "ingot-tunnel"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "ingot-core",
  "ingot-sandbox",
@@ -2773,7 +2773,7 @@ dependencies = [
 
 [[package]]
 name = "ingot-version-change"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "ingot-artifacts",
  "ingot-core",
