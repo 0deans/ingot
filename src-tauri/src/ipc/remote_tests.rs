@@ -154,7 +154,8 @@ async fn remote_settings_starts_on_lan_and_allows_public_internet_without_starti
         &webview,
         "TauRPC__remote.set_connectivity",
         json!({ "mode": "internet" }),
-    ).unwrap();
+    )
+    .unwrap();
     assert_eq!(selected["requestedMode"], "internet");
     assert_eq!(selected["hostEnabled"], false);
     assert_eq!(selected["customRelayUrl"], Value::Null);

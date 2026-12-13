@@ -52,11 +52,16 @@ async fn app_state_initializes_remote_disabled_without_sockets_or_files() {
     assert_eq!(disabled.host_state, ingot_remote::HostState::Disabled);
     assert!(!dir.path().join("remote").exists());
 
-    let selected = state.remote.set_connectivity_mode(ingot_remote::ConnectivityMode::Internet)
-        .await.expect("select public Internet access");
-    assert_eq!(selected.requested_mode, ingot_remote::ConnectivityMode::Internet);
+    let selected = state
+        .remote
+        .set_connectivity_mode(ingot_remote::ConnectivityMode::Internet)
+        .await
+        .expect("select public Internet access");
+    assert_eq!(
+        selected.requested_mode,
+        ingot_remote::ConnectivityMode::Internet
+    );
     assert!(!selected.has_host_listener);
     assert!(!selected.has_client_endpoint);
     assert!(!dir.path().join("remote").exists());
-
 }

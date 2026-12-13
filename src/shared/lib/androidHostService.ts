@@ -514,9 +514,7 @@ export const createAndroidHostServiceCoordinator = (
 		}
 
 		const needsSync =
-			syncedLanDiscoveryActive === null
-				? active
-				: syncedLanDiscoveryActive !== active
+			syncedLanDiscoveryActive === null ? active : syncedLanDiscoveryActive !== active
 		if (!needsSync) {
 			lastLanDiscoveryError = null
 			const state = buildState()

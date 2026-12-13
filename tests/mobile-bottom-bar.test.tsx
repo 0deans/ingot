@@ -128,6 +128,14 @@ vi.mock("@/features/play/api/bedrockApi", () => {
 	}
 })
 
+vi.mock("@/features/settings/api/settingsApi", () => {
+	return {
+		useMemorySettings: () => {
+			return { data: { minRamMb: 1024, maxRamMb: 4096 } }
+		},
+	}
+})
+
 beforeEach(() => {
 	mockSelectedInstanceId = "inst-java"
 	mockSelectedInstance = mockJavaInstance

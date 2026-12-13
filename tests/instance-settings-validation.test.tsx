@@ -3,6 +3,10 @@ import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { InstanceConfig } from "@/bindings"
 import InstanceSettingsPage from "@/features/instance-detail/InstanceSettingsPage"
+import {
+	buildInstanceSettingsDefaults,
+	instanceSettingsSchema,
+} from "@/features/instance-detail/instanceSettingsSchemas"
 
 const baseInstance: InstanceConfig = {
 	id: "inst-1",
@@ -171,7 +175,7 @@ describe("InstanceSettingsPage validation and dirty bar", () => {
 		expect(nameInput.value).toBe("Survival Pack")
 	})
 
-	it("rejects empty name and minRamExceedsMax before submitting, then saves valid input", async () => {
+	it("rejects empty name before submitting, clamps inverted persisted memory, and saves valid input", async () => {
 		mockInstance = {
 			...baseInstance,
 			memoryMinMb: 6144,
@@ -202,10 +206,16 @@ describe("InstanceSettingsPage validation and dirty bar", () => {
 			})
 		}
 		await waitFor(() => {
-			expect(mockUpdateMutate).not.toHaveBeenCalled()
+			expect(mockUpdateMutate).toHaveBeenCalledTimes(1)
+		})
+		expect(mockUpdateMutate.mock.calls[0]?.[0]).toMatchObject({
+			id: "inst-1",
+			name: "Valid Pack",
+			memoryMinMb: 4096,
+			memoryMaxMb: 4096,
 		})
 
-		fireEvent.click(screen.getByRole("button", { name: "4 GB" }))
+		fireEvent.click(screen.getByRole("button", { name: "6 GB" }))
 		if (form) {
 			await act(async () => {
 				fireEvent.submit(form)
@@ -213,11 +223,41 @@ describe("InstanceSettingsPage validation and dirty bar", () => {
 		}
 
 		await waitFor(() => {
-			expect(mockUpdateMutate).toHaveBeenCalledTimes(1)
+			expect(mockUpdateMutate).toHaveBeenCalledTimes(2)
 		})
-		expect(mockUpdateMutate.mock.calls[0]?.[0]).toMatchObject({
+		expect(mockUpdateMutate.mock.calls[1]?.[0]).toMatchObject({
 			id: "inst-1",
 			name: "Valid Pack",
+			memoryMinMb: 3072,
+			memoryMaxMb: 6144,
 		})
+	})
+
+	it("rejects minRamExceedsMax in instanceSettingsSchema when overrideMemory is enabled", () => {
+		const defaults = buildInstanceSettingsDefaults(baseInstance, {
+			minRamMb: 1024,
+			maxRamMb: 4096,
+			fullscreen: false,
+			width: 1280,
+			height: 720,
+			sync: undefined,
+		})
+
+		const result = instanceSettingsSchema.safeParse({
+			...defaults,
+			overrideMemory: true,
+			memoryMinMb: 6144,
+			memoryMaxMb: 4096,
+		})
+
+		expect(result.success).toBe(false)
+		if (!result.success) {
+			expect(result.error.issues).toContainEqual(
+				expect.objectContaining({
+					path: ["memoryMinMb"],
+					message: "instances.validation.minRamExceedsMax",
+				}),
+			)
+		}
 	})
 })
