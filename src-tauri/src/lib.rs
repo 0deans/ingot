@@ -86,7 +86,11 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .setup(|_app| {
             let paths = app::AppPaths::new(_app.path().app_data_dir()?);
-            _app.manage(app::AppState::new(paths)?);
+            let app_state = app::AppState::new(paths)?;
+            app_state
+                .server_lifecycle
+                .attach_tauri_event_sink(_app.handle());
+            _app.manage(app_state);
             let startup_args: Vec<String> = std::env::args().collect();
             let is_direct_launch = app::cli::parse_cli_launch_instance(&startup_args).is_some();
             app::lifecycle::set_direct_launch_session(_app.handle(), is_direct_launch);
@@ -113,12 +117,12 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // Closing the window quits, but a running server's console lives in Ingot:
-            // ask first instead of leaving it running out of reach
+            // Closing the window quits unless active remote hosting keeps Ingot in the tray;
+            // running local servers still prompt first so consoles are never left out of reach.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "main" && !app::lifecycle::is_quitting(window.app_handle()) {
                     api.prevent_close();
-                    app::lifecycle::request_quit(tauri::Manager::app_handle(window));
+                    app::lifecycle::request_window_close(tauri::Manager::app_handle(window));
                 }
             }
         })
@@ -139,6 +143,17 @@ pub fn run() {
                 }
                 tauri::RunEvent::Exit => {
                     app::cli_waiter::cleanup_endpoint_file(_app);
+                    if !app::lifecycle::is_quitting(_app) {
+                        app::lifecycle::mark_quitting(_app);
+                        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+                            if handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread
+                            {
+                                tokio::task::block_in_place(|| {
+                                    handle.block_on(app::lifecycle::shutdown_remote_bounded(_app));
+                                });
+                            }
+                        }
+                    }
                 }
                 _ => {}
             }

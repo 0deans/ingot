@@ -8,8 +8,8 @@ mod preparation;
 mod android;
 pub(crate) use exit::adopt_running;
 pub(crate) use launch::{
-    GameLaunchError, LaunchSessionOptions, launch_instance_with_events,
-    launch_instance_with_options,
+    launch_instance_with_events, launch_instance_with_options, GameLaunchError,
+    LaunchSessionOptions,
 };
 
 #[cfg(target_os = "android")]

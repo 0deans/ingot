@@ -230,6 +230,10 @@ impl ServerSupervisorManager {
 
     #[cfg(test)]
     async fn generation_of(&self, server_id: &str) -> Option<u64> {
+        self.current_generation(server_id).await
+    }
+
+    async fn current_generation(&self, server_id: &str) -> Option<u64> {
         self.supervised
             .lock()
             .await
@@ -345,6 +349,19 @@ impl ServerSupervisorManager {
             .await
     }
 
+    /// Reads authoritative server status from `pm` and active sleep transitions in `self`.
+    pub async fn observed_server_status(
+        &self,
+        pm: &ServerProcessManager,
+        server_id: &str,
+    ) -> Result<ServerStatus, ProcessError> {
+        let status = pm.try_get_server_status(server_id).await?;
+        if status == ServerStatus::Stopped && self.sleep.is_transitioning(server_id).await {
+            return Ok(ServerStatus::Stopping);
+        }
+        Ok(status)
+    }
+
     /// Shuts down the server's proxy (freeing its public port) and forgets it
     pub async fn release(&self, server_id: &str) {
         let removed = self.supervised.lock().await.remove(server_id);
@@ -356,6 +373,69 @@ impl ServerSupervisorManager {
                 proxy.shutdown().await;
             }
         }
+    }
+
+    async fn release_generation(&self, server_id: &str, expected_generation: u64) {
+        let removed = {
+            let mut guard = self.supervised.lock().await;
+            let matches = guard
+                .get(server_id)
+                .is_some_and(|server| server.generation == expected_generation);
+            if matches {
+                guard.remove(server_id)
+            } else {
+                None
+            }
+        };
+        if let Some(mut server) = removed {
+            let proxy = server.proxy_handle.take();
+            drop(server);
+            if let Some(proxy) = proxy {
+                proxy.shutdown().await;
+            }
+        }
+    }
+
+    /// Stops the currently `Running` process for `server_id` cleanly, releases its matching
+    /// supervisor entry, and waits for that exact process to exit within `grace`.
+    pub async fn stop_running_and_wait<FStatus>(
+        &self,
+        pm: &ServerProcessManager,
+        server_id: &str,
+        grace: Duration,
+        on_status: FStatus,
+    ) -> Result<u32, ProcessError>
+    where
+        FStatus: Fn(ServerStatusEvent) + Send + Sync,
+    {
+        let sleep_state = self.sleep.state_for(server_id).await;
+        let sleep_guard = sleep_state.transition_lock.try_lock().map_err(|_| {
+            ProcessError::MustBeRunningToRestart {
+                status: ServerStatus::Stopping,
+            }
+        })?;
+
+        let expected_supervisor_gen = self.current_generation(server_id).await;
+        let target = pm.claim_running_stop_target(server_id).await?;
+        let pid = target.pid;
+
+        // `ActiveServer.status` is now `Stopping`, so any concurrent sleep transition observes
+        // `Stopping != Running` and exits without mutating state.
+        drop(sleep_guard);
+
+        self.sleep.invalidate(server_id).await;
+        if let Some(generation) = expected_supervisor_gen {
+            self.release_generation(server_id, generation).await;
+        }
+
+        on_status(ServerStatusEvent {
+            server_id: server_id.to_owned(),
+            status: ServerStatus::Stopping,
+            pid: Some(pid),
+        });
+
+        pm.stop_claimed_target_and_wait(target, grace).await?;
+        Ok(pid)
     }
 
     /// Stops the server and shuts down its proxy

@@ -1,0 +1,67 @@
+import { useMemo } from "react"
+import { encode } from "uqr"
+import { cn } from "@/shared/lib/utils"
+
+interface InvitationQrCodeProps {
+	value: string
+	ariaLabel: string
+	className?: string
+}
+
+interface QrSvgMatrix {
+	size: number
+	pathData: string
+}
+
+const buildQrSvgMatrix = (value: string): QrSvgMatrix | null => {
+	const trimmed = value.trim()
+	if (trimmed.length === 0) {
+		return null
+	}
+	try {
+		const encoded = encode(trimmed, { ecc: "M", border: 2 })
+		let pathData = ""
+		for (let y = 0; y < encoded.size; y += 1) {
+			const row = encoded.data[y]
+			if (!row) {
+				continue
+			}
+			for (let x = 0; x < encoded.size; x += 1) {
+				if (row[x]) {
+					pathData += `M${x} ${y}h1v1h-1z`
+				}
+			}
+		}
+		return {
+			size: encoded.size,
+			pathData,
+		}
+	} catch {
+		return null
+	}
+}
+
+const InvitationQrCode = ({ value, ariaLabel, className }: InvitationQrCodeProps) => {
+	const matrix = useMemo(() => {
+		return buildQrSvgMatrix(value)
+	}, [value])
+
+	if (matrix === null) {
+		return null
+	}
+
+	return (
+		<svg
+			role="img"
+			aria-label={ariaLabel}
+			viewBox={`0 0 ${matrix.size} ${matrix.size}`}
+			shapeRendering="crispEdges"
+			className={cn("size-44 shrink-0 rounded-xl border border-border bg-white p-1.5", className)}
+		>
+			<rect width={matrix.size} height={matrix.size} fill="#ffffff" />
+			<path d={matrix.pathData} fill="#09090b" />
+		</svg>
+	)
+}
+
+export default InvitationQrCode

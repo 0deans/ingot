@@ -4,9 +4,10 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
+use super::config::ServerCoreType;
 use super::process::ServerProcessManager;
 
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
@@ -23,14 +24,39 @@ pub struct ServerStats {
     pub tps: Option<f32>,
 }
 
+/// Returns whether TPS sampling applies to the given server core.
+pub fn core_supports_tps(core: &ServerCoreType) -> bool {
+    matches!(
+        core,
+        ServerCoreType::Paper | ServerCoreType::Purpur | ServerCoreType::Folia
+    )
+}
+
+/// Live process-tree metrics sample with fractional precision and no whole-device memory fields.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RemoteProcessSample {
+    pub sample_time_unix_ms: u64,
+    pub cpu_percent: f64,
+    pub memory_mb: f64,
+    pub tps: Option<f64>,
+}
+
+/// Errors returned when sampling live server metrics without falling back to zeroed values.
+#[derive(Debug, thiserror::Error)]
+pub enum StatsReadError {
+    #[error("metrics sampler state lock is poisoned")]
+    LockPoisoned,
+    #[error("server process {0} was not found")]
+    ProcessNotFound(u32),
+    #[error("metrics sampling worker failed: {0}")]
+    TaskJoin(#[from] tokio::task::JoinError),
+}
+
 /// Kept between calls: CPU usage is measured as the difference since the last refresh
 static SYSTEM: Mutex<Option<System>> = Mutex::new(None);
 
-/// CPU (% of all cores) and resident memory of `root` and all its descendants
-fn process_tree_usage(root: u32) -> (f32, u64, u64, u64) {
-    let Ok(mut guard) = SYSTEM.lock() else {
-        return (0.0, 0, 0, 0);
-    };
+fn try_process_tree_usage(root: u32) -> Result<(f32, u64, u64, u64), StatsReadError> {
+    let mut guard = SYSTEM.lock().map_err(|_| StatsReadError::LockPoisoned)?;
     let sys = guard.get_or_insert_with(System::new);
     sys.refresh_processes_specifics(
         ProcessesToUpdate::All,
@@ -39,11 +65,11 @@ fn process_tree_usage(root: u32) -> (f32, u64, u64, u64) {
     );
     sys.refresh_memory();
 
-    let root = Pid::from_u32(root);
+    let root_pid = Pid::from_u32(root);
     let in_tree = |mut pid: Pid| -> bool {
         // Walk up the parent chain (bounded, in case of cycles in stale data)
         for _ in 0..16 {
-            if pid == root {
+            if pid == root_pid {
                 return true;
             }
             match sys.process(pid).and_then(|p| p.parent()) {
@@ -67,21 +93,29 @@ fn process_tree_usage(root: u32) -> (f32, u64, u64, u64) {
             tree.push((pid.as_u32(), process.cpu_usage()));
         }
     }
+    if tree.is_empty() {
+        return Err(StatsReadError::ProcessNotFound(root));
+    }
     let cores = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(1) as f32;
     // sysinfo's per-process CPU needs /proc/stat, which Android doesn't let apps read
     // (it silently reports 0); measure from the processes' own counters instead
     #[cfg(target_os = "android")]
-    let cpu = proc_cpu_percent(root.as_u32(), tree.iter().map(|(pid, _)| *pid));
+    let cpu = proc_cpu_percent(root_pid.as_u32(), tree.iter().map(|(pid, _)| *pid));
     #[cfg(not(target_os = "android"))]
     let cpu: f32 = tree.iter().map(|(_, cpu)| cpu).sum();
-    (
+    Ok((
         (cpu / cores).clamp(0.0, 100.0),
         mem,
         sys.used_memory(),
         sys.total_memory(),
-    )
+    ))
+}
+
+/// CPU (% of all cores) and resident memory of `root` and all its descendants
+fn process_tree_usage(root: u32) -> (f32, u64, u64, u64) {
+    try_process_tree_usage(root).unwrap_or((0.0, 0, 0, 0))
 }
 
 /// Previous CPU-time reading per root process: (when, total clock ticks)
@@ -141,6 +175,46 @@ fn parse_tps(line: &str) -> Option<f32> {
         .ok()
 }
 
+async fn query_tps(pm: &ServerProcessManager, server_id: &str, has_tps: bool) -> Option<f32> {
+    if !has_tps {
+        return None;
+    }
+    pm.query_typed(
+        server_id,
+        "tps",
+        |l| l.contains("TPS from last"),
+        Duration::from_secs(2),
+    )
+    .await
+    .ok()
+    .and_then(|l| parse_tps(&l))
+}
+
+/// Samples process CPU percentage, fractional memory in MiB, and optional TPS for remote viewers.
+///
+/// Fails explicitly instead of returning synthetic zeroed metrics if the process cannot be read.
+pub async fn sample_remote_metrics(
+    pm: &ServerProcessManager,
+    server_id: &str,
+    pid: u32,
+    has_tps: bool,
+) -> Result<RemoteProcessSample, StatsReadError> {
+    let (cpu, mem_bytes, _, _) =
+        tokio::task::spawn_blocking(move || try_process_tree_usage(pid)).await??;
+    let tps = query_tps(pm, server_id, has_tps).await.map(f64::from);
+    let sample_time_unix_ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |duration| {
+            u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
+        });
+    Ok(RemoteProcessSample {
+        sample_time_unix_ms,
+        cpu_percent: f64::from(cpu),
+        memory_mb: (mem_bytes as f64) / (1024.0 * 1024.0),
+        tps,
+    })
+}
+
 pub async fn stats(
     pm: &ServerProcessManager,
     server_id: &str,
@@ -150,19 +224,7 @@ pub async fn stats(
     let (cpu, mem, used, total) = tokio::task::spawn_blocking(move || process_tree_usage(pid))
         .await
         .unwrap_or((0.0, 0, 0, 0));
-    let tps = if has_tps {
-        pm.query_typed(
-            server_id,
-            "tps",
-            |l| l.contains("TPS from last"),
-            Duration::from_secs(2),
-        )
-        .await
-        .ok()
-        .and_then(|l| parse_tps(&l))
-    } else {
-        None
-    };
+    let tps = query_tps(pm, server_id, has_tps).await;
     let mb = |b: u64| (b / (1024 * 1024)).min(u32::MAX as u64) as u32;
     ServerStats {
         cpu_percent: cpu,

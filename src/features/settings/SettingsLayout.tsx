@@ -8,12 +8,14 @@ interface SettingsTabDef {
 		| "/settings/appearance"
 		| "/settings/game"
 		| "/settings/accounts"
+		| "/settings/remote"
 		| "/settings/language"
 	labelKey:
 		| "settings.tabs.general"
 		| "settings.tabs.appearance"
 		| "settings.tabs.game"
 		| "settings.tabs.accounts"
+		| "settings.tabs.remote"
 		| "settings.tabs.language"
 }
 
@@ -22,6 +24,7 @@ const SETTINGS_TABS: readonly SettingsTabDef[] = [
 	{ to: "/settings/appearance", labelKey: "settings.tabs.appearance" },
 	{ to: "/settings/game", labelKey: "settings.tabs.game" },
 	{ to: "/settings/accounts", labelKey: "settings.tabs.accounts" },
+	{ to: "/settings/remote", labelKey: "settings.tabs.remote" },
 	{ to: "/settings/language", labelKey: "settings.tabs.language" },
 ]
 

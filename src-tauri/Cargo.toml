@@ -14,6 +14,7 @@ ingot-artifacts = { path = "crates/artifacts" }
 ingot-content = { path = "crates/content" }
 ingot-core = { path = "crates/core" }
 ingot-minecraft = { path = "crates/minecraft" }
+ingot-remote = { path = "crates/remote" }
 ingot-sandbox = { path = "crates/sandbox" }
 ingot-server = { path = "crates/server" }
 ingot-server-map = { path = "crates/server-map" }
@@ -81,6 +82,7 @@ ingot-artifacts = { workspace = true }
 ingot-content = { workspace = true }
 ingot-core = { workspace = true }
 ingot-minecraft = { workspace = true }
+ingot-remote = { workspace = true }
 ingot-sandbox = { workspace = true }
 ingot-server = { workspace = true }
 ingot-server-map = { workspace = true }

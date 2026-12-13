@@ -68,9 +68,9 @@ impl ServerTermination {
     }
 }
 
-struct StopTarget {
-    server_id: String,
-    pid: u32,
+pub(crate) struct StopTarget {
+    pub(crate) server_id: String,
+    pub(crate) pid: u32,
     stdin: Arc<Mutex<ChildStdin>>,
     termination: Arc<ServerTermination>,
 }
@@ -107,6 +107,69 @@ impl ServerProcessManager {
             .get_mut(server_id)
             .ok_or_else(|| ProcessError::NotRunning(server_id.to_owned()))?;
         Ok(StopTarget::claim(server))
+    }
+
+    pub(crate) async fn claim_running_stop_target(
+        &self,
+        server_id: &str,
+    ) -> Result<StopTarget, ProcessError> {
+        let mut servers = self.servers.lock().await;
+        let Some(server) = servers.get_mut(server_id) else {
+            let is_starting = self
+                .starting_servers
+                .lock()
+                .map_err(|_| ProcessError::StatePoisoned {
+                    state: "start reservations",
+                })?
+                .contains_key(server_id);
+            drop(servers);
+            if is_starting {
+                return Err(ProcessError::MustBeRunningToRestart {
+                    status: crate::config::ServerStatus::Starting,
+                });
+            }
+            let is_sleeping = self.sleeping_servers.lock().await.contains(server_id);
+            let status = if is_sleeping {
+                crate::config::ServerStatus::Sleeping
+            } else {
+                crate::config::ServerStatus::Stopped
+            };
+            return Err(ProcessError::MustBeRunningToRestart { status });
+        };
+
+        if server.status != crate::config::ServerStatus::Running {
+            return Err(ProcessError::MustBeRunningToRestart {
+                status: server.status.clone(),
+            });
+        }
+
+        // If `supervise_and_start` is still binding the proxy for this launch generation,
+        // the server is still transitioning out of `Starting`.
+        let finishing_launch = self
+            .starting_servers
+            .lock()
+            .map_err(|_| ProcessError::StatePoisoned {
+                state: "start reservations",
+            })?
+            .get(server_id)
+            .is_some_and(|generation| generation.matches(&server.generation));
+        if finishing_launch {
+            return Err(ProcessError::MustBeRunningToRestart {
+                status: crate::config::ServerStatus::Starting,
+            });
+        }
+
+        Ok(StopTarget::claim(server))
+    }
+
+    pub(crate) async fn stop_claimed_target_and_wait(
+        &self,
+        target: StopTarget,
+        grace: Duration,
+    ) -> Result<(), ProcessError> {
+        let manager = self.clone();
+        let deadline = tokio::time::Instant::now() + grace;
+        owned(async move { manager.graceful_target(target, deadline).await }).await
     }
 
     async fn shutdown_target_if_owned(

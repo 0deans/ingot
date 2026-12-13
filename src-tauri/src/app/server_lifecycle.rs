@@ -1,6 +1,11 @@
 use crate::app::events;
-use crate::app::server_config::{delete_server, get_server_dir, load_servers, update_server};
+use crate::app::remote::map_server_status;
+use crate::app::server_config::{
+    delete_server, get_server_dir, get_server_dir_in_data_dir, update_server,
+};
 use ingot_artifacts::java::{ensure_java_runtime_in_dir, get_required_java_version};
+use ingot_core::metadata::MetadataRepository;
+use ingot_remote::{HostStreamHub, ServerId};
 use ingot_server::config::{ports_of, ConfigError, ServerConfig, ServerCoreType};
 use ingot_server::downloader::ensure_server_jar;
 use ingot_server::process::command::{build_aikar_gc_flags, build_java_version_flags};
@@ -9,28 +14,124 @@ use ingot_server::process::{
     claim_server_launch, ProcessError, ServerCommandBuilder, ServerLaunchContext,
     ServerLifecycleHooks,
 };
-use ingot_server::{ServerLogEvent, ServerProcessManager, ServerStatus, ServerStatusEvent};
+use ingot_server::{
+    ServerLogEvent, ServerProcessManager, ServerStatus, ServerStatusEvent, ServerSupervisorManager,
+};
 use ingot_version_change::{detect_incomplete_transaction, TransactionPhase, VersionChangeError};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use tauri::{AppHandle, Manager, Runtime};
+use std::sync::{Arc, RwLock};
+use tauri::{AppHandle, Runtime};
 use thiserror::Error;
 
-/// Adapter forwarding server lifecycle and crash events to Tauri application runtime.
-pub struct TauriServerLifecycleHooks<R: Runtime> {
+/// Tauri-independent event sink used by [`ServerLifecycleService`] to forward
+/// server lifecycle notifications to the desktop/mobile frontend when available.
+pub(crate) trait ServerLifecycleEventSink: Send + Sync {
+    fn on_server_log(&self, event: ServerLogEvent);
+    fn on_server_status(&self, event: ServerStatusEvent);
+    fn on_leftover_servers(&self, servers: Vec<crate::running::LeftoverServer>);
+    fn on_version_change_crash(&self, crash: ingot_artifacts::crash::CrashReport);
+}
+
+struct TauriServerLifecycleEventSink<R: Runtime> {
     app: AppHandle<R>,
 }
 
-impl<R: Runtime> TauriServerLifecycleHooks<R> {
-    pub fn new(app: AppHandle<R>) -> Self {
-        Self { app }
+impl<R: Runtime> ServerLifecycleEventSink for TauriServerLifecycleEventSink<R> {
+    fn on_server_log(&self, event: ServerLogEvent) {
+        events::emit_server_log_only(&self.app, event);
+    }
+
+    fn on_server_status(&self, event: ServerStatusEvent) {
+        events::emit_server_status_only(&self.app, event);
+    }
+
+    fn on_leftover_servers(&self, servers: Vec<crate::running::LeftoverServer>) {
+        events::leftover_servers(&self.app, servers);
+    }
+
+    fn on_version_change_crash(&self, crash: ingot_artifacts::crash::CrashReport) {
+        events::version_change_crash(&self.app, crash);
     }
 }
 
-impl<R: Runtime> ServerLifecycleHooks for TauriServerLifecycleHooks<R> {
+#[derive(Clone)]
+struct ServerLifecycleBus {
+    stream_hub: Arc<RwLock<Arc<HostStreamHub>>>,
+    event_sink: Arc<RwLock<Option<Arc<dyn ServerLifecycleEventSink>>>>,
+}
+
+impl ServerLifecycleBus {
+    fn new(stream_hub: Arc<HostStreamHub>) -> Self {
+        Self {
+            stream_hub: Arc::new(RwLock::new(stream_hub)),
+            event_sink: Arc::new(RwLock::new(None)),
+        }
+    }
+
+    fn attach_tauri_sink<R: Runtime>(&self, app: &AppHandle<R>) {
+        let Ok(mut guard) = self.event_sink.write() else {
+            return;
+        };
+        if guard.is_none() {
+            *guard = Some(Arc::new(TauriServerLifecycleEventSink { app: app.clone() }));
+        }
+    }
+
+    #[cfg(test)]
+    fn set_stream_hub(&self, hub: Arc<HostStreamHub>) {
+        if let Ok(mut guard) = self.stream_hub.write() {
+            *guard = hub;
+        }
+    }
+
+    fn current_sink(&self) -> Option<Arc<dyn ServerLifecycleEventSink>> {
+        self.event_sink.read().ok().and_then(|guard| guard.clone())
+    }
+
+    fn emit_server_log(&self, event: ServerLogEvent) {
+        if let Ok(server_id) = ServerId::new(&event.server_id) {
+            if let Ok(hub) = self.stream_hub.read() {
+                hub.publish_server_log(&server_id, &event.level, &event.line);
+            }
+        }
+        if let Some(sink) = self.current_sink() {
+            sink.on_server_log(event);
+        }
+    }
+
+    fn emit_server_status(&self, event: ServerStatusEvent) {
+        if let Ok(server_id) = ServerId::new(&event.server_id) {
+            if let Ok(hub) = self.stream_hub.read() {
+                hub.publish_server_status(&server_id, map_server_status(event.status.clone()));
+            }
+        }
+        if let Some(sink) = self.current_sink() {
+            sink.on_server_status(event);
+        }
+    }
+
+    fn emit_leftover_servers(&self, servers: Vec<crate::running::LeftoverServer>) {
+        if let Some(sink) = self.current_sink() {
+            sink.on_leftover_servers(servers);
+        }
+    }
+
+    fn emit_version_change_crash(&self, crash: ingot_artifacts::crash::CrashReport) {
+        if let Some(sink) = self.current_sink() {
+            sink.on_version_change_crash(crash);
+        }
+    }
+}
+
+struct AppServerLifecycleHooks {
+    data_dir: PathBuf,
+    bus: ServerLifecycleBus,
+}
+
+impl ServerLifecycleHooks for AppServerLifecycleHooks {
     fn on_process_started(&self, server_id: &str, pid: u32, started_at: u64) {
-        crate::running::add(
-            &self.app,
+        crate::running::add_in_data_dir(
+            &self.data_dir,
             crate::running::Kind::Server,
             server_id,
             pid,
@@ -39,11 +140,369 @@ impl<R: Runtime> ServerLifecycleHooks for TauriServerLifecycleHooks<R> {
     }
 
     fn on_process_exited(&self, server_id: &str, pid: u32) {
-        crate::running::remove(&self.app, crate::running::Kind::Server, server_id, pid);
+        crate::running::remove_in_data_dir(
+            &self.data_dir,
+            crate::running::Kind::Server,
+            server_id,
+            pid,
+        );
     }
 
     fn on_crash(&self, crash: ingot_artifacts::crash::CrashReport) {
-        events::version_change_crash(&self.app, crash);
+        self.bus.emit_version_change_crash(crash);
+    }
+}
+
+const RESTART_STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+
+#[cfg(test)]
+pub(crate) type TestRestartGapFn = Arc<
+    dyn Fn(&str) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>> + Send + Sync,
+>;
+
+#[cfg(test)]
+pub(crate) type TestRestartStopFn = Arc<
+    dyn Fn(
+            &ServerProcessManager,
+            &ServerSupervisorManager,
+            &str,
+        )
+            -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<u32, ProcessError>> + Send>>
+        + Send
+        + Sync,
+>;
+
+/// Shared application-level owner for starting, stopping, and sleeping managed servers.
+///
+/// Both local IPC (`ipc::servers`) and remote host mutations (`AppHostMutationAdapter`)
+/// call this owner so maintenance, version-change journal, leftover, port-conflict, and
+/// launch-claim invariants are enforced uniformly.
+pub(crate) struct ServerLifecycleService {
+    data_dir: PathBuf,
+    server_configs: Arc<MetadataRepository<ServerConfig>>,
+    servers: ServerProcessManager,
+    supervisor: ServerSupervisorManager,
+    http: reqwest::Client,
+    command_builder: RwLock<Arc<dyn ServerCommandBuilder>>,
+    bus: ServerLifecycleBus,
+    #[cfg(test)]
+    restart_gap_hook: RwLock<Option<TestRestartGapFn>>,
+    #[cfg(test)]
+    restart_stopper: RwLock<Option<TestRestartStopFn>>,
+}
+
+impl ServerLifecycleService {
+    pub(crate) fn new(
+        data_dir: PathBuf,
+        server_configs: Arc<MetadataRepository<ServerConfig>>,
+        servers: ServerProcessManager,
+        supervisor: ServerSupervisorManager,
+        http: reqwest::Client,
+        sandbox_setup: ingot_sandbox::SandboxSetup,
+        stream_hub: Arc<HostStreamHub>,
+    ) -> Self {
+        Self {
+            data_dir,
+            server_configs,
+            servers,
+            supervisor,
+            http,
+            command_builder: RwLock::new(Arc::new(DefaultServerCommandBuilder::new(sandbox_setup))),
+            bus: ServerLifecycleBus::new(stream_hub),
+            #[cfg(test)]
+            restart_gap_hook: RwLock::new(None),
+            #[cfg(test)]
+            restart_stopper: RwLock::new(None),
+        }
+    }
+
+    pub(crate) fn attach_tauri_event_sink<R: Runtime>(&self, app: &AppHandle<R>) {
+        self.bus.attach_tauri_sink(app);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_stream_hub_for_test(&self, hub: Arc<HostStreamHub>) {
+        self.bus.set_stream_hub(hub);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_command_builder_for_test(&self, builder: Arc<dyn ServerCommandBuilder>) {
+        if let Ok(mut guard) = self.command_builder.write() {
+            *guard = builder;
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_restart_gap_hook_for_test(&self, hook: Option<TestRestartGapFn>) {
+        if let Ok(mut guard) = self.restart_gap_hook.write() {
+            *guard = hook;
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_restart_stopper_for_test(&self, stopper: Option<TestRestartStopFn>) {
+        if let Ok(mut guard) = self.restart_stopper.write() {
+            *guard = stopper;
+        }
+    }
+
+    fn current_command_builder(&self) -> Arc<dyn ServerCommandBuilder> {
+        self.command_builder
+            .read()
+            .map(|guard| Arc::clone(&*guard))
+            .unwrap_or_else(|poisoned| Arc::clone(&*poisoned.into_inner()))
+    }
+
+    async fn validate_pre_launch(
+        &self,
+        servers: &[ServerConfig],
+        config: &ServerConfig,
+        dir: &Path,
+    ) -> Result<(), ServerLaunchError> {
+        check_version_change_clear(dir)?;
+
+        let leftovers = crate::app::lifecycle::leftover_servers_with_state(
+            &self.data_dir,
+            &self.server_configs,
+            &self.servers,
+        )
+        .await;
+        if leftovers
+            .iter()
+            .any(|leftover| leftover.server_id == config.id)
+        {
+            self.bus.emit_leftover_servers(leftovers);
+            return Err(ServerLaunchError::LeftoverRunning {
+                server_name: config.name.clone(),
+            });
+        }
+
+        ensure_no_port_conflict(&self.servers, servers, config).await?;
+
+        if matches!(
+            self.servers.get_server_status(&config.id).await,
+            ServerStatus::Stopped | ServerStatus::Sleeping
+        ) {
+            self.supervisor.release(&config.id).await;
+        }
+
+        wait_for_port_free(config.port).await
+    }
+
+    /// Validates pre-launch state, claims ownership, starts supervision, and ensures TPS sampling.
+    pub(crate) async fn start_server(&self, server_id: &str) -> Result<u32, ServerLaunchError> {
+        let servers = self.server_configs.load().map_err(ConfigError::from)?;
+        let config = servers
+            .iter()
+            .find(|server| server.id == server_id)
+            .cloned()
+            .ok_or_else(|| ServerLaunchError::NotFound(server_id.to_string()))?;
+
+        let server_dir =
+            get_server_dir_in_data_dir(&self.data_dir, &self.server_configs, server_id)?;
+        self.validate_pre_launch(&servers, &config, &server_dir)
+            .await?;
+
+        let pm = self.servers.clone();
+        let claimed = claim_server_launch(&self.server_configs, &pm, server_id).await?;
+
+        let bus_log = self.bus.clone();
+        let on_log = move |event: ServerLogEvent| {
+            bus_log.emit_server_log(event);
+        };
+
+        let bus_status = self.bus.clone();
+        let on_status = move |event: ServerStatusEvent| {
+            bus_status.emit_server_status(event);
+        };
+
+        let has_tps = core_has_tps(&config);
+        let pid = self
+            .supervisor
+            .supervise_and_start(
+                ServerLaunchContext {
+                    repository: self.server_configs.clone(),
+                    server_dir,
+                    data_dir: self.data_dir.clone(),
+                    processes: pm.clone(),
+                    client: self.http.clone(),
+                    hooks: Arc::new(AppServerLifecycleHooks {
+                        data_dir: self.data_dir.clone(),
+                        bus: self.bus.clone(),
+                    }),
+                    command_builder: self.current_command_builder(),
+                    on_log: Arc::new(on_log),
+                    on_status: Arc::new(on_status),
+                    publication: Default::default(),
+                },
+                claimed,
+            )
+            .await?;
+
+        ingot_server::stats::ensure_sampler(pm, server_id, has_tps);
+        Ok(pid)
+    }
+
+    /// Transitions a running supervised server into sleep mode and emits status updates.
+    pub(crate) async fn put_server_to_sleep(&self, server_id: &str) -> Result<(), ProcessError> {
+        let bus_status = self.bus.clone();
+        let on_status = move |event: ServerStatusEvent| {
+            bus_status.emit_server_status(event);
+        };
+        self.supervisor
+            .put_to_sleep(&self.servers, server_id, on_status)
+            .await
+    }
+
+    /// Stops a supervised server and publishes immediate stopping/stopped status transitions.
+    pub(crate) async fn stop_server(&self, server_id: &str) -> Result<(), ProcessError> {
+        self.supervisor
+            .stop_supervised(&self.servers, server_id)
+            .await?;
+        let observed = self
+            .supervisor
+            .observed_server_status(&self.servers, server_id)
+            .await
+            .unwrap_or(ServerStatus::Stopped);
+        if matches!(observed, ServerStatus::Stopping | ServerStatus::Stopped) {
+            self.bus.emit_server_status(ServerStatusEvent {
+                server_id: server_id.to_owned(),
+                status: observed,
+                pid: None,
+            });
+        }
+        Ok(())
+    }
+
+    /// Delivers a validated single-line command to a currently running server's stdin.
+    pub(crate) async fn send_server_command(
+        &self,
+        server_id: &str,
+        command: &str,
+    ) -> Result<(), ProcessError> {
+        let status = self
+            .supervisor
+            .observed_server_status(&self.servers, server_id)
+            .await?;
+        match status {
+            ServerStatus::Running => self.servers.send_command_typed(server_id, command).await,
+            ServerStatus::Starting => Err(ProcessError::StillStarting),
+            ServerStatus::Stopped | ServerStatus::Stopping | ServerStatus::Sleeping => {
+                Err(ProcessError::ServerStopped)
+            }
+        }
+    }
+
+    /// Executes a guarded restart for a currently `Running` server:
+    /// 1. Require `Running` and capture/stop that exact process within a bounded timeout.
+    /// 2. Verify no replacement process or launch took ownership during stop/exit.
+    /// 3. Run `pre_start_check` (fresh authorization and operation identity) before launch.
+    /// 4. Start under `start_server`, mapping post-stop failures to `StoppedButNotRestarted`.
+    pub(crate) async fn restart_server<FCheck, Fut>(
+        &self,
+        server_id: &str,
+        pre_start_check: FCheck,
+    ) -> Result<u32, ServerRestartError>
+    where
+        FCheck: FnOnce() -> Fut,
+        Fut: std::future::Future<Output = Result<(), ServerRestartPartialReason>>,
+    {
+        let servers = self.server_configs.load().map_err(ConfigError::from)?;
+        if !servers.iter().any(|server| server.id == server_id) {
+            return Err(ServerRestartError::NotFound(server_id.to_owned()));
+        }
+
+        self.stop_running_for_restart(server_id).await?;
+
+        #[cfg(test)]
+        {
+            let hook = self
+                .restart_gap_hook
+                .read()
+                .ok()
+                .and_then(|guard| guard.clone());
+            if let Some(hook) = hook {
+                hook(server_id).await;
+            }
+        }
+
+        self.verify_no_replacement_owner(server_id).await?;
+
+        if let Err(reason) = pre_start_check().await {
+            return Err(ServerRestartError::StoppedButNotRestarted(reason));
+        }
+
+        match self.start_server(server_id).await {
+            Ok(pid) => Ok(pid),
+            Err(err) => {
+                if matches!(
+                    err,
+                    ServerLaunchError::Process(
+                        ProcessError::AlreadyRunning | ProcessError::AlreadyStarting
+                    )
+                ) && self.has_active_replacement_owner(server_id).await
+                {
+                    let status = self
+                        .supervisor
+                        .observed_server_status(&self.servers, server_id)
+                        .await
+                        .unwrap_or(ServerStatus::Starting);
+                    return Err(ServerRestartError::ReplacementOwned { status });
+                }
+                Err(ServerRestartError::StoppedButNotRestarted(
+                    ServerRestartPartialReason::Launch(err),
+                ))
+            }
+        }
+    }
+
+    async fn stop_running_for_restart(&self, server_id: &str) -> Result<u32, ServerRestartError> {
+        #[cfg(test)]
+        {
+            let stopper = self
+                .restart_stopper
+                .read()
+                .ok()
+                .and_then(|guard| guard.clone());
+            if let Some(stopper) = stopper {
+                let pid = stopper(&self.servers, &self.supervisor, server_id).await?;
+                return Ok(pid);
+            }
+        }
+        let bus_status = self.bus.clone();
+        let on_status = move |event: ServerStatusEvent| {
+            bus_status.emit_server_status(event);
+        };
+        let pid = self
+            .supervisor
+            .stop_running_and_wait(&self.servers, server_id, RESTART_STOP_GRACE, on_status)
+            .await?;
+        Ok(pid)
+    }
+
+    async fn verify_no_replacement_owner(&self, server_id: &str) -> Result<(), ServerRestartError> {
+        if self.servers.is_starting(server_id) {
+            return Err(ServerRestartError::ReplacementOwned {
+                status: ServerStatus::Starting,
+            });
+        }
+        let status = self
+            .supervisor
+            .observed_server_status(&self.servers, server_id)
+            .await?;
+        if status != ServerStatus::Stopped {
+            return Err(ServerRestartError::ReplacementOwned { status });
+        }
+        Ok(())
+    }
+
+    async fn has_active_replacement_owner(&self, server_id: &str) -> bool {
+        self.servers
+            .running_process_observation(server_id)
+            .await
+            .ok()
+            .flatten()
+            .is_some()
     }
 }
 
@@ -260,7 +719,48 @@ pub(crate) enum ServerLaunchError {
     PortInUse(u16),
 
     #[error("{0}")]
+    #[allow(dead_code)]
     AppDataDir(String),
+}
+
+/// Reason a guarded restart left the server stopped without starting a replacement process.
+#[derive(Debug, Error)]
+pub(crate) enum ServerRestartPartialReason {
+    #[error("Remote authorization was revoked or downgraded before restart")]
+    AuthorizationRejected,
+
+    #[error("Target server is no longer available")]
+    TargetUnavailable,
+
+    #[error("Restart action is no longer supported for this server")]
+    Unsupported,
+
+    #[error("Failed to verify operation state before restart")]
+    InternalCheckFailed,
+
+    #[error(transparent)]
+    Launch(#[from] ServerLaunchError),
+}
+
+/// Errors returned while orchestrating a guarded server restart.
+#[derive(Debug, Error)]
+pub(crate) enum ServerRestartError {
+    #[error("Server not found: {0}")]
+    NotFound(String),
+
+    #[error(transparent)]
+    Config(#[from] ConfigError),
+
+    #[error(transparent)]
+    Process(#[from] ProcessError),
+
+    #[error(
+        "Server restart aborted because a replacement process or launch took ownership ({status:?})"
+    )]
+    ReplacementOwned { status: ServerStatus },
+
+    #[error("Server stopped, but could not be restarted: {0}")]
+    StoppedButNotRestarted(#[from] ServerRestartPartialReason),
 }
 
 /// Errors returned while executing a maintenance-guarded server configuration mutation.
@@ -278,10 +778,7 @@ pub(crate) enum ServerMaintenanceError {
 
 /// Returns whether TPS metrics sampling applies to the configured server core.
 pub(crate) fn core_has_tps(config: &ServerConfig) -> bool {
-    matches!(
-        config.core,
-        ServerCoreType::Paper | ServerCoreType::Purpur | ServerCoreType::Folia
-    )
+    ingot_server::stats::core_supports_tps(&config.core)
 }
 
 /// Best-effort installation of the Ingot companion plugin for newly created servers.
@@ -406,96 +903,14 @@ async fn wait_for_port_free(port: u16) -> Result<(), ServerLaunchError> {
     Ok(())
 }
 
-async fn validate_pre_launch<R: Runtime>(
-    app: &AppHandle<R>,
-    servers: &[ServerConfig],
-    config: &ServerConfig,
-    dir: &Path,
-) -> Result<(), ServerLaunchError> {
-    check_version_change_clear(dir)?;
-
-    let leftovers = crate::app::lifecycle::leftover_servers(app).await;
-    if leftovers
-        .iter()
-        .any(|leftover| leftover.server_id == config.id)
-    {
-        events::leftover_servers(app, leftovers);
-        return Err(ServerLaunchError::LeftoverRunning {
-            server_name: config.name.clone(),
-        });
-    }
-
-    let app_state = crate::app::state(app);
-    ensure_no_port_conflict(&app_state.servers, servers, config).await?;
-
-    if matches!(
-        app_state.servers.get_server_status(&config.id).await,
-        ServerStatus::Stopped | ServerStatus::Sleeping
-    ) {
-        app_state.supervisor.release(&config.id).await;
-    }
-
-    wait_for_port_free(config.port).await
-}
-
 /// Validates pre-launch state, claims ownership, starts supervision, and ensures TPS sampling.
 pub(crate) async fn start_server<R: Runtime>(
     app: &AppHandle<R>,
     server_id: &str,
 ) -> Result<u32, ServerLaunchError> {
-    let servers = load_servers(app)?;
-    let config = servers
-        .iter()
-        .find(|server| server.id == server_id)
-        .cloned()
-        .ok_or_else(|| ServerLaunchError::NotFound(server_id.to_string()))?;
-
-    let server_dir = get_server_dir(app, server_id)?;
-    validate_pre_launch(app, &servers, &config, &server_dir).await?;
-
-    let data_dir = app
-        .path()
-        .app_data_dir()
-        .map_err(|error| ServerLaunchError::AppDataDir(error.to_string()))?;
-
     let app_state = crate::app::state(app);
-    let pm = app_state.servers.clone();
-    let claimed = claim_server_launch(&app_state.server_configs, &pm, server_id).await?;
-
-    let app_log = app.clone();
-    let on_log = move |event: ServerLogEvent| {
-        events::server_log(&app_log, event);
-    };
-
-    let app_status = app.clone();
-    let on_status = move |event: ServerStatusEvent| {
-        events::server_status(&app_status, event);
-    };
-
-    let has_tps = core_has_tps(&config);
-    let pid = app_state
-        .supervisor
-        .supervise_and_start(
-            ServerLaunchContext {
-                repository: app_state.server_configs.clone(),
-                server_dir,
-                data_dir,
-                processes: pm.clone(),
-                client: app_state.http.clone(),
-                hooks: Arc::new(TauriServerLifecycleHooks::new(app.clone())),
-                command_builder: Arc::new(DefaultServerCommandBuilder::new(
-                    app_state.sandbox_setup.clone(),
-                )),
-                on_log: Arc::new(on_log),
-                on_status: Arc::new(on_status),
-                publication: Default::default(),
-            },
-            claimed,
-        )
-        .await?;
-
-    ingot_server::stats::ensure_sampler(pm, server_id, has_tps);
-    Ok(pid)
+    app_state.server_lifecycle.attach_tauri_event_sink(app);
+    app_state.server_lifecycle.start_server(server_id).await
 }
 
 /// Transitions a running supervised server into sleep mode and emits status updates.
@@ -503,15 +918,22 @@ pub(crate) async fn put_server_to_sleep<R: Runtime>(
     app: &AppHandle<R>,
     server_id: &str,
 ) -> Result<(), ProcessError> {
-    let app_status = app.clone();
-    let on_status = move |event: ServerStatusEvent| {
-        events::server_status(&app_status, event);
-    };
     let app_state = crate::app::state(app);
+    app_state.server_lifecycle.attach_tauri_event_sink(app);
     app_state
-        .supervisor
-        .put_to_sleep(&app_state.servers, server_id, on_status)
+        .server_lifecycle
+        .put_server_to_sleep(server_id)
         .await
+}
+
+/// Stops a supervised server and publishes immediate stopping/stopped status transitions.
+pub(crate) async fn stop_server<R: Runtime>(
+    app: &AppHandle<R>,
+    server_id: &str,
+) -> Result<(), ProcessError> {
+    let app_state = crate::app::state(app);
+    app_state.server_lifecycle.attach_tauri_event_sink(app);
+    app_state.server_lifecycle.stop_server(server_id).await
 }
 
 #[cfg(test)]

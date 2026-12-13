@@ -1,19 +1,13 @@
 //! Shared resolution and state helpers for server IPC handlers.
 use crate::app::server_config::{get_server_dir, load_servers};
 use crate::ipc::ApiError;
-use ingot_server::{ServerConfig, ServerProcessManager, ServerStatus, ServerSupervisorManager};
+use ingot_server::{ServerConfig, ServerProcessManager, ServerStatus};
 use tauri::Runtime;
 
 pub(crate) fn get_server_process_manager<R: Runtime>(
     app: &tauri::AppHandle<R>,
 ) -> &ServerProcessManager {
     &crate::app::state(app).servers
-}
-
-pub(crate) fn get_server_supervisor_manager<R: Runtime>(
-    app: &tauri::AppHandle<R>,
-) -> &ServerSupervisorManager {
-    &crate::app::state(app).supervisor
 }
 
 pub(crate) fn get_http_client<R: Runtime>(app: &tauri::AppHandle<R>) -> &reqwest::Client {

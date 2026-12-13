@@ -175,6 +175,8 @@ pub enum ProcessError {
     ServerStopped,
     #[error("Server must be running to put it into sleep mode")]
     MustBeRunningToSleep,
+    #[error("Server must be running to restart (current status: {status:?})")]
+    MustBeRunningToRestart { status: ServerStatus },
     #[error("No reply to `{0}`")]
     NoReply(String),
     #[error("Failed to write command to server stdin: {0}")]

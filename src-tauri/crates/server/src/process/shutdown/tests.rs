@@ -259,3 +259,50 @@ async fn successful_native_termination_still_requires_monitor_release() {
     );
     assert!(manager.owns("server", 10).await);
 }
+
+#[tokio::test(start_paused = true)]
+async fn claim_running_stop_target_propagates_stop_failure_and_exit_timeout() {
+    let manager = ServerProcessManager::new();
+    let mut server = server_fixture(10).await;
+    let stdin = server.stdin.clone();
+    let _held = stdin.lock().await;
+    server.termination = termination(10, |_| {
+        Box::pin(async { Err(TerminationError::CommandTimeout(10)) })
+    });
+    manager.insert_server(server).await;
+
+    let target = manager.claim_running_stop_target("server").await.unwrap();
+    assert_eq!(target.pid, 10);
+    assert_eq!(
+        manager.get_server_status("server").await,
+        crate::ServerStatus::Stopping
+    );
+
+    let err = manager
+        .stop_claimed_target_and_wait(target, Duration::from_secs(1))
+        .await
+        .unwrap_err();
+    assert!(matches!(err, ProcessError::ShutdownFailed { .. }));
+    assert!(manager.owns("server", 10).await);
+
+    // Timeout case when graceful stop is sent without exit and force termination times out.
+    let manager2 = ServerProcessManager::new();
+    let mut server2 = server_fixture(20).await;
+    server2.termination = termination(20, |_| Box::pin(async { Ok(()) }));
+    manager2.insert_server(server2).await;
+
+    let target2 = manager2.claim_running_stop_target("server").await.unwrap();
+    let timeout_err = manager2
+        .stop_claimed_target_and_wait(target2, Duration::from_secs(1))
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        timeout_err,
+        ProcessError::ShutdownFailed { termination, .. }
+            if matches!(
+                *termination,
+                ProcessError::ShutdownTimeout { timeout, .. } if timeout == MONITOR_TIMEOUT
+            )
+    ));
+    assert!(manager2.owns("server", 20).await);
+}

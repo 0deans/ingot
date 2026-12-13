@@ -15,6 +15,8 @@ import type {
 	PluginSearchResult,
 	PluginVersion,
 	QuitRequest,
+	RemoteConnectionChangedEvent,
+	RemoteTrustSummary,
 	RunningServerSummary,
 	ServerConfig,
 	ServerPingResponse,
@@ -22,6 +24,8 @@ import type {
 	ServerStats,
 	ServerStorage,
 } from "@/bindings"
+import { defaultRemoteSessionTracker } from "@/features/servers/api/remoteServersApi"
+import { useRemoteConnectionStore } from "@/features/servers/stores/remoteConnectionStore"
 import ActiveProcessesPopover from "@/features/shell/components/popovers/ActiveProcessesPopover"
 import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
 import { Route as serverRoute } from "@/routes/servers"
@@ -86,6 +90,16 @@ const rpc = vi.hoisted(() => {
 		bedrock: { get_bedrock_client_status: vi.fn() },
 		settings: { get_system_memory: vi.fn() },
 		versions: { get_available_server_core_versions: vi.fn() },
+		remote: {
+			list_peers: vi.fn<() => Promise<RemoteTrustSummary>>(),
+		},
+		events: {
+			on_remote_connection_changed: {
+				on: vi.fn<
+					(listener: (event: RemoteConnectionChangedEvent) => void) => Promise<() => void>
+				>(),
+			},
+		},
 	}
 })
 
@@ -176,7 +190,16 @@ const renderServers = (path = "/servers") => {
 
 beforeEach(() => {
 	vi.resetAllMocks()
+	defaultRemoteSessionTracker.clear()
+	useRemoteConnectionStore.getState().reset()
 	vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+	rpc.remote.list_peers.mockResolvedValue({
+		grantRevision: "0",
+		localPeerId: null,
+		peers: [],
+		pendingPairing: null,
+	})
+	rpc.events.on_remote_connection_changed.on.mockResolvedValue(() => {})
 	rpc.app.get_leftover_servers.mockResolvedValue([])
 	rpc.app.get_quit_blockers.mockResolvedValue({ servers: [], games: 0 })
 	rpc.servers.get_servers.mockResolvedValue([alpha, bravo])

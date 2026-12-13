@@ -79,6 +79,7 @@ impl From<ingot_server::process::models::ProcessError> for ApiError {
             | ProcessError::StillStarting
             | ProcessError::ServerStopped
             | ProcessError::MustBeRunningToSleep
+            | ProcessError::MustBeRunningToRestart { .. }
             | ProcessError::PortInUse { .. }
             | ProcessError::StartAdmissionPaused => Self::conflict(error.to_string()),
             ProcessError::NoReply(_) | ProcessError::ShutdownTimeout { .. } => {

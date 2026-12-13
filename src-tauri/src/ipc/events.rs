@@ -1,4 +1,5 @@
 //! All frontend notifications share one explicit, event-only namespace.
+use crate::ipc::remote::{RemoteConnectionChangedEvent, RemotePairingAttempt, RemoteStreamEvent};
 use crate::running::{LeftoverServer, QuitRequest};
 use crate::system::MemorySettings;
 use ingot_artifacts::crash::VersionChangeCrash;
@@ -43,6 +44,15 @@ pub(crate) trait EventsApi {
 
     #[taurpc(event)]
     async fn on_server_status_changed(event: ServerStatusEvent);
+
+    #[taurpc(event)]
+    async fn on_remote_pairing_changed(event: RemotePairingAttempt);
+
+    #[taurpc(event)]
+    async fn on_remote_connection_changed(event: RemoteConnectionChangedEvent);
+
+    #[taurpc(event)]
+    async fn on_remote_stream_event(event: RemoteStreamEvent);
 }
 
 #[derive(Clone)]

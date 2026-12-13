@@ -16,5 +16,5 @@ pub use lifecycle::{
     claim_server_launch, launch_claimed_server, ClaimedServerLaunch, ServerLaunchContext,
 };
 pub use lifecycle::{ServerCommandBuilder, ServerLifecycleHooks};
-pub use manager::ServerProcessManager;
+pub use manager::{RunningProcessObservation, ServerProcessManager};
 pub use models::*;

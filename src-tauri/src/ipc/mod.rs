@@ -11,6 +11,7 @@ mod instances;
 #[cfg(test)]
 mod metadata;
 mod news;
+pub(crate) mod remote;
 mod servers;
 mod settings;
 mod skins;
@@ -33,6 +34,7 @@ use instances::{
     InstancesApi, InstancesApiImpl,
 };
 use news::{NewsApi, NewsApiImpl};
+use remote::{RemoteApi, RemoteApiImpl};
 use servers::{
     config::{ServerConfigApi, ServerConfigApiImpl},
     map::{ServerMapApi, ServerMapApiImpl},
@@ -80,6 +82,7 @@ macro_rules! registered_apis {
         $register!(ContentApiImpl);
         $register!(NewsApiImpl);
         $register!(BedrockApiImpl);
+        $register!(RemoteApiImpl);
     };
 }
 

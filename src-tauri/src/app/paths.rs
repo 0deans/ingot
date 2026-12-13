@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub(crate) struct AppPaths {
     data_dir: PathBuf,
@@ -7,6 +7,10 @@ pub(crate) struct AppPaths {
 impl AppPaths {
     pub(crate) fn new(data_dir: PathBuf) -> Self {
         Self { data_dir }
+    }
+
+    pub(crate) fn data_dir(&self) -> &Path {
+        &self.data_dir
     }
 
     pub(crate) fn settings_file(&self) -> PathBuf {
@@ -35,6 +39,30 @@ impl AppPaths {
 
     pub(crate) fn news_cache_dir(&self) -> PathBuf {
         self.data_dir.join("cache").join("news")
+    }
+
+    pub(crate) fn remote_dir(&self) -> PathBuf {
+        self.data_dir.join("remote")
+    }
+
+    pub(crate) fn remote_trust_file(&self) -> PathBuf {
+        self.remote_dir().join("trust.json")
+    }
+
+    pub(crate) fn remote_deny_journal_file(&self) -> PathBuf {
+        self.remote_dir().join("revocation-markers.json")
+    }
+
+    pub(crate) fn remote_operations_file(&self) -> PathBuf {
+        self.remote_dir().join("operations.json")
+    }
+
+    pub(crate) fn remote_client_tickets_file(&self) -> PathBuf {
+        self.remote_dir().join("client-operation-tickets.json")
+    }
+
+    pub(crate) fn remote_audit_file(&self) -> PathBuf {
+        self.remote_dir().join("audit.json")
     }
 
     #[cfg(any(desktop, test))]
@@ -88,5 +116,33 @@ pub(crate) fn default_app_data_dir() -> Option<PathBuf> {
                 .join("share")
                 .join("ingot"),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn remote_paths_live_under_remote_data_subdirectory() {
+        let base = PathBuf::from("ingot-data");
+        let paths = AppPaths::new(base.clone());
+        assert_eq!(paths.remote_dir(), base.join("remote"));
+        assert_eq!(
+            paths.remote_trust_file(),
+            base.join("remote").join("trust.json")
+        );
+        assert_eq!(
+            paths.remote_deny_journal_file(),
+            base.join("remote").join("revocation-markers.json")
+        );
+        assert_eq!(
+            paths.remote_operations_file(),
+            base.join("remote").join("operations.json")
+        );
+        assert_eq!(
+            paths.remote_audit_file(),
+            base.join("remote").join("audit.json")
+        );
     }
 }

@@ -35,7 +35,13 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 				from="/servers"
 				to="/servers"
 				search={(previous) => {
-					return { ...previous, server: server.id, tab: undefined }
+					return {
+						...previous,
+						source: undefined,
+						peer: undefined,
+						server: server.id,
+						tab: undefined,
+					}
 				}}
 				resetScroll={false}
 				aria-label={server.name}
@@ -82,7 +88,13 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 						from="/servers"
 						to="/servers"
 						search={(previous) => {
-							return { ...previous, server: server.id, tab: "settings" }
+							return {
+								...previous,
+								source: undefined,
+								peer: undefined,
+								server: server.id,
+								tab: "settings",
+							}
 						}}
 						resetScroll={false}
 						aria-label={settingsLabel}

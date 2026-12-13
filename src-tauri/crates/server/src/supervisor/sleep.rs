@@ -26,8 +26,8 @@ pub(super) trait TestSleepStop: Send + Sync {
 }
 
 #[derive(Clone, Default)]
-struct ServerSleepState {
-    transition_lock: Arc<Mutex<()>>,
+pub(super) struct ServerSleepState {
+    pub(super) transition_lock: Arc<Mutex<()>>,
     invalidation_epoch: Arc<AtomicU64>,
 }
 
@@ -63,7 +63,7 @@ impl SleepCoordinator {
         }
     }
 
-    async fn state_for(&self, server_id: &str) -> ServerSleepState {
+    pub(super) async fn state_for(&self, server_id: &str) -> ServerSleepState {
         let mut states = self.states.lock().await;
         states.entry(server_id.to_owned()).or_default().clone()
     }
@@ -71,6 +71,18 @@ impl SleepCoordinator {
     pub(super) async fn invalidate(&self, server_id: &str) {
         let state = self.state_for(server_id).await;
         state.invalidation_epoch.fetch_add(1, Ordering::SeqCst);
+    }
+
+    pub(super) async fn is_transitioning(&self, server_id: &str) -> bool {
+        let state = {
+            let states = self.states.lock().await;
+            let Some(state) = states.get(server_id) else {
+                return false;
+            };
+            state.clone()
+        };
+        let is_locked = state.transition_lock.try_lock().is_err();
+        is_locked
     }
 
     pub(super) async fn put_to_sleep<FStatus>(

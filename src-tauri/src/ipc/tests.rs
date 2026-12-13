@@ -10,6 +10,8 @@ use ingot_settings::MemorySettings;
 
 #[path = "pending_login_tests.rs"]
 mod pending_login_tests;
+#[path = "remote_tests.rs"]
+mod remote_tests;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn corrupt_account_storage_is_rejected_and_cannot_be_overwritten() {

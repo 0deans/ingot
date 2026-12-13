@@ -97,6 +97,7 @@ impl ApiError {
 
 mod accounts;
 mod instances;
+mod remote;
 mod servers;
 mod settings;
 

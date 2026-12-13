@@ -3,8 +3,9 @@ use super::{events, state};
 use crate::running::{BusyServer, LeftoverServer, QuitRequest};
 use ingot_core::process_tree;
 use ingot_minecraft::launcher::{self, InstanceStatusEvent};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::Runtime;
+use tauri::{Manager, Runtime};
 
 #[derive(Default)]
 pub(crate) struct LifecycleState {
@@ -24,6 +25,11 @@ impl LifecycleState {
 
     pub(crate) fn mark_quitting(&self) {
         self.quitting.store(true, Ordering::SeqCst);
+    }
+
+    /// Atomically claims the application quit transition; returns `false` if already quitting.
+    pub(crate) fn begin_quitting(&self) -> bool {
+        !self.quitting.swap(true, Ordering::SeqCst)
     }
 
     pub(crate) fn is_quitting(&self) -> bool {
@@ -124,6 +130,14 @@ pub(crate) async fn stop_all_servers<R: Runtime>(
             supervisor.release(&id).await;
             pm.set_server_status(&id, ingot_server::ServerStatus::Stopped)
                 .await;
+            events::server_status(
+                &app,
+                ingot_server::ServerStatusEvent {
+                    server_id: id,
+                    status: ingot_server::ServerStatus::Stopped,
+                    pid: None,
+                },
+            );
         }
         let mut jobs = Vec::new();
         for id in pm.process_ids().await {
@@ -145,7 +159,9 @@ pub(crate) async fn stop_all_servers<R: Runtime>(
                 work,
             });
         }
-        collect_shutdowns(jobs).await
+        collect_shutdowns(jobs).await?;
+        shutdown_remote_bounded(&app).await;
+        Ok(())
     })
     .await
     .map_err(LifecycleError::ShutdownWorker)?
@@ -219,77 +235,278 @@ pub(crate) fn is_direct_launch_session<R: Runtime>(app: &tauri::AppHandle<R>) ->
     state(app).lifecycle.is_direct_launch_session()
 }
 
-/// Quits for real, past the checks
-pub(crate) fn quit_now<R: Runtime>(app: &tauri::AppHandle<R>) {
+const REMOTE_SHUTDOWN_TIMEOUT_BUFFER: std::time::Duration = std::time::Duration::from_secs(2);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CloseOrQuitAction {
+    HideToTray,
+    PromptQuit,
+    QuitNow,
+}
+
+pub(crate) fn is_remote_hosting_active(snapshot: &ingot_remote::RemoteRuntimeSnapshot) -> bool {
+    matches!(
+        snapshot.host_state,
+        ingot_remote::HostState::Listening | ingot_remote::HostState::Starting
+    )
+}
+
+pub(crate) fn decide_window_close_action(
+    has_busy_servers: bool,
+    remote_snapshot: Option<&ingot_remote::RemoteRuntimeSnapshot>,
+    desktop_tray_available: bool,
+) -> CloseOrQuitAction {
+    if has_busy_servers {
+        return CloseOrQuitAction::PromptQuit;
+    }
+    if desktop_tray_available && remote_snapshot.is_some_and(is_remote_hosting_active) {
+        return CloseOrQuitAction::HideToTray;
+    }
+    CloseOrQuitAction::QuitNow
+}
+
+pub(crate) fn decide_explicit_quit_action(has_busy_servers: bool) -> CloseOrQuitAction {
+    if has_busy_servers {
+        return CloseOrQuitAction::PromptQuit;
+    }
+    CloseOrQuitAction::QuitNow
+}
+
+pub(crate) fn remote_shutdown_timeout(
+    policy: &ingot_remote::ConnectivityPolicy,
+) -> std::time::Duration {
+    policy
+        .shutdown_timeout
+        .saturating_add(REMOTE_SHUTDOWN_TIMEOUT_BUFFER)
+}
+
+async fn shutdown_remote_with_timeout<F, E>(shutdown: F, timeout: std::time::Duration)
+where
+    F: std::future::Future<Output = Result<(), E>>,
+    E: std::fmt::Display,
+{
+    match tokio::time::timeout(timeout, shutdown).await {
+        Ok(Ok(())) => {}
+        Ok(Err(error)) => {
+            eprintln!("[Lifecycle] Remote shutdown reported an error: {error}");
+        }
+        Err(_) => {
+            eprintln!(
+                "[Lifecycle] Remote shutdown timed out after {}ms; continuing exit",
+                timeout.as_millis()
+            );
+        }
+    }
+}
+
+pub(crate) async fn shutdown_remote_bounded<R: Runtime>(app: &tauri::AppHandle<R>) {
+    let remote = &state(app).remote;
+    let timeout = remote_shutdown_timeout(remote.policy());
+    shutdown_remote_with_timeout(remote.shutdown(), timeout).await;
+}
+
+pub(crate) fn mark_quitting<R: Runtime>(app: &tauri::AppHandle<R>) {
     state(app).lifecycle.mark_quitting();
+}
+
+async fn finish_quit_with_exit<R: Runtime, F>(app: &tauri::AppHandle<R>, on_exit: F)
+where
+    F: FnOnce(&tauri::AppHandle<R>),
+{
     #[cfg(desktop)]
     super::cli_waiter::cleanup_endpoint_file(app);
-    app.exit(0);
+    shutdown_remote_bounded(app).await;
+    on_exit(app);
+}
+
+pub(crate) async fn quit_now_with_exit_async<R: Runtime, F>(app: &tauri::AppHandle<R>, on_exit: F)
+where
+    F: FnOnce(&tauri::AppHandle<R>),
+{
+    if !state(app).lifecycle.begin_quitting() {
+        return;
+    }
+    finish_quit_with_exit(app, on_exit).await;
+}
+
+/// Quits for real, past the checks
+pub(crate) fn quit_now<R: Runtime>(app: &tauri::AppHandle<R>) {
+    if !state(app).lifecycle.begin_quitting() {
+        return;
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        finish_quit_with_exit(&app, |handle| {
+            handle.exit(0);
+        })
+        .await;
+    });
 }
 
 pub(crate) fn is_quitting<R: Runtime>(app: &tauri::AppHandle<R>) -> bool {
     state(app).lifecycle.is_quitting()
 }
 
-/// Closing the window, Quit in the tray, or any other exit: quits right away unless a
-/// server runs, then shows the window and asks what to do
+async fn handle_quit_prompt<R: Runtime, F>(
+    app: &tauri::AppHandle<R>,
+    request: QuitRequest,
+    on_exit: F,
+) where
+    F: FnOnce(&tauri::AppHandle<R>),
+{
+    #[cfg(desktop)]
+    crate::tray::restore_main_window(app);
+    if let Err(e) = events::quit_requested(app, request) {
+        eprintln!("[IPC] Failed to emit on_quit_requested: {e}");
+        // Nobody to ask: never leave a server behind without its console
+        match stop_all_servers(app).await {
+            Ok(()) => quit_now_with_exit_async(app, on_exit).await,
+            Err(error) => {
+                eprintln!("Application remains open because server shutdown failed: {error}");
+                #[cfg(desktop)]
+                crate::tray::restore_main_window(app);
+            }
+        }
+    }
+}
+
+async fn kill_direct_launch_games<R: Runtime>(app: &tauri::AppHandle<R>) {
+    if !is_direct_launch_session(app) {
+        return;
+    }
+    let pm = get_process_manager(app);
+    for running in pm.get_running_instances().await {
+        #[cfg(target_os = "android")]
+        match crate::app::games::request_horizon_android_stop(
+            app,
+            &running.instance_id,
+            Some(running.pid),
+        ) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(error) => {
+                eprintln!("[Lifecycle] Could not request a graceful Horizon Android stop: {error}");
+                continue;
+            }
+        }
+        let _ = pm.kill_instance(&running.instance_id).await;
+    }
+}
+
+pub(crate) async fn execute_window_close_with_effects_async<R: Runtime, H, E>(
+    app: &tauri::AppHandle<R>,
+    on_hide: H,
+    on_exit: E,
+) -> CloseOrQuitAction
+where
+    H: FnOnce(&tauri::AppHandle<R>),
+    E: FnOnce(&tauri::AppHandle<R>),
+{
+    let request = quit_request(app).await;
+    let remote_snapshot = state(app).remote.snapshot().ok();
+    let action = decide_window_close_action(
+        !request.servers.is_empty(),
+        remote_snapshot.as_ref(),
+        cfg!(desktop),
+    );
+    match action {
+        CloseOrQuitAction::PromptQuit => {
+            handle_quit_prompt(app, request, on_exit).await;
+        }
+        CloseOrQuitAction::HideToTray => {
+            on_hide(app);
+        }
+        CloseOrQuitAction::QuitNow => {
+            kill_direct_launch_games(app).await;
+            quit_now_with_exit_async(app, on_exit).await;
+        }
+    }
+    action
+}
+
+pub(crate) async fn execute_quit_request_with_exit_async<R: Runtime, F>(
+    app: &tauri::AppHandle<R>,
+    on_exit: F,
+) -> CloseOrQuitAction
+where
+    F: FnOnce(&tauri::AppHandle<R>),
+{
+    let request = quit_request(app).await;
+    let action = decide_explicit_quit_action(!request.servers.is_empty());
+    match action {
+        CloseOrQuitAction::PromptQuit => {
+            handle_quit_prompt(app, request, on_exit).await;
+        }
+        CloseOrQuitAction::QuitNow => {
+            kill_direct_launch_games(app).await;
+            quit_now_with_exit_async(app, on_exit).await;
+        }
+        CloseOrQuitAction::HideToTray => {
+            unreachable!("explicit quit never hides to tray");
+        }
+    }
+    action
+}
+
+/// Closing the main window: hides to tray while remote hosting is active and no local
+/// servers block close; otherwise follows the same quit check as `request_quit`.
+pub(crate) fn request_window_close<R: Runtime>(app: &tauri::AppHandle<R>) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let _ = execute_window_close_with_effects_async(
+            &app,
+            |_handle| {
+                #[cfg(desktop)]
+                crate::tray::hide_main_window(_handle);
+            },
+            |handle| {
+                handle.exit(0);
+            },
+        )
+        .await;
+    });
+}
+
+/// Quit in the tray or any explicit exit: quits right away unless a server runs, then
+/// shows the window and asks what to do
 pub(crate) fn request_quit<R: Runtime>(app: &tauri::AppHandle<R>) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let request = quit_request(&app).await;
-        if request.servers.is_empty() {
-            if is_direct_launch_session(&app) {
-                let pm = get_process_manager(&app);
-                for running in pm.get_running_instances().await {
-                    #[cfg(target_os = "android")]
-                    match crate::app::games::request_horizon_android_stop(
-                        &app,
-                        &running.instance_id,
-                        Some(running.pid),
-                    ) {
-                        Ok(true) => continue,
-                        Ok(false) => {}
-                        Err(error) => {
-                            eprintln!(
-                                "[Lifecycle] Could not request a graceful Horizon Android stop: {error}"
-                            );
-                            continue;
-                        }
-                    }
-                    let _ = pm.kill_instance(&running.instance_id).await;
-                }
-            }
-            quit_now(&app);
-            return;
-        }
-        #[cfg(desktop)]
-        crate::tray::restore_main_window(&app);
-        if let Err(e) = events::quit_requested(&app, request) {
-            eprintln!("[IPC] Failed to emit on_quit_requested: {e}");
-            // Nobody to ask: never leave a server behind without its console
-            match stop_all_servers(&app).await {
-                Ok(()) => quit_now(&app),
-                Err(error) => {
-                    eprintln!("Application remains open because server shutdown failed: {error}");
-                    #[cfg(desktop)]
-                    crate::tray::restore_main_window(&app);
-                }
-            }
-        }
+        let _ = execute_quit_request_with_exit_async(&app, |handle| {
+            handle.exit(0);
+        })
+        .await;
     });
 }
 
 /// Servers from the saved list that are still running but aren't Ingot's children now
 pub(crate) async fn leftover_servers<R: Runtime>(app: &tauri::AppHandle<R>) -> Vec<LeftoverServer> {
-    let pm = get_server_process_manager(app);
-    let configs = crate::app::server_config::load_servers(app).unwrap_or_default();
+    let Ok(data_dir) = app.path().app_data_dir() else {
+        return Vec::new();
+    };
+    let app_state = state(app);
+    leftover_servers_with_state(&data_dir, &app_state.server_configs, &app_state.servers).await
+}
+
+/// Runtime-agnostic leftover-server inspection backed by explicit `data_dir`, repository, and process manager.
+pub(crate) async fn leftover_servers_with_state(
+    data_dir: &Path,
+    server_configs: &ingot_core::metadata::MetadataRepository<ingot_server::ServerConfig>,
+    pm: &ingot_server::ServerProcessManager,
+) -> Vec<LeftoverServer> {
+    let configs = server_configs.load().unwrap_or_default();
     let mut leftovers = Vec::new();
-    for entry in crate::running::load(app, crate::running::Kind::Server) {
+    for entry in crate::running::load_in_data_dir(data_dir, crate::running::Kind::Server) {
         if pm.owns(&entry.id, entry.pid).await {
             continue;
         }
         if !crate::running::is_alive(&entry) {
-            crate::running::remove(app, crate::running::Kind::Server, &entry.id, entry.pid);
+            crate::running::remove_in_data_dir(
+                data_dir,
+                crate::running::Kind::Server,
+                &entry.id,
+                entry.pid,
+            );
             continue;
         }
         let name = configs

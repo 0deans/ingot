@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -19,12 +20,20 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.mlkit.common.MlKitException
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import dev.horizon.android.HorizonActivity
 import java.io.File
 import java.io.FileOutputStream
+import java.lang.ref.WeakReference
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
+  private var hostBridge: HostBridge? = null
+  private var activityVisible = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -70,12 +79,39 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     webView.setBackgroundColor(Color.parseColor("#09090b"))
-    webView.addJavascriptInterface(HostBridge(applicationContext), "IngotHost")
+    hostBridge?.release()
+    val bridge = HostBridge(applicationContext, WeakReference(this), WeakReference(webView))
+    hostBridge = bridge
+    bridge.setActivityVisible(activityVisible)
+    webView.addJavascriptInterface(bridge, "IngotHost")
     // Keep the renderer alive while the app is in the background. Otherwise Android
     // may kill it to reclaim memory and the whole page reloads when the user returns.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    activityVisible = true
+    hostBridge?.setActivityVisible(true)
+  }
+
+  override fun onPause() {
+    // GmsBarcodeScanning launches Play Services' scanner Activity on top of MainActivity,
+    // which triggers onPause() during a normal scan; only release if the Activity is finishing.
+    if (isFinishing) {
+      hostBridge?.release()
+    }
+    activityVisible = false
+    hostBridge?.setActivityVisible(false)
+    super.onPause()
+  }
+
+  override fun onDestroy() {
+    hostBridge?.release()
+    hostBridge = null
+    super.onDestroy()
   }
 }
 
@@ -84,22 +120,295 @@ class MainActivity : TauriActivity() {
  * UI keeps [ServerHostService] running; without a foreground service Android treats the
  * app as cached once it leaves the screen and cuts off its network access.
  */
-class HostBridge(private val context: Context) {
+class HostBridge(
+  private val context: Context,
+  private val activityRef: WeakReference<MainActivity>,
+  private val webViewRef: WeakReference<WebView>,
+) {
   companion object {
     private const val DEV_RUNTIME_SENTINEL = "ingot-bundled-horizon-development-runtime"
+    private val SCAN_REQUEST_ID_REGEX = Regex("[a-zA-Z0-9_-]{1,128}")
+  }
+
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private val scanLock = Any()
+  private var activeScanRequestId: String? = null
+  private var lanDiscoveryRequested = false
+  private var activityVisible = false
+  private var multicastLock: WifiManager.MulticastLock? = null
+  private val serviceStopListener = ServerHostService.ServiceStopListener { reason ->
+    dispatchHostServiceStopped(reason)
+  }
+
+  init {
+    ServerHostService.setStopListener(serviceStopListener)
   }
 
   @JavascriptInterface
   fun isAndroidApp(): Boolean = true
 
   @JavascriptInterface
+  fun hasQrScanner(): Boolean = true
+
+  @JavascriptInterface
+  fun scanPairingQrCode(requestId: String) {
+    if (!requestId.matches(SCAN_REQUEST_ID_REGEX)) {
+      return
+    }
+    val supersededRequestId = synchronized(scanLock) {
+      if (activeScanRequestId == requestId) {
+        return
+      }
+      val previous = activeScanRequestId
+      activeScanRequestId = requestId
+      previous
+    }
+    if (supersededRequestId != null) {
+      dispatchQrScanResult(
+        JSONObject()
+          .put("requestId", supersededRequestId)
+          .put("kind", "cancelled")
+      )
+    }
+
+    mainHandler.post {
+      val stillActive = synchronized(scanLock) { activeScanRequestId == requestId }
+      if (!stillActive) {
+        return@post
+      }
+      val activity = activityRef.get()
+      val webView = webViewRef.get()
+      if (activity == null || activity.isFinishing || activity.isDestroyed || webView == null) {
+        if (claimActiveScanRequest(requestId) && webView != null) {
+          dispatchQrScanResult(
+            JSONObject()
+              .put("requestId", requestId)
+              .put("kind", "unavailable")
+              .put("reason", "Android activity is unavailable for QR scanning.")
+          )
+        }
+        return@post
+      }
+
+      try {
+        val options = GmsBarcodeScannerOptions.Builder()
+          .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+          .build()
+        val scanner = GmsBarcodeScanning.getClient(activity, options)
+        scanner.startScan()
+          .addOnSuccessListener { barcode ->
+            if (!claimActiveScanRequest(requestId)) {
+              return@addOnSuccessListener
+            }
+            val rawValue = barcode.rawValue
+            if (rawValue.isNullOrBlank()) {
+              dispatchQrScanResult(
+                JSONObject()
+                  .put("requestId", requestId)
+                  .put("kind", "failed")
+                  .put("reason", "Scanned QR code did not contain text.")
+              )
+              return@addOnSuccessListener
+            }
+            dispatchQrScanResult(
+              JSONObject()
+                .put("requestId", requestId)
+                .put("kind", "scanned")
+                .put("payload", rawValue)
+            )
+          }
+          .addOnCanceledListener {
+            if (!claimActiveScanRequest(requestId)) {
+              return@addOnCanceledListener
+            }
+            dispatchQrScanResult(
+              JSONObject()
+                .put("requestId", requestId)
+                .put("kind", "cancelled")
+            )
+          }
+          .addOnFailureListener { error ->
+            if (!claimActiveScanRequest(requestId)) {
+              return@addOnFailureListener
+            }
+            dispatchQrScanError(requestId, error)
+          }
+      } catch (error: Exception) {
+        if (claimActiveScanRequest(requestId)) {
+          dispatchQrScanError(requestId, error)
+        }
+      }
+    }
+  }
+
+  @JavascriptInterface
+  fun cancelPairingQrScan(requestId: String) {
+    if (!requestId.matches(SCAN_REQUEST_ID_REGEX)) {
+      return
+    }
+    if (!claimActiveScanRequest(requestId)) {
+      return
+    }
+    dispatchQrScanResult(
+      JSONObject()
+        .put("requestId", requestId)
+        .put("kind", "cancelled")
+    )
+  }
+
+  @Synchronized
+  fun release() {
+    ServerHostService.clearStopListener(serviceStopListener)
+    lanDiscoveryRequested = false
+    activityVisible = false
+    releaseMulticastLock()
+    synchronized(scanLock) {
+      activeScanRequestId = null
+    }
+    activityRef.clear()
+    webViewRef.clear()
+  }
+
+  private fun claimActiveScanRequest(requestId: String): Boolean {
+    synchronized(scanLock) {
+      if (activeScanRequestId != requestId) {
+        return false
+      }
+      activeScanRequestId = null
+      return true
+    }
+  }
+
+  private fun dispatchQrScanError(requestId: String, error: Exception) {
+    if (error is MlKitException) {
+      when (error.errorCode) {
+        MlKitException.CODE_SCANNER_CANCELLED -> {
+          dispatchQrScanResult(
+            JSONObject()
+              .put("requestId", requestId)
+              .put("kind", "cancelled")
+          )
+          return
+        }
+        MlKitException.CODE_SCANNER_UNAVAILABLE,
+        MlKitException.CODE_SCANNER_CAMERA_PERMISSION_NOT_GRANTED,
+        MlKitException.CODE_SCANNER_GOOGLE_PLAY_SERVICES_VERSION_TOO_OLD,
+        MlKitException.CODE_SCANNER_APP_NAME_UNAVAILABLE -> {
+          dispatchQrScanResult(
+            JSONObject()
+              .put("requestId", requestId)
+              .put("kind", "unavailable")
+              .put("reason", "QR scanner is unavailable on this device. Paste the invitation code instead.")
+          )
+          return
+        }
+      }
+    }
+    dispatchQrScanResult(
+      JSONObject()
+        .put("requestId", requestId)
+        .put("kind", "failed")
+        .put("reason", error.message ?: "QR code scan failed.")
+    )
+  }
+
+  private fun dispatchQrScanResult(result: JSONObject) {
+    val quoted = JSONObject.quote(result.toString())
+    val script = "window.__INGOT_ON_QR_SCAN_RESULT__?.(JSON.parse($quoted));"
+    mainHandler.post {
+      val webView = webViewRef.get() ?: return@post
+      webView.evaluateJavascript(script, null)
+    }
+  }
+
+  private fun dispatchHostServiceStopped(reason: String) {
+    val payload = JSONObject().put("reason", reason)
+    val quoted = JSONObject.quote(payload.toString())
+    val script = "window.__INGOT_ON_HOST_SERVICE_STOPPED__?.(JSON.parse($quoted));"
+    mainHandler.post {
+      val webView = webViewRef.get() ?: return@post
+      webView.evaluateJavascript(script, null)
+    }
+  }
+
+  @JavascriptInterface
+  fun isHostServiceRunning(): Boolean = ServerHostService.isRunning()
+
+  @JavascriptInterface
+  @Synchronized
+  fun syncLanDiscoveryDemand(active: Boolean): Boolean {
+    lanDiscoveryRequested = active
+    return syncMulticastLock()
+  }
+
+  @Synchronized
+  fun setActivityVisible(visible: Boolean) {
+    activityVisible = visible
+    if (!syncMulticastLock()) {
+      android.util.Log.e("Ingot", "Could not synchronize the LAN discovery multicast lock")
+    }
+  }
+
+  @JavascriptInterface
+  fun canEnableIdleHosting(): Boolean = false
+
+  @Synchronized
+  private fun syncMulticastLock(): Boolean {
+    if (lanDiscoveryRequested && activityVisible) {
+      if (multicastLock?.isHeld == true) {
+        return true
+      }
+      return try {
+        val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        val nextLock = wifiManager.createMulticastLock("Ingot::VisibleLanDiscovery").apply {
+          setReferenceCounted(false)
+          acquire()
+        }
+        multicastLock = nextLock
+        true
+      } catch (error: Exception) {
+        android.util.Log.e("Ingot", "Could not acquire the LAN discovery multicast lock", error)
+        false
+      }
+    }
+    releaseMulticastLock()
+    return true
+  }
+
+  @Synchronized
+  private fun releaseMulticastLock() {
+    try {
+      multicastLock?.let { lock ->
+        if (lock.isHeld) {
+          lock.release()
+        }
+      }
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not release the LAN discovery multicast lock", error)
+    } finally {
+      multicastLock = null
+    }
+  }
+
+  @JavascriptInterface
+  fun syncForegroundServiceDemand(shouldRun: Boolean, title: String, detail: String) {
+    if (shouldRun) {
+      val effectiveTitle = title.trim().ifEmpty { "Ingot server host" }
+      val effectiveDetail = detail.trim().ifEmpty { "Running" }
+      ServerHostService.start(context, effectiveTitle, effectiveDetail)
+      return
+    }
+    ServerHostService.stop(context)
+  }
+
+  @JavascriptInterface
   fun start(title: String, detail: String) {
-    ServerHostService.start(context, title, detail)
+    syncForegroundServiceDemand(true, title, detail)
   }
 
   @JavascriptInterface
   fun stop() {
-    ServerHostService.stop(context)
+    syncForegroundServiceDemand(false, "", "")
   }
 
   @JavascriptInterface

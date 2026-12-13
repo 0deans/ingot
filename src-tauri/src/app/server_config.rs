@@ -6,7 +6,7 @@ use ingot_server::config::ports::check_port;
 use ingot_server::config::properties::write_server_properties_to_dir;
 use ingot_server::config::service::update_server_record;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{Manager, Runtime};
 use uuid::Uuid;
@@ -22,6 +22,16 @@ pub fn get_servers_dir<R: Runtime>(app: &tauri::AppHandle<R>) -> Result<PathBuf,
         .server_configs
         .with_serialized(|| fs::create_dir_all(&servers_dir))??;
     Ok(servers_dir)
+}
+
+pub(crate) fn get_server_dir_in_data_dir(
+    data_dir: &Path,
+    repository: &ingot_core::metadata::MetadataRepository<ServerConfig>,
+    server_id: &str,
+) -> Result<PathBuf, ConfigError> {
+    let servers_dir = data_dir.join("servers");
+    repository.with_serialized(|| fs::create_dir_all(&servers_dir))??;
+    ensure_server_directory(repository, &servers_dir, server_id)
 }
 
 pub fn get_server_dir<R: Runtime>(

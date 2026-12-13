@@ -28,6 +28,7 @@ import { Route as SettingsAccountsRouteImport } from './routes/settings/accounts
 import { Route as SettingsAppearanceRouteImport } from './routes/settings/appearance'
 import { Route as SettingsGameRouteImport } from './routes/settings/game'
 import { Route as SettingsLanguageRouteImport } from './routes/settings/language'
+import { Route as SettingsRemoteRouteImport } from './routes/settings/remote'
 import { Route as InstancesInstanceIdIndexRouteImport } from './routes/instances/$instanceId/index'
 import { Route as InstancesInstanceIdExportRouteImport } from './routes/instances/$instanceId/export'
 import { Route as InstancesInstanceIdLogsRouteImport } from './routes/instances/$instanceId/logs'
@@ -133,6 +134,11 @@ const SettingsLanguageRoute = SettingsLanguageRouteImport.update({
   path: '/language',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
+const SettingsRemoteRoute = SettingsRemoteRouteImport.update({
+  id: '/remote',
+  path: '/remote',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const InstancesInstanceIdIndexRoute =
   InstancesInstanceIdIndexRouteImport.update({
     id: '/',
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/game': typeof SettingsGameRoute
   '/settings/language': typeof SettingsLanguageRoute
+  '/settings/remote': typeof SettingsRemoteRoute
   '/modpacks/': typeof ModpacksIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/instances/$instanceId/export': typeof InstancesInstanceIdExportRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/game': typeof SettingsGameRoute
   '/settings/language': typeof SettingsLanguageRoute
+  '/settings/remote': typeof SettingsRemoteRoute
   '/modpacks': typeof ModpacksIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/instances/$instanceId/export': typeof InstancesInstanceIdExportRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/game': typeof SettingsGameRoute
   '/settings/language': typeof SettingsLanguageRoute
+  '/settings/remote': typeof SettingsRemoteRoute
   '/modpacks/': typeof ModpacksIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/instances/$instanceId/export': typeof InstancesInstanceIdExportRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/game'
     | '/settings/language'
+    | '/settings/remote'
     | '/modpacks/'
     | '/settings/'
     | '/instances/$instanceId/export'
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/game'
     | '/settings/language'
+    | '/settings/remote'
     | '/modpacks'
     | '/settings'
     | '/instances/$instanceId/export'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/settings/appearance'
     | '/settings/game'
     | '/settings/language'
+    | '/settings/remote'
     | '/modpacks/'
     | '/settings/'
     | '/instances/$instanceId/export'
@@ -505,6 +517,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsLanguageRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
+    '/settings/remote': {
+      id: '/settings/remote'
+      path: '/remote'
+      fullPath: '/settings/remote'
+      preLoaderRoute: typeof SettingsRemoteRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/instances/$instanceId/': {
       id: '/instances/$instanceId/'
       path: '/'
@@ -569,6 +588,7 @@ interface SettingsRouteRouteChildren {
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
   SettingsGameRoute: typeof SettingsGameRoute
   SettingsLanguageRoute: typeof SettingsLanguageRoute
+  SettingsRemoteRoute: typeof SettingsRemoteRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
@@ -577,6 +597,7 @@ const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
   SettingsAppearanceRoute: SettingsAppearanceRoute,
   SettingsGameRoute: SettingsGameRoute,
   SettingsLanguageRoute: SettingsLanguageRoute,
+  SettingsRemoteRoute: SettingsRemoteRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }
 

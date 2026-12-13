@@ -17,6 +17,7 @@ pub(crate) mod java;
 pub(crate) mod lifecycle;
 pub(crate) mod paths;
 pub(crate) mod platform;
+pub(crate) mod remote;
 pub(crate) mod screenshots;
 pub(crate) mod server_config;
 pub(crate) mod server_lifecycle;

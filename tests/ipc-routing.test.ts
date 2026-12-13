@@ -346,3 +346,334 @@ test("instances.logs commands route through their namespace and preserve argumen
 		},
 	])
 })
+
+test("remote namespace routes commands and pairing events with typed errors", async () => {
+	const calls: RecordedIpcCall[] = []
+	const remoteSettings = {
+		hostState: { status: "disabled" },
+		hostEnabled: false,
+		requestedMode: "lanOnly",
+		effectiveMode: null,
+		lanScope: "localInterfaces",
+		lanDiscoveryActive: false,
+		localListenAddresses: [],
+		customRelayUrl: null,
+		relayPolicy: "disabled",
+		localPeerId: null,
+		internetSupported: false,
+		publicInternetSupported: false,
+		customRelaySupported: true,
+		internetGatedReason: "gated",
+		hostingSupported: true,
+		activeInboundSessions: 0,
+		activeOutboundSessions: 0,
+		pairingActive: false,
+	}
+	const apiError = { kind: "storageFailure", message: "revocation unpersisted" }
+
+	mockIPC((command, args) => {
+		calls.push({ command, args })
+		if (command === "TauRPC__remote.get_remote_settings") {
+			return remoteSettings
+		}
+		if (command === "TauRPC__remote.revoke_peer") {
+			return Promise.reject(apiError)
+		}
+		return null
+	})
+
+	const rpc = createTauRPCProxy()
+	await expect(rpc.remote.get_remote_settings()).resolves.toEqual(remoteSettings)
+	await expect(rpc.remote.set_grant("aa".repeat(32), "srv-1", "admin")).resolves.toBeNull()
+	await expect(rpc.remote.revoke_peer("aa".repeat(32))).rejects.toEqual(apiError)
+
+	expect(calls).toEqual([
+		{ command: "TauRPC__remote.get_remote_settings", args: {} },
+		{
+			command: "TauRPC__remote.set_grant",
+			args: { peer_id: "aa".repeat(32), server_id: "srv-1", level: "admin" },
+		},
+		{ command: "TauRPC__remote.revoke_peer", args: { peer_id: "aa".repeat(32) } },
+	])
+	expect(() => {
+		return Reflect.get(rpc, "get_remote_settings")
+	}).toThrow(/not found/)
+})
+
+test("remote control session and subscription commands preserve arguments and events", async () => {
+	const calls: RecordedIpcCall[] = []
+	const connectResult = {
+		sessionId: "session-1",
+		peerId: "aa".repeat(32),
+		state: "connected",
+		pathKind: "direct",
+		negotiatedCapabilities: ["catalog", "metrics", "statusStream", "metricsStream", "logStream"],
+	}
+	const serversPage = {
+		sessionId: "session-1",
+		peerId: "aa".repeat(32),
+		servers: [],
+		nextCursor: null,
+		grantRevision: "1",
+		authorized: true,
+	}
+	const subscribeResult = {
+		subscriptionId: "sub-1",
+		sessionId: "session-1",
+		serverId: "srv-1",
+		kind: "logs",
+		baselineCursor: 0,
+		baseline: { kind: "logs" },
+	}
+
+	mockIPC((command, args) => {
+		calls.push({ command, args })
+		if (command === "TauRPC__remote.connect_peer") {
+			return connectResult
+		}
+		if (command === "TauRPC__remote.list_remote_servers") {
+			return serversPage
+		}
+		if (command === "TauRPC__remote.subscribe_remote") {
+			return subscribeResult
+		}
+		return null
+	})
+
+	const rpc = createTauRPCProxy()
+	await expect(rpc.remote.connect_peer("aa".repeat(32))).resolves.toEqual(connectResult)
+	await expect(rpc.remote.list_remote_servers("session-1", null, 32)).resolves.toEqual(serversPage)
+	await expect(rpc.remote.subscribe_remote("session-1", "srv-1", "logs")).resolves.toEqual(
+		subscribeResult,
+	)
+	await expect(rpc.remote.unsubscribe_remote("session-1", "sub-1")).resolves.toBeNull()
+	await expect(rpc.remote.disconnect_peer("session-1")).resolves.toBeNull()
+
+	expect(calls).toEqual([
+		{ command: "TauRPC__remote.connect_peer", args: { peer_id: "aa".repeat(32) } },
+		{
+			command: "TauRPC__remote.list_remote_servers",
+			args: { session_id: "session-1", cursor: null, limit: 32 },
+		},
+		{
+			command: "TauRPC__remote.subscribe_remote",
+			args: { session_id: "session-1", server_id: "srv-1", kind: "logs" },
+		},
+		{
+			command: "TauRPC__remote.unsubscribe_remote",
+			args: { session_id: "session-1", subscription_id: "sub-1" },
+		},
+		{ command: "TauRPC__remote.disconnect_peer", args: { session_id: "session-1" } },
+	])
+})
+
+test("remote D2 action and local audit commands route through the remote namespace", async () => {
+	const calls: RecordedIpcCall[] = []
+	const opResult = {
+		operationId: "op-1",
+		serverId: "srv-1",
+		action: "start",
+		status: { kind: "succeeded" },
+		acceptedAtUnixMs: 1_700_000_000_000,
+		completedAtUnixMs: 1_700_000_000_500,
+	}
+	const auditPage = {
+		entries: [],
+		nextCursor: null,
+		totalRetained: 0,
+	}
+
+	mockIPC((command, args) => {
+		calls.push({ command, args })
+		if (command === "TauRPC__remote.list_local_audit") {
+			return auditPage
+		}
+		return opResult
+	})
+
+	const rpc = createTauRPCProxy()
+	await expect(
+		rpc.remote.run_remote_action("session-1", "srv-1", "op-1", { kind: "start" }),
+	).resolves.toEqual(opResult)
+	await expect(
+		rpc.remote.run_remote_action("session-1", "srv-1", "op-2", {
+			kind: "consoleCommand",
+			command: "say hi",
+		}),
+	).resolves.toEqual(opResult)
+	await expect(
+		rpc.remote.run_remote_action("session-1", "srv-1", "op-3", {
+			kind: "playerAdmin",
+			verb: "whitelistAdd",
+			target: "Steve",
+		}),
+	).resolves.toEqual(opResult)
+	await expect(rpc.remote.get_remote_operation("session-1", "op-1")).resolves.toEqual(opResult)
+	await expect(rpc.remote.list_local_audit("cursor-1", 25)).resolves.toEqual(auditPage)
+
+	expect(calls).toEqual([
+		{
+			command: "TauRPC__remote.run_remote_action",
+			args: {
+				session_id: "session-1",
+				server_id: "srv-1",
+				operation_id: "op-1",
+				action: { kind: "start" },
+			},
+		},
+		{
+			command: "TauRPC__remote.run_remote_action",
+			args: {
+				session_id: "session-1",
+				server_id: "srv-1",
+				operation_id: "op-2",
+				action: { kind: "consoleCommand", command: "say hi" },
+			},
+		},
+		{
+			command: "TauRPC__remote.run_remote_action",
+			args: {
+				session_id: "session-1",
+				server_id: "srv-1",
+				operation_id: "op-3",
+				action: { kind: "playerAdmin", verb: "whitelistAdd", target: "Steve" },
+			},
+		},
+		{
+			command: "TauRPC__remote.get_remote_operation",
+			args: { session_id: "session-1", operation_id: "op-1" },
+		},
+		{
+			command: "TauRPC__remote.list_local_audit",
+			args: { cursor: "cursor-1", limit: 25 },
+		},
+	])
+})
+
+test("remote E2 custom relay commands route with exact argument names", async () => {
+	const calls: RecordedIpcCall[] = []
+	const updatedSettings = {
+		hostState: { status: "disabled" },
+		hostEnabled: false,
+		requestedMode: "lanOnly",
+		effectiveMode: null,
+		lanScope: "localInterfaces",
+		lanDiscoveryActive: false,
+		localListenAddresses: [],
+		customRelayUrl: "https://relay.example.com/",
+		relayPolicy: "disabled",
+		localPeerId: null,
+		internetSupported: true,
+		publicInternetSupported: false,
+		customRelaySupported: true,
+		internetGatedReason: null,
+		hostingSupported: true,
+		activeInboundSessions: 0,
+		activeOutboundSessions: 0,
+		pairingActive: false,
+	}
+
+	mockIPC((command, args) => {
+		calls.push({ command, args })
+		return updatedSettings
+	})
+
+	const rpc = createTauRPCProxy()
+	await expect(rpc.remote.set_custom_relay("https://relay.example.com")).resolves.toEqual(
+		updatedSettings,
+	)
+	await expect(rpc.remote.clear_custom_relay()).resolves.toEqual(updatedSettings)
+
+	expect(calls).toEqual([
+		{
+			command: "TauRPC__remote.set_custom_relay",
+			args: { url: "https://relay.example.com" },
+		},
+		{
+			command: "TauRPC__remote.clear_custom_relay",
+			args: {},
+		},
+	])
+})
+
+test("remote F1-F4 commands route with exact argument names", async () => {
+	const calls: RecordedIpcCall[] = []
+	const unresolvedOp = {
+		peerId: "aa".repeat(32),
+		operationId: "op-1-abcd",
+		serverId: "srv-1",
+		actionCategory: "start",
+		status: { kind: "uncertain" },
+		outcomeDetail: null,
+		issuedAtUnixMs: 1_700_000_000_000,
+		createdAtUnixMs: 1_700_000_000_001,
+		expiresAtUnixMs: 1_700_000_300_001,
+		updatedAtUnixMs: 1_700_000_000_002,
+	}
+	const reconciledOp = { ...unresolvedOp, status: { kind: "succeeded" } }
+	const attempt = {
+		attemptId: "attempt-1",
+		role: "joiner",
+		state: { phase: "paired", peerId: "aa".repeat(32) },
+		expiresAtUnixMs: 1_700_000_120_000,
+	}
+	const pairedPeer = {
+		peerId: "aa".repeat(32),
+		displayName: "Host",
+		pairedAtUnixMs: 1_700_000_000_000,
+		lastContactUnixMs: null,
+		grants: [],
+		lastKnownAddresses: [],
+		manualAddresses: ["192.168.1.50:42000"],
+	}
+
+	mockIPC((command, args) => {
+		calls.push({ command, args })
+		if (command === "TauRPC__remote.list_unresolved_operations") {
+			return [unresolvedOp]
+		}
+		if (command === "TauRPC__remote.reconcile_unresolved_operation") {
+			return reconciledOp
+		}
+		if (command === "TauRPC__remote.complete_pending_pairing") {
+			return attempt
+		}
+		if (command === "TauRPC__remote.set_peer_addresses") {
+			return pairedPeer
+		}
+		return null
+	})
+
+	const rpc = createTauRPCProxy()
+	await expect(rpc.remote.list_unresolved_operations()).resolves.toEqual([unresolvedOp])
+	await expect(
+		rpc.remote.reconcile_unresolved_operation("aa".repeat(32), "op-1-abcd", {
+			kind: "confirmedFailed",
+			reason: "timeout",
+		}),
+	).resolves.toEqual(reconciledOp)
+	await expect(rpc.remote.complete_pending_pairing("attempt-1")).resolves.toEqual(attempt)
+	await expect(
+		rpc.remote.set_peer_addresses("aa".repeat(32), ["192.168.1.50:42000"]),
+	).resolves.toEqual(pairedPeer)
+
+	expect(calls).toEqual([
+		{ command: "TauRPC__remote.list_unresolved_operations", args: {} },
+		{
+			command: "TauRPC__remote.reconcile_unresolved_operation",
+			args: {
+				peer_id: "aa".repeat(32),
+				operation_id: "op-1-abcd",
+				resolution: { kind: "confirmedFailed", reason: "timeout" },
+			},
+		},
+		{
+			command: "TauRPC__remote.complete_pending_pairing",
+			args: { attempt_id: "attempt-1" },
+		},
+		{
+			command: "TauRPC__remote.set_peer_addresses",
+			args: { peer_id: "aa".repeat(32), addresses: ["192.168.1.50:42000"] },
+		},
+	])
+})

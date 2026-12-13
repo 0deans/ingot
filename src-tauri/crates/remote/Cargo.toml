@@ -1,0 +1,30 @@
+[package]
+name = "ingot-remote"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+name = "ingot_remote"
+path = "src/lib.rs"
+
+[dependencies]
+if-addrs = { workspace = true }
+iroh = { version = "=1.7.0", default-features = false, features = ["tls-ring-ml-kem"] }
+keyring = { workspace = true }
+ring = "0.17"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+zeroize = { version = "1.9", features = ["derive"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk-context = "0.1"
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }

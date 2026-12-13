@@ -979,3 +979,138 @@ async fn release_stop_supervised_replacement_and_restart_cancel_inflight_sleep()
     assert!(pm.sleeping_ids().await.is_empty());
     assert!(events.lock().unwrap().is_empty());
 }
+
+#[tokio::test]
+async fn stop_running_and_wait_rejects_non_running_states_without_mutating_state() {
+    let pm = ServerProcessManager::new();
+    let supervisor = ServerSupervisorManager::new();
+    let (events, sink) = recording_status_sink();
+
+    // 1. Stopped
+    let stopped_err = supervisor
+        .stop_running_and_wait(&pm, "server", Duration::from_secs(1), {
+            let sink = sink.clone();
+            move |event| sink(event)
+        })
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        stopped_err,
+        ProcessError::MustBeRunningToRestart {
+            status: ServerStatus::Stopped
+        }
+    ));
+
+    // 2. Sleeping (proxy preserved)
+    pm.set_server_status("server", ServerStatus::Sleeping).await;
+    let (proxy, proxy_running) = proxy_fixture("server").await;
+    let gen_sleep = supervisor
+        .supervise_idle_for_test(
+            pm.clone(),
+            server_config("server", 60),
+            60,
+            proxy.active_connections.clone(),
+            Some(proxy),
+            sink.clone(),
+        )
+        .await;
+    let sleeping_err = supervisor
+        .stop_running_and_wait(&pm, "server", Duration::from_secs(1), {
+            let sink = sink.clone();
+            move |event| sink(event)
+        })
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        sleeping_err,
+        ProcessError::MustBeRunningToRestart {
+            status: ServerStatus::Sleeping
+        }
+    ));
+    assert_eq!(pm.get_server_status("server").await, ServerStatus::Sleeping);
+    assert_eq!(supervisor.generation_of("server").await, Some(gen_sleep));
+    assert!(proxy_running.load(Ordering::SeqCst));
+    supervisor.release("server").await;
+    pm.set_server_status("server", ServerStatus::Stopped).await;
+
+    // 3. Starting
+    let _starting = pm.claim_launch("server").await.unwrap();
+    let starting_err = supervisor
+        .stop_running_and_wait(&pm, "server", Duration::from_secs(1), {
+            let sink = sink.clone();
+            move |event| sink(event)
+        })
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        starting_err,
+        ProcessError::MustBeRunningToRestart {
+            status: ServerStatus::Starting
+        }
+    ));
+    drop(_starting);
+
+    // 4. Stopping
+    let mut stopping_srv = running_server("server", 10).await;
+    stopping_srv.status = ServerStatus::Stopping;
+    pm.insert_server(stopping_srv).await;
+    let stopping_err = supervisor
+        .stop_running_and_wait(&pm, "server", Duration::from_secs(1), {
+            let sink = sink.clone();
+            move |event| sink(event)
+        })
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        stopping_err,
+        ProcessError::MustBeRunningToRestart {
+            status: ServerStatus::Stopping
+        }
+    ));
+    assert!(pm.owns("server", 10).await);
+    assert!(events.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn stop_running_and_wait_releases_only_matching_supervisor_generation() {
+    let pm = ServerProcessManager::new();
+    let supervisor = ServerSupervisorManager::new();
+    let (events, sink) = recording_status_sink();
+
+    let (proxy_a, proxy_a_running) = proxy_fixture("server").await;
+    let gen_a = supervisor
+        .supervise_idle_for_test(
+            pm.clone(),
+            server_config("server", 60),
+            60,
+            proxy_a.active_connections.clone(),
+            Some(proxy_a),
+            sink.clone(),
+        )
+        .await;
+    let (proxy_b, proxy_b_running) = proxy_fixture("server").await;
+    let gen_b = supervisor
+        .supervise_idle_for_test(
+            pm.clone(),
+            server_config("server", 60),
+            60,
+            proxy_b.active_connections.clone(),
+            Some(proxy_b),
+            sink.clone(),
+        )
+        .await;
+    assert_ne!(gen_a, gen_b);
+
+    // `release_generation` with stale `gen_a` leaves `gen_b` and its proxy intact.
+    supervisor.release_generation("server", gen_a).await;
+    assert_eq!(supervisor.generation_of("server").await, Some(gen_b));
+    assert!(!proxy_a_running.load(Ordering::SeqCst));
+    assert!(proxy_b_running.load(Ordering::SeqCst));
+
+    // `release_generation` with matching `gen_b` removes it and shuts down its proxy.
+    supervisor.release_generation("server", gen_b).await;
+    assert_eq!(supervisor.generation_of("server").await, None);
+    assert!(!proxy_b_running.load(Ordering::SeqCst));
+    assert!(events.lock().unwrap().is_empty());
+    let _ = pm;
+}

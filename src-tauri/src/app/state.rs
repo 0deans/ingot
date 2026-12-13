@@ -17,7 +17,6 @@ pub(crate) struct AppState {
     pub(crate) games: ProcessManager,
     pub(crate) servers: ServerProcessManager,
     pub(crate) supervisor: ServerSupervisorManager,
-    pub(crate) sandbox_setup: ingot_sandbox::SandboxSetup,
     pub(crate) server_uploads: ingot_server::transfer::uploads::UploadManager,
     pub(crate) playit: PlayitManager,
     pub(crate) http: reqwest::Client,
@@ -30,6 +29,9 @@ pub(crate) struct AppState {
     pub(crate) account_recovery: ingot_accounts::account::recovery::AccountRecovery,
     pub(crate) credentials: Box<dyn ingot_accounts::account::credentials::CredentialStore>,
     pub(crate) session_provider: Box<dyn ingot_accounts::account::provider::SessionProvider>,
+    pub(crate) server_lifecycle:
+        std::sync::Arc<crate::app::server_lifecycle::ServerLifecycleService>,
+    pub(crate) remote: crate::app::remote::AppRemoteManager,
 }
 
 impl AppState {
@@ -37,6 +39,35 @@ impl AppState {
         let http = reqwest::Client::builder()
             .user_agent(ingot_core::USER_AGENT)
             .build()?;
+        let server_configs = std::sync::Arc::new(
+            ingot_core::metadata::MetadataRepository::with_deletion_directory(
+                paths.servers_file(),
+                paths.servers_dir(),
+                |server: &ingot_server::ServerConfig| &server.id,
+            ),
+        );
+        let servers = ServerProcessManager::new();
+        let supervisor = ServerSupervisorManager::new();
+        let sandbox_setup = ingot_sandbox::SandboxSetup::default();
+        let stream_hub = std::sync::Arc::new(ingot_remote::HostStreamHub::new());
+        let server_lifecycle =
+            std::sync::Arc::new(crate::app::server_lifecycle::ServerLifecycleService::new(
+                paths.data_dir().to_path_buf(),
+                server_configs.clone(),
+                servers.clone(),
+                supervisor.clone(),
+                http.clone(),
+                sandbox_setup.clone(),
+                stream_hub.clone(),
+            ));
+        let remote = crate::app::remote::build_remote_manager(
+            &paths,
+            server_configs.clone(),
+            servers.clone(),
+            supervisor.clone(),
+            server_lifecycle.clone(),
+            stream_hub,
+        );
         Ok(Self {
             instances: std::sync::Arc::new(
                 ingot_core::metadata::MetadataRepository::with_deletion_directory(
@@ -45,18 +76,11 @@ impl AppState {
                     |instance| &instance.id,
                 ),
             ),
-            server_configs: std::sync::Arc::new(
-                ingot_core::metadata::MetadataRepository::with_deletion_directory(
-                    paths.servers_file(),
-                    paths.servers_dir(),
-                    |server| &server.id,
-                ),
-            ),
+            server_configs,
             settings: SettingsRepository::new(paths.settings_file()),
             games: ProcessManager::new(),
-            servers: ServerProcessManager::new(),
-            supervisor: ServerSupervisorManager::new(),
-            sandbox_setup: ingot_sandbox::SandboxSetup::default(),
+            servers,
+            supervisor,
             server_uploads: ingot_server::transfer::uploads::UploadManager::default(),
             playit: PlayitManager::new(),
             session_provider: Box::new(NativeSessionProvider::new(
@@ -78,6 +102,8 @@ impl AppState {
                 paths.accounts_file().with_extension("recovery"),
             ),
             credentials: Box::new(super::accounts::vault::OsCredentialStore),
+            server_lifecycle,
+            remote,
         })
     }
 }

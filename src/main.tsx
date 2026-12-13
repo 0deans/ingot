@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react"
 import React, { useCallback, useEffect } from "react"
 import ReactDOM from "react-dom/client"
 import { useShallow } from "zustand/react/shallow"
+import AndroidHostRuntime from "@/features/servers/components/AndroidHostRuntime"
 import { queryClient, useBackendEventBridge } from "@/shared/api"
 import ErrorBoundary from "@/shared/components/errors/ErrorBoundary"
 import RootErrorFallback from "@/shared/components/errors/RootErrorFallback"
@@ -11,6 +12,7 @@ import { useTauriDeepLinks } from "@/shared/hooks/useTauriDeepLinks"
 import { initI18n, syncI18nLanguage } from "@/shared/i18n/i18n"
 import { detectSystemLocale, resolveEffectiveLocale } from "@/shared/i18n/languages"
 import { registerNotificationNavigator } from "@/shared/lib/notify"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { applyAppTheme } from "@/shared/theme/applyCustomTheme"
 import { Toaster } from "@/shared/ui/sonner"
@@ -68,6 +70,7 @@ const IngotApp = () => {
 				return <RootErrorFallback error={error} reset={reset} />
 			}}
 		>
+			{isAndroidApp() && <AndroidHostRuntime />}
 			<RouterProvider router={router} />
 			<Toaster position={toastPosition} />
 		</ErrorBoundary>

@@ -5,7 +5,7 @@ use ingot_artifacts::crash::VersionChangeCrash;
 use ingot_minecraft::launcher::{InstanceStatusEvent, LaunchProgressEvent};
 use ingot_minecraft::logs::{InstanceCrashEvent, InstanceLogBatchEvent, InstanceLogEvent};
 use ingot_server::{ServerLogEvent, ServerStatusEvent};
-use tauri::Runtime;
+use tauri::{Manager, Runtime};
 
 pub(crate) fn instance_status<R: Runtime>(app: &tauri::AppHandle<R>, event: InstanceStatusEvent) {
     if let Err(error) =
@@ -52,7 +52,10 @@ pub(crate) fn version_change_crash<R: Runtime>(
     }
 }
 
-pub(crate) fn server_status<R: Runtime>(app: &tauri::AppHandle<R>, event: ServerStatusEvent) {
+pub(crate) fn emit_server_status_only<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    event: ServerStatusEvent,
+) {
     if let Err(error) =
         TauRpcEventsApiEventTrigger::new(app.clone()).on_server_status_changed(event)
     {
@@ -60,10 +63,25 @@ pub(crate) fn server_status<R: Runtime>(app: &tauri::AppHandle<R>, event: Server
     }
 }
 
-pub(crate) fn server_log<R: Runtime>(app: &tauri::AppHandle<R>, event: ServerLogEvent) {
+pub(crate) fn server_status<R: Runtime>(app: &tauri::AppHandle<R>, event: ServerStatusEvent) {
+    if let Some(app_state) = app.try_state::<crate::app::AppState>() {
+        app_state.remote.publish_server_status(&event);
+    }
+    emit_server_status_only(app, event);
+}
+
+pub(crate) fn emit_server_log_only<R: Runtime>(app: &tauri::AppHandle<R>, event: ServerLogEvent) {
     if let Err(error) = TauRpcEventsApiEventTrigger::new(app.clone()).on_server_log(event) {
         eprintln!("[Events] Failed to emit server log: {error}");
     }
+}
+
+#[cfg(test)]
+pub(crate) fn server_log<R: Runtime>(app: &tauri::AppHandle<R>, event: ServerLogEvent) {
+    if let Some(app_state) = app.try_state::<crate::app::AppState>() {
+        app_state.remote.publish_server_log(&event);
+    }
+    emit_server_log_only(app, event);
 }
 
 pub(crate) fn leftover_servers<R: Runtime>(
@@ -80,4 +98,39 @@ pub(super) fn quit_requested<R: Runtime>(
     request: QuitRequest,
 ) -> tauri::Result<()> {
     TauRpcEventsApiEventTrigger::new(app.clone()).on_quit_requested(request)
+}
+
+pub(crate) fn remote_pairing_changed<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    snapshot: &ingot_remote::PairingAttemptSnapshot,
+) {
+    let event = crate::ipc::remote::RemotePairingAttempt::from(snapshot);
+    if let Err(error) =
+        TauRpcEventsApiEventTrigger::new(app.clone()).on_remote_pairing_changed(event)
+    {
+        eprintln!("[Events] Failed to emit remote pairing update: {error}");
+    }
+}
+
+pub(crate) fn remote_connection_changed<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    notice: crate::app::remote::RemoteConnectionNotice,
+) {
+    let event = crate::ipc::remote::RemoteConnectionChangedEvent::from(notice);
+    if let Err(error) =
+        TauRpcEventsApiEventTrigger::new(app.clone()).on_remote_connection_changed(event)
+    {
+        eprintln!("[Events] Failed to emit remote connection update: {error}");
+    }
+}
+
+pub(crate) fn remote_stream_event<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    notice: crate::app::remote::RemoteStreamNotice,
+) {
+    let event = crate::ipc::remote::RemoteStreamEvent::from(notice);
+    if let Err(error) = TauRpcEventsApiEventTrigger::new(app.clone()).on_remote_stream_event(event)
+    {
+        eprintln!("[Events] Failed to emit remote stream event: {error}");
+    }
 }

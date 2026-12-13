@@ -14,8 +14,8 @@ pub(crate) mod version_change;
 mod tests;
 
 pub(crate) use helpers::{
-    get_http_client, get_server_process_manager, get_server_supervisor_manager, is_server_running,
-    resolve_profile, server_with_config,
+    get_http_client, get_server_process_manager, is_server_running, resolve_profile,
+    server_with_config,
 };
 
 use crate::app::server_config::{create_server, get_server_dir, load_servers};
@@ -230,8 +230,7 @@ impl ServersApi for ServersApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         server_id: String,
     ) -> Result<(), ApiError> {
-        get_server_supervisor_manager(&app_handle)
-            .stop_supervised(get_server_process_manager(&app_handle), &server_id)
+        server_lifecycle::stop_server(&app_handle, &server_id)
             .await
             .map_err(ApiError::from)
     }

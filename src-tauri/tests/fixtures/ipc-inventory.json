@@ -65,11 +65,25 @@
 			"destination": "instances.worlds"
 		},
 		{
+			"name": "begin_pairing",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": [],
+			"destination": "remote"
+		},
+		{
 			"name": "cancel_launch",
 			"currentPath": "instances",
 			"kind": "command",
 			"arguments": ["instance_id"],
 			"destination": "instances"
+		},
+		{
+			"name": "cancel_pairing",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["attempt_id"],
+			"destination": "remote"
 		},
 		{
 			"name": "check_content_updates",
@@ -107,11 +121,39 @@
 			"destination": "instances.sync"
 		},
 		{
+			"name": "clear_custom_relay",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": [],
+			"destination": "remote"
+		},
+		{
 			"name": "clear_live_instance_logs",
 			"currentPath": "instances.logs",
 			"kind": "command",
 			"arguments": ["instance_id"],
 			"destination": "instances.logs"
+		},
+		{
+			"name": "complete_pending_pairing",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["attempt_id"],
+			"destination": "remote"
+		},
+		{
+			"name": "confirm_pairing",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["attempt_id"],
+			"destination": "remote"
+		},
+		{
+			"name": "connect_peer",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["peer_id"],
+			"destination": "remote"
 		},
 		{
 			"name": "create_instance",
@@ -203,6 +245,13 @@
 			"kind": "command",
 			"arguments": ["server_id"],
 			"destination": "servers.version_change"
+		},
+		{
+			"name": "disconnect_peer",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["session_id"],
+			"destination": "remote"
 		},
 		{
 			"name": "duplicate_instance",
@@ -513,6 +562,20 @@
 			"destination": "app"
 		},
 		{
+			"name": "get_remote_operation",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["session_id","operation_id"],
+			"destination": "remote"
+		},
+		{
+			"name": "get_remote_settings",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": [],
+			"destination": "remote"
+		},
+		{
 			"name": "get_running_instances",
 			"currentPath": "instances",
 			"kind": "command",
@@ -765,6 +828,13 @@
 			"destination": "servers.plugins"
 		},
 		{
+			"name": "join_pairing",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["invitation"],
+			"destination": "remote"
+		},
+		{
 			"name": "kill_instance",
 			"currentPath": "instances",
 			"kind": "command",
@@ -821,6 +891,27 @@
 			"destination": "instances.logs"
 		},
 		{
+			"name": "list_local_audit",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["cursor","limit"],
+			"destination": "remote"
+		},
+		{
+			"name": "list_peers",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": [],
+			"destination": "remote"
+		},
+		{
+			"name": "list_remote_servers",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["session_id","cursor","limit"],
+			"destination": "remote"
+		},
+		{
 			"name": "list_server_config_files",
 			"currentPath": "servers.config",
 			"kind": "command",
@@ -833,6 +924,13 @@
 			"kind": "command",
 			"arguments": ["server_id"],
 			"destination": "servers.plugins"
+		},
+		{
+			"name": "list_unresolved_operations",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": [],
+			"destination": "remote"
 		},
 		{
 			"name": "list_world_backups",
@@ -913,6 +1011,27 @@
 		},
 		{
 			"name": "on_quit_requested",
+			"currentPath": "events",
+			"kind": "event",
+			"arguments": ["event"],
+			"destination": "events"
+		},
+		{
+			"name": "on_remote_connection_changed",
+			"currentPath": "events",
+			"kind": "event",
+			"arguments": ["event"],
+			"destination": "events"
+		},
+		{
+			"name": "on_remote_pairing_changed",
+			"currentPath": "events",
+			"kind": "event",
+			"arguments": ["event"],
+			"destination": "events"
+		},
+		{
+			"name": "on_remote_stream_event",
 			"currentPath": "events",
 			"kind": "event",
 			"arguments": ["event"],
@@ -1052,6 +1171,13 @@
 			"destination": "servers.config"
 		},
 		{
+			"name": "reconcile_unresolved_operation",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["peer_id","operation_id","resolution"],
+			"destination": "remote"
+		},
+		{
 			"name": "recover_instance_version_change",
 			"currentPath": "instances.version_change",
 			"kind": "command",
@@ -1064,6 +1190,13 @@
 			"kind": "command",
 			"arguments": ["server_id"],
 			"destination": "servers.version_change"
+		},
+		{
+			"name": "reject_pairing_mismatch",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["attempt_id"],
+			"destination": "remote"
 		},
 		{
 			"name": "remove_access_entry",
@@ -1129,6 +1262,20 @@
 			"destination": "instances.screenshots"
 		},
 		{
+			"name": "revoke_peer",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["peer_id"],
+			"destination": "remote"
+		},
+		{
+			"name": "run_remote_action",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["session_id","server_id","operation_id","action"],
+			"destination": "remote"
+		},
+		{
 			"name": "sanitize_log_text",
 			"currentPath": "instances.logs",
 			"kind": "command",
@@ -1185,6 +1332,34 @@
 			"destination": "servers.packs"
 		},
 		{
+			"name": "set_connectivity",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["mode"],
+			"destination": "remote"
+		},
+		{
+			"name": "set_custom_relay",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["url"],
+			"destination": "remote"
+		},
+		{
+			"name": "set_grant",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["peer_id","server_id","level"],
+			"destination": "remote"
+		},
+		{
+			"name": "set_host_enabled",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["enabled"],
+			"destination": "remote"
+		},
+		{
 			"name": "set_content_enabled",
 			"currentPath": "instances.content",
 			"kind": "command",
@@ -1211,6 +1386,13 @@
 			"kind": "command",
 			"arguments": ["min_ram_mb","max_ram_mb"],
 			"destination": "settings"
+		},
+		{
+			"name": "set_peer_addresses",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["peer_id","addresses"],
+			"destination": "remote"
 		},
 		{
 			"name": "set_server_icon",
@@ -1311,6 +1493,13 @@
 			"destination": "servers"
 		},
 		{
+			"name": "subscribe_remote",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["session_id","server_id","kind"],
+			"destination": "remote"
+		},
+		{
 			"name": "turn_off_after_version_change",
 			"currentPath": "app",
 			"kind": "command",
@@ -1330,6 +1519,13 @@
 			"kind": "command",
 			"arguments": ["server_id"],
 			"destination": "servers.version_change"
+		},
+		{
+			"name": "unsubscribe_remote",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["session_id","subscription_id"],
+			"destination": "remote"
 		},
 		{
 			"name": "update_instance",

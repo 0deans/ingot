@@ -11,6 +11,14 @@ use tokio::sync::Mutex;
 
 type ConsoleHistory = Arc<Mutex<Vec<String>>>;
 
+/// Observed live process snapshot for a running server without exposing player rosters.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunningProcessObservation {
+    pub pid: u32,
+    pub status: ServerStatus,
+    pub online_player_count: Option<u32>,
+}
+
 #[derive(Clone, Default)]
 pub struct ServerProcessManager {
     pub(crate) servers: Arc<Mutex<HashMap<String, ActiveServer>>>,
@@ -67,18 +75,72 @@ impl ServerProcessManager {
     }
 
     pub async fn get_server_status(&self, server_id: &str) -> ServerStatus {
-        if self.is_starting(server_id) {
-            return ServerStatus::Starting;
+        self.try_get_server_status(server_id)
+            .await
+            .unwrap_or(ServerStatus::Stopped)
+    }
+
+    /// Reads the server lifecycle status without masking poisoned start-reservation state.
+    pub async fn try_get_server_status(
+        &self,
+        server_id: &str,
+    ) -> Result<ServerStatus, ProcessError> {
+        let is_starting = self
+            .starting_servers
+            .lock()
+            .map_err(|_| ProcessError::StatePoisoned {
+                state: "start reservations",
+            })?
+            .contains_key(server_id);
+        if is_starting {
+            return Ok(ServerStatus::Starting);
         }
         let guard = self.servers.lock().await;
         if let Some(s) = guard.get(server_id) {
-            return s.status.clone();
+            return Ok(s.status.clone());
         }
+        drop(guard);
         let sleeping_guard = self.sleeping_servers.lock().await;
         if sleeping_guard.contains(server_id) {
-            return ServerStatus::Sleeping;
+            return Ok(ServerStatus::Sleeping);
         }
-        ServerStatus::Stopped
+        Ok(ServerStatus::Stopped)
+    }
+
+    /// Reads the live process PID, status, and player count (without cloning the player roster).
+    ///
+    /// Returns `Ok(None)` when no active process entry exists for `server_id`.
+    /// `online_player_count` is `Some(count)` only when the server is `Running` and ready;
+    /// otherwise `None` distinguishes unavailable count from zero players.
+    pub async fn running_process_observation(
+        &self,
+        server_id: &str,
+    ) -> Result<Option<RunningProcessObservation>, ProcessError> {
+        let (pid, status, ready, players_arc) = {
+            let guard = self.servers.lock().await;
+            let Some(server) = guard.get(server_id) else {
+                return Ok(None);
+            };
+            (
+                server.pid,
+                server.status.clone(),
+                server.ready.load(std::sync::atomic::Ordering::SeqCst),
+                server.online_players.clone(),
+            )
+        };
+
+        let online_player_count = if status == ServerStatus::Running && ready {
+            let count = players_arc.lock().await.len();
+            Some(u32::try_from(count).unwrap_or(u32::MAX))
+        } else {
+            None
+        };
+
+        Ok(Some(RunningProcessObservation {
+            pid,
+            status,
+            online_player_count,
+        }))
     }
 
     pub fn is_starting(&self, server_id: &str) -> bool {

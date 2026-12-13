@@ -4,6 +4,7 @@ import type { InstanceConfig } from "@/bindings"
 import { instanceKeys } from "@/features/play/api/instancesApi"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import { serverKeys } from "@/features/servers/api/serversApi"
+import { remoteKeys } from "@/features/settings/api/remoteApi"
 import { settingsKeys } from "@/features/settings/api/settingsApi"
 import { appKeys } from "@/features/shell/api/appApi"
 import { rpc } from "@/shared/api/rpc"
@@ -79,6 +80,12 @@ export const useBackendEventBridge = () => {
 					}),
 					rpc.events.on_memory_changed.on((nextMemory) => {
 						queryClient.setQueryData(settingsKeys.memory(), nextMemory)
+					}),
+					rpc.events.on_remote_pairing_changed.on((event) => {
+						if (event.state.phase === "paired") {
+							void queryClient.invalidateQueries({ queryKey: remoteKeys.peers() })
+							void queryClient.invalidateQueries({ queryKey: remoteKeys.settings() })
+						}
 					}),
 				])
 
