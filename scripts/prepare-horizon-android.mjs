@@ -419,7 +419,7 @@ const stageHorizonAndroid = () => {
 	const cargoTarget = HORIZON_TARGET.replaceAll("-", "_")
 	const env = {
 		...process.env,
-		ANDROID_HOME: sdkRoot,
+		...(sdkRoot ? { ANDROID_HOME: sdkRoot } : {}),
 		CARGO_TARGET_DIR: path.join(HORIZON_ROOT, "target"),
 		CARGO_PROFILE_DEV_DEBUG: "0",
 		HORIZON_ANDROID_PUBLIC: "1",
@@ -429,6 +429,7 @@ const stageHorizonAndroid = () => {
 		[`AR_${cargoTarget}`]: ar,
 		[`CARGO_TARGET_${cargoTarget.toUpperCase()}_LINKER`]: clang,
 	}
+	run("rustup", ["target", "add", HORIZON_TARGET], { cwd: HORIZON_ROOT })
 	run(
 		"cargo",
 		["build", "-p", "horizon-android", "--target", HORIZON_TARGET, "--profile", "fast"],
