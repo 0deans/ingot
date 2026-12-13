@@ -267,6 +267,9 @@ const findPython = () => {
 				]
 			: [
 					{ command: "python3", prefix: [] },
+					{ command: "python3.13", prefix: [] },
+					{ command: "python3.12", prefix: [] },
+					{ command: "python3.11", prefix: [] },
 					{ command: "python", prefix: [] },
 				]
 	if (process.platform === "win32" && process.env.LOCALAPPDATA) {
@@ -377,30 +380,37 @@ const addActivityToManifest = () => {
 	fs.writeFileSync(manifestPath, normalizedManifest, "utf8")
 }
 
-const stageHorizonAndroid = () => {
-	const sdkRoot = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
-	if (!sdkRoot) {
-		throw new Error("ANDROID_HOME or ANDROID_SDK_ROOT must point to the Android SDK.")
+const resolveNdkDirectory = (sdkRoot) => {
+	const envNdk = process.env.NDK_HOME?.trim()
+	if (envNdk && fs.existsSync(envNdk) && fs.statSync(envNdk).isDirectory()) {
+		return envNdk
 	}
 	const ndkRoot = path.join(sdkRoot, "ndk")
-	const ndkVersions = fs
-		.readdirSync(ndkRoot)
-		.filter((name) => fs.statSync(path.join(ndkRoot, name)).isDirectory())
+	const ndkVersions = fs.existsSync(ndkRoot)
+		? fs.readdirSync(ndkRoot).filter((name) => fs.statSync(path.join(ndkRoot, name)).isDirectory())
+		: []
 	if (ndkVersions.length === 0) {
 		throw new Error(`Android NDK was not found under ${ndkRoot}.`)
 	}
 	ndkVersions.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }))
-	const ndkVersion = ndkVersions[ndkVersions.length - 1]
-	const ndkPrebuiltName = process.platform === "win32" ? "windows-x86_64" : "linux-x86_64"
-	const ndkBin = path.join(
-		ndkRoot,
-		ndkVersion,
-		"toolchains",
-		"llvm",
-		"prebuilt",
-		ndkPrebuiltName,
-		"bin",
-	)
+	return path.join(ndkRoot, ndkVersions[ndkVersions.length - 1])
+}
+
+const stageHorizonAndroid = () => {
+	const sdkRoot = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
+	if (!sdkRoot && !process.env.NDK_HOME) {
+		throw new Error(
+			"ANDROID_HOME, ANDROID_SDK_ROOT, or NDK_HOME must point to the Android SDK/NDK.",
+		)
+	}
+	const ndkDirectory = resolveNdkDirectory(sdkRoot ?? "")
+	const ndkPrebuiltName =
+		process.platform === "win32"
+			? "windows-x86_64"
+			: process.platform === "darwin"
+				? "darwin-x86_64"
+				: "linux-x86_64"
+	const ndkBin = path.join(ndkDirectory, "toolchains", "llvm", "prebuilt", ndkPrebuiltName, "bin")
 	const compilerSuffix = process.platform === "win32" ? ".cmd" : ""
 	const clang = path.join(ndkBin, `aarch64-linux-android28-clang${compilerSuffix}`)
 	const nativeClang = path.join(ndkBin, `clang${process.platform === "win32" ? ".exe" : ""}`)

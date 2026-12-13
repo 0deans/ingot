@@ -94,11 +94,18 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
+      - name: Setup Python 3.12
+        if: matrix.mobile == 'android'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Set NDK_HOME and initialize Android project
         if: matrix.mobile == 'android'
         run: |
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
           pnpm tauri android init --ci
+          chmod +x src-tauri/gen/android/gradlew
 
       - name: Build Tauri app and publish release
         uses: tauri-apps/tauri-action@v1

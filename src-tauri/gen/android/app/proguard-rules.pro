@@ -19,3 +19,15 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keep class me.odean.ingot.RemoteIdentityKeystore {
+    <methods>;
+}
+
+-keepclassmembers class me.odean.ingot.HostBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+-keepclasseswithmembernames class dev.horizon.android.HorizonActivity {
+    native <methods>;
+}
