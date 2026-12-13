@@ -1,6 +1,6 @@
 {
 	"name": "ingot",
-	"version": "0.6.2",
+	"version": "0.6.3",
 	"private": true,
 	"description": "Fast, lightweight Minecraft launcher built with Tauri and React",
 	"license": "GPL-3.0-only",
