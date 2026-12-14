@@ -571,7 +571,6 @@ impl RemoteClientEndpoint for IrohClientEndpoint {
             let deadline = tokio::time::Instant::now() + timeout;
             if self.mode == ConnectivityMode::Internet
                 && self.relay_policy == RelayPolicy::PublicInternet
-                && direct_addrs.is_empty()
             {
                 let online_budget = (timeout / 2).min(Duration::from_secs(4));
                 let _ = tokio::time::timeout(online_budget, self.endpoint.online()).await;

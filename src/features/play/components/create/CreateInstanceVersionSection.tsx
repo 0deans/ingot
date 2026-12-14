@@ -8,7 +8,11 @@ import {
 	useLoaderVersions,
 } from "@/features/play/api/versionsApi"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
-import { MOD_LOADERS, getLoaderLabel } from "@/features/play/instanceModel"
+import {
+	MOD_LOADERS,
+	formatHorizonReleaseLabel,
+	getLoaderLabel,
+} from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
@@ -122,7 +126,7 @@ const CreateInstanceVersionSection = ({
 			const mapped = horizonReleases.map((release) => {
 				return {
 					id: release.tag,
-					label: release.name || release.tag,
+					label: formatHorizonReleaseLabel(release),
 					type: release.channel !== "stable" ? "isPrerelease" : "release",
 				}
 			})
@@ -206,7 +210,12 @@ const CreateInstanceVersionSection = ({
 				<span className="text-xs font-medium text-foreground">
 					{t("instances.create.loaderLabel")}
 				</span>
-				<div className="grid grid-cols-1 gap-2 @xs:grid-cols-2 @sm:grid-cols-3">
+				<div
+					className={cn(
+						"grid grid-cols-1 gap-2",
+						availableLoaders.length > 1 && "@xs:grid-cols-2 @sm:grid-cols-3",
+					)}
+				>
 					{availableLoaders.map((item) => {
 						const isSelected = loader === item.id
 						return (

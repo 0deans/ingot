@@ -1,5 +1,5 @@
-import { History, Loader2, RefreshCw } from "lucide-react"
-import { useMemo } from "react"
+import { ChevronDown, History, Loader2, RefreshCw } from "lucide-react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { RemoteAuditEntry, RemoteAuditOutcome } from "@/bindings"
 import { useLocalRemoteAudit } from "@/features/settings/api/remoteApi"
@@ -42,6 +42,8 @@ const getOutcomeBadgeClassName = (outcome: RemoteAuditOutcome): string => {
 const RemoteAuditCard = () => {
 	const { t, i18n } = useTranslation()
 	const auditQuery = useLocalRemoteAudit()
+
+	const [expanded, setExpanded] = useState(false)
 
 	const entries = useMemo(() => {
 		const pages = auditQuery.data?.pages ?? []
@@ -179,31 +181,51 @@ const RemoteAuditCard = () => {
 						/>
 						<span>{t("common.refresh")}</span>
 					</Button>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						aria-expanded={expanded}
+						onClick={() => {
+							setExpanded((previous) => {
+								return !previous
+							})
+						}}
+						className="cursor-pointer rounded-xl text-xs"
+					>
+						<ChevronDown
+							aria-hidden="true"
+							className={cn("size-3.5 shrink-0 transition-transform", expanded && "rotate-180")}
+						/>
+						<span>{expanded ? t("common.hide", { defaultValue: "Hide" }) : t("common.show", { defaultValue: "Show" })}</span>
+					</Button>
 				</div>
 			</SettingsSectionCard.Header>
 
-			<SettingsSectionCard.Body className="grid gap-3">
-				{renderBody()}
+			{expanded ? (
+				<SettingsSectionCard.Body className="grid gap-3">
+					{renderBody()}
 
-				{auditQuery.hasNextPage ? (
-					<div className="flex justify-center pt-1">
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={auditQuery.isFetchingNextPage}
-							onClick={() => {
-								void auditQuery.fetchNextPage()
-							}}
-							className="cursor-pointer rounded-xl text-xs"
-						>
-							{auditQuery.isFetchingNextPage
-								? t("settings.remote.audit.loadingMore")
-								: t("settings.remote.audit.loadMore")}
-						</Button>
-					</div>
-				) : null}
-			</SettingsSectionCard.Body>
+					{auditQuery.hasNextPage ? (
+						<div className="flex justify-center pt-1">
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								disabled={auditQuery.isFetchingNextPage}
+								onClick={() => {
+									void auditQuery.fetchNextPage()
+								}}
+								className="cursor-pointer rounded-xl text-xs"
+							>
+								{auditQuery.isFetchingNextPage
+									? t("settings.remote.audit.loadingMore")
+									: t("settings.remote.audit.loadMore")}
+							</Button>
+						</div>
+					) : null}
+				</SettingsSectionCard.Body>
+			) : null}
 		</SettingsSectionCard>
 	)
 }

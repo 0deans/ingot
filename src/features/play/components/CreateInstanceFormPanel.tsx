@@ -20,6 +20,8 @@ import {
 	createInstanceFormSchema,
 } from "@/features/play/createInstanceSchemas"
 import {
+	formatDefaultInstanceName,
+	formatHorizonReleaseLabel,
 	getColorTagDefinition,
 	getLoaderEngine,
 	getLoaderLabel,
@@ -156,8 +158,10 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 						return item.tag === currentVersion
 					})
 					const displayVersion =
-						nextLoader === "horizon" ? (release?.name ?? currentVersion) : currentVersion
-					form.setFieldValue("name", `${getLoaderLabel(nextLoader)} ${displayVersion}`)
+						nextLoader === "horizon" && release
+							? formatHorizonReleaseLabel(release)
+							: currentVersion
+					form.setFieldValue("name", formatDefaultInstanceName(nextLoader, displayVersion))
 				}
 			}
 		},
@@ -174,8 +178,8 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 					return item.tag === versionId
 				})
 				const displayVersion =
-					currentLoader === "horizon" ? (release?.name ?? versionId) : versionId
-				form.setFieldValue("name", `${getLoaderLabel(currentLoader)} ${displayVersion}`)
+					currentLoader === "horizon" && release ? formatHorizonReleaseLabel(release) : versionId
+				form.setFieldValue("name", formatDefaultInstanceName(currentLoader, displayVersion))
 			}
 		},
 		[form, horizonReleases],

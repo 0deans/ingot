@@ -713,8 +713,8 @@ const RemotePairingCard = () => {
 
 		if (activeAttempt.state.phase === "paired") {
 			return (
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5">
-					<p className="min-w-0 flex-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+				<div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5">
+					<p className="min-w-0 flex-1 text-xs font-medium wrap-anywhere text-emerald-700 dark:text-emerald-300">
 						{t("settings.remote.pairing.pairedSuccess", { peerId: activeAttempt.state.peerId })}
 					</p>
 					<Button
@@ -787,7 +787,7 @@ const RemotePairingCard = () => {
 				</Button>
 			</SettingsSectionCard.Header>
 
-			<SettingsSectionCard.Body className="grid gap-3">
+			<SettingsSectionCard.Body className="grid min-w-0 grid-cols-1 gap-3">
 				{renderActiveAttempt()}
 
 				<form

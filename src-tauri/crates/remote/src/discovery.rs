@@ -1,11 +1,12 @@
 use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::net::UdpSocket;
-use tokio::task::JoinHandle;
+use tokio::task::{JoinHandle, JoinSet};
 use tokio::time::Instant;
 
 use crate::connectivity::{ConnectivityMode, LanBindScope};
@@ -29,7 +30,7 @@ pub const MAX_DISCOVERY_DATAGRAM_BYTES: usize = 512;
 pub const MAX_DISCOVERY_LISTEN_PORTS: usize = 4;
 
 /// Default bounded wait duration for a single LAN discovery probe.
-pub const DEFAULT_DISCOVERY_PROBE_TIMEOUT: Duration = Duration::from_millis(600);
+pub const DEFAULT_DISCOVERY_PROBE_TIMEOUT: Duration = Duration::from_millis(1_000);
 
 /// Operating mode for [`LanDiscoveryConfig`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -310,17 +311,15 @@ impl LanDiscoveryService {
             return Ok(Vec::new());
         }
 
-        let (socket, target_addr) = match &config.mode {
+        let (sockets, target_addr) = match &config.mode {
             LanDiscoveryMode::Disabled => return Ok(Vec::new()),
             LanDiscoveryMode::Multicast => {
                 if lan_scope == LanBindScope::LoopbackOnly {
                     return Ok(Vec::new());
                 }
-                let socket = UdpSocket::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0))).await?;
-                socket.set_multicast_ttl_v4(1)?;
-                socket.set_multicast_loop_v4(true)?;
+                let sockets = bind_multicast_probe_sockets().await?;
                 let target = SocketAddr::from((LAN_DISCOVERY_MULTICAST_ADDR, LAN_DISCOVERY_PORT));
-                (socket, target)
+                (sockets, target)
             }
             LanDiscoveryMode::Unicast {
                 probe_target_addr,
@@ -330,8 +329,8 @@ impl LanDiscoveryService {
                 if !is_addr_allowed_on_current_lan(*probe_target_addr, lan_scope) {
                     return Ok(Vec::new());
                 }
-                let socket = UdpSocket::bind(*probe_bind_addr).await?;
-                (socket, *probe_target_addr)
+                let socket = Arc::new(UdpSocket::bind(*probe_bind_addr).await?);
+                (vec![socket], *probe_target_addr)
             }
         };
 
@@ -340,45 +339,131 @@ impl LanDiscoveryService {
             target_peer_id: Some(target_peer_id.clone()),
         };
         let encoded = probe.encode()?;
-        socket.send_to(&encoded, target_addr).await?;
+        send_probe_on_sockets(&sockets, &encoded, target_addr).await?;
 
-        let deadline = Instant::now() + config.probe_timeout;
-        let mut buf = [0u8; MAX_DISCOVERY_DATAGRAM_BYTES + 1];
+        let now = Instant::now();
+        let deadline = now + config.probe_timeout;
+        let retry_interval = (config.probe_timeout / 3).max(Duration::from_millis(50));
+        let mut next_retry = now + retry_interval;
+
+        let mut receivers = JoinSet::new();
+        for socket in &sockets {
+            let recv_socket = Arc::clone(socket);
+            let expected_peer = target_peer_id.clone();
+            receivers.spawn(async move {
+                receive_matching_announce(recv_socket, expected_peer, lan_scope).await
+            });
+        }
 
         loop {
-            let recv = match tokio::time::timeout_at(deadline, socket.recv_from(&mut buf)).await {
-                Ok(res) => res,
-                Err(_) => return Ok(Vec::new()),
-            };
-            let Ok((len, src_addr)) = recv else {
-                continue;
-            };
-            if len > MAX_DISCOVERY_DATAGRAM_BYTES
-                || !is_addr_allowed_on_current_lan(src_addr, lan_scope)
-            {
-                continue;
+            let retry_enabled = next_retry < deadline;
+            tokio::select! {
+                biased;
+                res = receivers.join_next() => {
+                    match res {
+                        Some(Ok(addrs)) if !addrs.is_empty() => {
+                            receivers.abort_all();
+                            return Ok(addrs);
+                        }
+                        Some(_) => {}
+                        None => return Ok(Vec::new()),
+                    }
+                }
+                _ = tokio::time::sleep_until(next_retry), if retry_enabled => {
+                    let _ = send_probe_on_sockets(&sockets, &encoded, target_addr).await;
+                    next_retry += retry_interval;
+                }
+                _ = tokio::time::sleep_until(deadline) => {
+                    receivers.abort_all();
+                    return Ok(Vec::new());
+                }
             }
-            let Ok(DiscoveryMessage::Announce {
-                peer_id,
-                listen_ports,
-                ..
-            }) = DiscoveryMessage::decode(&buf[..len])
-            else {
-                continue;
-            };
-            if &peer_id != target_peer_id {
-                continue;
-            }
+        }
+    }
+}
 
-            let candidates: Vec<SocketAddr> = listen_ports
-                .into_iter()
-                .take(MAX_DISCOVERY_LISTEN_PORTS)
-                .map(|port| SocketAddr::new(src_addr.ip(), port))
-                .collect();
-            let filtered = filter_addrs_for_scope(&candidates, lan_scope);
-            if !filtered.is_empty() {
-                return Ok(filtered);
-            }
+async fn bind_multicast_probe_sockets() -> Result<Vec<Arc<UdpSocket>>, DiscoveryError> {
+    let mut sockets = Vec::new();
+    for ip in enumerate_local_lan_ips() {
+        let IpAddr::V4(v4) = ip else {
+            continue;
+        };
+        let Ok(socket) = UdpSocket::bind(SocketAddr::from((v4, 0))).await else {
+            continue;
+        };
+        if socket.set_multicast_ttl_v4(1).is_err() || socket.set_multicast_loop_v4(true).is_err() {
+            continue;
+        }
+        sockets.push(Arc::new(socket));
+    }
+
+    if sockets.is_empty() {
+        let socket = UdpSocket::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0))).await?;
+        socket.set_multicast_ttl_v4(1)?;
+        socket.set_multicast_loop_v4(true)?;
+        sockets.push(Arc::new(socket));
+    }
+
+    Ok(sockets)
+}
+
+async fn send_probe_on_sockets(
+    sockets: &[Arc<UdpSocket>],
+    encoded: &[u8],
+    target_addr: SocketAddr,
+) -> Result<(), DiscoveryError> {
+    let mut sent_any = false;
+    let mut last_err = None;
+    for socket in sockets {
+        match socket.send_to(encoded, target_addr).await {
+            Ok(_) => sent_any = true,
+            Err(err) => last_err = Some(err),
+        }
+    }
+    if sent_any {
+        return Ok(());
+    }
+    match last_err {
+        Some(err) => Err(DiscoveryError::Io(err)),
+        None => Ok(()),
+    }
+}
+
+async fn receive_matching_announce(
+    socket: Arc<UdpSocket>,
+    target_peer_id: PeerId,
+    lan_scope: LanBindScope,
+) -> Vec<SocketAddr> {
+    let mut buf = [0u8; MAX_DISCOVERY_DATAGRAM_BYTES + 1];
+    loop {
+        let Ok((len, src_addr)) = socket.recv_from(&mut buf).await else {
+            continue;
+        };
+        if len > MAX_DISCOVERY_DATAGRAM_BYTES
+            || !is_addr_allowed_on_current_lan(src_addr, lan_scope)
+        {
+            continue;
+        }
+        let Ok(DiscoveryMessage::Announce {
+            peer_id,
+            listen_ports,
+            ..
+        }) = DiscoveryMessage::decode(&buf[..len])
+        else {
+            continue;
+        };
+        if peer_id != target_peer_id {
+            continue;
+        }
+
+        let candidates: Vec<SocketAddr> = listen_ports
+            .into_iter()
+            .take(MAX_DISCOVERY_LISTEN_PORTS)
+            .map(|port| SocketAddr::new(src_addr.ip(), port))
+            .collect();
+        let filtered = filter_addrs_for_scope(&candidates, lan_scope);
+        if !filtered.is_empty() {
+            return filtered;
         }
     }
 }
@@ -558,5 +643,51 @@ mod tests {
         assert!(internet_probe.is_empty());
 
         service.shutdown(Duration::from_secs(1)).await;
+    }
+
+    #[tokio::test]
+    async fn probe_peer_retries_when_initial_datagram_is_dropped() {
+        let peer_a = peer(0x33);
+        let quic_addr: SocketAddr = "127.0.0.1:45556".parse().unwrap();
+
+        let responder = UdpSocket::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))
+            .await
+            .expect("bind fake responder");
+        let responder_addr = responder.local_addr().expect("responder local addr");
+        let peer_for_task = peer_a.clone();
+
+        let responder_task = tokio::spawn(async move {
+            let mut buf = [0u8; MAX_DISCOVERY_DATAGRAM_BYTES + 1];
+            // Drop the first probe to simulate Wi-Fi multicast packet loss.
+            let _ = responder.recv_from(&mut buf).await;
+            // Reply to the retry probe.
+            if let Ok((len, src_addr)) = responder.recv_from(&mut buf).await {
+                if let Ok(DiscoveryMessage::Probe { .. }) = DiscoveryMessage::decode(&buf[..len]) {
+                    let announce = DiscoveryMessage::Announce {
+                        version: LAN_DISCOVERY_PROTOCOL_VERSION,
+                        peer_id: peer_for_task,
+                        listen_ports: vec![quic_addr.port()],
+                    };
+                    let encoded = announce.encode().expect("encode announce");
+                    let _ = responder.send_to(&encoded, src_addr).await;
+                }
+            }
+        });
+
+        let probe_cfg = LanDiscoveryConfig {
+            probe_timeout: Duration::from_millis(400),
+            ..LanDiscoveryConfig::unicast("127.0.0.1:0".parse().unwrap(), responder_addr)
+        };
+        let discovered = LanDiscoveryService::probe_peer(
+            &peer_a,
+            ConnectivityMode::LanOnly,
+            LanBindScope::LoopbackOnly,
+            &probe_cfg,
+        )
+        .await
+        .expect("probe succeeds on retry");
+        assert_eq!(discovered, vec![quic_addr]);
+
+        responder_task.await.expect("responder task finishes");
     }
 }

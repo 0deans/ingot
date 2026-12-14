@@ -548,6 +548,12 @@ pub(super) trait RemoteApi {
         addresses: Vec<String>,
     ) -> Result<RemotePairedPeer, ApiError>;
 
+    async fn set_peer_display_name(
+        app_handle: tauri::AppHandle<impl Runtime>,
+        peer_id: String,
+        display_name: Option<String>,
+    ) -> Result<RemotePairedPeer, ApiError>;
+
     async fn connect_peer(
         app_handle: tauri::AppHandle<impl Runtime>,
         peer_id: String,
@@ -814,6 +820,22 @@ impl RemoteApi for RemoteApiImpl {
         let remote = &crate::app::state(&app_handle).remote;
         let record = remote
             .set_peer_addresses(validated_peer.clone(), addresses)
+            .await
+            .map_err(ApiError::from)?;
+        Ok(paired_peer_to_dto(validated_peer, record))
+    }
+
+    async fn set_peer_display_name(
+        self,
+        app_handle: tauri::AppHandle<impl Runtime>,
+        peer_id: String,
+        display_name: Option<String>,
+    ) -> Result<RemotePairedPeer, ApiError> {
+        let validated_peer =
+            PeerId::new(peer_id).map_err(|err| ApiError::invalid_input(err.to_string()))?;
+        let remote = &crate::app::state(&app_handle).remote;
+        let record = remote
+            .set_peer_display_name(validated_peer.clone(), display_name)
             .await
             .map_err(ApiError::from)?;
         Ok(paired_peer_to_dto(validated_peer, record))

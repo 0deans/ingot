@@ -847,6 +847,23 @@ where
         Ok(record)
     }
 
+    /// Updates a confirmed paired peer's display name in the trust store.
+    pub async fn set_peer_display_name(
+        &self,
+        peer_id: &PeerId,
+        display_name: Option<String>,
+    ) -> Result<PairedPeerRecord, RemoteError> {
+        let coord = self.coordinator.clone();
+        let peer_clone = peer_id.clone();
+        let record = tokio::task::spawn_blocking(move || {
+            coord
+                .trust_store()
+                .set_peer_display_name(&peer_clone, display_name)
+        })
+        .await??;
+        Ok(record)
+    }
+
     /// Resolves merged dial addresses for `peer_id` without performing a live UDP probe,
     /// in priority order: cached discovery results (when `LanOnly`), persisted `manual_addrs`,
     /// in-memory `peer_dial_hints`, and persisted `last_known_addrs`.

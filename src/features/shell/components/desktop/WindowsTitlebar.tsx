@@ -9,6 +9,7 @@ import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import CapsuleGroupedNav from "@/features/shell/components/desktop/CapsuleGroupedNav"
 import NotificationBellButton from "@/features/shell/components/notifications/NotificationBellButton"
 import { useShellRunningProcesses } from "@/features/shell/hooks/useShellRunningProcesses"
+import { useTouchWindowDrag } from "@/features/shell/hooks/useTouchWindowDrag"
 import {
 	isAnchoredOverlayOpen,
 	useShellOverlayStore,
@@ -30,6 +31,7 @@ interface WindowsTitlebarProps {
 
 const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 	const { t } = useTranslation()
+	const touchDragHandlers = useTouchWindowDrag()
 	const { navVariant, showDeveloperPages } = useLauncherPrefsStore(
 		useShallow((s) => {
 			return {
@@ -102,7 +104,8 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 	return (
 		<header
 			data-tauri-drag-region
-			className="relative z-50 flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-sidebar/85 pr-0 pl-3 backdrop-blur-xl select-none"
+			{...touchDragHandlers}
+			className="relative z-50 flex h-10 shrink-0 touch-none items-center justify-between gap-2 border-b border-border bg-sidebar/85 pr-0 pl-3 backdrop-blur-xl select-none"
 		>
 			<div data-tauri-drag-region className="flex shrink-0 items-center gap-2">
 				<img

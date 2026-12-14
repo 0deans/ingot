@@ -47,24 +47,24 @@ const DeleteInstanceDialog = ({
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent
 				showCloseButton={!isPending}
-				className="ingot-glass-elevated gap-5 rounded-2xl border border-border/80 bg-transparent p-5 text-foreground shadow-2xl sm:max-w-md"
+				className="ingot-glass-elevated grid-cols-1 gap-4 overflow-x-hidden rounded-2xl border border-border/80 p-4 text-foreground shadow-2xl sm:max-w-md sm:gap-5 sm:p-5"
 			>
-				<DialogHeader className="flex flex-row items-start gap-3.5 text-left">
-					<div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-rose-500/25 bg-rose-500/12 text-rose-500">
+				<DialogHeader className="min-w-0 flex-row items-start gap-3 pr-7 text-left sm:gap-3.5">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-rose-500/25 bg-rose-500/12 text-rose-500 sm:size-11">
 						<Trash2 className="size-5" />
 					</div>
 					<div className="min-w-0 flex-1 space-y-1">
 						<DialogTitle className="text-base font-semibold tracking-tight text-foreground">
 							{t("play.deleteModal.title")}
 						</DialogTitle>
-						<DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+						<DialogDescription className="text-xs leading-relaxed wrap-break-word text-muted-foreground">
 							{t("play.deleteModal.description")}
 						</DialogDescription>
 					</div>
 				</DialogHeader>
 
 				{instance ? (
-					<div className="flex items-center gap-3 rounded-xl border border-border/80 bg-background/55 px-3.5 py-2.5">
+					<div className="flex min-w-0 items-center gap-3 rounded-xl border border-border/80 bg-background/55 px-3 py-2.5 sm:px-3.5">
 						<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-foreground/5">
 							<InstanceIcon icon={instance.icon} loader={instance.loader} size={22} />
 						</div>
@@ -77,7 +77,7 @@ const DeleteInstanceDialog = ({
 					</div>
 				) : null}
 
-				<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+				<div className="flex min-w-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 					<Button
 						type="button"
 						variant="outline"

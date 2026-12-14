@@ -126,6 +126,11 @@ pub(crate) trait RemoteControlBackend: Send + Sync {
         peer_id: &'a PeerId,
         addrs: Vec<SocketAddr>,
     ) -> BoxFuture<'a, Result<PairedPeerRecord, RemoteError>>;
+    fn set_peer_display_name<'a>(
+        &'a self,
+        peer_id: &'a PeerId,
+        display_name: Option<String>,
+    ) -> BoxFuture<'a, Result<PairedPeerRecord, RemoteError>>;
     fn connect_peer_with_session_id(
         &self,
         session_id: SessionId,
@@ -290,6 +295,18 @@ where
         addrs: Vec<SocketAddr>,
     ) -> BoxFuture<'a, Result<PairedPeerRecord, RemoteError>> {
         Box::pin(RemoteManager::set_peer_manual_addrs(self, peer_id, addrs))
+    }
+
+    fn set_peer_display_name<'a>(
+        &'a self,
+        peer_id: &'a PeerId,
+        display_name: Option<String>,
+    ) -> BoxFuture<'a, Result<PairedPeerRecord, RemoteError>> {
+        Box::pin(RemoteManager::set_peer_display_name(
+            self,
+            peer_id,
+            display_name,
+        ))
     }
 
     fn connect_peer_with_session_id(
@@ -566,6 +583,16 @@ impl AppRemoteManager {
         }
         self.backend
             .set_peer_manual_addrs(&peer_id, parsed_addrs)
+            .await
+    }
+
+    pub(crate) async fn set_peer_display_name(
+        &self,
+        peer_id: PeerId,
+        display_name: Option<String>,
+    ) -> Result<PairedPeerRecord, RemoteError> {
+        self.backend
+            .set_peer_display_name(&peer_id, display_name)
             .await
     }
 

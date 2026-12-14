@@ -48,7 +48,15 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 	)
 	const { activeAccount } = useActiveAccount()
 	const { runningProcesses } = useShellRunningProcesses()
-	const runningCount = runningProcesses.length
+	let runningInstanceCount = 0
+	let runningServerCount = 0
+	for (const process of runningProcesses) {
+		if (process.kind === "server") {
+			runningServerCount += 1
+		} else {
+			runningInstanceCount += 1
+		}
+	}
 	const { activeOverlay, toggleAnchored } = useShellOverlayStore(
 		useShallow((s) => {
 			return {
@@ -96,7 +104,7 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 		"flex shrink-0 flex-col overflow-hidden border transition-[border-radius,border-color,background-color,padding] duration-200"
 	const sequoiaContainerClass = cn(
 		baseContainerClass,
-		"rounded-2xl border-sidebar-border bg-sidebar/90 p-2 shadow-xl backdrop-blur-2xl",
+		"rounded-2xl border-sidebar-border bg-sidebar p-2",
 	)
 	const dockedContainerClass = cn(
 		baseContainerClass,
@@ -151,7 +159,7 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 			animate={{ width: outerTargetWidth, opacity: 1 }}
 			exit={{ width: 0, opacity: 0 }}
 			transition={SIDEBAR_TRANSITION}
-			className="flex shrink-0 overflow-hidden"
+			className="flex shrink-0"
 		>
 			<motion.aside
 				aria-label={t("shell.primarySidebarAria")}
@@ -223,13 +231,17 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 								)}
 
 								{section.items.map((item) => {
-									const showPlayRunningCount = item.path === "/" && runningCount > 0
+									const showPlayRunningCount = item.path === "/" && runningInstanceCount > 0
+									const showServerRunningCount = item.path === "/servers" && runningServerCount > 0
+									const showRunningCount = showPlayRunningCount || showServerRunningCount
 									let badgeText = item.badge
 									if (item.badgeKey) {
 										badgeText = t(item.badgeKey)
 									}
 									if (showPlayRunningCount) {
-										badgeText = String(runningCount)
+										badgeText = String(runningInstanceCount)
+									} else if (showServerRunningCount) {
+										badgeText = String(runningServerCount)
 									}
 
 									return (
@@ -244,8 +256,8 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 											onHover={setHoveredPath}
 											registerItem={registerItem}
 											badgeText={badgeText}
-											badgeHighlight={showPlayRunningCount}
-											showCompactDot={showPlayRunningCount}
+											badgeHighlight={showRunningCount}
+											showCompactDot={showRunningCount}
 										/>
 									)
 								})}

@@ -11,6 +11,10 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Workspace uses rustls's `ring` provider (no `aws-lc-rs` dependency).
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
+
     #[cfg(windows)]
     {
         use std::os::windows::ffi::OsStrExt;

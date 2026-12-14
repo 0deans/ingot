@@ -23,6 +23,7 @@ impl LifecycleState {
         self.games_adopted.get_or_init(adopt).await;
     }
 
+    #[cfg(any(desktop, test))]
     pub(crate) fn mark_quitting(&self) {
         self.quitting.store(true, Ordering::SeqCst);
     }
@@ -265,6 +266,7 @@ pub(crate) fn decide_window_close_action(
     CloseOrQuitAction::QuitNow
 }
 
+#[cfg(any(desktop, test))]
 pub(crate) fn decide_explicit_quit_action(has_busy_servers: bool) -> CloseOrQuitAction {
     if has_busy_servers {
         return CloseOrQuitAction::PromptQuit;
@@ -305,6 +307,7 @@ pub(crate) async fn shutdown_remote_bounded<R: Runtime>(app: &tauri::AppHandle<R
     shutdown_remote_with_timeout(remote.shutdown(), timeout).await;
 }
 
+#[cfg(any(desktop, test))]
 pub(crate) fn mark_quitting<R: Runtime>(app: &tauri::AppHandle<R>) {
     state(app).lifecycle.mark_quitting();
 }
@@ -424,6 +427,7 @@ where
     action
 }
 
+#[cfg(any(desktop, test))]
 pub(crate) async fn execute_quit_request_with_exit_async<R: Runtime, F>(
     app: &tauri::AppHandle<R>,
     on_exit: F,
@@ -469,6 +473,7 @@ pub(crate) fn request_window_close<R: Runtime>(app: &tauri::AppHandle<R>) {
 
 /// Quit in the tray or any explicit exit: quits right away unless a server runs, then
 /// shows the window and asks what to do
+#[cfg(any(desktop, test))]
 pub(crate) fn request_quit<R: Runtime>(app: &tauri::AppHandle<R>) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {

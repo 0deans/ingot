@@ -270,3 +270,43 @@ export const useSetPeerAddresses = () => {
 		},
 	})
 }
+
+
+export const useSetPeerDisplayName = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (input: { peerId: string; displayName: string | null }) => {
+			return rpc.remote.set_peer_display_name(input.peerId, input.displayName)
+		},
+		onSuccess: (updatedPeer) => {
+			queryClient.setQueryData<RemoteTrustSummary>(remoteKeys.peers(), (previous) => {
+				if (!previous) {
+					return previous
+				}
+				const nextPeers = previous.peers.map((peer) => {
+					if (peer.peerId !== updatedPeer.peerId) {
+						return peer
+					}
+					return updatedPeer
+				})
+				return {
+					...previous,
+					peers: nextPeers,
+				}
+			})
+			void queryClient.invalidateQueries({ queryKey: remoteKeys.peers() })
+		},
+	})
+}
+
+export const getRemotePeerDisplayName = (peer: {
+	displayName: string | null
+	peerId: string
+}): string => {
+	const customName = peer.displayName?.trim() ?? ""
+	if (customName.length > 0) {
+		return customName
+	}
+	return `Device ${peer.peerId.slice(0, 6).toUpperCase()}`
+}

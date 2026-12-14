@@ -82,10 +82,7 @@ const AppShell = () => {
 
 	const baseColumnClass =
 		"flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border transition-[margin,border-radius,border-color,background-color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-	const sequoiaColumnClass = cn(
-		baseColumnClass,
-		"m-2.5 rounded-2xl border-border bg-card/85 shadow-xl",
-	)
+	const sequoiaColumnClass = cn(baseColumnClass, "m-2.5 rounded-2xl border-border bg-card")
 	const standardColumnClass = cn(baseColumnClass, "rounded-none border-transparent bg-transparent")
 	const contentColumnClass = isSequoiaDesktop ? sequoiaColumnClass : standardColumnClass
 

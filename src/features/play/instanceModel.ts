@@ -391,3 +391,23 @@ export const formatRelativeTimestamp = (
 	const date = new Date(timestampSeconds * 1000)
 	return date.toLocaleDateString()
 }
+
+const HORIZON_HASH_SUFFIX_PATTERN = /\s*\([0-9a-f]{7,}(?:,\s*integration\s+[0-9a-f]{7,})?\)\s*$/i
+
+export const formatHorizonReleaseLabel = (release: { name: string; tag: string }): string => {
+	const raw = (release.name || release.tag).trim()
+	const cleaned = raw.replace(HORIZON_HASH_SUFFIX_PATTERN, "").trim()
+	return cleaned.length > 0 ? cleaned : raw
+}
+
+export const formatDefaultInstanceName = (
+	loader: ModLoaderType,
+	displayVersion: string,
+): string => {
+	const loaderLabel = getLoaderLabel(loader)
+	const trimmedVersion = displayVersion.trim()
+	if (trimmedVersion.toLowerCase().startsWith(`${loaderLabel.toLowerCase()} `)) {
+		return trimmedVersion
+	}
+	return `${loaderLabel} ${trimmedVersion}`
+}

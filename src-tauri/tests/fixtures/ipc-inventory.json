@@ -1395,6 +1395,13 @@
 			"destination": "remote"
 		},
 		{
+			"name": "set_peer_display_name",
+			"currentPath": "remote",
+			"kind": "command",
+			"arguments": ["peer_id","display_name"],
+			"destination": "remote"
+		},
+		{
 			"name": "set_server_icon",
 			"currentPath": "servers",
 			"kind": "command",

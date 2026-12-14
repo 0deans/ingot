@@ -431,6 +431,10 @@ const RemoteReconciliationCard = () => {
 		)
 	}
 
+	if (!unresolvedQuery.isLoading && !unresolvedQuery.isError && uncertainOperations.length === 0) {
+		return null
+	}
+
 	return (
 		<SettingsSectionCard>
 			<SettingsSectionCard.Header>

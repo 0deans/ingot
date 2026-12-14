@@ -16,6 +16,7 @@ import {
 	selectRemotePeerSession,
 	useRemoteConnectionStore,
 } from "@/features/servers/stores/remoteConnectionStore"
+import { getRemotePeerDisplayName } from "@/features/settings/api/remoteApi"
 import { extractApiError, getApiErrorMessage } from "@/shared/api/apiError"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -71,7 +72,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 		enabled: isConnected,
 	})
 
-	const hostName = peer.displayName ?? peer.peerId
+	const hostName = getRemotePeerDisplayName(peer)
 	const lastContactText =
 		peer.lastContactUnixMs !== null
 			? t("settings.remote.devices.lastContact", {
@@ -215,7 +216,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 			aria-label={hostName}
 			className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5"
 		>
-			<div className="flex flex-wrap items-center justify-between gap-2">
+			<div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
 				<button
 					type="button"
 					aria-expanded={expanded}
@@ -223,24 +224,27 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 					onClick={() => {
 						togglePeerExpanded(peer.peerId)
 					}}
-					className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring"
+					className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring sm:items-center"
 				>
-					<span className="text-muted-foreground">
+					<span className="mt-0.5 shrink-0 text-muted-foreground sm:mt-0">
 						{expanded ? (
 							<ChevronDown aria-hidden="true" className="size-4" />
 						) : (
 							<ChevronRight aria-hidden="true" className="size-4" />
 						)}
 					</span>
-					<Laptop aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+					<Laptop aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
 					<div className="min-w-0 flex-1">
-						<div className="flex flex-wrap items-center gap-2">
-							<span className="text-sm font-semibold wrap-anywhere text-foreground">
+						<div className="flex min-w-0 items-center gap-2">
+							<span
+								title={hostName}
+								className="min-w-0 truncate text-sm font-semibold text-foreground"
+							>
 								{hostName}
 							</span>
 							<span
 								className={cn(
-									"inline-flex items-center rounded-full border border-border bg-foreground/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground",
+									"inline-flex shrink-0 items-center rounded-full border border-border bg-foreground/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground",
 									session.state === "connected" && "border-primary/25 bg-primary/10 text-primary",
 									session.state === "connecting" && "border-warning/25 bg-warning/10 text-warning",
 								)}
@@ -248,19 +252,19 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 								{t(`servers.remote.connection.${session.state}`)}
 							</span>
 							{session.state !== "disconnected" && (
-								<span className="inline-flex items-center rounded-full border border-border bg-foreground/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+								<span className="inline-flex shrink-0 items-center rounded-full border border-border bg-foreground/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
 									{t(getPathLabelKey(session.pathKind))}
 								</span>
 							)}
 						</div>
-						<p className="text-[11px] wrap-anywhere text-muted-foreground">
+						<p className="mt-0.5 truncate text-[11px] text-muted-foreground">
 							{peer.displayName ? `${peer.peerId} · ` : ""}
 							{lastContactText}
 						</p>
 					</div>
 				</button>
 
-				<div className="flex flex-wrap items-center gap-1.5">
+				<div className="flex shrink-0 items-center gap-1.5 sm:justify-end">
 					{isConnected && (
 						<>
 							<Button
@@ -279,6 +283,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 								type="button"
 								variant="outline"
 								size="sm"
+								className="flex-1 sm:flex-initial"
 								onClick={() => {
 									if (session.sessionId !== null) {
 										void disconnectPeer(peer.peerId, session.sessionId)
@@ -295,6 +300,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 							type="button"
 							variant="outline"
 							size="sm"
+							className="w-full sm:w-auto"
 							disabled={session.state === "connecting"}
 							onClick={() => {
 								void connectPeer(peer.peerId)

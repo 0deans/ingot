@@ -292,6 +292,31 @@ impl<B: TrustStorageBackend> TrustStore<B> {
         Ok(updated)
     }
 
+    /// Updates a confirmed paired peer's user-facing display name without altering grants or timestamps.
+    pub fn set_peer_display_name(
+        &self,
+        peer_id: &PeerId,
+        display_name: Option<String>,
+    ) -> Result<PairedPeerRecord, TrustStoreError> {
+        let normalized = display_name
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty());
+        let _guard = self.lock_store()?;
+        self.ensure_inbound_not_halted()?;
+        let outcome = self.load_and_recover_unlocked()?;
+        let mut state = outcome.state;
+
+        let record = state
+            .peers
+            .get_mut(peer_id)
+            .ok_or_else(|| TrustStoreError::PeerNotFound(peer_id.clone()))?;
+        record.display_name = normalized;
+        let updated = record.clone();
+
+        self.commit_trust_unlocked(&mut state)?;
+        Ok(updated)
+    }
+
     /// Sets a paired peer's grant for `server_id`, writing a durable deny marker before any downgrade.
     pub fn set_grant(
         &self,

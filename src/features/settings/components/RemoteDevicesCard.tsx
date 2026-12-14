@@ -1,17 +1,32 @@
-import { AlertTriangle, Laptop, Loader2, RefreshCw, ShieldAlert, Trash2 } from "lucide-react"
+import {
+	AlertTriangle,
+	Check,
+	ChevronDown,
+	Laptop,
+	Loader2,
+	Pencil,
+	RefreshCw,
+	ShieldAlert,
+	Trash2,
+	X,
+} from "lucide-react"
 import { type FormEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { RemoteGrantLevel, RemotePairedPeer } from "@/bindings"
 import { useServers } from "@/features/servers/api/serversApi"
 import {
+	getRemotePeerDisplayName,
 	useRemotePeers,
 	useRevokeRemotePeer,
 	useSetPeerAddresses,
+	useSetPeerDisplayName,
 	useSetRemoteGrant,
 } from "@/features/settings/api/remoteApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import { Input } from "@/shared/ui/input"
 import {
 	Dialog,
 	DialogContent,
@@ -83,16 +98,26 @@ const RemoteDevicesCard = () => {
 	const setGrant = useSetRemoteGrant()
 	const revokePeer = useRevokeRemotePeer()
 	const setPeerAddresses = useSetPeerAddresses()
+	const setPeerDisplayName = useSetPeerDisplayName()
 
 	const [peerToRevoke, setPeerToRevoke] = useState<RemotePairedPeer | null>(null)
+	const [editingNamePeerId, setEditingNamePeerId] = useState<string | null>(null)
+	const [nameDraft, setNameDraft] = useState("")
 	const [addressDraftsByPeer, setAddressDraftsByPeer] = useState<Record<string, string>>({})
 	const [addressErrorsByPeer, setAddressErrorsByPeer] = useState<Record<string, string>>({})
 	const [savingAddressPeerId, setSavingAddressPeerId] = useState<string | null>(null)
+	const [expandedAddressesByPeer, setExpandedAddressesByPeer] = useState<Record<string, boolean>>(
+		{},
+	)
 
 	const trustSummary = peersQuery.data
 	const peers = trustSummary?.peers ?? []
 	const servers = serversQuery.data ?? []
-	const busy = setGrant.isPending || revokePeer.isPending || setPeerAddresses.isPending
+	const busy =
+		setGrant.isPending ||
+		revokePeer.isPending ||
+		setPeerAddresses.isPending ||
+		setPeerDisplayName.isPending
 	const activeError = setGrant.error ?? revokePeer.error ?? peersQuery.error
 
 	const grantLabels: Record<RemoteGrantLevel, string> = {
@@ -199,7 +224,7 @@ const RemoteDevicesCard = () => {
 	}
 
 	const renderPeerAddressesSection = (peer: RemotePairedPeer) => {
-		const peerLabel = peer.displayName ?? peer.peerId
+		const peerLabel = getRemotePeerDisplayName(peer)
 		const draftValue = addressDraftsByPeer[peer.peerId]
 		const inputValue = draftValue ?? peer.manualAddresses.join(", ")
 		const peerAddressError = addressErrorsByPeer[peer.peerId]
@@ -442,7 +467,7 @@ const RemoteDevicesCard = () => {
 		}
 
 		return (
-			<div className="grid gap-3">
+			<div className="grid min-w-0 grid-cols-1 gap-3">
 				{peers.map((peer) => {
 					const lastContactText =
 						peer.lastContactUnixMs !== null
@@ -454,45 +479,153 @@ const RemoteDevicesCard = () => {
 					return (
 						<div
 							key={peer.peerId}
-							className="flex flex-col gap-3 rounded-xl border border-border bg-foreground/3 p-3.5"
+							className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border border-border bg-foreground/3 p-3.5"
 						>
-							<div className="flex flex-wrap items-start justify-between gap-2">
-								<div className="min-w-0 flex-1 space-y-1">
-									{peer.displayName ? (
-										<p className="text-xs font-semibold text-foreground">{peer.displayName}</p>
-									) : null}
-									<code className="block font-mono text-[11px] break-all text-foreground">
-										{peer.peerId}
-									</code>
-									<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-										{peer.pairedAtUnixMs !== null ? (
-											<span>
-												{t("settings.remote.devices.pairedAt", {
-													time: formatTimestamp(peer.pairedAtUnixMs),
-												})}
-											</span>
-										) : null}
-										<span>{lastContactText}</span>
+							<div className="flex min-w-0 flex-col gap-1.5">
+								<div className="flex min-w-0 items-center justify-between gap-2">
+									<div className="min-w-0 flex-1">
+										{editingNamePeerId === peer.peerId ? (
+											<form
+												onSubmit={(event) => {
+													event.preventDefault()
+													const trimmed = nameDraft.trim()
+													setPeerDisplayName.mutate(
+														{ peerId: peer.peerId, displayName: trimmed.length > 0 ? trimmed : null },
+														{
+															onSuccess: () => {
+																setEditingNamePeerId(null)
+															},
+														},
+													)
+												}}
+												className="flex min-w-0 items-center gap-1.5"
+											>
+												<Input
+													type="text"
+													value={nameDraft}
+													maxLength={128}
+													disabled={busy}
+													onChange={(event) => {
+														setNameDraft(event.target.value)
+													}}
+													placeholder={t("settings.remote.devices.displayNamePlaceholder", {
+														defaultValue: "Device name (e.g. Gaming PC)",
+													})}
+													className="h-7 min-w-0 flex-1 text-xs"
+												/>
+												<Button
+													type="submit"
+													size="icon-xs"
+													disabled={busy}
+													aria-label={t("common.save")}
+													className="shrink-0 cursor-pointer rounded-lg"
+												>
+													<Check className="size-3.5" />
+												</Button>
+												<Button
+													type="button"
+													size="icon-xs"
+													variant="ghost"
+													disabled={busy}
+													aria-label={t("common.cancel")}
+													onClick={() => {
+														setEditingNamePeerId(null)
+													}}
+													className="shrink-0 cursor-pointer rounded-lg"
+												>
+													<X className="size-3.5" />
+												</Button>
+											</form>
+										) : (
+											<p className="truncate text-sm font-semibold text-foreground">
+												{getRemotePeerDisplayName(peer)}
+											</p>
+										)}
 									</div>
+									{editingNamePeerId !== peer.peerId ? (
+										<div className="flex shrink-0 items-center gap-1.5">
+											<Button
+												type="button"
+												size="xs"
+												variant="outline"
+												disabled={busy}
+												onClick={() => {
+													setEditingNamePeerId(peer.peerId)
+													setNameDraft(peer.displayName ?? "")
+												}}
+												className="cursor-pointer rounded-lg text-xs"
+											>
+												<Pencil className="size-3 shrink-0" />
+												<span>
+													{t("settings.remote.devices.renameButton", {
+														defaultValue: "Rename",
+													})}
+												</span>
+											</Button>
+											<Button
+												type="button"
+												size="xs"
+												variant="destructive"
+												disabled={busy}
+												onClick={() => {
+													setPeerToRevoke(peer)
+												}}
+												className="cursor-pointer rounded-lg text-xs"
+											>
+												<Trash2 className="size-3 shrink-0" />
+												<span>{t("settings.remote.devices.revokeButton")}</span>
+											</Button>
+										</div>
+									) : null}
 								</div>
-								<Button
-									type="button"
-									size="xs"
-									variant="destructive"
-									disabled={busy}
-									onClick={() => {
-										setPeerToRevoke(peer)
-									}}
-									className="cursor-pointer rounded-lg text-xs"
+								<code
+									title={peer.peerId}
+									className="block truncate font-mono text-[10.5px] text-muted-foreground"
 								>
-									<Trash2 className="size-3 shrink-0" />
-									<span>{t("settings.remote.devices.revokeButton")}</span>
-								</Button>
+									{peer.peerId}
+								</code>
+								<div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+									{peer.pairedAtUnixMs !== null ? (
+										<span>
+											{t("settings.remote.devices.pairedAt", {
+												time: formatTimestamp(peer.pairedAtUnixMs),
+											})}
+										</span>
+									) : null}
+									<span>{lastContactText}</span>
+								</div>
 							</div>
 
-							{renderPeerAddressesSection(peer)}
-
 							{renderServerGrantList(peer)}
+
+							<button
+								type="button"
+								aria-expanded={Boolean(expandedAddressesByPeer[peer.peerId])}
+								onClick={() => {
+									setExpandedAddressesByPeer((previous) => {
+										return {
+											...previous,
+											[peer.peerId]: !previous[peer.peerId],
+										}
+									})
+								}}
+								className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/40 px-2.5 py-2 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
+							>
+								<span>
+									{t("settings.remote.devices.recoveryAddressesLabel", {
+										defaultValue: "Fallback & known addresses",
+									})}
+								</span>
+								<ChevronDown
+									aria-hidden="true"
+									className={cn(
+										"size-3.5 shrink-0 transition-transform",
+										expandedAddressesByPeer[peer.peerId] && "rotate-180",
+									)}
+								/>
+							</button>
+
+							{expandedAddressesByPeer[peer.peerId] ? renderPeerAddressesSection(peer) : null}
 						</div>
 					)
 				})}
@@ -517,7 +650,7 @@ const RemoteDevicesCard = () => {
 				) : null}
 			</SettingsSectionCard.Header>
 
-			<SettingsSectionCard.Body className="grid gap-3">
+			<SettingsSectionCard.Body className="grid min-w-0 grid-cols-1 gap-3">
 				<div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2.5 text-[11.5px] leading-relaxed text-foreground">
 					<ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
 					<p>{t("settings.remote.devices.adminConsentWarning")}</p>

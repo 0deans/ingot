@@ -87,10 +87,14 @@ const NotificationsPopover = ({
 		<AnimatePresence>
 			{open ? (
 				<div className="dialog-below-titlebar fixed inset-x-0 bottom-0 z-60">
-					<button
+					<motion.button
 						type="button"
 						aria-label={t("shell.notifications.closeAria")}
 						onClick={onClose}
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={{ duration: 0.16 }}
 						className="dialog-below-titlebar fixed inset-x-0 bottom-0 cursor-default bg-black/25"
 					/>
 					<motion.div

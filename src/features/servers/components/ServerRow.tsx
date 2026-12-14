@@ -51,24 +51,29 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 					<ServerIcon core={server.core} src={icon.data} fallbackSize={20} />
 				</span>
 				<div className="min-w-0 flex-1">
-					<h2 className="text-sm font-semibold wrap-anywhere text-foreground transition-colors group-hover/server:text-primary">
-						{server.name}
-					</h2>
+					<div className="flex min-w-0 items-center justify-between gap-2">
+						<h2 className="truncate text-sm font-semibold text-foreground transition-colors group-hover/server:text-primary">
+							{server.name}
+						</h2>
+						<div className="shrink-0 @3xl:hidden">
+							<ServerStatusBadge status={status} />
+						</div>
+					</div>
 					{motd && <ServerMotd motd={motd} compact />}
 					<p className="text-xs wrap-anywhere text-muted-foreground">
 						{SERVER_CORE_LABELS[server.core]} · {server.gameVersion}
 					</p>
 				</div>
 			</Link>
-			<div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/70 pt-2 @3xl:border-t-0 @3xl:pt-0">
-				<div className="flex min-w-0 flex-wrap items-center gap-1">
+			<div className="flex min-w-0 items-center justify-between gap-2 border-t border-border/70 pt-2 @3xl:border-t-0 @3xl:pt-0">
+				<div className="flex min-w-0 items-center gap-1">
 					<Popover>
 						<PopoverTrigger
 							render={
 								<Button
 									variant="ghost"
 									size="sm"
-									className="text-muted-foreground pointer-coarse:min-h-11"
+									className="px-2.5 text-muted-foreground pointer-coarse:min-h-10"
 								/>
 							}
 						>
@@ -101,14 +106,16 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 						className={buttonVariants({
 							variant: "ghost",
 							size: "icon-sm",
-							className: "text-muted-foreground pointer-coarse:size-11",
+							className: "text-muted-foreground pointer-coarse:size-10",
 						})}
 					>
 						<Settings2 aria-hidden="true" />
 					</Link>
 				</div>
-				<div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-					<ServerStatusBadge status={status} />
+				<div className="flex shrink-0 items-center gap-2">
+					<div className="hidden @3xl:block">
+						<ServerStatusBadge status={status} />
+					</div>
 					<ServerLifecycleButton serverId={server.id} status={status} />
 				</div>
 			</div>

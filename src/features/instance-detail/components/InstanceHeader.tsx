@@ -114,7 +114,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				variant="outline"
 				size="sm"
 				onClick={handleCancelLaunch}
-				className="h-9 rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 md:h-8 dark:text-amber-300"
+				className="h-9 w-full rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 @sm:w-auto md:h-8 dark:text-amber-300"
 			>
 				<Loader2 className="size-3.5 animate-spin" />
 				<span>
@@ -132,7 +132,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				size="sm"
 				disabled={killMutation.isPending}
 				onClick={handleStop}
-				className="h-9 rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 md:h-8 dark:text-rose-300"
+				className="h-9 w-full rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 @sm:w-auto md:h-8 dark:text-rose-300"
 			>
 				<Square className="size-3 fill-current" />
 				<span>{t("common.stop")}</span>
@@ -144,7 +144,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				type="button"
 				size="sm"
 				onClick={handleLaunch}
-				className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 md:h-8"
+				className="h-9 w-full rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 @sm:w-auto md:h-8"
 			>
 				<Play className="size-3.5 fill-current" />
 				<span>{t("common.play")}</span>
@@ -153,7 +153,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 	}
 
 	return (
-		<div className="flex shrink-0 items-center gap-2">
+		<div className="flex min-w-0 flex-1 items-center gap-2 @sm:flex-initial @sm:shrink-0">
 			<Button
 				type="button"
 				variant="outline"
@@ -206,7 +206,7 @@ const InstanceHeader = ({
 
 	return (
 		<DetailHeader>
-			<div className="flex min-w-0 flex-1 items-center gap-3">
+			<div className="flex min-w-0 flex-1 items-start gap-2.5 @sm:items-center @sm:gap-3">
 				<Link
 					to="/"
 					aria-label={t("instanceDetail.backToPlayAria")}
@@ -214,8 +214,8 @@ const InstanceHeader = ({
 				>
 					<ArrowLeft className="size-4" />
 				</Link>
-				<div className="relative flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 md:size-10">
-					<InstanceIcon icon={instance.icon} loader={instance.loader} size={24} />
+				<div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 @sm:size-11 md:size-10">
+					<InstanceIcon icon={instance.icon} loader={instance.loader} size={22} />
 					<span
 						className={cn(
 							"absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2 ring-card",
@@ -225,8 +225,8 @@ const InstanceHeader = ({
 					/>
 				</div>
 				<div className="min-w-0 flex-1">
-					<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-						<h1 className="max-w-full truncate text-base font-semibold tracking-tight text-foreground @md:text-lg">
+					<div className="flex min-w-0 items-center gap-2">
+						<h1 className="min-w-0 truncate text-sm font-semibold tracking-tight text-foreground @sm:text-base @md:text-lg">
 							{instance.name}
 						</h1>
 						<span className="shrink-0 rounded-md border border-border bg-foreground/6 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
@@ -239,21 +239,25 @@ const InstanceHeader = ({
 							</span>
 						) : null}
 					</div>
-					<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground @md:text-xs">
+					<div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground @md:text-xs">
 						<Link
 							to="/instances/$instanceId/version"
 							params={{ instanceId: instance.id }}
 							title={t("instanceDetail.changeVersionLink")}
-							className="-ml-1.5 inline-flex max-w-full min-w-0 flex-wrap items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground"
+							className="-ml-1.5 inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground"
 						>
 							<span className="truncate">
 								{loaderLabel}
 								{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
 							</span>
-							<span aria-hidden="true">·</span>
+							<span aria-hidden="true" className="shrink-0">
+								·
+							</span>
 							<span className="shrink-0">{instance.gameVersion}</span>
 						</Link>
-						<span aria-hidden="true">·</span>
+						<span aria-hidden="true" className="shrink-0">
+							·
+						</span>
 						<span className="shrink-0">
 							{t("instanceDetail.played", { playtime: playtimeLabel })}
 						</span>
@@ -261,7 +265,7 @@ const InstanceHeader = ({
 				</div>
 			</div>
 
-			<div className="flex w-full shrink-0 items-center justify-end gap-2 @sm:w-auto">
+			<div className="flex w-full shrink-0 items-center gap-2 @sm:w-auto @sm:justify-end">
 				<MemoizedInstanceHeaderActions instance={instance} onOpenFolder={onOpenFolder} />
 
 				<DropdownMenu>

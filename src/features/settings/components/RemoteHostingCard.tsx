@@ -1,11 +1,7 @@
-import { AlertTriangle, Globe, Loader2, RefreshCw, Shield, Wifi } from "lucide-react"
+import { AlertTriangle, ChevronDown, Globe, Loader2, RefreshCw, Shield, Wifi } from "lucide-react"
 import { type FormEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
-import type {
-	RemoteConnectivityMode,
-	RemoteHostState,
-	RemoteHostUnavailableReason,
-} from "@/bindings"
+import type { RemoteConnectivityMode, RemoteHostUnavailableReason } from "@/bindings"
 import {
 	useClearCustomRelay,
 	useRemoteSettings,
@@ -34,47 +30,6 @@ const UNAVAILABLE_REASON_KEYS = {
 	endpointBindFailed: "settings.remote.hosting.unavailableReasons.endpointBindFailed",
 } as const satisfies Record<RemoteHostUnavailableReason["code"], string>
 
-type HostStatusLabelKey =
-	| "common.loading"
-	| "settings.remote.hosting.statusDisabled"
-	| "settings.remote.hosting.statusStarting"
-	| "settings.remote.hosting.statusListening"
-	| "settings.remote.hosting.statusUnavailable"
-
-const getHostStatusMeta = (
-	hostState: RemoteHostState | undefined,
-	isLoading: boolean,
-): { labelKey: HostStatusLabelKey; badgeClass: string } => {
-	if (!hostState && isLoading) {
-		return {
-			labelKey: "common.loading",
-			badgeClass: "border-border bg-foreground/5 text-muted-foreground",
-		}
-	}
-	if (!hostState || hostState.status === "disabled") {
-		return {
-			labelKey: "settings.remote.hosting.statusDisabled",
-			badgeClass: "border-border bg-foreground/5 text-muted-foreground",
-		}
-	}
-	if (hostState.status === "starting") {
-		return {
-			labelKey: "settings.remote.hosting.statusStarting",
-			badgeClass: "border-primary/30 bg-primary/10 text-primary",
-		}
-	}
-	if (hostState.status === "listening") {
-		return {
-			labelKey: "settings.remote.hosting.statusListening",
-			badgeClass: "border-emerald-500/35 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-		}
-	}
-	return {
-		labelKey: "settings.remote.hosting.statusUnavailable",
-		badgeClass: "border-destructive/35 bg-destructive/10 text-destructive",
-	}
-}
-
 const RemoteHostingCard = () => {
 	const { t } = useTranslation()
 	const settingsQuery = useRemoteSettings()
@@ -85,6 +40,8 @@ const RemoteHostingCard = () => {
 
 	const [editedRelayUrl, setEditedRelayUrl] = useState<string | null>(null)
 	const [relayConsentAccepted, setRelayConsentAccepted] = useState(false)
+	const [pendingInternetConsent, setPendingInternetConsent] = useState(false)
+	const [showAdvanced, setShowAdvanced] = useState(false)
 
 	const settings = settingsQuery.data
 	const busy =
@@ -98,7 +55,6 @@ const RemoteHostingCard = () => {
 		setCustomRelay.error ??
 		clearCustomRelay.error ??
 		settingsQuery.error
-	const statusMeta = getHostStatusMeta(settings?.hostState, settingsQuery.isLoading)
 
 	const unavailableReasonText =
 		settings?.hostState.status === "unavailable"
@@ -118,11 +74,7 @@ const RemoteHostingCard = () => {
 	const needsMetadataConsent = Boolean(
 		settings && settings.internetSupported && settings.requestedMode !== "internet",
 	)
-	const internetButtonDisabled =
-		!settings ||
-		busy ||
-		!settings.internetSupported ||
-		(needsMetadataConsent && !relayConsentAccepted)
+	const internetButtonDisabled = !settings || busy || !settings.internetSupported
 
 	const handleToggleHost = (checked: boolean) => {
 		setHostEnabled.mutate(checked)
@@ -132,11 +84,17 @@ const RemoteHostingCard = () => {
 		if (!settings || settings.requestedMode === mode) {
 			return
 		}
+		if (mode === "lanOnly") {
+			setPendingInternetConsent(false)
+			setRelayConsentAccepted(false)
+		}
 		if (mode === "internet" && !relayConsentAccepted) {
+			setPendingInternetConsent(true)
 			return
 		}
 		setConnectivity.mutate(mode, {
 			onSuccess: (updated) => {
+				setPendingInternetConsent(false)
 				if (updated.requestedMode === "lanOnly") {
 					setRelayConsentAccepted(false)
 				}
@@ -208,14 +166,14 @@ const RemoteHostingCard = () => {
 		}
 
 		return (
-			<div className="mt-2.5 grid gap-2">
-				{settings.publicInternetSupported && !settings.customRelayUrl && (
-					<p className="text-[11px] text-muted-foreground">
-						{settings.requestedMode === "internet"
-							? t("settings.remote.hosting.publicRelaySelected")
-							: t("settings.remote.hosting.publicRelayAvailable")}
-					</p>
-				)}
+			<div className="grid gap-2">
+				{settings.publicInternetSupported &&
+					!settings.customRelayUrl &&
+					settings.requestedMode === "internet" && (
+						<p className="text-[11px] text-muted-foreground">
+							{t("settings.remote.hosting.publicRelaySelected")}
+						</p>
+					)}
 				{settings.customRelayUrl && settings.relayPolicy === "customOnly" && (
 					<p className="text-[11px] text-emerald-700 dark:text-emerald-400">
 						{t("settings.remote.hosting.customRelayActiveNotice", {
@@ -235,8 +193,13 @@ const RemoteHostingCard = () => {
 						{t("settings.remote.hosting.publicRelaysGatedBadge")}
 					</span>
 				)}
-				{needsMetadataConsent && (
-					<div className="grid gap-2 rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2.5">
+				{needsMetadataConsent && pendingInternetConsent && (
+					<div className="grid gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2.5">
+						{settings.publicInternetSupported && !settings.customRelayUrl && (
+							<p className="text-[11px] leading-relaxed text-muted-foreground">
+								{t("settings.remote.hosting.publicRelayAvailable")}
+							</p>
+						)}
 						<p className="text-[11px] leading-relaxed text-foreground">
 							{t("settings.remote.hosting.metadataConsentNotice")}
 						</p>
@@ -252,6 +215,32 @@ const RemoteHostingCard = () => {
 							/>
 							<span>{t("settings.remote.hosting.metadataConsentCheckbox")}</span>
 						</label>
+						<div className="flex items-center justify-end gap-2">
+							<Button
+								type="button"
+								size="xs"
+								variant="ghost"
+								disabled={busy}
+								onClick={() => {
+									setPendingInternetConsent(false)
+									setRelayConsentAccepted(false)
+								}}
+								className="cursor-pointer rounded-lg text-xs"
+							>
+								{t("common.cancel")}
+							</Button>
+							<Button
+								type="button"
+								size="xs"
+								disabled={busy || !relayConsentAccepted}
+								onClick={() => {
+									handleSelectMode("internet")
+								}}
+								className="cursor-pointer rounded-lg text-xs font-semibold"
+							>
+								{t("settings.remote.hosting.modeInternet")}
+							</Button>
+						</div>
 					</div>
 				)}
 			</div>
@@ -296,19 +285,9 @@ const RemoteHostingCard = () => {
 					title={t("settings.remote.hosting.title")}
 					description={t("settings.remote.hosting.description")}
 				/>
-				<div className="flex items-center gap-2">
-					{settingsQuery.isLoading && (
-						<Loader2 className="size-3.5 animate-spin text-muted-foreground" />
-					)}
-					<span
-						className={cn(
-							"inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-							statusMeta.badgeClass,
-						)}
-					>
-						{t(statusMeta.labelKey)}
-					</span>
-				</div>
+				{settingsQuery.isLoading ? (
+					<Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+				) : null}
 			</SettingsSectionCard.Header>
 
 			<SettingsSectionCard.Body className="grid gap-3">
@@ -345,175 +324,208 @@ const RemoteHostingCard = () => {
 					/>
 				</SettingsSectionCard.Row>
 
-				{settings ? (
-					<SettingsSectionCard.Row
-						title={t("settings.remote.hosting.lanScopeLabel")}
-						footer={
-							settings.lanScope === "loopbackOnly" ? (
-								<div
-									role="alert"
-									className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[11.5px] leading-relaxed text-amber-950 dark:text-amber-200"
-								>
-									<AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-									<p className="min-w-0 flex-1">
-										{t("settings.remote.hosting.lanLoopbackOnlyWarning")}
-									</p>
-								</div>
-							) : settings.hostState.status === "listening" ? (
-								<div className="mt-2 grid gap-1 text-[11px]">
-									<span className="font-medium text-muted-foreground">
-										{t("settings.remote.hosting.localListenAddressesLabel")}:
-									</span>
-									{settings.localListenAddresses.length > 0 ? (
-										<div className="flex flex-wrap items-center gap-1.5">
-											{settings.localListenAddresses.map((address) => {
-												return (
-													<code
-														key={address}
-														className="rounded border border-border/70 bg-background/80 px-1.5 py-0.5 font-mono text-[10.5px] text-foreground"
-													>
-														{address}
-													</code>
-												)
-											})}
-										</div>
-									) : (
-										<span className="text-muted-foreground">
-											{t("settings.remote.hosting.localListenAddressesEmpty")}
-										</span>
-									)}
-								</div>
-							) : null
-						}
-					>
-						<div className="flex flex-wrap items-center gap-1.5">
-							<span
-								className={cn(
-									"inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
-									settings.lanScope === "loopbackOnly"
-										? "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300"
-										: "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-								)}
-							>
-								{settings.lanScope === "loopbackOnly"
-									? t("settings.remote.hosting.lanScopeLoopbackOnly")
-									: t("settings.remote.hosting.lanScopeLocalInterfaces")}
-							</span>
-							{settings.lanScope === "localInterfaces" ? (
-								<span
-									className={cn(
-										"inline-flex items-center rounded-full border px-2 py-0.5 text-[10.5px] font-medium",
-										settings.lanDiscoveryActive
-											? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
-											: "border-border bg-foreground/5 text-muted-foreground",
-									)}
-								>
-									{settings.lanDiscoveryActive
-										? t("settings.remote.hosting.lanDiscoveryActive")
-										: t("settings.remote.hosting.lanDiscoveryInactive")}
-								</span>
-							) : null}
-						</div>
-					</SettingsSectionCard.Row>
-				) : null}
-
 				<SettingsSectionCard.Row
 					title={t("settings.remote.hosting.connectivityLabel")}
 					description={t("settings.remote.hosting.connectivityDescription")}
-					footer={renderConnectivityFooter()}
-				>
-					<div className="flex shrink-0 items-center gap-1.5">
-						<Button
-							type="button"
-							size="xs"
-							variant={settings?.requestedMode === "lanOnly" ? "default" : "secondary"}
-							aria-pressed={settings?.requestedMode === "lanOnly"}
-							disabled={!settings || busy}
-							onClick={() => {
-								handleSelectMode("lanOnly")
-							}}
-							className="cursor-pointer rounded-md px-2.5 text-[11px] font-semibold"
-						>
-							<Wifi className="size-3 shrink-0" />
-							<span>{t("settings.remote.hosting.modeLanOnly")}</span>
-						</Button>
-						<Button
-							type="button"
-							size="xs"
-							variant={settings?.requestedMode === "internet" ? "default" : "secondary"}
-							aria-pressed={settings?.requestedMode === "internet"}
-							disabled={internetButtonDisabled}
-							onClick={() => {
-								handleSelectMode("internet")
-							}}
-							className="cursor-pointer rounded-md px-2.5 text-[11px] font-semibold"
-						>
-							<Globe className="size-3 shrink-0" />
-							<span>{t("settings.remote.hosting.modeInternet")}</span>
-						</Button>
-					</div>
-				</SettingsSectionCard.Row>
-
-				<SettingsSectionCard.Row
-					title={t("settings.remote.hosting.customRelayLabel")}
-					description={t("settings.remote.hosting.customRelayDescription")}
 					footer={
-						settings && !settings.customRelaySupported ? (
-							<p className="mt-2 text-[11px] text-muted-foreground">
-								{t("settings.remote.hosting.customRelayUnsupportedNotice")}
-							</p>
-						) : (
-							<form onSubmit={handleSaveRelay} className="mt-2.5 flex flex-wrap items-center gap-2">
-								<Input
-									type="text"
-									value={relayInputValue}
-									disabled={!settings || !settings.customRelaySupported || busy}
-									onChange={(event) => {
-										setEditedRelayUrl(event.target.value)
-									}}
-									placeholder={t("settings.remote.hosting.customRelayPlaceholder")}
-									aria-label={t("settings.remote.hosting.customRelayInputLabel")}
-									className="min-w-0 flex-1 font-mono text-xs"
-								/>
+						<div className="mt-2.5 grid gap-2">
+							<div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5">
 								<Button
-									type="submit"
+									type="button"
 									size="sm"
-									disabled={!canSaveRelay}
-									className="cursor-pointer rounded-lg text-xs font-semibold"
+									variant={settings?.requestedMode === "lanOnly" ? "default" : "secondary"}
+									aria-pressed={settings?.requestedMode === "lanOnly"}
+									disabled={!settings || busy}
+									onClick={() => {
+										handleSelectMode("lanOnly")
+									}}
+									className="cursor-pointer rounded-lg px-3 text-xs font-semibold"
 								>
-									{t("settings.remote.hosting.saveRelayButton")}
+									<Wifi className="size-3.5 shrink-0" />
+									<span>{t("settings.remote.hosting.modeLanOnly")}</span>
 								</Button>
-								{settings?.customRelayUrl && (
-									<Button
-										type="button"
-										variant="outline"
-										size="sm"
-										disabled={!canClearRelay}
-										onClick={handleClearRelay}
-										className="cursor-pointer rounded-lg text-xs"
-									>
-										{t("settings.remote.hosting.clearRelayButton")}
-									</Button>
-								)}
-							</form>
-						)
+								<Button
+									type="button"
+									size="sm"
+									variant={settings?.requestedMode === "internet" ? "default" : "secondary"}
+									aria-pressed={settings?.requestedMode === "internet"}
+									disabled={internetButtonDisabled}
+									onClick={() => {
+										handleSelectMode("internet")
+									}}
+									className="cursor-pointer rounded-lg px-3 text-xs font-semibold"
+								>
+									<Globe className="size-3.5 shrink-0" />
+									<span>{t("settings.remote.hosting.modeInternet")}</span>
+								</Button>
+							</div>
+							{renderConnectivityFooter()}
+						</div>
 					}
 				>
 					{null}
 				</SettingsSectionCard.Row>
 
-				<SettingsSectionCard.Row
-					title={t("settings.remote.hosting.localPeerIdLabel")}
-					description={
-						settings?.localPeerId ? undefined : t("settings.remote.hosting.localPeerIdPending")
-					}
+				<button
+					type="button"
+					aria-expanded={showAdvanced}
+					onClick={() => {
+						setShowAdvanced((previous) => {
+							return !previous
+						})
+					}}
+					className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-foreground/2 px-3.5 py-2.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
 				>
-					{settings?.localPeerId ? (
-						<code className="max-w-full rounded-md bg-foreground/6 px-2 py-1 font-mono text-[11px] break-all text-foreground">
-							{settings.localPeerId}
-						</code>
-					) : null}
-				</SettingsSectionCard.Row>
+					<span>
+						{t("settings.remote.hosting.advancedToggle", {
+							defaultValue: "Network details, custom relay & device ID",
+						})}
+					</span>
+					<ChevronDown
+						aria-hidden="true"
+						className={cn("size-4 shrink-0 transition-transform", showAdvanced && "rotate-180")}
+					/>
+				</button>
+
+				{showAdvanced ? (
+					<div className="grid gap-3">
+						{settings ? (
+							<SettingsSectionCard.Row
+								title={t("settings.remote.hosting.lanScopeLabel")}
+								footer={
+									settings.lanScope === "loopbackOnly" ? (
+										<div
+											role="alert"
+											className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[11.5px] leading-relaxed text-amber-950 dark:text-amber-200"
+										>
+											<AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+											<p className="min-w-0 flex-1">
+												{t("settings.remote.hosting.lanLoopbackOnlyWarning")}
+											</p>
+										</div>
+									) : settings.hostState.status === "listening" ? (
+										<div className="mt-2 grid gap-1 text-[11px]">
+											<span className="font-medium text-muted-foreground">
+												{t("settings.remote.hosting.localListenAddressesLabel")}:
+											</span>
+											{settings.localListenAddresses.length > 0 ? (
+												<div className="flex flex-wrap items-center gap-1.5">
+													{settings.localListenAddresses.map((address) => {
+														return (
+															<code
+																key={address}
+																className="max-w-full rounded border border-border/70 bg-background/80 px-1.5 py-0.5 font-mono text-[10.5px] break-all text-foreground"
+															>
+																{address}
+															</code>
+														)
+													})}
+												</div>
+											) : (
+												<span className="text-muted-foreground">
+													{t("settings.remote.hosting.localListenAddressesEmpty")}
+												</span>
+											)}
+										</div>
+									) : null
+								}
+							>
+								<div className="flex flex-wrap items-center gap-1.5">
+									<span
+										className={cn(
+											"inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+											settings.lanScope === "loopbackOnly"
+												? "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300"
+												: "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+										)}
+									>
+										{settings.lanScope === "loopbackOnly"
+											? t("settings.remote.hosting.lanScopeLoopbackOnly")
+											: t("settings.remote.hosting.lanScopeLocalInterfaces")}
+									</span>
+									{settings.lanScope === "localInterfaces" ? (
+										<span
+											className={cn(
+												"inline-flex items-center rounded-full border px-2 py-0.5 text-[10.5px] font-medium",
+												settings.lanDiscoveryActive
+													? "border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+													: "border-border bg-foreground/5 text-muted-foreground",
+											)}
+										>
+											{settings.lanDiscoveryActive
+												? t("settings.remote.hosting.lanDiscoveryActive")
+												: t("settings.remote.hosting.lanDiscoveryInactive")}
+										</span>
+									) : null}
+								</div>
+							</SettingsSectionCard.Row>
+						) : null}
+
+						<SettingsSectionCard.Row
+							title={t("settings.remote.hosting.customRelayLabel")}
+							description={t("settings.remote.hosting.customRelayDescription")}
+							footer={
+								settings && !settings.customRelaySupported ? (
+									<p className="mt-2 text-[11px] text-muted-foreground">
+										{t("settings.remote.hosting.customRelayUnsupportedNotice")}
+									</p>
+								) : (
+									<form
+										onSubmit={handleSaveRelay}
+										className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center"
+									>
+										<Input
+											type="text"
+											value={relayInputValue}
+											disabled={!settings || !settings.customRelaySupported || busy}
+											onChange={(event) => {
+												setEditedRelayUrl(event.target.value)
+											}}
+											placeholder={t("settings.remote.hosting.customRelayPlaceholder")}
+											aria-label={t("settings.remote.hosting.customRelayInputLabel")}
+											className="min-w-0 flex-1 font-mono text-xs"
+										/>
+										<Button
+											type="submit"
+											size="sm"
+											disabled={!canSaveRelay}
+											className="cursor-pointer rounded-lg text-xs font-semibold"
+										>
+											{t("settings.remote.hosting.saveRelayButton")}
+										</Button>
+										{settings?.customRelayUrl && (
+											<Button
+												type="button"
+												variant="outline"
+												size="sm"
+												disabled={!canClearRelay}
+												onClick={handleClearRelay}
+												className="cursor-pointer rounded-lg text-xs"
+											>
+												{t("settings.remote.hosting.clearRelayButton")}
+											</Button>
+										)}
+									</form>
+								)
+							}
+						>
+							{null}
+						</SettingsSectionCard.Row>
+
+						<SettingsSectionCard.Row
+							title={t("settings.remote.hosting.localPeerIdLabel")}
+							description={
+								settings?.localPeerId ? undefined : t("settings.remote.hosting.localPeerIdPending")
+							}
+						>
+							{settings?.localPeerId ? (
+								<code className="max-w-full rounded-md bg-foreground/6 px-2 py-1 font-mono text-[11px] break-all text-foreground">
+									{settings.localPeerId}
+								</code>
+							) : null}
+						</SettingsSectionCard.Row>
+					</div>
+				) : null}
 
 				{renderErrorAlert()}
 			</SettingsSectionCard.Body>
