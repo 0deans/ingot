@@ -87,6 +87,15 @@ function patchManifestContent(manifest) {
 		console.log("Injected extractNativeLibs into AndroidManifest.xml")
 	}
 
+	if (!updated.includes("android:allowBackup")) {
+		updated = updated.replace(
+			"<application",
+			`<application${lineEnding}        android:allowBackup="false"`,
+		)
+		changed = true
+		console.log("Injected allowBackup=false into AndroidManifest.xml")
+	}
+
 	const trimmed = updated.replace(/[ \t]+(?=\r?\n|$)/g, "")
 	if (trimmed !== updated) {
 		updated = trimmed

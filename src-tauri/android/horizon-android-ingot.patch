@@ -245,10 +245,10 @@ index a4bbc50..6232332 100644
                  ui.text(
                      Face::Regular,
 diff --git a/crates/horizon-client/src/android_main.rs b/crates/horizon-client/src/android_main.rs
-index f938d04..c1927fa 100644
+index f938d04..375b7b4 100644
 --- a/crates/horizon-client/src/android_main.rs
 +++ b/crates/horizon-client/src/android_main.rs
-@@ -85,7 +85,710 @@ mod backend {
+@@ -85,7 +85,719 @@ mod backend {
      }
  }
  
@@ -732,9 +732,18 @@ index f938d04..c1927fa 100644
 +                        events.exit();
 +                        return;
 +                    }
++                    log::info!(
++                        "Horizon Android: resource installation finished, transitioning to game"
++                    );
 +                    if let Err(error) = self.start_game(events) {
 +                        self.error = Some(error.to_string());
 +                        events.exit();
++                        return;
++                    }
++                    if let Some(game) = &mut self.game {
++                        if !events.exiting() {
++                            game.about_to_wait(events);
++                        }
 +                    }
 +                    return;
 +                }
@@ -960,7 +969,7 @@ index f938d04..c1927fa 100644
  pub(crate) fn keyboard_mouse_input() -> bool {
      horizon_client::android_runtime::active_input() == catalog::InputHost::KeyboardMouse
  }
-@@ -104,7 +807,8 @@ pub(crate) fn touch_input(touch: bool) {
+@@ -104,7 +816,8 @@ pub(crate) fn touch_input(touch: bool) {
  }
  pub(crate) fn save_input_mode() {
      APP.with(|app| {
@@ -970,7 +979,7 @@ index f938d04..c1927fa 100644
              let mut config = catalog::Config::load(&home);
              let mode = horizon_client::android_runtime::input_mode();
              if config.input_host != mode {
-@@ -155,7 +859,13 @@ pub(crate) fn android_event_loop() -> Result<EventLoop<()>, winit::error::EventL
+@@ -155,7 +868,13 @@ pub(crate) fn android_event_loop() -> Result<EventLoop<()>, winit::error::EventL
  
  /// Development overrides for testing both of Horizon's single-player paths.
  pub(crate) fn android_arguments() -> horizon_client::Result<Vec<String>> {
@@ -985,7 +994,7 @@ index f938d04..c1927fa 100644
      let config = catalog::Config::load(&home);
      let mut args = vec![
          "--resources".into(),
-@@ -210,16 +920,41 @@ fn init_logging() {
+@@ -210,16 +929,41 @@ fn init_logging() {
      struct LocalLogger(android_logger::AndroidLogger);
      impl log::Log for LocalLogger {
          fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
@@ -1031,7 +1040,7 @@ index f938d04..c1927fa 100644
              diagnostics::flush();
          }
      }
-@@ -229,11 +964,19 @@ fn init_logging() {
+@@ -229,11 +973,19 @@ fn init_logging() {
          log::set_max_level(if trace_gles {
              log::LevelFilter::Trace
          } else {
@@ -1052,7 +1061,7 @@ index f938d04..c1927fa 100644
  #[unsafe(no_mangle)]
  fn android_main(app: AndroidApp) {
      use winit::platform::android::activity::input::Axis;
-@@ -246,10 +989,34 @@ fn android_main(app: AndroidApp) {
+@@ -246,10 +998,34 @@ fn android_main(app: AndroidApp) {
          app.enable_motion_axis(axis);
      }
      init_logging();
@@ -1089,7 +1098,7 @@ index f938d04..c1927fa 100644
      backend::initialize(home.clone());
      if let Err(error) = diagnostics::initialize(&home, serde_json::json!({})) {
          log::error!("Cannot initialize local diagnostics: {error}");
-@@ -260,8 +1027,10 @@ fn android_main(app: AndroidApp) {
+@@ -260,8 +1036,10 @@ fn android_main(app: AndroidApp) {
      let engine_data = app.asset_manager().open(c"engine-data.zip");
      APP.with(|slot| *slot.borrow_mut() = Some(app));
      let Some(cache) = platform::cache_dir() else {
@@ -1102,7 +1111,7 @@ index f938d04..c1927fa 100644
      };
      horizon_client::android_runtime::configure_cache_dir(cache.clone());
      horizon_client::official_install::configure_download_cache_dir(cache);
-@@ -274,36 +1043,60 @@ fn android_main(app: AndroidApp) {
+@@ -274,36 +1052,60 @@ fn android_main(app: AndroidApp) {
      if let Err(error) =
          std::fs::create_dir_all(&home).and_then(|()| std::env::set_current_dir(&home))
      {
@@ -1180,7 +1189,7 @@ index f938d04..c1927fa 100644
          diagnostics::record_error(&error.to_string());
          horizon_client::crash::report_error(&home, "client", &*error);
          let _ = std::fs::write(home.join("android-error.txt"), error.to_string());
-@@ -311,9 +1104,5 @@ fn android_main(app: AndroidApp) {
+@@ -311,9 +1113,5 @@ fn android_main(app: AndroidApp) {
      // Winit permits one EventLoop per process. NativeActivity otherwise keeps
      // this process cached after Quit, making the next launch fail. run_app's
      // exiting callback has completed the world save before we get here.

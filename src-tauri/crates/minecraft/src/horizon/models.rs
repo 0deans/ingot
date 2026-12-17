@@ -13,7 +13,7 @@ pub struct HorizonRelease {
     pub asset_size: Option<u64>,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, specta::Type, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, specta::Type, PartialEq, Eq, Hash)]
 #[serde(rename_all = "lowercase")]
 pub enum HorizonChannel {
     Nightly,

@@ -9,7 +9,7 @@ pub(super) fn capture(pid: u32) -> Option<ProcessIdentity> {
     }
     #[cfg(target_os = "android")]
     {
-        return capture_android(pid);
+        capture_android(pid)
     }
     #[cfg(not(target_os = "android"))]
     {

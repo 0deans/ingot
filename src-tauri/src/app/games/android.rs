@@ -225,6 +225,16 @@ fn select_android_release(
                 return Ok(latest_release.clone());
             }
         }
+        // Existing instances may still reference an older integration patch for the same
+        // Horizon commit after newer releases supersede it in the deduplicated catalog.
+        if let Some(commit_prefix) = android_commit_tag_prefix(tag) {
+            if let Some(upgraded) = releases
+                .iter()
+                .find(|release| release.tag.starts_with(commit_prefix))
+            {
+                return Ok(upgraded.clone());
+            }
+        }
         return Err(android_error(
             "The selected Horizon Android version is not available.",
         ));
@@ -234,6 +244,20 @@ fn select_android_release(
         .first()
         .cloned()
         .ok_or_else(|| android_error("No Horizon Android versions are published yet."))
+}
+
+fn android_commit_tag_prefix(tag: &str) -> Option<&str> {
+    let rest = tag.strip_prefix("android-")?;
+    let (commit, integration) = rest.split_once('-')?;
+    if commit.len() < 7
+        || integration.len() < 7
+        || !commit.bytes().all(|byte| byte.is_ascii_hexdigit())
+        || !integration.bytes().all(|byte| byte.is_ascii_hexdigit())
+    {
+        return None;
+    }
+    let prefix_len = "android-".len() + commit.len() + 1;
+    tag.get(..prefix_len)
 }
 
 pub(super) async fn wait_for_running<R: Runtime>(
@@ -612,4 +636,38 @@ fn android_error(message: impl Into<String>) -> LaunchError {
     LaunchError::Horizon(ingot_minecraft::horizon::HorizonError::Preparation(
         message.into(),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ingot_minecraft::horizon::HorizonChannel;
+
+    fn release(tag: &str) -> HorizonRelease {
+        HorizonRelease {
+            tag: tag.to_owned(),
+            name: format!("Horizon Android 26.3 ({tag})"),
+            published_at: Some("2026-12-17T20:36:04Z".to_owned()),
+            channel: HorizonChannel::Stable,
+            target_game_version: GAME_VERSION.to_owned(),
+            asset_url: None,
+            asset_name: None,
+            asset_size: None,
+        }
+    }
+
+    #[test]
+    fn select_android_release_upgrades_superseded_integration_patch_for_same_commit() {
+        let releases = vec![release("android-cb2cd02e374f-8a8fea7596cf")];
+        let selected =
+            select_android_release(&releases, Some("android-cb2cd02e374f-cbff76922762")).unwrap();
+        assert_eq!(selected.tag, "android-cb2cd02e374f-8a8fea7596cf");
+    }
+
+    #[test]
+    fn select_android_release_rejects_unknown_commit_tag() {
+        let releases = vec![release("android-cb2cd02e374f-8a8fea7596cf")];
+        let result = select_android_release(&releases, Some("android-deadbeef1234-cbff76922762"));
+        assert!(result.is_err());
+    }
 }

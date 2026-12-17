@@ -71,14 +71,39 @@ pub async fn available_releases(
         }
         Err(error) => return Err(error),
     };
-    let mut releases = runtime_releases
-        .into_iter()
-        .map(|runtime| runtime.release)
-        .collect::<Vec<_>>();
+    let mut releases = deduplicate_available_releases(runtime_releases);
     if cfg!(debug_assertions) {
         releases.insert(0, development_release());
     }
     Ok(releases)
+}
+
+fn sort_runtime_releases(releases: &mut [AndroidRuntimeRelease]) {
+    releases.sort_by(|left, right| {
+        right
+            .release
+            .published_at
+            .cmp(&left.release.published_at)
+            .then_with(|| right.release.tag.cmp(&left.release.tag))
+    });
+}
+
+fn deduplicate_available_releases(
+    mut runtime_releases: Vec<AndroidRuntimeRelease>,
+) -> Vec<HorizonRelease> {
+    sort_runtime_releases(&mut runtime_releases);
+    let mut seen_buckets = std::collections::HashSet::new();
+    let mut releases = Vec::new();
+    for runtime in runtime_releases {
+        let bucket = (
+            runtime.release.target_game_version.clone(),
+            runtime.release.channel,
+        );
+        if seen_buckets.insert(bucket) {
+            releases.push(runtime.release);
+        }
+    }
+    releases
 }
 
 fn development_release() -> HorizonRelease {
@@ -148,6 +173,8 @@ async fn load_runtime_releases(
             .checked_add(1)
             .ok_or_else(|| runtime_error("Ingot release catalog page count overflowed."))?;
     }
+
+    sort_runtime_releases(&mut runtime_releases);
 
     if let Ok(mut cache) = release_cache().lock() {
         cache.insert(cache_key, (Instant::now(), runtime_releases.clone()));
@@ -698,5 +725,66 @@ mod tests {
             assert!(!valid_published_tag(tag), "accepted {tag}");
         }
         assert!(valid_published_tag("android-cb2cd02e374f-0123456789ab"));
+    }
+
+    fn runtime_release_fixture(
+        tag: &str,
+        published_at: Option<&str>,
+        channel: HorizonChannel,
+    ) -> AndroidRuntimeRelease {
+        AndroidRuntimeRelease {
+            release: HorizonRelease {
+                tag: tag.to_owned(),
+                name: format!("Horizon Android {GAME_VERSION} ({tag})"),
+                published_at: published_at.map(str::to_owned),
+                channel,
+                target_game_version: GAME_VERSION.to_owned(),
+                asset_url: Some(format!(
+                    "https://github.com/0deans/ingot/releases/download/{tag}/{RUNTIME_ASSET}"
+                )),
+                asset_name: Some(RUNTIME_ASSET.to_owned()),
+                asset_size: Some(1234),
+            },
+            sha256: HELLO_DIGEST.to_owned(),
+        }
+    }
+
+    #[test]
+    fn available_releases_sort_newest_first_and_deduplicate_integration_patches() {
+        let releases = vec![
+            runtime_release_fixture(
+                "android-cb2cd02e374f-cbff76922762",
+                Some("2026-12-17T19:33:41Z"),
+                HorizonChannel::Stable,
+            ),
+            runtime_release_fixture(
+                "android-cb2cd02e374f-8a8fea7596cf",
+                Some("2026-12-17T20:36:04Z"),
+                HorizonChannel::Stable,
+            ),
+            runtime_release_fixture(
+                "android-cb2cd02e374f-0fe613a9a64d",
+                Some("2026-12-13T20:44:21Z"),
+                HorizonChannel::Stable,
+            ),
+            runtime_release_fixture(
+                "android-cb2cd02e374f-nightly12345",
+                Some("2026-12-17T21:00:00Z"),
+                HorizonChannel::Nightly,
+            ),
+        ];
+
+        let deduplicated = deduplicate_available_releases(releases);
+        let tags = deduplicated
+            .iter()
+            .map(|release| release.tag.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            tags,
+            vec![
+                "android-cb2cd02e374f-nightly12345",
+                "android-cb2cd02e374f-8a8fea7596cf",
+            ]
+        );
     }
 }

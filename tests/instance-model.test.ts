@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
 	cyclePresetColorTag,
+	formatHorizonReleaseLabel,
 	formatPlaytimeSeconds,
 	getColorTagDefinition,
 	getLoaderEngine,
@@ -104,6 +105,21 @@ describe("instanceModel", () => {
 			expect(formatPlaytimeSeconds(45 * 60)).toBe("45m")
 			expect(formatPlaytimeSeconds(12 * 3600 + 30 * 60)).toBe("12h 30m")
 			expect(formatPlaytimeSeconds(142 * 3600)).toBe("142h")
+		})
+
+		it("formats Horizon release labels cleanly while preserving Ingot version", () => {
+			expect(
+				formatHorizonReleaseLabel({
+					name: "Horizon Android 26.3 (cb2cd02e374f, integration 8a8fea7596cf)",
+					tag: "android-cb2cd02e374f-8a8fea7596cf",
+				}),
+			).toBe("Horizon Android 26.3")
+			expect(
+				formatHorizonReleaseLabel({
+					name: "Horizon Android 26.3 · v0.6.7 (cb2cd02e374f, integration 8a8fea7596cf)",
+					tag: "android-cb2cd02e374f-8a8fea7596cf",
+				}),
+			).toBe("Horizon Android 26.3 · v0.6.7")
 		})
 	})
 })
