@@ -245,10 +245,10 @@ index a4bbc50..6232332 100644
                  ui.text(
                      Face::Regular,
 diff --git a/crates/horizon-client/src/android_main.rs b/crates/horizon-client/src/android_main.rs
-index f938d04..dc70863 100644
+index f938d04..c1927fa 100644
 --- a/crates/horizon-client/src/android_main.rs
 +++ b/crates/horizon-client/src/android_main.rs
-@@ -85,7 +85,652 @@ mod backend {
+@@ -85,7 +85,710 @@ mod backend {
      }
  }
  
@@ -256,10 +256,10 @@ index f938d04..dc70863 100644
 +use std::{
 +    cell::RefCell,
 +    path::{Path, PathBuf},
-+    sync::{Mutex, OnceLock},
++    sync::Mutex,
 +};
 +
-+static INGOT_LOG_FILE: OnceLock<Mutex<std::fs::File>> = OnceLock::new();
++static INGOT_LOG_FILE: Mutex<Option<std::fs::File>> = Mutex::new(None);
 +static INGOT_STATUS_LOCK: Mutex<()> = Mutex::new(());
 +
 +#[derive(serde::Deserialize)]
@@ -375,6 +375,16 @@ index f938d04..dc70863 100644
 +    }
 +}
 +
++fn write_ingot_log_line(line: &str) {
++    if let Ok(mut guard) = INGOT_LOG_FILE.lock() {
++        if let Some(file) = guard.as_mut() {
++            use std::io::Write;
++            let _ = writeln!(file, "{line}");
++            let _ = file.flush();
++        }
++    }
++}
++
 +fn configure_ingot_log(path: &Path) -> Result<(), std::io::Error> {
 +    if let Some(parent) = path.parent() {
 +        std::fs::create_dir_all(parent)?;
@@ -383,9 +393,34 @@ index f938d04..dc70863 100644
 +        .create(true)
 +        .append(true)
 +        .open(path)?;
-+    INGOT_LOG_FILE
-+        .set(Mutex::new(file))
-+        .map_err(|_| std::io::Error::other("Horizon Android log is already configured"))
++    let mut guard = INGOT_LOG_FILE
++        .lock()
++        .unwrap_or_else(|poisoned| poisoned.into_inner());
++    *guard = Some(file);
++    Ok(())
++}
++
++fn install_ingot_panic_hook(internal_home: PathBuf) {
++    let previous = std::panic::take_hook();
++    std::panic::set_hook(Box::new(move |info| {
++        let location = info
++            .location()
++            .map(|loc| format!("{}:{}:{}", loc.file(), loc.line(), loc.column()))
++            .unwrap_or_else(|| "unknown location".to_owned());
++        let payload = if let Some(text) = info.payload().downcast_ref::<&str>() {
++            (*text).to_owned()
++        } else if let Some(text) = info.payload().downcast_ref::<String>() {
++            text.clone()
++        } else {
++            "unknown panic payload".to_owned()
++        };
++        let summary = format!("Horizon Android panicked at {location}: {payload}");
++        write_ingot_log_line(&format!("[ERROR] horizon_android::panic: {summary}"));
++        let backtrace = std::backtrace::Backtrace::force_capture();
++        write_ingot_log_line(&format!("{backtrace}"));
++        report_ingot_startup_failure(&internal_home, &summary);
++        previous(info);
++    }));
 +}
 +
 +pub(crate) fn ingot_progress_detail(
@@ -521,19 +556,38 @@ index f938d04..dc70863 100644
 +        self.gui = None;
 +        horizon_client::ui_theme::reset_atlas();
 +
++        log::info!(
++            "Horizon Android: starting game (game_dir={})",
++            self.game_home.display()
++        );
++        horizon_client::android_resources::repair_structure_transforms(
++            &self.home.join("engine-data.zip"),
++            &self
++                .home
++                .join(".local/horizon-client")
++                .join(horizon_core::VANILLA_VERSION),
++        )?;
 +        launcher::configure_ingot_game(&self.home, &self.game_home)?;
 +        let mut game = game::android_game()?;
++        if self.surface_active {
++            game.resumed(events);
++            self.game_needs_resume = false;
++            if events.exiting() {
++                self.game = Some(game);
++                return Ok(());
++            }
++        } else {
++            self.game_needs_resume = true;
++        }
 +        write_ingot_status(
 +            &self.home,
 +            &self.ticket,
 +            serde_json::json!({"state": "running", "pid": std::process::id()}),
 +        )?;
-+        if self.surface_active {
-+            game.resumed(events);
-+            self.game_needs_resume = false;
-+        } else {
-+            self.game_needs_resume = true;
-+        }
++        log::info!(
++            "Horizon Android: session running (pid={})",
++            std::process::id()
++        );
 +        self.game = Some(game);
 +        Ok(())
 +    }
@@ -547,6 +601,13 @@ index f938d04..dc70863 100644
 +        if let Some(game) = &mut self.game {
 +            self.game_needs_resume = false;
 +            game.resumed(events);
++            return;
++        }
++        if self.install_worker.is_none() {
++            if let Err(error) = self.start_game(events) {
++                self.error = Some(error.to_string());
++                events.exit();
++            }
 +            return;
 +        }
 +        if let Err(error) = self.open_preparing_surface(events) {
@@ -744,18 +805,14 @@ index f938d04..dc70863 100644
 +            horizon_client::official_install::InstallProgress::default(),
 +        ));
 +        let mut session = if horizon_client::official_install::ready(home) {
-+            horizon_client::android_resources::repair_structure_transforms(
-+                &home.join("engine-data.zip"),
-+                &home
-+                    .join(".local/horizon-client")
-+                    .join(horizon_core::VANILLA_VERSION),
-+            )?;
-+            launcher::configure_ingot_game(home, &game_home)?;
-+            let game = game::android_game()?;
-+            write_ingot_status(
++            log::info!("Horizon Android: game resources already ready; awaiting native surface");
++            write_ingot_preparing_status(
 +                home,
 +                ticket,
-+                serde_json::json!({"state":"running","pid":std::process::id()}),
++                "Starting Horizon Android",
++                1,
++                1,
++                "Starting game window",
 +            )?;
 +            IngotSession {
 +                home: home.to_path_buf(),
@@ -769,12 +826,13 @@ index f938d04..dc70863 100644
 +                surface_active: false,
 +                install_progress,
 +                install_worker: None,
-+                game: Some(game),
++                game: None,
 +                game_needs_resume: false,
 +                error: None,
 +                stopped_by_request: false,
 +            }
 +        } else {
++            log::info!("Horizon Android: game resources not ready; starting installer worker");
 +            let worker_home = home.to_path_buf();
 +            let worker_ticket = ticket.to_owned();
 +            let worker_progress = install_progress.clone();
@@ -902,7 +960,7 @@ index f938d04..dc70863 100644
  pub(crate) fn keyboard_mouse_input() -> bool {
      horizon_client::android_runtime::active_input() == catalog::InputHost::KeyboardMouse
  }
-@@ -104,7 +749,8 @@ pub(crate) fn touch_input(touch: bool) {
+@@ -104,7 +807,8 @@ pub(crate) fn touch_input(touch: bool) {
  }
  pub(crate) fn save_input_mode() {
      APP.with(|app| {
@@ -912,7 +970,7 @@ index f938d04..dc70863 100644
              let mut config = catalog::Config::load(&home);
              let mode = horizon_client::android_runtime::input_mode();
              if config.input_host != mode {
-@@ -155,7 +801,13 @@ pub(crate) fn android_event_loop() -> Result<EventLoop<()>, winit::error::EventL
+@@ -155,7 +859,13 @@ pub(crate) fn android_event_loop() -> Result<EventLoop<()>, winit::error::EventL
  
  /// Development overrides for testing both of Horizon's single-player paths.
  pub(crate) fn android_arguments() -> horizon_client::Result<Vec<String>> {
@@ -927,50 +985,45 @@ index f938d04..dc70863 100644
      let config = catalog::Config::load(&home);
      let mut args = vec![
          "--resources".into(),
-@@ -211,15 +863,47 @@ fn init_logging() {
+@@ -210,16 +920,41 @@ fn init_logging() {
+     struct LocalLogger(android_logger::AndroidLogger);
      impl log::Log for LocalLogger {
          fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
++            let has_ingot_log = INGOT_LOG_FILE
++                .lock()
++                .map(|guard| guard.is_some())
++                .unwrap_or(false);
              log::Log::enabled(&self.0, metadata)
-+                || (INGOT_LOG_FILE.get().is_some()
++                || (has_ingot_log
 +                    && (metadata.level() <= log::Level::Warn
 +                        || (metadata.level() == log::Level::Info
 +                            && metadata.target().starts_with("horizon"))))
          }
          fn log(&self, record: &log::Record<'_>) {
 -            if !self.enabled(record.metadata()) {
+-                return;
 +            let android_enabled = log::Log::enabled(&self.0, record.metadata());
-+            let ingot_enabled = INGOT_LOG_FILE.get().is_some()
-+                && (record.level() <= log::Level::Warn
-+                    || (record.level() == log::Level::Info
-+                        && record.target().starts_with("horizon")));
-+            if !android_enabled && !ingot_enabled {
-                 return;
-             }
--            log::Log::log(&self.0, record);
--            diagnostics::log_line(record.level(), record.target(), &record.args().to_string());
++            let ingot_level = record.level() <= log::Level::Warn
++                || (record.level() == log::Level::Info && record.target().starts_with("horizon"));
 +            let message = record.args().to_string();
 +            if android_enabled {
 +                log::Log::log(&self.0, record);
 +                diagnostics::log_line(record.level(), record.target(), &message);
 +            }
-+            if ingot_enabled {
-+                if let Some(file) = INGOT_LOG_FILE.get() {
-+                    if let Ok(mut file) = file.lock() {
-+                        use std::io::Write;
-+                        let _ = writeln!(
-+                            file,
-+                            "[{}] {}: {}",
-+                            record.level(),
-+                            record.target(),
-+                            message
-+                        );
-+                    }
-+                }
-+            }
++            if ingot_level {
++                write_ingot_log_line(&format!(
++                    "[{}] {}: {}",
++                    record.level(),
++                    record.target(),
++                    message
++                ));
+             }
+-            log::Log::log(&self.0, record);
+-            diagnostics::log_line(record.level(), record.target(), &record.args().to_string());
          }
          fn flush(&self) {
-+            if let Some(file) = INGOT_LOG_FILE.get() {
-+                if let Ok(mut file) = file.lock() {
++            if let Ok(mut guard) = INGOT_LOG_FILE.lock() {
++                if let Some(file) = guard.as_mut() {
 +                    use std::io::Write;
 +                    let _ = file.flush();
 +                }
@@ -978,7 +1031,7 @@ index f938d04..dc70863 100644
              diagnostics::flush();
          }
      }
-@@ -229,11 +913,19 @@ fn init_logging() {
+@@ -229,11 +964,19 @@ fn init_logging() {
          log::set_max_level(if trace_gles {
              log::LevelFilter::Trace
          } else {
@@ -999,7 +1052,7 @@ index f938d04..dc70863 100644
  #[unsafe(no_mangle)]
  fn android_main(app: AndroidApp) {
      use winit::platform::android::activity::input::Axis;
-@@ -246,9 +938,20 @@ fn android_main(app: AndroidApp) {
+@@ -246,10 +989,34 @@ fn android_main(app: AndroidApp) {
          app.enable_motion_axis(axis);
      }
      init_logging();
@@ -1020,9 +1073,23 @@ index f938d04..dc70863 100644
 +            finish_android_process();
 +        }
      };
++    let direct_ticket = current_ingot_ticket(&internal_home);
++    if let Ok(Some(ticket)) = &direct_ticket {
++        let log_path = home.join("horizon-launch").join(format!("{ticket}.log"));
++        if let Err(error) = configure_ingot_log(&log_path) {
++            log::error!("Cannot open Ingot launch log {}: {error}", log_path.display());
++        } else {
++            log::info!(
++                "Horizon Android: android_main started (pid={}, version={})",
++                std::process::id(),
++                backend::VERSION
++            );
++        }
++    }
      backend::initialize(home.clone());
      if let Err(error) = diagnostics::initialize(&home, serde_json::json!({})) {
-@@ -260,8 +963,10 @@ fn android_main(app: AndroidApp) {
+         log::error!("Cannot initialize local diagnostics: {error}");
+@@ -260,8 +1027,10 @@ fn android_main(app: AndroidApp) {
      let engine_data = app.asset_manager().open(c"engine-data.zip");
      APP.with(|slot| *slot.borrow_mut() = Some(app));
      let Some(cache) = platform::cache_dir() else {
@@ -1035,7 +1102,7 @@ index f938d04..dc70863 100644
      };
      horizon_client::android_runtime::configure_cache_dir(cache.clone());
      horizon_client::official_install::configure_download_cache_dir(cache);
-@@ -274,8 +979,10 @@ fn android_main(app: AndroidApp) {
+@@ -274,36 +1043,60 @@ fn android_main(app: AndroidApp) {
      if let Err(error) =
          std::fs::create_dir_all(&home).and_then(|()| std::env::set_current_dir(&home))
      {
@@ -1048,8 +1115,10 @@ index f938d04..dc70863 100644
      }
      #[cfg(debug_assertions)]
      if secure_store::development_probe() {
-@@ -284,26 +991,48 @@ fn android_main(app: AndroidApp) {
+         std::process::exit(0);
+     }
      horizon_client::crash::install(home.clone(), "client");
++    install_ingot_panic_hook(internal_home.clone());
      exit_reports::install(&home);
      let _ = std::fs::remove_file(home.join("android-error.txt"));
 -    if let Some(mut data) = engine_data {
@@ -1087,7 +1156,6 @@ index f938d04..dc70863 100644
          }
      }
 -    let mut launcher = launcher::Launcher::new(home.clone());
-+    let direct_ticket = current_ingot_ticket(&internal_home);
      let result = android_event_loop()
 -        .map_err(|e| -> Box<dyn std::error::Error> { e.into() })
 -        .and_then(|events| events.run_app(&mut launcher).map_err(Into::into));
@@ -1112,7 +1180,7 @@ index f938d04..dc70863 100644
          diagnostics::record_error(&error.to_string());
          horizon_client::crash::report_error(&home, "client", &*error);
          let _ = std::fs::write(home.join("android-error.txt"), error.to_string());
-@@ -311,9 +1040,5 @@ fn android_main(app: AndroidApp) {
+@@ -311,9 +1104,5 @@ fn android_main(app: AndroidApp) {
      // Winit permits one EventLoop per process. NativeActivity otherwise keeps
      // this process cached after Quit, making the next launch fail. run_app's
      // exiting callback has completed the world save before we get here.
@@ -1261,7 +1329,7 @@ index 3015a74..8f29534 100644
  /// The window system ended the event loop with a failure (on Linux, a compositor dropping the
  /// connection after a protocol error) while fullscreen was on: the next start opens windowed, so a
 diff --git a/crates/horizon-client/src/official_install.rs b/crates/horizon-client/src/official_install.rs
-index 78559e6..e8d93bc 100644
+index 78559e6..8be9346 100644
 --- a/crates/horizon-client/src/official_install.rs
 +++ b/crates/horizon-client/src/official_install.rs
 @@ -9,13 +9,74 @@ use std::{
@@ -1542,7 +1610,16 @@ index 78559e6..e8d93bc 100644
          fs::write(stage.join("android-downloads-v2.json"), b"{\"schema\":2}")?;
          // Android can evict cache files under storage pressure. The verified
          // index was already decoded above; finalization must not reopen it.
-@@ -884,4 +981,34 @@ mod tests {
+@@ -613,7 +710,7 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+         let _ = fs::remove_dir_all(stage);
+     }
+     if result.is_ok()
+-        && let Err(error) = cleanup_completed_downloads(home)
++        && let Err(error) = cleanup_completed_downloads_inner(home)
+     {
+         // Resources were committed successfully; failed housekeeping must not
+         // turn a working installation into a reported installation failure.
+@@ -884,4 +981,49 @@ mod tests {
              assert!(relative(name).is_err());
          }
      }
@@ -1555,6 +1632,21 @@ index 78559e6..e8d93bc 100644
 +        assert_eq!(retry_backoff(3), std::time::Duration::from_millis(4000));
 +        assert_eq!(retry_backoff(4), std::time::Duration::from_millis(5000));
 +        assert_eq!(retry_backoff(10), std::time::Duration::from_millis(5000));
++    }
++
++    #[test]
++    fn cleanup_inner_does_not_deadlock_while_installation_lock_is_held() {
++        let home = cache_home();
++        mark_cache_install_ready(home.path());
++        let _guard = INSTALLATION.lock().unwrap_or_else(|e| e.into_inner());
++        cleanup_completed_downloads_inner(home.path()).unwrap();
++        assert!(
++            !home
++                .path()
++                .join(".local/downloads")
++                .join(horizon_core::VANILLA_VERSION)
++                .exists()
++        );
 +    }
 +
 +    #[test]

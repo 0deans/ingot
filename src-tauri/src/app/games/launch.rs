@@ -232,7 +232,7 @@ where
             )?;
             starting_guard.check_active()?;
             super::android::start_activity(&app, &files, &data_dir, &prepared.runtime_path).await?;
-            let running = match super::android::wait_for_running(
+            let mut running = match super::android::wait_for_running(
                 &app,
                 &process_manager,
                 &instance_id,
@@ -248,11 +248,14 @@ where
             let pid = running.pid;
             let Some(proc_start) = crate::running::process_start(pid) else {
                 let _ = files.write_stop_request();
-                return Err(LaunchError::Horizon(
-                    ingot_minecraft::horizon::HorizonError::Preparation(
-                        "Horizon Android did not report a live native process.".into(),
-                    ),
+                return Err(super::android::fail_after_dead_running_process(
+                    &app,
+                    &process_manager,
+                    &instance_id,
+                    &files,
+                    &mut running.log_stream,
                 )
+                .await
                 .into());
             };
             if let Err(error) = files.record_active_session(&instance_id, pid) {

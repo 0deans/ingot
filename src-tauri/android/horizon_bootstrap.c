@@ -33,7 +33,28 @@ static int is_valid_ticket(const char *ticket) {
   return 1;
 }
 
-static void report_load_failure(const char *home, const char *ticket) {
+static void append_bootstrap_log(const char *home, const char *ticket,
+                                 const char *detail) {
+  char log_path[PATH_MAX];
+  const int length = snprintf(log_path, sizeof(log_path),
+                              "%s/horizon-launch/%s.log", home, ticket);
+  if (length <= 0 || length >= (int)sizeof(log_path)) {
+    return;
+  }
+  FILE *log_file = fopen(log_path, "a");
+  if (log_file == NULL) {
+    return;
+  }
+  fprintf(log_file, "[ERROR] %s: %s\n", LOG_TAG, detail);
+  fflush(log_file);
+  fclose(log_file);
+}
+
+static void report_load_failure(const char *home, const char *ticket,
+                                const char *detail) {
+  if (detail != NULL && detail[0] != '\0') {
+    append_bootstrap_log(home, ticket, detail);
+  }
   char status_path[PATH_MAX];
   char temporary_path[PATH_MAX];
   const int status_length = snprintf(status_path, sizeof(status_path),
@@ -214,7 +235,7 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *saved_state,
       !resolve_runtime_path(runtime_path, home, canonical_path)) {
     __android_log_print(ANDROID_LOG_ERROR, LOG_TAG,
                         "The selected Horizon runtime path is invalid");
-    report_load_failure(home, ticket);
+    report_load_failure(home, ticket, "The selected Horizon runtime path is invalid");
     ANativeActivity_finish(activity);
     return;
   }
@@ -222,10 +243,12 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *saved_state,
   void *runtime = dlopen(canonical_path, RTLD_NOW | RTLD_LOCAL);
   if (runtime == NULL) {
     const char *load_error = dlerror();
-    __android_log_print(ANDROID_LOG_ERROR, LOG_TAG,
-                        "Could not load the selected Horizon runtime: %s",
-                        load_error != NULL ? load_error : "unknown loader error");
-    report_load_failure(home, ticket);
+    char message[512];
+    snprintf(message, sizeof(message),
+             "Could not load the selected Horizon runtime: %s",
+             load_error != NULL ? load_error : "unknown loader error");
+    __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "%s", message);
+    report_load_failure(home, ticket, message);
     ANativeActivity_finish(activity);
     return;
   }
@@ -235,10 +258,12 @@ void ANativeActivity_onCreate(ANativeActivity *activity, void *saved_state,
       (HorizonActivityOnCreate)dlsym(runtime, "ANativeActivity_onCreate");
   const char *symbol_error = dlerror();
   if (symbol_error != NULL || on_create == NULL) {
-    __android_log_print(ANDROID_LOG_ERROR, LOG_TAG,
-                        "Selected Horizon runtime has no native entry point: %s",
-                        symbol_error != NULL ? symbol_error : "null symbol address");
-    report_load_failure(home, ticket);
+    char message[512];
+    snprintf(message, sizeof(message),
+             "Selected Horizon runtime has no native entry point: %s",
+             symbol_error != NULL ? symbol_error : "null symbol address");
+    __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "%s", message);
+    report_load_failure(home, ticket, message);
     dlclose(runtime);
     ANativeActivity_finish(activity);
     return;

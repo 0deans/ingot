@@ -82,6 +82,8 @@ class HorizonActivity : NativeActivity() {
       }
       clearActiveTicket(activeTicket)
     }
+    // Winit permits only one EventLoop per process; never leave `:horizon` cached for reuse.
+    android.os.Process.killProcess(android.os.Process.myPid())
   }
 
   private fun publishActiveTicket(activeTicket: String, home: File) {

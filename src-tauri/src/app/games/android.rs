@@ -411,6 +411,32 @@ pub(super) async fn wait_for_running<R: Runtime>(
     }
 }
 
+pub(super) async fn fail_after_dead_running_process<R: Runtime>(
+    app: &AppHandle<R>,
+    process_manager: &ProcessManager,
+    instance_id: &str,
+    files: &HorizonAndroidSessionFiles,
+    log_stream: &mut logs::LogStreamState,
+) -> LaunchError {
+    let message = match files.read_status() {
+        Ok(Some(HorizonAndroidLaunchState::Failed { message })) => message,
+        Ok(Some(HorizonAndroidLaunchState::Exited { exit_code })) => {
+            format!("Horizon Android exited immediately after start (code {exit_code}).")
+        }
+        _ => "Horizon Android did not report a live native process.".to_owned(),
+    };
+    finish_failed_start(
+        app,
+        process_manager,
+        instance_id,
+        files,
+        log_stream,
+        message,
+        true,
+    )
+    .await
+}
+
 fn resolve_unexpected_exit_message(files: &HorizonAndroidSessionFiles) -> String {
     match files.read_status() {
         Ok(Some(HorizonAndroidLaunchState::Failed { message })) => message,
