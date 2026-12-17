@@ -107,6 +107,10 @@ impl HorizonAndroidSessionFiles {
                 }
             }
         }
+        self.cleanup_terminal();
+    }
+
+    pub(super) fn cleanup_terminal(&self) {
         for path in [
             &self.request_path,
             &self.status_path,

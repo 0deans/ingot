@@ -232,7 +232,8 @@ where
             )?;
             starting_guard.check_active()?;
             super::android::start_activity(&app, &files, &data_dir, &prepared.runtime_path).await?;
-            let pid = match super::android::wait_for_running(
+            let running = match super::android::wait_for_running(
+                &app,
                 &process_manager,
                 &instance_id,
                 reservation_id,
@@ -241,9 +242,10 @@ where
             )
             .await
             {
-                Ok(pid) => pid,
+                Ok(running) => running,
                 Err(error) => return Err(error.into()),
             };
+            let pid = running.pid;
             let Some(proc_start) = crate::running::process_start(pid) else {
                 let _ = files.write_stop_request();
                 return Err(LaunchError::Horizon(
@@ -280,6 +282,7 @@ where
                 process_manager,
                 instance,
                 files,
+                running.log_stream,
                 pid,
                 proc_start,
                 now,

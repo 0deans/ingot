@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(
     tag = "state",
     rename_all = "camelCase",
@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 )]
 pub(super) enum HorizonAndroidLaunchState {
     Preparing {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pid: Option<u32>,
         phase: String,
         current_step: u64,
         total_steps: u64,

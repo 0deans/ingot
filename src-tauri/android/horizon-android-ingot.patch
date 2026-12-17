@@ -17,7 +17,7 @@ index fd2cc1e..e394c62 100644
      RETURN_TO_LAUNCHER.swap(false, Ordering::AcqRel)
  }
 diff --git a/crates/horizon-client/src/android/launcher.rs b/crates/horizon-client/src/android/launcher.rs
-index 36d13ea..767d25f 100644
+index 36d13ea..4f676aa 100644
 --- a/crates/horizon-client/src/android/launcher.rs
 +++ b/crates/horizon-client/src/android/launcher.rs
 @@ -25,7 +25,7 @@ use horizon_client::{
@@ -29,13 +29,145 @@ index 36d13ea..767d25f 100644
      sync::{Arc, mpsc},
      time::{Duration, Instant},
  };
-@@ -36,6 +36,49 @@ use winit::{
+@@ -36,6 +36,181 @@ use winit::{
      window::{Window, WindowId},
  };
  
++pub(crate) fn configure_ingot_screen(home: &Path) {
++    let config = crate::catalog::Config::load(home);
++    crate::native_ime::configure_screen(config.screen.immersive, config.screen.avoid_cutout);
++    winit::platform::android::set_native_content_aspect(config.screen.aspect.ratio());
++}
++
++pub(crate) fn draw_ingot_preparing(
++    window: &Window,
++    renderer: &mut Renderer,
++    gui: &game::UiResources,
++    started: Instant,
++    progress: horizon_client::official_install::InstallProgress,
++    paused: bool,
++) -> Result<()> {
++    use horizon_client::{official_install::InstallStage, ui_theme::color};
++    if renderer.suspended {
++        return Ok(());
++    }
++    let mut batch = HudBatch::new([renderer.config.width, renderer.config.height]);
++    let mut ui = Ui::mobile(&gui.atlas, &mut batch, (0.0, 0.0));
++    {
++        use winit::platform::android::WindowExtAndroid;
++        let rect = window.content_rect();
++        let input = winit::platform::android::native_input_scale();
++        if rect.bottom > 0 {
++            ui.h = ui.h.min(rect.bottom as f32 * input[1] as f32 / ui.density);
++        }
++        if rect.right > 0 {
++            ui.w = ui.w.min(rect.right as f32 * input[0] as f32 / ui.density);
++        }
++    }
++    let (w, h) = (ui.w, ui.h);
++    let scale = ui.density / ui.batch.scale;
++    ui.batch
++        .fill(&gui.atlas, 0.0, 0.0, w * scale, h * scale, color::BG);
++
++    let margin = pages::gutter(w);
++    let content_w = (w - 2.0 * margin).max(160.0);
++    let caption = if paused {
++        "Paused while in background. Return to Horizon to continue."
++    } else {
++        "Preparing Minecraft game files for first launch. Keep Horizon open."
++    };
++    let top = pages::page_header(
++        &mut ui,
++        "Preparing Horizon Android",
++        caption,
++        margin,
++        24.0,
++        content_w,
++    );
++
++    let dot_alpha = if paused {
++        0.35
++    } else {
++        0.35 + 0.65 * pages::pulse(started, 1200)
++    };
++    ui.rounded(w - margin - 10.0, 32.0, 10.0, 10.0, 5.0, pages::accent_at(dot_alpha));
++
++    let current = InstallStage::ALL
++        .iter()
++        .position(|stage| *stage == progress.stage)
++        .unwrap_or(0);
++    let content_bottom = (h - 24.0).max(top + 80.0);
++    let available = (content_bottom - top - 88.0).max(0.0);
++    let row_height = (available / 6.0).clamp(26.0, 42.0);
++    let show_all = available >= 6.0 * 30.0;
++    for (index, stage) in InstallStage::ALL.iter().enumerate() {
++        if !show_all && index != current {
++            continue;
++        }
++        let y = top
++            + if show_all {
++                index as f32 * row_height
++            } else {
++                0.0
++            };
++        let number = format!("{:02}", index + 1);
++        ui.text(Face::Regular, 11.0, margin, y + 4.0, color::MUTED, &number);
++        let label = ui.fit_text(Face::Regular, 15.0, stage.label(), content_w - 64.0);
++        ui.text(
++            Face::Regular,
++            15.0,
++            margin + 30.0,
++            y + 2.0,
++            if index == current {
++                color::TEXT
++            } else {
++                color::MUTED
++            },
++            &label,
++        );
++        if index < current {
++            ui.text(
++                Face::Medium,
++                12.0,
++                w - margin - 24.0,
++                y + 3.0,
++                color::SUCCESS,
++                "OK",
++            );
++        }
++        pages::rule(&mut ui, margin, y + row_height - 6.0, content_w);
++    }
++
++    let bar_y = content_bottom - 44.0;
++    let fraction = if progress.total > 0 {
++        progress.done as f32 / progress.total as f32
++    } else {
++        0.0
++    };
++    let overall = (current as f32 + fraction.clamp(0.0, 1.0)) / 6.0;
++    pages::progress_bar(&mut ui, margin, bar_y, content_w, overall);
++    let detail = crate::ingot_progress_detail(progress);
++    let detail = ui.fit_text(Face::Regular, 13.0, &detail, content_w);
++    ui.text(
++        Face::Regular,
++        13.0,
++        margin,
++        bar_y + 12.0,
++        color::MUTED,
++        &detail,
++    );
++    ui.finish();
++
++    if !renderer.render(&game::loading_frame(&batch))? && !batch.patches.is_empty() {
++        horizon_client::ui_theme::reset_atlas();
++    }
++    Ok(())
++}
++
 +pub(crate) fn configure_ingot_game(home: &Path, game_home: &Path) -> Result<()> {
 +    let mut config = crate::catalog::Config::load(home);
 +    crate::platform::set_orientation(config.orientation);
++    configure_ingot_screen(home);
 +    crate::display::set_scale(config.render_scale);
 +    crate::configure_input_mode(config.input_host);
 +    crate::device_runtime::configure(config.device);
@@ -113,10 +245,10 @@ index a4bbc50..6232332 100644
                  ui.text(
                      Face::Regular,
 diff --git a/crates/horizon-client/src/android_main.rs b/crates/horizon-client/src/android_main.rs
-index f938d04..6193c55 100644
+index f938d04..dc70863 100644
 --- a/crates/horizon-client/src/android_main.rs
 +++ b/crates/horizon-client/src/android_main.rs
-@@ -85,7 +85,219 @@ mod backend {
+@@ -85,7 +85,652 @@ mod backend {
      }
  }
  
@@ -256,6 +388,325 @@ index f938d04..6193c55 100644
 +        .map_err(|_| std::io::Error::other("Horizon Android log is already configured"))
 +}
 +
++pub(crate) fn ingot_progress_detail(
++    progress: horizon_client::official_install::InstallProgress,
++) -> String {
++    use horizon_client::official_install::InstallStage;
++    match progress.stage {
++        InstallStage::Download => {
++            let done_mib = progress.done as f64 / 1_048_576.0;
++            let total_mib = progress.total as f64 / 1_048_576.0;
++            let speed_mib = progress.bytes_per_second as f64 / 1_048_576.0;
++            if speed_mib >= 0.1 {
++                let remaining = if progress.seconds_left >= 60 {
++                    format!("{} min", progress.seconds_left / 60)
++                } else {
++                    format!("{} s", progress.seconds_left)
++                };
++                format!("{done_mib:.1} / {total_mib:.1} MiB - {speed_mib:.1} MiB/s - {remaining} left")
++            } else if progress.total > 0 {
++                format!("{done_mib:.1} / {total_mib:.1} MiB - verified downloads")
++            } else {
++                "Starting verified Minecraft download...".to_owned()
++            }
++        }
++        InstallStage::Controls if progress.total > 0 => {
++            format!(
++                "Downloading touch controls: {} of {} files",
++                progress.done, progress.total
++            )
++        }
++        _ => progress.stage.label().to_owned(),
++    }
++}
++
++fn write_ingot_preparing_status(
++    home: &Path,
++    ticket: &str,
++    phase: &str,
++    current_step: u64,
++    total_steps: u64,
++    detail: &str,
++) -> Result<(), Box<dyn std::error::Error>> {
++    write_ingot_status(
++        home,
++        ticket,
++        serde_json::json!({
++            "state": "preparing",
++            "pid": std::process::id(),
++            "phase": phase,
++            "currentStep": current_step,
++            "totalSteps": total_steps,
++            "detail": detail
++        }),
++    )
++}
++
++struct IngotSession {
++    home: PathBuf,
++    game_home: PathBuf,
++    ticket: String,
++    stop_path: PathBuf,
++    started: std::time::Instant,
++    window: Option<std::sync::Arc<winit::window::Window>>,
++    renderer: Option<horizon_client::gfx::Renderer>,
++    gui: Option<game::UiResources>,
++    surface_active: bool,
++    install_progress: std::sync::Arc<
++        parking_lot::Mutex<horizon_client::official_install::InstallProgress>,
++    >,
++    install_worker: Option<std::sync::mpsc::Receiver<Result<(), String>>>,
++    game: Option<Box<dyn winit::application::ApplicationHandler>>,
++    game_needs_resume: bool,
++    error: Option<String>,
++    stopped_by_request: bool,
++}
++
++impl IngotSession {
++    fn open_preparing_surface(
++        &mut self,
++        events: &winit::event_loop::ActiveEventLoop,
++    ) -> horizon_client::Result<()> {
++        let config = crate::catalog::Config::load(&self.home);
++        crate::platform::set_orientation(config.orientation);
++        launcher::configure_ingot_screen(&self.home);
++        crate::display::set_scale(config.render_scale);
++        horizon_client::android_runtime::configure_gpu(false);
++        if let Some(renderer) = &mut self.renderer {
++            if let Some(window) = &self.window {
++                if let Some(size) = crate::display::prepare(window)? {
++                    renderer.resize(size[0], size[1]);
++                }
++            }
++            renderer.recreate_surface()?;
++            if let Some(window) = &self.window {
++                let size = window.inner_size();
++                renderer.resize(size.width, size.height);
++                window.request_redraw();
++            }
++            return Ok(());
++        }
++        let window = std::sync::Arc::new(
++            events.create_window(
++                winit::window::Window::default_attributes().with_title("Horizon Android"),
++            )?,
++        );
++        crate::display::prepare(&window)?;
++        let gui = game::UiResources {
++            atlas: horizon_client::hud::HudAtlas::build(&self.home.join("installer"))?,
++            panorama: std::sync::Arc::new(horizon_client::gfx::panorama::Faces {
++                size: 1,
++                pixels: [0u8; 4].repeat(6),
++            }),
++        };
++        self.renderer = Some(game::loading_renderer(
++            window.clone(),
++            false,
++            Some(&gui),
++            None,
++            horizon_client::graphics::GraphicsApi::Auto,
++        )?);
++        window.request_redraw();
++        self.window = Some(window);
++        self.gui = Some(gui);
++        Ok(())
++    }
++
++    fn start_game(
++        &mut self,
++        events: &winit::event_loop::ActiveEventLoop,
++    ) -> Result<(), Box<dyn std::error::Error>> {
++        self.renderer = None;
++        self.window = None;
++        self.gui = None;
++        horizon_client::ui_theme::reset_atlas();
++
++        launcher::configure_ingot_game(&self.home, &self.game_home)?;
++        let mut game = game::android_game()?;
++        write_ingot_status(
++            &self.home,
++            &self.ticket,
++            serde_json::json!({"state": "running", "pid": std::process::id()}),
++        )?;
++        if self.surface_active {
++            game.resumed(events);
++            self.game_needs_resume = false;
++        } else {
++            self.game_needs_resume = true;
++        }
++        self.game = Some(game);
++        Ok(())
++    }
++}
++
++impl winit::application::ApplicationHandler for IngotSession {
++    fn resumed(&mut self, events: &winit::event_loop::ActiveEventLoop) {
++        self.surface_active = true;
++        horizon_client::official_install::set_install_paused(false);
++        launcher::configure_ingot_screen(&self.home);
++        if let Some(game) = &mut self.game {
++            self.game_needs_resume = false;
++            game.resumed(events);
++            return;
++        }
++        if let Err(error) = self.open_preparing_surface(events) {
++            self.error = Some(error.to_string());
++            horizon_client::official_install::set_install_cancelled(true);
++            events.exit();
++        }
++    }
++
++    fn suspended(&mut self, events: &winit::event_loop::ActiveEventLoop) {
++        self.surface_active = false;
++        if let Some(game) = &mut self.game {
++            game.suspended(events);
++            return;
++        }
++        horizon_client::official_install::set_install_paused(true);
++        if let Some(renderer) = &mut self.renderer {
++            renderer.suspend_surface();
++        }
++    }
++
++    fn window_event(
++        &mut self,
++        events: &winit::event_loop::ActiveEventLoop,
++        id: winit::window::WindowId,
++        event: winit::event::WindowEvent,
++    ) {
++        if matches!(event, winit::event::WindowEvent::Focused(true)) {
++            launcher::configure_ingot_screen(&self.home);
++        }
++        if let Some(game) = &mut self.game {
++            game.window_event(events, id, event);
++            return;
++        }
++        match event {
++            winit::event::WindowEvent::CloseRequested => {
++                horizon_client::official_install::set_install_cancelled(true);
++                self.stopped_by_request = true;
++                events.exit();
++            }
++            winit::event::WindowEvent::Resized(size) => {
++                if let Some(renderer) = &mut self.renderer {
++                    renderer.resize(size.width, size.height);
++                }
++                if let Some(window) = &self.window {
++                    window.request_redraw();
++                }
++            }
++            winit::event::WindowEvent::RedrawRequested => {
++                if let (Some(window), Some(renderer), Some(gui)) =
++                    (&self.window, &mut self.renderer, &self.gui)
++                {
++                    let progress = *self.install_progress.lock();
++                    let paused = horizon_client::official_install::install_paused();
++                    if let Err(error) = launcher::draw_ingot_preparing(
++                        window,
++                        renderer,
++                        gui,
++                        self.started,
++                        progress,
++                        paused,
++                    ) {
++                        log::warn!("Horizon Android preparation frame failed: {error}");
++                    }
++                }
++            }
++            _ => {}
++        }
++    }
++
++    fn device_event(
++        &mut self,
++        events: &winit::event_loop::ActiveEventLoop,
++        id: winit::event::DeviceId,
++        event: winit::event::DeviceEvent,
++    ) {
++        if let Some(game) = &mut self.game {
++            game.device_event(events, id, event);
++        }
++    }
++
++    fn about_to_wait(&mut self, events: &winit::event_loop::ActiveEventLoop) {
++        if let Some(game) = &mut self.game {
++            if self.game_needs_resume && self.surface_active {
++                self.game_needs_resume = false;
++                game.resumed(events);
++            }
++            game.about_to_wait(events);
++            return;
++        }
++
++        if self.stop_path.is_file() {
++            horizon_client::official_install::set_install_cancelled(true);
++            self.stopped_by_request = true;
++            events.exit();
++            return;
++        }
++
++        if let (Some(window), Some(renderer)) = (&self.window, &mut self.renderer) {
++            if let Err(error) = crate::display::apply(window, renderer) {
++                crate::display::set_scale(crate::display::RenderScale::default());
++                log::warn!("Horizon Android preparation scale reset: {error}");
++            }
++        }
++
++        let finished = self
++            .install_worker
++            .as_ref()
++            .and_then(|worker| match worker.try_recv() {
++                Ok(result) => Some(result),
++                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
++                    Some(Err("Horizon resource installer stopped unexpectedly.".to_owned()))
++                }
++                Err(std::sync::mpsc::TryRecvError::Empty) => None,
++            });
++        if let Some(result) = finished {
++            self.install_worker = None;
++            match result {
++                Ok(()) => {
++                    if self.stop_path.is_file() {
++                        self.stopped_by_request = true;
++                        events.exit();
++                        return;
++                    }
++                    if let Err(error) = self.start_game(events) {
++                        self.error = Some(error.to_string());
++                        events.exit();
++                    }
++                    return;
++                }
++                Err(message) => {
++                    if self.stop_path.is_file()
++                        || horizon_client::official_install::install_cancelled()
++                    {
++                        self.stopped_by_request = true;
++                    } else {
++                        self.error = Some(message);
++                    }
++                    events.exit();
++                    return;
++                }
++            }
++        }
++
++        if let Some(window) = &self.window {
++            window.request_redraw();
++        }
++        events.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(
++            std::time::Instant::now() + std::time::Duration::from_millis(50),
++        ));
++    }
++
++    fn exiting(&mut self, events: &winit::event_loop::ActiveEventLoop) {
++        horizon_client::official_install::set_install_cancelled(true);
++        if let Some(game) = &mut self.game {
++            game.exiting(events);
++        }
++    }
++}
++
 +fn run_ingot_game(
 +    events: winit::event_loop::EventLoop<()>,
 +    home: &Path,
@@ -264,39 +715,16 @@ index f938d04..6193c55 100644
 +    let result = (|| -> Result<(), Box<dyn std::error::Error>> {
 +        let request = load_ingot_request(home, ticket)?;
 +        configure_ingot_log(&request.log_path)?;
-+        write_ingot_status(
++        write_ingot_preparing_status(
 +            home,
 +            ticket,
-+            serde_json::json!({
-+                "state":"preparing",
-+                "phase":"Preparing Horizon Android",
-+                "currentStep":0,
-+                "totalSteps":1,
-+                "detail":"Checking the Horizon Android game resources"
-+            }),
++            "Preparing Horizon Android",
++            0,
++            1,
++            "Checking Horizon Android game resources",
 +        )?;
 +
 +        let stop_path = home.join("horizon-launch").join(format!("{ticket}.stop"));
-+        if stop_path.is_file() {
-+            write_ingot_status(home, ticket, serde_json::json!({"state":"exited","exitCode":0}))?;
-+            return Ok(());
-+        }
-+
-+        if !horizon_client::official_install::ready(home) {
-+            horizon_client::official_install::install_with_progress(home, |progress| {
-+                let status = serde_json::json!({
-+                    "state":"preparing",
-+                    "phase":progress.stage.label(),
-+                    "currentStep":progress.done,
-+                    "totalSteps":progress.total,
-+                    "detail":format!("Installing Horizon Android resources: {} of {} files", progress.done, progress.total)
-+                });
-+                if let Err(error) = write_ingot_status(home, ticket, status) {
-+                    log::error!("Could not publish Horizon Android installation progress: {error}");
-+                }
-+            })?;
-+        }
-+
 +        if stop_path.is_file() {
 +            write_ingot_status(home, ticket, serde_json::json!({"state":"exited","exitCode":0}))?;
 +            return Ok(());
@@ -308,21 +736,157 @@ index f938d04..6193c55 100644
 +            .find(|pair| pair[0] == "--game-dir" || pair[0] == "--gameDir")
 +            .map(|pair| PathBuf::from(&pair[1]))
 +            .ok_or("Ingot launch request is missing its game directory")?;
-+        launcher::configure_ingot_game(home, &game_home)?;
 +
-+        let mut game = game::android_game()?;
-+        write_ingot_status(
-+            home,
-+            ticket,
-+            serde_json::json!({"state":"running","pid":std::process::id()}),
-+        )?;
-+        events.run_app(&mut game)?;
++        horizon_client::official_install::set_install_cancelled(false);
++        horizon_client::official_install::set_install_paused(false);
++
++        let install_progress = std::sync::Arc::new(parking_lot::Mutex::new(
++            horizon_client::official_install::InstallProgress::default(),
++        ));
++        let mut session = if horizon_client::official_install::ready(home) {
++            horizon_client::android_resources::repair_structure_transforms(
++                &home.join("engine-data.zip"),
++                &home
++                    .join(".local/horizon-client")
++                    .join(horizon_core::VANILLA_VERSION),
++            )?;
++            launcher::configure_ingot_game(home, &game_home)?;
++            let game = game::android_game()?;
++            write_ingot_status(
++                home,
++                ticket,
++                serde_json::json!({"state":"running","pid":std::process::id()}),
++            )?;
++            IngotSession {
++                home: home.to_path_buf(),
++                game_home,
++                ticket: ticket.to_owned(),
++                stop_path,
++                started: std::time::Instant::now(),
++                window: None,
++                renderer: None,
++                gui: None,
++                surface_active: false,
++                install_progress,
++                install_worker: None,
++                game: Some(game),
++                game_needs_resume: false,
++                error: None,
++                stopped_by_request: false,
++            }
++        } else {
++            let worker_home = home.to_path_buf();
++            let worker_ticket = ticket.to_owned();
++            let worker_progress = install_progress.clone();
++            let (sender, receiver) = std::sync::mpsc::channel();
++            std::thread::Builder::new()
++                .name("Horizon Android resource installer".to_owned())
++                .spawn(move || {
++                    let last_report = Mutex::new((
++                        std::time::Instant::now()
++                            .checked_sub(std::time::Duration::from_secs(1))
++                            .unwrap_or_else(std::time::Instant::now),
++                        None::<horizon_client::official_install::InstallStage>,
++                    ));
++                    let install_result =
++                        horizon_client::official_install::install_with_progress(
++                            &worker_home,
++                            |update| {
++                                let merged = {
++                                    let mut current = worker_progress.lock();
++                                    let done = if current.stage == update.stage {
++                                        current.done.max(update.done)
++                                    } else {
++                                        update.done
++                                    };
++                                    *current = horizon_client::official_install::InstallProgress {
++                                        done,
++                                        ..update
++                                    };
++                                    *current
++                                };
++                                let should_publish = {
++                                    let mut guard =
++                                        last_report.lock().unwrap_or_else(|e| e.into_inner());
++                                    let stage_changed = guard.1 != Some(merged.stage);
++                                    let elapsed = guard.0.elapsed()
++                                        >= std::time::Duration::from_millis(250);
++                                    if stage_changed || elapsed {
++                                        *guard = (std::time::Instant::now(), Some(merged.stage));
++                                        true
++                                    } else {
++                                        false
++                                    }
++                                };
++                                if should_publish {
++                                    let detail = ingot_progress_detail(merged);
++                                    if let Err(error) = write_ingot_preparing_status(
++                                        &worker_home,
++                                        &worker_ticket,
++                                        merged.stage.label(),
++                                        merged.done,
++                                        merged.total,
++                                        &detail,
++                                    ) {
++                                        log::error!(
++                                            "Could not publish Horizon Android installation progress: {error}"
++                                        );
++                                    }
++                                }
++                            },
++                        )
++                        .and_then(|()| {
++                            horizon_client::android_resources::repair_structure_transforms(
++                                &worker_home.join("engine-data.zip"),
++                                &worker_home
++                                    .join(".local/horizon-client")
++                                    .join(horizon_core::VANILLA_VERSION),
++                            )
++                        });
++                    let _ = sender.send(install_result.map_err(|error| error.to_string()));
++                })?;
++
++            IngotSession {
++                home: home.to_path_buf(),
++                game_home,
++                ticket: ticket.to_owned(),
++                stop_path,
++                started: std::time::Instant::now(),
++                window: None,
++                renderer: None,
++                gui: None,
++                surface_active: false,
++                install_progress,
++                install_worker: Some(receiver),
++                game: None,
++                game_needs_resume: false,
++                error: None,
++                stopped_by_request: false,
++            }
++        };
++
++        let loop_result = events.run_app(&mut session);
++        horizon_client::official_install::set_install_cancelled(true);
++        loop_result?;
++
++        if let Some(error) = session.error {
++            return Err(error.into());
++        }
++        if !session.stopped_by_request {
++            if let Ok(message) = std::fs::read_to_string(home.join("android-error.txt")) {
++                let trimmed = message.trim();
++                if !trimmed.is_empty() {
++                    return Err(trimmed.to_owned().into());
++                }
++            }
++        }
 +        write_ingot_status(home, ticket, serde_json::json!({"state":"exited","exitCode":0}))?;
 +        Ok(())
 +    })();
 +
 +    crate::performance::stop();
 +    if let Err(error) = &result {
++        log::error!("Horizon: {error}");
 +        if let Err(status_error) = write_ingot_status(
 +            home,
 +            ticket,
@@ -331,13 +895,14 @@ index f938d04..6193c55 100644
 +            log::error!("Could not publish Horizon Android launch failure: {status_error}");
 +        }
 +    }
++    log::logger().flush();
 +    result
 +}
 +
  pub(crate) fn keyboard_mouse_input() -> bool {
      horizon_client::android_runtime::active_input() == catalog::InputHost::KeyboardMouse
  }
-@@ -104,7 +316,8 @@ pub(crate) fn touch_input(touch: bool) {
+@@ -104,7 +749,8 @@ pub(crate) fn touch_input(touch: bool) {
  }
  pub(crate) fn save_input_mode() {
      APP.with(|app| {
@@ -347,7 +912,7 @@ index f938d04..6193c55 100644
              let mut config = catalog::Config::load(&home);
              let mode = horizon_client::android_runtime::input_mode();
              if config.input_host != mode {
-@@ -155,7 +368,13 @@ pub(crate) fn android_event_loop() -> Result<EventLoop<()>, winit::error::EventL
+@@ -155,7 +801,13 @@ pub(crate) fn android_event_loop() -> Result<EventLoop<()>, winit::error::EventL
  
  /// Development overrides for testing both of Horizon's single-player paths.
  pub(crate) fn android_arguments() -> horizon_client::Result<Vec<String>> {
@@ -362,67 +927,163 @@ index f938d04..6193c55 100644
      let config = catalog::Config::load(&home);
      let mut args = vec![
          "--resources".into(),
-@@ -217,7 +436,14 @@ fn init_logging() {
+@@ -211,15 +863,47 @@ fn init_logging() {
+     impl log::Log for LocalLogger {
+         fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+             log::Log::enabled(&self.0, metadata)
++                || (INGOT_LOG_FILE.get().is_some()
++                    && (metadata.level() <= log::Level::Warn
++                        || (metadata.level() == log::Level::Info
++                            && metadata.target().starts_with("horizon"))))
+         }
+         fn log(&self, record: &log::Record<'_>) {
+-            if !self.enabled(record.metadata()) {
++            let android_enabled = log::Log::enabled(&self.0, record.metadata());
++            let ingot_enabled = INGOT_LOG_FILE.get().is_some()
++                && (record.level() <= log::Level::Warn
++                    || (record.level() == log::Level::Info
++                        && record.target().starts_with("horizon")));
++            if !android_enabled && !ingot_enabled {
                  return;
              }
-             log::Log::log(&self.0, record);
+-            log::Log::log(&self.0, record);
 -            diagnostics::log_line(record.level(), record.target(), &record.args().to_string());
 +            let message = record.args().to_string();
++            if android_enabled {
++                log::Log::log(&self.0, record);
++                diagnostics::log_line(record.level(), record.target(), &message);
++            }
++            if ingot_enabled {
++                if let Some(file) = INGOT_LOG_FILE.get() {
++                    if let Ok(mut file) = file.lock() {
++                        use std::io::Write;
++                        let _ = writeln!(
++                            file,
++                            "[{}] {}: {}",
++                            record.level(),
++                            record.target(),
++                            message
++                        );
++                    }
++                }
++            }
+         }
+         fn flush(&self) {
 +            if let Some(file) = INGOT_LOG_FILE.get() {
 +                if let Ok(mut file) = file.lock() {
 +                    use std::io::Write;
-+                    let _ = writeln!(file, "[{}] {}: {}", record.level(), record.target(), message);
++                    let _ = file.flush();
 +                }
 +            }
-+            diagnostics::log_line(record.level(), record.target(), &message);
-         }
-         fn flush(&self) {
              diagnostics::flush();
-@@ -246,10 +472,19 @@ fn android_main(app: AndroidApp) {
+         }
+     }
+@@ -229,11 +913,19 @@ fn init_logging() {
+         log::set_max_level(if trace_gles {
+             log::LevelFilter::Trace
+         } else {
+-            log::LevelFilter::Warn
++            log::LevelFilter::Info
+         });
+     }
+ }
+ 
++fn finish_android_process() -> ! {
++    log::logger().flush();
++    diagnostics::finish();
++    platform::finish();
++    APP.with(|slot| *slot.borrow_mut() = None);
++    std::process::exit(0);
++}
++
+ #[unsafe(no_mangle)]
+ fn android_main(app: AndroidApp) {
+     use winit::platform::android::activity::input::Axis;
+@@ -246,9 +938,20 @@ fn android_main(app: AndroidApp) {
          app.enable_motion_axis(axis);
      }
      init_logging();
 -    let Some(home) = app.internal_data_path() else {
 +    let Some(internal_home) = app.internal_data_path() else {
          log::error!("Android supplied no application data directory");
-         return;
-     };
+-        return;
++        APP.with(|slot| *slot.borrow_mut() = Some(app));
++        finish_android_process();
++    };
 +    let home = match current_ingot_home(&internal_home) {
 +        Ok(Some(home)) => home,
 +        Ok(None) => internal_home.clone(),
 +        Err(error) => {
 +            log::error!("Cannot resolve Ingot's Horizon Android data directory: {error}");
 +            report_ingot_startup_failure(&internal_home, &error);
-+            return;
++            APP.with(|slot| *slot.borrow_mut() = Some(app));
++            finish_android_process();
 +        }
-+    };
+     };
      backend::initialize(home.clone());
      if let Err(error) = diagnostics::initialize(&home, serde_json::json!({})) {
-         log::error!("Cannot initialize local diagnostics: {error}");
-@@ -260,7 +495,9 @@ fn android_main(app: AndroidApp) {
+@@ -260,8 +963,10 @@ fn android_main(app: AndroidApp) {
      let engine_data = app.asset_manager().open(c"engine-data.zip");
      APP.with(|slot| *slot.borrow_mut() = Some(app));
      let Some(cache) = platform::cache_dir() else {
 -        log::error!("Android supplied no application cache directory");
+-        return;
 +        let error = "Android supplied no application cache directory";
 +        log::error!("{error}");
 +        report_ingot_startup_failure(&internal_home, &error);
-         return;
++        finish_android_process();
      };
      horizon_client::android_runtime::configure_cache_dir(cache.clone());
-@@ -274,7 +511,9 @@ fn android_main(app: AndroidApp) {
+     horizon_client::official_install::configure_download_cache_dir(cache);
+@@ -274,8 +979,10 @@ fn android_main(app: AndroidApp) {
      if let Err(error) =
          std::fs::create_dir_all(&home).and_then(|()| std::env::set_current_dir(&home))
      {
 -        log::error!("Cannot open {}: {error}", home.display());
+-        return;
 +        let message = format!("Cannot open {}: {error}", home.display());
 +        log::error!("{message}");
 +        report_ingot_startup_failure(&internal_home, &message);
-         return;
++        finish_android_process();
      }
      #[cfg(debug_assertions)]
-@@ -298,12 +537,26 @@ fn android_main(app: AndroidApp) {
-             log::error!("Cannot unpack engine data: {error}");
+     if secure_store::development_probe() {
+@@ -284,26 +991,48 @@ fn android_main(app: AndroidApp) {
+     horizon_client::crash::install(home.clone(), "client");
+     exit_reports::install(&home);
+     let _ = std::fs::remove_file(home.join("android-error.txt"));
+-    if let Some(mut data) = engine_data {
+-        let copied = (|| -> std::io::Result<()> {
+-            let mut file = std::fs::File::create(home.join("engine-data.partial"))?;
+-            std::io::copy(&mut data, &mut file)?;
+-            drop(file);
+-            std::fs::rename(
+-                home.join("engine-data.partial"),
+-                home.join("engine-data.zip"),
+-            )
+-        })();
+-        if let Err(error) = copied {
+-            log::error!("Cannot unpack engine data: {error}");
++    let structure_blocks = home
++        .join(".local/horizon-client")
++        .join(horizon_core::VANILLA_VERSION)
++        .join("worldgen/blocks/structure-blocks.json");
++    let needs_engine_data = !horizon_client::official_install::ready(&home)
++        || structure_blocks.metadata().map_or(true, |metadata| metadata.len() <= 2);
++    if needs_engine_data {
++        if let Some(mut data) = engine_data {
++            let copied = (|| -> std::io::Result<()> {
++                let mut file = std::fs::File::create(home.join("engine-data.partial"))?;
++                std::io::copy(&mut data, &mut file)?;
++                drop(file);
++                std::fs::rename(
++                    home.join("engine-data.partial"),
++                    home.join("engine-data.zip"),
++                )
++            })();
++            if let Err(error) = copied {
++                log::error!("Cannot unpack engine data: {error}");
++            }
          }
      }
 -    let mut launcher = launcher::Launcher::new(home.clone());
@@ -451,14 +1112,103 @@ index f938d04..6193c55 100644
          diagnostics::record_error(&error.to_string());
          horizon_client::crash::report_error(&home, "client", &*error);
          let _ = std::fs::write(home.join("android-error.txt"), error.to_string());
-@@ -311,7 +564,6 @@ fn android_main(app: AndroidApp) {
+@@ -311,9 +1040,5 @@ fn android_main(app: AndroidApp) {
      // Winit permits one EventLoop per process. NativeActivity otherwise keeps
      // this process cached after Quit, making the next launch fail. run_app's
      // exiting callback has completed the world save before we get here.
 -    drop(launcher);
-     diagnostics::finish();
-     platform::finish();
-     APP.with(|slot| *slot.borrow_mut() = None);
+-    diagnostics::finish();
+-    platform::finish();
+-    APP.with(|slot| *slot.borrow_mut() = None);
+-    std::process::exit(0);
++    finish_android_process();
+ }
+diff --git a/crates/horizon-client/src/android_resources.rs b/crates/horizon-client/src/android_resources.rs
+index d9485a5..52727a0 100644
+--- a/crates/horizon-client/src/android_resources.rs
++++ b/crates/horizon-client/src/android_resources.rs
+@@ -141,16 +141,20 @@ pub fn controls_with_progress(root: &Path, progress: impl Fn(u64, u64)) -> Resul
+         .as_str()
+         .ok_or("Missing control revision")?;
+     let target = root.join("assets/minecraft/textures/gui/bedrock");
+-    let agent = ureq::AgentBuilder::new()
+-        .redirects(0)
+-        .timeout_connect(std::time::Duration::from_secs(30))
+-        .timeout_read(std::time::Duration::from_secs(60))
+-        .build();
++    let build_agent = || {
++        ureq::AgentBuilder::new()
++            .redirects(0)
++            .timeout_connect(std::time::Duration::from_secs(30))
++            .timeout_read(std::time::Duration::from_secs(60))
++            .build()
++    };
++    let agent = build_agent();
+     let entries = manifest["files"]
+         .as_array()
+         .ok_or("Missing control files")?;
+     progress(0, entries.len() as u64);
+     for (index, entry) in entries.iter().enumerate() {
++        crate::official_install::check_install_state()?;
+         let name = entry["path"].as_str().ok_or("Missing control path")?;
+         let hash = entry["sha256"].as_str().ok_or("Missing control checksum")?;
+         let size = entry["size"]
+@@ -181,16 +185,45 @@ pub fn controls_with_progress(root: &Path, progress: impl Fn(u64, u64)) -> Resul
+         };
+         let url =
+             format!("https://raw.githubusercontent.com/Mojang/bedrock-samples/{revision}/{source}");
+-        let mut bytes = Vec::new();
+-        agent
+-            .get(&url)
+-            .call()?
+-            .into_reader()
+-            .take(size + 1)
+-            .read_to_end(&mut bytes)?;
+-        if bytes.len() as u64 != size || format!("{:x}", Sha256::digest(&bytes)) != hash {
+-            return Err(format!("Control texture checksum mismatch: {name}").into());
+-        }
++        let mut attempt = 0_u32;
++        let bytes = loop {
++            crate::official_install::wait_while_paused()?;
++            let client = if attempt == 0 {
++                agent.clone()
++            } else {
++                build_agent()
++            };
++            let fetched = (|| -> Result<Vec<u8>> {
++                let mut bytes = Vec::new();
++                client
++                    .get(&url)
++                    .call()?
++                    .into_reader()
++                    .take(size + 1)
++                    .read_to_end(&mut bytes)?;
++                if bytes.len() as u64 != size || format!("{:x}", Sha256::digest(&bytes)) != hash {
++                    return Err(format!("Control texture checksum mismatch: {name}").into());
++                }
++                Ok(bytes)
++            })();
++            match fetched {
++                Ok(bytes) => break bytes,
++                Err(error) => {
++                    crate::official_install::check_install_state()?;
++                    if crate::official_install::install_paused() {
++                        crate::official_install::wait_while_paused()?;
++                        continue;
++                    }
++                    if attempt + 1 >= 6 {
++                        return Err(error);
++                    }
++                    crate::official_install::sleep_interruptible(
++                        crate::official_install::retry_backoff(attempt),
++                    )?;
++                    attempt += 1;
++                }
++            }
++        };
+         fs::create_dir_all(file.parent().ok_or("Missing texture parent")?)?;
+         fs::write(file, bytes)?;
+         progress(index as u64 + 1, entries.len() as u64);
 diff --git a/crates/horizon-client/src/content_files.rs b/crates/horizon-client/src/content_files.rs
 index cbec0ed..5fdd159 100644
 --- a/crates/horizon-client/src/content_files.rs
@@ -510,6 +1260,323 @@ index 3015a74..8f29534 100644
  }
  /// The window system ended the event loop with a failure (on Linux, a compositor dropping the
  /// connection after a protocol error) while fullscreen was on: the next start opens windowed, so a
+diff --git a/crates/horizon-client/src/official_install.rs b/crates/horizon-client/src/official_install.rs
+index 78559e6..e8d93bc 100644
+--- a/crates/horizon-client/src/official_install.rs
++++ b/crates/horizon-client/src/official_install.rs
+@@ -9,13 +9,74 @@ use std::{
+     path::{Component, Path, PathBuf},
+     sync::{
+         Mutex, OnceLock,
+-        atomic::{AtomicU64, AtomicUsize, Ordering},
++        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+     },
+ };
+ 
+ const CATALOG: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+ const LOCK: &str = include_str!("../../../research-lock.json");
++const DOWNLOAD_MAX_ATTEMPTS: u32 = 6;
++const DOWNLOAD_WORKERS: usize = 8;
+ static INSTALLATION: Mutex<()> = Mutex::new(());
++static INSTALL_CANCELLED: AtomicBool = AtomicBool::new(false);
++static INSTALL_PAUSED: AtomicBool = AtomicBool::new(false);
++
++pub fn set_install_cancelled(cancelled: bool) {
++    INSTALL_CANCELLED.store(cancelled, Ordering::Release);
++}
++
++pub fn set_install_paused(paused: bool) {
++    INSTALL_PAUSED.store(paused, Ordering::Release);
++}
++
++pub fn install_cancelled() -> bool {
++    INSTALL_CANCELLED.load(Ordering::Acquire)
++}
++
++pub fn install_paused() -> bool {
++    INSTALL_PAUSED.load(Ordering::Acquire)
++}
++
++pub(crate) fn check_install_state() -> Result<()> {
++    if install_cancelled() {
++        return Err("Horizon resource installation was cancelled".into());
++    }
++    Ok(())
++}
++
++/// Pauses download retries while Android has backgrounded the activity so OS
++/// background network restrictions (`ENETUNREACH`) wait for resume instead of
++/// aborting the installation.
++pub(crate) fn wait_while_paused() -> Result<()> {
++    while install_paused() {
++        check_install_state()?;
++        std::thread::sleep(std::time::Duration::from_millis(200));
++    }
++    check_install_state()
++}
++
++pub(crate) fn sleep_interruptible(duration: std::time::Duration) -> Result<()> {
++    let deadline = std::time::Instant::now() + duration;
++    loop {
++        check_install_state()?;
++        if install_paused() {
++            wait_while_paused()?;
++            return Ok(());
++        }
++        let now = std::time::Instant::now();
++        if now >= deadline {
++            return Ok(());
++        }
++        let remaining = deadline.saturating_duration_since(now);
++        std::thread::sleep(remaining.min(std::time::Duration::from_millis(200)));
++    }
++}
++
++pub(crate) fn retry_backoff(attempt: u32) -> std::time::Duration {
++    let shift = attempt.min(4);
++    let millis = 500_u64.saturating_mul(1_u64 << shift).min(5_000);
++    std::time::Duration::from_millis(millis)
++}
+ /// The verified-file index of the installation under way: read once, written back when
+ /// it ends, shared by the download threads.
+ static KNOWN: Mutex<Option<std::collections::HashMap<String, (u64, u128)>>> = Mutex::new(None);
+@@ -127,29 +188,58 @@ fn official_url(text: &str) -> Result<()> {
+     Ok(())
+ }
+ 
++fn build_agent() -> ureq::Agent {
++    ureq::AgentBuilder::new()
++        .redirects(0)
++        .max_idle_connections(DOWNLOAD_WORKERS * 2)
++        .max_idle_connections_per_host(DOWNLOAD_WORKERS)
++        .timeout_connect(std::time::Duration::from_secs(30))
++        .timeout_read(std::time::Duration::from_secs(120))
++        .build()
++}
++
+ fn agent() -> ureq::Agent {
+     // Thousands of sound objects share a host; retain pooled TLS connections.
+     static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+-    AGENT
+-        .get_or_init(|| {
+-            ureq::AgentBuilder::new()
+-                .redirects(0)
+-                .timeout_connect(std::time::Duration::from_secs(30))
+-                .timeout_read(std::time::Duration::from_secs(120))
+-                .build()
+-        })
+-        .clone()
++    AGENT.get_or_init(build_agent).clone()
+ }
+ 
+-fn json(url: &str) -> Result<Value> {
++fn fetch_official_bytes(url: &str, max_bytes: u64) -> Result<Vec<u8>> {
+     official_url(url)?;
+-    let mut bytes = Vec::new();
+-    agent()
+-        .get(url)
+-        .call()?
+-        .into_reader()
+-        .take(16 * 1024 * 1024)
+-        .read_to_end(&mut bytes)?;
++    let mut attempt = 0_u32;
++    loop {
++        wait_while_paused()?;
++        let client = if attempt == 0 { agent() } else { build_agent() };
++        let result = (|| -> Result<Vec<u8>> {
++            let mut bytes = Vec::new();
++            client
++                .get(url)
++                .call()?
++                .into_reader()
++                .take(max_bytes)
++                .read_to_end(&mut bytes)?;
++            Ok(bytes)
++        })();
++        match result {
++            Ok(bytes) => return Ok(bytes),
++            Err(error) => {
++                check_install_state()?;
++                if install_paused() {
++                    wait_while_paused()?;
++                    continue;
++                }
++                if attempt + 1 >= DOWNLOAD_MAX_ATTEMPTS {
++                    return Err(error);
++                }
++                sleep_interruptible(retry_backoff(attempt))?;
++                attempt += 1;
++            }
++        }
++    }
++}
++
++fn json(url: &str) -> Result<Value> {
++    let bytes = fetch_official_bytes(url, 16 * 1024 * 1024)?;
+     Ok(serde_json::from_slice(&bytes)?)
+ }
+ 
+@@ -271,9 +361,12 @@ impl Download {
+         }
+         fs::create_dir_all(self.path.parent().ok_or("Missing download directory")?)?;
+         let partial = self.path.with_extension("partial");
+-        for attempt in 0..3 {
++        let mut attempt = 0_u32;
++        loop {
++            wait_while_paused()?;
++            let client = if attempt == 0 { agent() } else { build_agent() };
+             let result = (|| -> Result<()> {
+-                let mut input = agent()
++                let mut input = client
+                     .get(&self.url)
+                     .call()?
+                     .into_reader()
+@@ -301,12 +394,17 @@ impl Download {
+                 return result;
+             }
+             let _ = fs::remove_file(&partial);
+-            if attempt == 2 {
++            check_install_state()?;
++            if install_paused() {
++                wait_while_paused()?;
++                continue;
++            }
++            if attempt + 1 >= DOWNLOAD_MAX_ATTEMPTS {
+                 return result;
+             }
+-            std::thread::sleep(std::time::Duration::from_millis(500 * (attempt + 1)));
++            sleep_interruptible(retry_backoff(attempt))?;
++            attempt += 1;
+         }
+-        unreachable!()
+     }
+ }
+ 
+@@ -455,14 +553,7 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+     let manifest_url = entry["url"]
+         .as_str()
+         .ok_or("Missing version metadata URL")?;
+-    official_url(manifest_url)?;
+-    let mut bytes = Vec::new();
+-    agent()
+-        .get(manifest_url)
+-        .call()?
+-        .into_reader()
+-        .take(16 * 1024 * 1024)
+-        .read_to_end(&mut bytes)?;
++    let bytes = fetch_official_bytes(manifest_url, 16 * 1024 * 1024)?;
+     let manifest = validate_manifest(&bytes, checksum, version, pins)?;
+     let index = Download::from(&manifest["assetIndex"], cache.join("asset-index.json"))?;
+     index.get()?;
+@@ -504,17 +595,15 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+     let next = AtomicUsize::new(0);
+     let done = AtomicU64::new(0);
+     let error = Mutex::new(None);
+-    // Assets are thousands of small files: throughput here is dominated by round
+-    // trips, not bandwidth, so more connections help until the phone's network
+-    // stack or Mojang's CDN saturates. 16 is enough for a phone and keeps the
+-    // memory of 16 sockets' buffers small.
+-    let workers = 16;
++    // Reuse a small pool of persistent TLS connections per host instead of
++    // churning thousands of short-lived handshakes on mobile networks.
++    let workers = DOWNLOAD_WORKERS;
+     log::info!("Minecraft {version}: fetching with {workers} connections");
+     std::thread::scope(|scope| {
+         for _ in 0..workers {
+             scope.spawn(|| {
+                 loop {
+-                    if error.lock().unwrap().is_some() {
++                    if install_cancelled() || error.lock().unwrap().is_some() {
+                         break;
+                     }
+                     let i = next.fetch_add(1, Ordering::Relaxed);
+@@ -532,12 +621,13 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+             });
+         }
+     });
+-    if let Some(error) = error.into_inner().unwrap() {
+-        return Err(error.into());
+-    }
+     if let Some(known) = KNOWN.lock().unwrap_or_else(|e| e.into_inner()).take() {
+         save_verified(&cache, &known);
+     }
++    check_install_state()?;
++    if let Some(error) = error.into_inner().unwrap() {
++        return Err(error.into());
++    }
+     let versions = home.join(".local/horizon-client");
+     fs::create_dir_all(&versions)?;
+     let stage = versions.join("official.partial");
+@@ -547,8 +637,10 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+     fs::create_dir(&stage)?;
+     let result = (|| -> Result<()> {
+         report(InstallStage::Extract, 0, 0);
++        check_install_state()?;
+         let mut zip = zip::ZipArchive::new(fs::File::open(&files[0].path)?)?;
+         for i in 0..zip.len() {
++            check_install_state()?;
+             let mut entry = zip.by_index(i)?;
+             if !(entry.name().starts_with("assets/") || entry.name().starts_with("data/"))
+                 || entry.is_dir()
+@@ -564,18 +656,23 @@ pub fn install_with_progress(home: &Path, progress: impl Fn(InstallProgress) + S
+             std::io::copy(&mut entry, &mut fs::File::create(path)?)?;
+         }
+         for (name, from) in assets {
++            check_install_state()?;
+             let path = stage.join("assets").join(relative(name)?);
+             fs::create_dir_all(path.parent().ok_or("Missing asset parent")?)?;
+             fs::copy(from, path)?;
+         }
++        check_install_state()?;
+         crate::resource_install::extract(&home.join("engine-data.zip"), &stage)?;
+         report(InstallStage::WorldData, 0, 0);
++        check_install_state()?;
+         crate::android_resources::rebuild(&stage)?;
+         report(InstallStage::Controls, 0, 0);
++        check_install_state()?;
+         crate::android_resources::controls_with_progress(&stage, |done, total| {
+             report(InstallStage::Controls, done, total)
+         })?;
+         report(InstallStage::Finalize, 0, 0);
++        check_install_state()?;
+         fs::write(stage.join("android-downloads-v2.json"), b"{\"schema\":2}")?;
+         // Android can evict cache files under storage pressure. The verified
+         // index was already decoded above; finalization must not reopen it.
+@@ -884,4 +981,34 @@ mod tests {
+             assert!(relative(name).is_err());
+         }
+     }
++
++    #[test]
++    fn retry_backoff_scales_and_caps() {
++        assert_eq!(retry_backoff(0), std::time::Duration::from_millis(500));
++        assert_eq!(retry_backoff(1), std::time::Duration::from_millis(1000));
++        assert_eq!(retry_backoff(2), std::time::Duration::from_millis(2000));
++        assert_eq!(retry_backoff(3), std::time::Duration::from_millis(4000));
++        assert_eq!(retry_backoff(4), std::time::Duration::from_millis(5000));
++        assert_eq!(retry_backoff(10), std::time::Duration::from_millis(5000));
++    }
++
++    #[test]
++    fn install_control_reports_cancellation_and_resumes_from_pause() {
++        let _guard = INSTALLATION.lock().unwrap_or_else(|e| e.into_inner());
++        set_install_cancelled(false);
++        set_install_paused(false);
++        assert!(check_install_state().is_ok());
++
++        set_install_paused(true);
++        let unpause = std::thread::spawn(|| {
++            std::thread::sleep(std::time::Duration::from_millis(30));
++            set_install_paused(false);
++        });
++        assert!(wait_while_paused().is_ok());
++        unpause.join().unwrap();
++
++        set_install_cancelled(true);
++        assert!(check_install_state().is_err());
++        set_install_cancelled(false);
++    }
+ }
 diff --git a/third_party/winit/src/platform_impl/android/mod.rs b/third_party/winit/src/platform_impl/android/mod.rs
 index e675bed..15ed5ec 100644
 --- a/third_party/winit/src/platform_impl/android/mod.rs

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.WindowManager
 import java.io.File
 import org.json.JSONObject
 
@@ -25,7 +26,9 @@ class HorizonActivity : NativeActivity() {
     override fun run() {
       val activeTicket = ticket ?: return
       val home = ingotHome ?: return
-      if (File(File(home, "horizon-launch"), "$activeTicket.stop").isFile) {
+      if (File(File(home, "horizon-launch"), "$activeTicket.stop").isFile ||
+        launchReportedFailure()
+      ) {
         finish()
         return
       }
@@ -36,6 +39,7 @@ class HorizonActivity : NativeActivity() {
   private external fun nativeDocumentResult(request: Int, result: Int, uri: String?)
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     ticket = intent?.getStringExtra(EXTRA_INGOT_TICKET)?.takeIf { ticketPattern.matches(it) }
     ingotHome = intent?.getStringExtra(EXTRA_INGOT_HOME)?.let(::validatedHome)
     ticket?.let { activeTicket ->

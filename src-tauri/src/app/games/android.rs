@@ -10,6 +10,7 @@ use ingot_minecraft::instance::InstanceConfig;
 use ingot_minecraft::launcher::models::{LaunchError, QuickPlayOptions, StatusFn};
 use ingot_minecraft::launcher::prepare::PreparationEffects;
 use ingot_minecraft::launcher::process::ProcessManager;
+use ingot_minecraft::logs::LogLevel;
 pub(super) use session::HorizonAndroidSessionFiles;
 use status::HorizonAndroidLaunchState;
 use std::path::Path;
@@ -18,9 +19,15 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, Runtime};
 
 const GAME_VERSION: &str = "26.3";
+const STARTUP_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
 const START_TIMEOUT: Duration = Duration::from_secs(60 * 60);
 const START_POLL_INTERVAL: Duration = Duration::from_millis(250);
 const MONITOR_INTERVAL: Duration = Duration::from_secs(1);
+
+pub(super) struct RunningHorizonAndroid {
+    pub(super) pid: u32,
+    pub(super) log_stream: logs::LogStreamState,
+}
 
 pub(super) fn request_stop<R: Runtime>(
     app: &AppHandle<R>,
@@ -229,47 +236,174 @@ fn select_android_release(
         .ok_or_else(|| android_error("No Horizon Android versions are published yet."))
 }
 
-pub(super) async fn wait_for_running(
+pub(super) async fn wait_for_running<R: Runtime>(
+    app: &AppHandle<R>,
     process_manager: &ProcessManager,
     instance_id: &str,
     reservation_id: u64,
     files: &HorizonAndroidSessionFiles,
     report_progress: &ingot_minecraft::launcher::progress::ProgressCallback,
-) -> Result<u32, LaunchError> {
+) -> Result<RunningHorizonAndroid, LaunchError> {
     let started_at = tokio::time::Instant::now();
+    let mut log_stream = logs::LogStreamState::default();
+    let mut preparing_process: Option<crate::running::Entry> = None;
+    let mut seen_status = false;
+
     loop {
+        log_stream
+            .stream_available(app, process_manager, instance_id, files.log_path())
+            .await;
+
         match files.read_status()? {
             Some(HorizonAndroidLaunchState::Preparing {
+                pid,
                 phase,
                 current_step,
                 total_steps,
                 detail,
-            }) => report_progress(&phase, current_step, total_steps, &detail),
-            Some(HorizonAndroidLaunchState::Running { pid }) if pid > 0 => return Ok(pid),
+            }) => {
+                seen_status = true;
+                report_progress(&phase, current_step, total_steps, &detail);
+                if let Some(pid) = pid.filter(|value| *value > 0) {
+                    let needs_capture = preparing_process
+                        .as_ref()
+                        .is_none_or(|entry| entry.pid != pid);
+                    if needs_capture {
+                        let captured =
+                            tokio::task::spawn_blocking(move || crate::running::process_start(pid))
+                                .await;
+                        match captured {
+                            Ok(Some(proc_start)) => {
+                                preparing_process = Some(crate::running::Entry {
+                                    id: instance_id.to_owned(),
+                                    pid,
+                                    started_at: 0,
+                                    proc_start,
+                                });
+                            }
+                            Ok(None) => {
+                                return Err(finish_failed_start(
+                                    app,
+                                    process_manager,
+                                    instance_id,
+                                    files,
+                                    &mut log_stream,
+                                    resolve_unexpected_exit_message(files),
+                                    true,
+                                )
+                                .await);
+                            }
+                            Err(error) => {
+                                eprintln!(
+                                    "[Horizon Android] Startup liveness capture failed: {error}"
+                                );
+                            }
+                        }
+                    }
+                }
+                if let Some(entry) = preparing_process.clone() {
+                    let alive =
+                        match tokio::task::spawn_blocking(move || crate::running::is_alive(&entry))
+                            .await
+                        {
+                            Ok(alive) => alive,
+                            Err(error) => {
+                                eprintln!(
+                                    "[Horizon Android] Startup liveness check failed: {error}"
+                                );
+                                true
+                            }
+                        };
+                    if !alive {
+                        return Err(finish_failed_start(
+                            app,
+                            process_manager,
+                            instance_id,
+                            files,
+                            &mut log_stream,
+                            resolve_unexpected_exit_message(files),
+                            true,
+                        )
+                        .await);
+                    }
+                }
+            }
+            Some(HorizonAndroidLaunchState::Running { pid }) if pid > 0 => {
+                return Ok(RunningHorizonAndroid { pid, log_stream });
+            }
             Some(HorizonAndroidLaunchState::Running { .. }) => {
-                return Err(android_error(
-                    "Horizon Android reported an invalid process id.",
-                ));
+                return Err(finish_failed_start(
+                    app,
+                    process_manager,
+                    instance_id,
+                    files,
+                    &mut log_stream,
+                    "Horizon Android reported an invalid process id.".to_owned(),
+                    true,
+                )
+                .await);
             }
             Some(HorizonAndroidLaunchState::Failed { message }) => {
-                return Err(android_error(message));
+                return Err(finish_failed_start(
+                    app,
+                    process_manager,
+                    instance_id,
+                    files,
+                    &mut log_stream,
+                    message,
+                    true,
+                )
+                .await);
             }
             Some(HorizonAndroidLaunchState::Exited { exit_code }) => {
-                return Err(android_error(format!(
-                    "Horizon Android exited before launch completed (code {exit_code})."
-                )));
+                return Err(finish_failed_start(
+                    app,
+                    process_manager,
+                    instance_id,
+                    files,
+                    &mut log_stream,
+                    format!("Horizon Android exited before launch completed (code {exit_code})."),
+                    true,
+                )
+                .await);
             }
-            None => {}
+            None => {
+                if !seen_status && started_at.elapsed() >= STARTUP_HANDSHAKE_TIMEOUT {
+                    let _ = files.write_stop_request();
+                    return Err(finish_failed_start(
+                        app,
+                        process_manager,
+                        instance_id,
+                        files,
+                        &mut log_stream,
+                        "Timed out waiting for Horizon Android to start.".to_owned(),
+                        false,
+                    )
+                    .await);
+                }
+            }
         }
 
         if started_at.elapsed() >= START_TIMEOUT {
-            files.write_stop_request()?;
-            return Err(android_error("Timed out while starting Horizon Android."));
+            let _ = files.write_stop_request();
+            return Err(finish_failed_start(
+                app,
+                process_manager,
+                instance_id,
+                files,
+                &mut log_stream,
+                "Timed out while starting Horizon Android.".to_owned(),
+                false,
+            )
+            .await);
         }
 
         tokio::select! {
             _ = process_manager.wait_for_starting_cancelled(instance_id, reservation_id) => {
-                files.write_stop_request()?;
+                let _ = files.write_stop_request();
+                log_stream
+                    .finish(app, process_manager, instance_id, files.log_path())
+                    .await;
                 return Err(LaunchError::ReservationCancelled);
             }
             _ = tokio::time::sleep(START_POLL_INTERVAL) => {}
@@ -277,11 +411,48 @@ pub(super) async fn wait_for_running(
     }
 }
 
+fn resolve_unexpected_exit_message(files: &HorizonAndroidSessionFiles) -> String {
+    match files.read_status() {
+        Ok(Some(HorizonAndroidLaunchState::Failed { message })) => message,
+        Ok(Some(HorizonAndroidLaunchState::Exited { exit_code })) => {
+            format!("Horizon Android exited before launch completed (code {exit_code}).")
+        }
+        _ => "Horizon Android stopped unexpectedly during resource preparation.".to_owned(),
+    }
+}
+
+async fn finish_failed_start<R: Runtime>(
+    app: &AppHandle<R>,
+    process_manager: &ProcessManager,
+    instance_id: &str,
+    files: &HorizonAndroidSessionFiles,
+    log_stream: &mut logs::LogStreamState,
+    message: String,
+    cleanup_files: bool,
+) -> LaunchError {
+    log_stream
+        .finish(app, process_manager, instance_id, files.log_path())
+        .await;
+    logs::emit_launcher_log(
+        app,
+        process_manager,
+        instance_id,
+        &format!("[Ingot] Failed: {message}"),
+        LogLevel::Error,
+    );
+    if cleanup_files {
+        files.cleanup_terminal();
+    }
+    android_error(message)
+}
+
+#[allow(clippy::too_many_arguments)]
 pub(super) fn spawn_monitor<R: Runtime>(
     app: AppHandle<R>,
     process_manager: ProcessManager,
     instance: InstanceConfig,
     files: HorizonAndroidSessionFiles,
+    mut log_stream: logs::LogStreamState,
     pid: u32,
     proc_start: u64,
     started_at: u64,
@@ -297,26 +468,11 @@ pub(super) fn spawn_monitor<R: Runtime>(
             started_at,
             proc_start,
         };
-        let mut log_offset = 0_u64;
-        let mut pending = Vec::new();
-        let mut log_read_failed = false;
 
         loop {
-            if !log_read_failed {
-                if let Err(error) = logs::stream_new_log_lines(
-                    &app,
-                    &process_manager,
-                    &instance.id,
-                    files.log_path(),
-                    &mut log_offset,
-                    &mut pending,
-                )
-                .await
-                {
-                    eprintln!("[Horizon Android] Could not read game logs: {error}");
-                    log_read_failed = true;
-                }
-            }
+            log_stream
+                .stream_available(&app, &process_manager, &instance.id, files.log_path())
+                .await;
 
             let alive_entry = entry.clone();
             let alive =
@@ -335,20 +491,54 @@ pub(super) fn spawn_monitor<R: Runtime>(
             tokio::time::sleep(MONITOR_INTERVAL).await;
         }
 
-        if !pending.is_empty() {
-            logs::flush_log_lines(&app, &process_manager, &instance.id, &mut pending);
-        }
+        log_stream
+            .finish(&app, &process_manager, &instance.id, files.log_path())
+            .await;
 
-        let (clean, exit_code) = match files.read_status() {
-            Ok(Some(HorizonAndroidLaunchState::Exited { exit_code })) => {
-                (exit_code == 0, Some(exit_code))
-            }
-            Ok(_) => (false, None),
+        let (clean, exit_code, exit_banner, banner_level) = match files.read_status() {
+            Ok(Some(HorizonAndroidLaunchState::Exited { exit_code })) => (
+                exit_code == 0,
+                Some(exit_code),
+                if exit_code == 0 {
+                    "[Ingot] Process exited normally (code 0).".to_owned()
+                } else {
+                    format!("[Ingot] Failed: Process exited with code {exit_code}.")
+                },
+                if exit_code == 0 {
+                    LogLevel::Launcher
+                } else {
+                    LogLevel::Error
+                },
+            ),
+            Ok(Some(HorizonAndroidLaunchState::Failed { message })) => (
+                false,
+                None,
+                format!("[Ingot] Failed: {message}"),
+                LogLevel::Error,
+            ),
+            Ok(_) => (
+                false,
+                None,
+                "[Ingot] Process terminated.".to_owned(),
+                LogLevel::Launcher,
+            ),
             Err(error) => {
                 eprintln!("[Horizon Android] Could not read exit state: {error}");
-                (false, None)
+                (
+                    false,
+                    None,
+                    "[Ingot] Process terminated.".to_owned(),
+                    LogLevel::Launcher,
+                )
             }
         };
+        logs::emit_launcher_log(
+            &app,
+            &process_manager,
+            &instance.id,
+            &exit_banner,
+            banner_level,
+        );
         let ended_at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|duration| duration.as_secs())
