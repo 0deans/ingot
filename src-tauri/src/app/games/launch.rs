@@ -225,26 +225,16 @@ where
         }
         #[cfg(target_os = "android")]
         PreparedGameLaunch::HorizonAndroid(prepared) => {
-            let files = super::android::HorizonAndroidSessionFiles::create(
-                &data_dir,
-                &instance_id,
-                &prepared.arguments,
-            )?;
-            starting_guard.check_active()?;
-            super::android::start_activity(&app, &files, &data_dir, &prepared.runtime_path).await?;
-            let mut running = match super::android::wait_for_running(
+            let (files, mut running) = super::android::start_and_wait(
                 &app,
                 &process_manager,
                 &instance_id,
-                reservation_id,
-                &files,
+                &starting_guard,
+                &data_dir,
+                &prepared,
                 &report_prog,
             )
-            .await
-            {
-                Ok(running) => running,
-                Err(error) => return Err(error.into()),
-            };
+            .await?;
             let pid = running.pid;
             let Some(proc_start) = crate::running::process_start(pid) else {
                 let _ = files.write_stop_request();

@@ -12,8 +12,22 @@ fn reads_native_preparation_and_exit_reports() {
         json!({"state":"running","pid":24530}),
         json!({"state":"failed","message":"Network is unreachable"}),
         json!({"state":"exited","exitCode":0}),
+        json!({"state":"exited","exitCode":0,"restart":true}),
     ] {
         let status: HorizonAndroidLaunchState = serde_json::from_value(report.clone()).unwrap();
         assert_eq!(serde_json::to_value(status).unwrap(), report);
     }
+}
+
+#[test]
+fn legacy_exit_report_defaults_restart_to_false() {
+    let status: HorizonAndroidLaunchState =
+        serde_json::from_value(json!({"state":"exited","exitCode":0})).unwrap();
+    assert_eq!(
+        status,
+        HorizonAndroidLaunchState::Exited {
+            exit_code: 0,
+            restart: false,
+        }
+    );
 }

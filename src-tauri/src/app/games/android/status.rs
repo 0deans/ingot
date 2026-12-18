@@ -20,6 +20,8 @@ pub(super) enum HorizonAndroidLaunchState {
     },
     Exited {
         exit_code: i32,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        restart: bool,
     },
     Failed {
         message: String,
