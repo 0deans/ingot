@@ -40,6 +40,7 @@ pub struct LaunchPreparation {
     pub version_pkg: VersionPackage,
     pub loader_profile: Option<LoaderProfile>,
     pub java_bin: PathBuf,
+    pub required_java: u32,
     pub client_jar_dest: PathBuf,
     pub classpath_entries: Vec<PathBuf>,
     pub native_jars: Vec<PathBuf>,
@@ -198,11 +199,21 @@ pub async fn prepare_launch_environment(
     }
 
     // Step 5: Libraries
-    let library_plan = super::library_plan::build_library_plan(
+    let android_substitutions = if cfg!(target_os = "android") {
+        let raw = include_bytes!("../../../../android/java-substitutions.json");
+        Some(
+            super::substitutions::LibrarySubstitutions::from_json(raw)
+                .map_err(|err| super::models::LaunchError::Io(std::io::Error::other(err)))?,
+        )
+    } else {
+        None
+    };
+    let library_plan = super::library_plan::build_library_plan_with_substitutions(
         &version_pkg,
         loader_profile.as_ref(),
         libraries_dir,
         super::library_plan::LibraryTargetPlatform::host(),
+        android_substitutions.as_ref(),
     );
     let library_tasks = library_plan.downloads;
     let classpath_entries = library_plan.classpath_entries;
@@ -287,6 +298,7 @@ pub async fn prepare_launch_environment(
         version_pkg,
         loader_profile,
         java_bin,
+        required_java,
         client_jar_dest,
         classpath_entries,
         native_jars,

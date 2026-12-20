@@ -131,9 +131,9 @@ impl InstancesApi for InstancesApiImpl {
         loader_version: Option<String>,
     ) -> Result<InstanceConfig, ApiError> {
         #[cfg(target_os = "android")]
-        if loader != ModLoaderType::Horizon {
+        if matches!(loader, ModLoaderType::Forge | ModLoaderType::NeoForge) {
             return Err(ApiError::invalid_input(
-                "Android currently supports Horizon instances only.",
+                "Forge and NeoForge are not supported on Android yet. Use Vanilla, Fabric, Quilt, or Horizon.",
             ));
         }
 

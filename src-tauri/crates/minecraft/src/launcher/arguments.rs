@@ -25,6 +25,13 @@ pub fn is_version_at_least(version_str: &str, target_major: u32, target_minor: u
     false
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum JvmProfile {
+    #[default]
+    Desktop,
+    Android,
+}
+
 pub struct JvmArgsConfig<'a> {
     pub min_ram_mb: u32,
     pub max_ram_mb: u32,
@@ -36,6 +43,19 @@ pub struct JvmArgsConfig<'a> {
     pub authlib_agent_path: Option<&'a Path>,
     pub version_arguments: Option<&'a VersionArguments>,
     pub main_class: &'a str,
+    pub profile: JvmProfile,
+}
+
+fn is_incompatible_android_jvm_arg(arg: &str) -> bool {
+    matches!(
+        arg,
+        "-d32"
+            | "-d64"
+            | "-Xint"
+            | "-XX:+UseTransparentHugePages"
+            | "-XX:+UseLargePagesInMetaspace"
+            | "-XX:+UseLargePages"
+    ) || arg.starts_with("-XX:G1HeapRegionSize=")
 }
 
 pub fn build_jvm_arguments(cfg: &JvmArgsConfig) -> Vec<String> {
@@ -51,7 +71,9 @@ pub fn build_jvm_arguments(cfg: &JvmArgsConfig) -> Vec<String> {
     cmd_args.push("-XX:G1NewSizePercent=20".into());
     cmd_args.push("-XX:G1ReservePercent=20".into());
     cmd_args.push("-XX:MaxGCPauseMillis=50".into());
-    cmd_args.push("-XX:G1HeapRegionSize=32M".into());
+    if cfg.profile == JvmProfile::Desktop {
+        cmd_args.push("-XX:G1HeapRegionSize=32M".into());
+    }
 
     // Ely authlib injector if provided
     if let Some(agent_path) = cfg.authlib_agent_path {
@@ -67,7 +89,16 @@ pub fn build_jvm_arguments(cfg: &JvmArgsConfig) -> Vec<String> {
 
     // Custom JVM args from instance
     if let Some(custom) = cfg.custom_jvm_args {
-        cmd_args.extend(custom.iter().cloned());
+        if cfg.profile == JvmProfile::Android {
+            cmd_args.extend(
+                custom
+                    .iter()
+                    .filter(|arg| !is_incompatible_android_jvm_arg(arg))
+                    .cloned(),
+            );
+        } else {
+            cmd_args.extend(custom.iter().cloned());
+        }
     }
 
     let replace_jvm_vars = |arg: &str| -> String {
@@ -315,6 +346,7 @@ mod tests {
             authlib_agent_path: None,
             version_arguments: None,
             main_class: "net.minecraft.client.main.Main",
+            profile: JvmProfile::Desktop,
         };
         let args = build_jvm_arguments(&cfg);
         assert!(args.contains(&"-Xms2048M".to_string()));
@@ -323,6 +355,38 @@ mod tests {
         assert!(args.contains(&"-cp".to_string()));
         assert!(args.contains(&"/lib/a.jar".to_string()));
         assert_eq!(args.last().unwrap(), "net.minecraft.client.main.Main");
+    }
+
+    #[test]
+    fn android_profile_omits_desktop_region_size_and_incompatible_flags() {
+        let nat = PathBuf::from("/nat");
+        let lib = PathBuf::from("/lib");
+        let custom = vec![
+            "-d64".into(),
+            "-XX:+UseLargePages".into(),
+            "-XX:G1HeapRegionSize=32M".into(),
+            "-Dkeep.flag=yes".into(),
+        ];
+        let cfg = JvmArgsConfig {
+            min_ram_mb: 512,
+            max_ram_mb: 2048,
+            natives_dir: &nat,
+            libraries_dir: &lib,
+            classpath_str: "/lib/a.jar",
+            cp_separator: ":",
+            custom_jvm_args: Some(&custom),
+            authlib_agent_path: None,
+            version_arguments: None,
+            main_class: "net.minecraft.client.main.Main",
+            profile: JvmProfile::Android,
+        };
+        let args = build_jvm_arguments(&cfg);
+        assert!(!args.contains(&"-d64".to_string()));
+        assert!(!args.contains(&"-XX:+UseLargePages".to_string()));
+        assert!(!args
+            .iter()
+            .any(|arg| arg.starts_with("-XX:G1HeapRegionSize=")));
+        assert!(args.contains(&"-Dkeep.flag=yes".to_string()));
     }
 
     #[test]

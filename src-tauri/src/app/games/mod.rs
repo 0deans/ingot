@@ -6,6 +6,8 @@ mod preparation;
 
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(target_os = "android")]
+mod java_android;
 pub(crate) use exit::adopt_running;
 pub(crate) use launch::{
     launch_instance_with_events, launch_instance_with_options, GameLaunchError,

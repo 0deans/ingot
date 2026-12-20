@@ -1,4 +1,6 @@
-use super::arguments::{build_game_arguments, build_jvm_arguments, GameArgsConfig, JvmArgsConfig};
+use super::arguments::{
+    build_game_arguments, build_jvm_arguments, GameArgsConfig, JvmArgsConfig, JvmProfile,
+};
 use super::models::{LaunchError, QuickPlayOptions};
 use super::prepare::{setup_ely_authlib_agent, LaunchPreparation};
 use super::progress::ProgressCallback;
@@ -22,12 +24,32 @@ pub struct CommandContext<'a> {
     pub quick_play: Option<&'a QuickPlayOptions>,
 }
 
-pub async fn prepare_game_command(
+/// Platform-independent launch specification produced from a prepared Minecraft instance.
+/// Desktop materializes this into a `tokio::process::Command`; Android serializes it into
+/// a private launch ticket consumed by `:java`.
+#[derive(Debug, Clone)]
+pub struct JavaLaunchSpec {
+    pub java_bin: PathBuf,
+    pub java_major: u32,
+    pub min_ram_mb: u32,
+    pub max_ram_mb: u32,
+    pub instance_dir: PathBuf,
+    pub natives_dir: PathBuf,
+    pub classpath_entries: Vec<PathBuf>,
+    pub main_class: String,
+    pub jvm_args: Vec<String>,
+    pub game_args: Vec<String>,
+    pub command_args: Vec<String>,
+    pub has_java_agent: bool,
+}
+
+pub async fn build_java_launch_spec(
     client: &reqwest::Client,
     prep: &LaunchPreparation,
     context: CommandContext<'_>,
+    profile: JvmProfile,
     report_prog: &ProgressCallback,
-) -> Result<tokio::process::Command, LaunchError> {
+) -> Result<JavaLaunchSpec, LaunchError> {
     let CommandContext {
         instance,
         settings: global_settings,
@@ -65,9 +87,9 @@ pub async fn prepare_game_command(
     };
 
     let main_class = if let Some(ref prof) = prep.loader_profile {
-        &prof.main_class
+        prof.main_class.clone()
     } else {
-        &prep.version_pkg.main_class
+        prep.version_pkg.main_class.clone()
     };
 
     let mut custom_jvm_args: Vec<String> = Vec::new();
@@ -107,9 +129,12 @@ pub async fn prepare_game_command(
         custom_jvm_args: Some(&custom_jvm_args),
         authlib_agent_path: authlib_agent.as_deref(),
         version_arguments: prep.version_pkg.arguments.as_ref(),
-        main_class,
+        main_class: &main_class,
+        profile,
     };
-    let mut cmd_args = build_jvm_arguments(&jvm_cfg);
+    let full_jvm_args = build_jvm_arguments(&jvm_cfg);
+    let jvm_args = strip_classpath_and_main_class(&full_jvm_args);
+    let has_java_agent = jvm_args.iter().any(|arg| arg.starts_with("-javaagent:"));
 
     let asset_index_id = prep
         .version_pkg
@@ -160,24 +185,76 @@ pub async fn prepare_game_command(
         window_width: width,
         window_height: height,
     };
-    let game_args = build_game_arguments(&game_cfg);
-    cmd_args.extend(game_args);
+    let mut game_args = build_game_arguments(&game_cfg);
 
     if let Some(ref prof) = prep.loader_profile {
-        cmd_args.extend(prof.game_args.clone());
+        game_args.extend(prof.game_args.clone());
     }
 
     apply_quick_play_arguments(
-        &mut cmd_args,
+        &mut game_args,
         &instance.game_version,
         instance_dir,
         quick_play,
     );
 
-    let mut command = tokio::process::Command::new(&prep.java_bin);
+    let mut command_args = full_jvm_args;
+    command_args.extend(game_args.iter().cloned());
+
+    let mut classpath_entries = prep.classpath_entries.clone();
+    classpath_entries.push(prep.client_jar_dest.clone());
+
+    Ok(JavaLaunchSpec {
+        java_bin: prep.java_bin.clone(),
+        java_major: prep.required_java,
+        min_ram_mb: min_ram,
+        max_ram_mb: max_ram,
+        instance_dir: instance_dir.to_path_buf(),
+        natives_dir,
+        classpath_entries,
+        main_class,
+        jvm_args,
+        game_args,
+        command_args,
+        has_java_agent,
+    })
+}
+
+fn strip_classpath_and_main_class(full_jvm_args: &[String]) -> Vec<String> {
+    let mut out = Vec::with_capacity(full_jvm_args.len());
+    let mut skip_next = false;
+    let body = if full_jvm_args.is_empty() {
+        full_jvm_args
+    } else {
+        &full_jvm_args[..full_jvm_args.len() - 1]
+    };
+    for arg in body {
+        if skip_next {
+            skip_next = false;
+            continue;
+        }
+        if arg == "-cp" || arg == "-classpath" {
+            skip_next = true;
+            continue;
+        }
+        out.push(arg.clone());
+    }
+    out
+}
+
+pub async fn prepare_game_command(
+    client: &reqwest::Client,
+    prep: &LaunchPreparation,
+    context: CommandContext<'_>,
+    report_prog: &ProgressCallback,
+) -> Result<tokio::process::Command, LaunchError> {
+    let spec =
+        build_java_launch_spec(client, prep, context, JvmProfile::Desktop, report_prog).await?;
+
+    let mut command = tokio::process::Command::new(&spec.java_bin);
     command
-        .args(&cmd_args)
-        .current_dir(instance_dir)
+        .args(&spec.command_args)
+        .current_dir(&spec.instance_dir)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -261,6 +338,10 @@ pub fn extract_native_jars(
                 format!("Native jar not found: {}", jar_path.display()),
             ));
         }
+        let is_aar = jar_path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("aar"));
         let file = fs::File::open(jar_path)?;
         let mut archive = zip::ZipArchive::new(file)
             .map_err(|err| std::io::Error::new(std::io::ErrorKind::InvalidData, err.to_string()))?;
@@ -272,13 +353,21 @@ pub fn extract_native_jars(
                 continue;
             }
             let name = entry.name().replace('\\', "/");
-            if name.starts_with("META-INF/") {
+            if is_aar {
+                if !name.starts_with("jni/arm64-v8a/") || !name.ends_with(".so") {
+                    continue;
+                }
+            } else if name.starts_with("META-INF/") {
                 continue;
             }
             let file_name = match Path::new(&name).file_name() {
                 Some(n) => n,
                 None => continue,
             };
+            // On Android, prefer AAR-bundled Bionic libjnidispatch.so over desktop glibc JAR copies.
+            if !is_aar && cfg!(target_os = "android") && file_name == "libjnidispatch.so" {
+                continue;
+            }
             let dest_path = natives_dir.join(file_name);
             let mut out = match fs::File::create(&dest_path) {
                 Ok(f) => f,

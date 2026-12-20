@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { type IntegrationSettings, type SyncSettings, type WindowSettings } from "@/bindings"
 import {
 	clampMemoryRange,
-	getMaxAllocatableMemoryMb,
+	getPlatformMaxAllocatableMemoryMb,
 } from "@/features/settings/lib/memoryAllocation"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
@@ -69,11 +69,10 @@ export const memorySettingsQueryOptions = () => {
 				rpc.settings.get_memory_settings(),
 				rpc.settings.get_system_memory(),
 			])
-			if (isAndroidApp()) {
-				return savedSettings
-			}
-
-			const maxAllocatableMemoryMb = getMaxAllocatableMemoryMb(systemMemory.totalMb)
+			const maxAllocatableMemoryMb = getPlatformMaxAllocatableMemoryMb(
+				systemMemory.totalMb,
+				isAndroidApp(),
+			)
 			if (maxAllocatableMemoryMb === 0) {
 				throw new Error("Device memory capacity is unavailable.")
 			}

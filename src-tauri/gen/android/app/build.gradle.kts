@@ -113,6 +113,9 @@ rust {
 }
 
 dependencies {
+    implementation("org.tukaani:xz:1.10")
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("com.github.MojoLauncher:alsoft-android-aar:f369161d5f")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.appcompat:appcompat:1.7.1")

@@ -2,6 +2,7 @@ pub mod bedrock;
 pub mod horizon;
 pub mod instance;
 pub mod instance_content;
+pub mod java_android_runtime;
 pub mod launcher;
 pub mod loader;
 pub mod logs;

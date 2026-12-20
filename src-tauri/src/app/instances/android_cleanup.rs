@@ -39,7 +39,12 @@ pub(super) fn cleanup_deleted_instance(
 }
 
 fn cleanup_instance_launch_files(data_dir: &Path, instance_id: &str) {
-    let launch_dir = data_dir.join("horizon-launch");
+    cleanup_channel_launch_files(data_dir, "horizon-launch", instance_id);
+    cleanup_channel_launch_files(data_dir, "java-launch", instance_id);
+}
+
+fn cleanup_channel_launch_files(data_dir: &Path, dir_name: &str, instance_id: &str) {
+    let launch_dir = data_dir.join(dir_name);
     let valid_component = !instance_id.is_empty()
         && instance_id
             .chars()

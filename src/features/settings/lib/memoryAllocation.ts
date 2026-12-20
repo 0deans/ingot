@@ -24,6 +24,37 @@ export const getMaxAllocatableMemoryMb = (totalMemoryMb: number): number => {
 	return allocatableMemoryMb
 }
 
+/**
+ * Android requires a larger RAM reserve than desktop to keep the OS, WebView,
+ * GPU driver, and JVM off-heap/Metaspace allocations below the Low Memory Killer threshold.
+ */
+export const getAndroidMaxAllocatableMemoryMb = (totalMemoryMb: number): number => {
+	if (!Number.isFinite(totalMemoryMb) || totalMemoryMb <= 0) {
+		return 0
+	}
+
+	const percentReserve = Math.ceil((totalMemoryMb * 0.5) / MEMORY_STEP_MB) * MEMORY_STEP_MB
+	const reservedMemoryMb = totalMemoryMb > 3072 ? Math.max(percentReserve, 2048) : percentReserve
+	const remainingMemoryMb = totalMemoryMb - reservedMemoryMb
+	const allocatableMemoryMb = Math.floor(remainingMemoryMb / MEMORY_STEP_MB) * MEMORY_STEP_MB
+
+	if (allocatableMemoryMb < MINIMUM_MEMORY_MB) {
+		return 0
+	}
+
+	return allocatableMemoryMb
+}
+
+export const getPlatformMaxAllocatableMemoryMb = (
+	totalMemoryMb: number,
+	isAndroid: boolean,
+): number => {
+	if (isAndroid) {
+		return getAndroidMaxAllocatableMemoryMb(totalMemoryMb)
+	}
+	return getMaxAllocatableMemoryMb(totalMemoryMb)
+}
+
 export const formatRamGb = (memoryMb: number): string => {
 	return (memoryMb / 1024).toFixed(1).replace(/\.0$/, "")
 }

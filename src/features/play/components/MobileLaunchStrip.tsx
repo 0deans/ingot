@@ -67,10 +67,14 @@ const buildLaunchStripViewModel = (
 const MobileLaunchStrip = () => {
 	const { t } = useTranslation()
 	const isAndroid = isAndroidApp()
-	const memorySettingsQuery = useMemorySettings(!isAndroid)
-	const maxRamGb =
-		!isAndroid && memorySettingsQuery.data ? memorySettingsQuery.data.maxRamMb / 1024 : undefined
 	const { target, actions } = useSelectedLaunchTarget()
+	const isAndroidHorizon =
+		isAndroid && target?.kind === "java" && target.instance.loader === "horizon"
+	const memorySettingsQuery = useMemorySettings(!isAndroidHorizon)
+	const maxRamGb =
+		!isAndroidHorizon && memorySettingsQuery.data
+			? memorySettingsQuery.data.maxRamMb / 1024
+			: undefined
 
 	if (target === null) {
 		return null

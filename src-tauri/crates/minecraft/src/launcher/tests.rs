@@ -203,6 +203,7 @@ fn test_build_jvm_arguments_fallback() {
         authlib_agent_path: None,
         version_arguments: None,
         main_class: "net.minecraft.client.main.Main",
+        profile: super::arguments::JvmProfile::Desktop,
     };
 
     let args = build_jvm_arguments(&cfg);
@@ -555,6 +556,7 @@ async fn test_prepare_game_command_injects_forgewrapper_arguments() {
         version_pkg,
         loader_profile: Some(loader_profile),
         java_bin: std::path::PathBuf::from("java"),
+        required_java: 8,
         client_jar_dest: client_jar.clone(),
         classpath_entries: Vec::new(),
         native_jars: Vec::new(),

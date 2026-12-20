@@ -1,6 +1,6 @@
-mod logs;
-mod session;
-mod status;
+pub(super) mod logs;
+pub(super) mod session;
+pub(super) mod status;
 
 use super::exit::finish_game;
 use ingot_minecraft::horizon::{
@@ -271,7 +271,7 @@ pub(super) async fn start_and_wait<R: Runtime>(
     prepared: &PreparedHorizonAndroidLaunch,
     report_progress: &ingot_minecraft::launcher::progress::ProgressCallback,
 ) -> Result<(HorizonAndroidSessionFiles, RunningHorizonAndroid), LaunchError> {
-    let mut files = HorizonAndroidSessionFiles::create(data_dir, instance_id, &prepared.arguments)?;
+    let files = HorizonAndroidSessionFiles::create(data_dir, instance_id, &prepared.arguments)?;
     if let Err(error) = starting_guard.check_active() {
         files.cleanup_terminal();
         return Err(error);
@@ -280,6 +280,30 @@ pub(super) async fn start_and_wait<R: Runtime>(
         files.cleanup_terminal();
         return Err(error);
     }
+    wait_for_session_ready(
+        app,
+        process_manager,
+        instance_id,
+        starting_guard,
+        files,
+        data_dir,
+        prepared,
+        report_progress,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn wait_for_session_ready<R: Runtime>(
+    app: &AppHandle<R>,
+    process_manager: &ProcessManager,
+    instance_id: &str,
+    starting_guard: &ingot_minecraft::launcher::process::StartingGuard,
+    mut files: HorizonAndroidSessionFiles,
+    data_dir: &Path,
+    prepared: &PreparedHorizonAndroidLaunch,
+    report_progress: &ingot_minecraft::launcher::progress::ProgressCallback,
+) -> Result<(HorizonAndroidSessionFiles, RunningHorizonAndroid), LaunchError> {
     let mut started_at = tokio::time::Instant::now();
     let mut log_stream = logs::LogStreamState::default();
     let mut preparing_process: Option<crate::running::Entry> = None;

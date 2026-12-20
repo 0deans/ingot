@@ -12,9 +12,21 @@ pub(in crate::app::games) struct LogStreamState {
     offset: u64,
     pending: Vec<String>,
     read_failed: bool,
+    redacted_tokens: Vec<String>,
 }
 
 impl LogStreamState {
+    pub(in crate::app::games) fn with_redacted_tokens(tokens: Vec<String>) -> Self {
+        let filtered = tokens
+            .into_iter()
+            .filter(|token| token.len() >= 8 && token != "0")
+            .collect();
+        Self {
+            redacted_tokens: filtered,
+            ..Default::default()
+        }
+    }
+
     fn apply_read_error(&mut self, error: &std::io::Error) {
         if error.kind() == std::io::ErrorKind::UnexpectedEof {
             // File was truncated or replaced between metadata() and read_exact().
@@ -26,7 +38,7 @@ impl LogStreamState {
         }
     }
 
-    pub(super) async fn stream_available<R: Runtime>(
+    pub(in crate::app::games) async fn stream_available<R: Runtime>(
         &mut self,
         app: &AppHandle<R>,
         process_manager: &ProcessManager,
@@ -44,6 +56,7 @@ impl LogStreamState {
                 log_path,
                 &mut self.offset,
                 &mut self.pending,
+                &self.redacted_tokens,
             )
             .await
             {
@@ -72,12 +85,13 @@ impl LogStreamState {
         self.stream_available(app, process_manager, instance_id, log_path)
             .await;
         if !self.pending.is_empty() {
+            redact_lines(&mut self.pending, &self.redacted_tokens);
             flush_log_lines(app, process_manager, instance_id, &mut self.pending);
         }
     }
 }
 
-pub(super) fn emit_launcher_log<R: Runtime>(
+pub(in crate::app::games) fn emit_launcher_log<R: Runtime>(
     app: &AppHandle<R>,
     process_manager: &ProcessManager,
     instance_id: &str,
@@ -94,6 +108,19 @@ pub(super) fn emit_launcher_log<R: Runtime>(
     );
 }
 
+fn redact_lines(lines: &mut [String], tokens: &[String]) {
+    if tokens.is_empty() {
+        return;
+    }
+    for line in lines {
+        for token in tokens {
+            if line.contains(token.as_str()) {
+                *line = line.replace(token.as_str(), "[REDACTED]");
+            }
+        }
+    }
+}
+
 async fn stream_new_log_lines<R: Runtime>(
     app: &AppHandle<R>,
     process_manager: &ProcessManager,
@@ -101,6 +128,7 @@ async fn stream_new_log_lines<R: Runtime>(
     log_path: &Path,
     log_offset: &mut u64,
     pending: &mut Vec<String>,
+    redacted_tokens: &[String],
 ) -> Result<usize, std::io::Error> {
     let file = match tokio::fs::File::open(log_path).await {
         Ok(file) => file,
@@ -152,6 +180,7 @@ async fn stream_new_log_lines<R: Runtime>(
         .map(|line| line.trim_end_matches(['\r', '\n']).to_owned())
         .filter(|line| !line.is_empty())
         .collect::<Vec<_>>();
+    redact_lines(&mut messages, redacted_tokens);
     flush_log_lines(app, process_manager, instance_id, &mut messages);
     Ok(bytes_to_read)
 }
@@ -222,5 +251,31 @@ mod tests {
         let lines = pm.get_instance_logs("inst");
         let messages: Vec<&str> = lines.iter().map(|line| line.message.as_str()).collect();
         assert_eq!(messages, vec!["first line", "after"]);
+    }
+
+    #[tokio::test]
+    async fn redacts_sensitive_tokens_before_buffering_logs() {
+        let dir = tempfile::tempdir().unwrap();
+        let log_path = dir.path().join("session.log");
+        std::fs::write(
+            &log_path,
+            b"Launching with --accessToken super-secret-token-value\nReady!\n",
+        )
+        .unwrap();
+
+        let pm = ProcessManager::new();
+        let app = tauri::test::mock_builder()
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let mut state =
+            LogStreamState::with_redacted_tokens(vec!["super-secret-token-value".to_owned()]);
+        state.finish(app.handle(), &pm, "inst", &log_path).await;
+
+        let lines = pm.get_instance_logs("inst");
+        let messages: Vec<&str> = lines.iter().map(|line| line.message.as_str()).collect();
+        assert_eq!(
+            messages,
+            vec!["Launching with --accessToken [REDACTED]", "Ready!"]
+        );
     }
 }

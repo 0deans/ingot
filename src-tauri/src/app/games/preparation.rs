@@ -23,15 +23,42 @@ impl<R: Runtime> PreparationEffects for NativePreparation<'_, R> {
         progress: Option<ingot_artifacts::java::JavaProgressFn>,
     ) -> PreparationFuture<'a, PathBuf> {
         Box::pin(async move {
-            crate::app::java::ensure_java_runtime(
-                self.app,
-                client,
-                major_version,
-                custom_path,
-                progress,
-            )
-            .await
-            .map_err(LaunchError::JavaRuntime)
+            #[cfg(target_os = "android")]
+            {
+                let _ = custom_path;
+                use tauri::Manager;
+                let data_dir = self
+                    .app
+                    .path()
+                    .app_data_dir()
+                    .map_err(|source| LaunchError::AppDataDir(std::io::Error::other(source)))?;
+                let runtime_root =
+                    ingot_minecraft::java_android_runtime::runtime_root_dir(&data_dir);
+                ingot_minecraft::java_android_runtime::ensure_runtime_archive(
+                    client,
+                    &runtime_root,
+                    major_version,
+                    move |_step, cur, tot, detail| {
+                        if let Some(cb) = progress.as_ref() {
+                            cb(cur, tot, detail);
+                        }
+                    },
+                )
+                .await
+                .map_err(|err| LaunchError::ProcessSpawn(std::io::Error::other(err.to_string())))
+            }
+            #[cfg(not(target_os = "android"))]
+            {
+                crate::app::java::ensure_java_runtime(
+                    self.app,
+                    client,
+                    major_version,
+                    custom_path,
+                    progress,
+                )
+                .await
+                .map_err(LaunchError::JavaRuntime)
+            }
         })
     }
     fn resolve_auth(&self) -> PreparationFuture<'_, ResolvedAuth> {

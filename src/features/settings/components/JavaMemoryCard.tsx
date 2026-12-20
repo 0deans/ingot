@@ -10,7 +10,7 @@ import SettingsSectionCard from "@/features/settings/components/SettingsSectionC
 import {
 	clampMemoryRange,
 	formatRamGb,
-	getMaxAllocatableMemoryMb,
+	getPlatformMaxAllocatableMemoryMb,
 	RAM_PRESETS_GB,
 	type JavaMemoryRangeValue,
 } from "@/features/settings/lib/memoryAllocation"
@@ -205,28 +205,32 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 	const { t } = useTranslation()
 	const isAndroid = isAndroidApp()
 	const systemMemoryQuery = useSystemMemory()
-	const memorySettingsQuery = useMemorySettings(!isAndroid)
+	const memorySettingsQuery = useMemorySettings()
 	const updateMemorySettings = useSetMemorySettings()
 	const [draftRange, setDraftRange] = useState<JavaMemoryRangeValue | null>(null)
 
-	const maxSystemRamMb = getMaxAllocatableMemoryMb(systemMemoryQuery.data?.totalMb ?? 0)
-	const isMemoryReady = (isAndroid || memorySettingsQuery.data !== undefined) && maxSystemRamMb > 0
-	const isLoading = systemMemoryQuery.isPending || (!isAndroid && memorySettingsQuery.isPending)
-	const isError =
-		systemMemoryQuery.isError || (!isAndroid && memorySettingsQuery.isError) || maxSystemRamMb === 0
+	const maxSystemRamMb = getPlatformMaxAllocatableMemoryMb(
+		systemMemoryQuery.data?.totalMb ?? 0,
+		isAndroid,
+	)
+	const isMemoryReady = memorySettingsQuery.data !== undefined && maxSystemRamMb > 0
+	const isLoading = systemMemoryQuery.isPending || memorySettingsQuery.isPending
+	const isError = systemMemoryQuery.isError || memorySettingsQuery.isError || maxSystemRamMb === 0
+	const defaultRange = isAndroid
+		? { minRamMb: 512, maxRamMb: Math.min(2048, maxSystemRamMb || 2048) }
+		: { minRamMb: 2048, maxRamMb: 4096 }
 	const rangeValue =
 		draftRange ??
 		(memorySettingsQuery.data && maxSystemRamMb > 0
 			? clampMemoryRange(memorySettingsQuery.data, maxSystemRamMb)
-			: { minRamMb: 2048, maxRamMb: 4096 })
-	const title = isAndroid
-		? t("settings.java.androidTitle", { defaultValue: "Device Memory" })
-		: t("settings.java.title", {
-				ramGb: isMemoryReady ? formatRamGb(rangeValue.maxRamMb) : "—",
-			})
+			: defaultRange)
+	const title = t("settings.java.title", {
+		ramGb: isMemoryReady ? formatRamGb(rangeValue.maxRamMb) : "—",
+	})
 	const description = isAndroid
-		? t("settings.java.androidManagedDescription", {
-				defaultValue: "Horizon Android manages game memory automatically.",
+		? t("settings.java.androidJavaDescription", {
+				defaultValue:
+					"Applies to Java Edition instances on Android. Extra RAM is reserved for the OS and GPU. Horizon manages memory automatically.",
 			})
 		: undefined
 
@@ -268,18 +272,6 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 							defaultValue: "Could not detect device memory. Memory settings are unavailable.",
 						})}
 					</p>
-				) : isAndroid ? (
-					<div className="flex flex-col gap-1 rounded-xl border border-border bg-foreground/3 p-3 text-xs">
-						<p className="font-medium text-foreground">
-							{t("settings.java.deviceRamLabel", { defaultValue: "Detected device RAM" })}:{" "}
-							{formatRamGb(systemMemoryQuery.data?.totalMb ?? 0)} GB
-						</p>
-						<p className="text-muted-foreground">
-							{t("settings.java.androidManagedDescription", {
-								defaultValue: "Horizon Android manages game memory automatically.",
-							})}
-						</p>
-					</div>
 				) : (
 					<>
 						<p className="mb-3 text-[11px] text-muted-foreground">

@@ -4,8 +4,11 @@ const path = require("node:path")
 const ROOT_DIR = path.resolve(__dirname, "..")
 const CODE_SCANNER_ARTIFACT = "com.google.android.gms:play-services-code-scanner"
 const CODE_SCANNER_VERSION = "16.1.0"
-const CODE_SCANNER_DEP_KTS = `    implementation("${CODE_SCANNER_ARTIFACT}:${CODE_SCANNER_VERSION}")`
-const CODE_SCANNER_DEP_GROOVY = `    implementation '${CODE_SCANNER_ARTIFACT}:${CODE_SCANNER_VERSION}'`
+const EXTRA_ANDROID_DEPS = [
+	{ artifact: "org.tukaani:xz", version: "1.10" },
+	{ artifact: "org.apache.commons:commons-compress", version: "1.27.1" },
+	{ artifact: "com.github.MojoLauncher:alsoft-android-aar", version: "f369161d5f" },
+]
 
 function patchManifestContent(manifest) {
 	const lineEnding = manifest.includes("\r\n") ? "\r\n" : "\n"
@@ -51,6 +54,25 @@ function patchManifestContent(manifest) {
 		updated = updated.replace(/[ \t]*<\/application>/, serviceTag)
 		changed = true
 		console.log("Injected ServerHostService into AndroidManifest.xml")
+	}
+
+	const javaActivityTag = [
+		"",
+		"        <activity",
+		'            android:name=".JavaGameActivity"',
+		'            android:exported="false"',
+		'            android:process=":java"',
+		'            android:screenOrientation="sensorLandscape"',
+		'            android:configChanges="orientation|screenSize|smallestScreenSize|uiMode|locale|fontScale|layoutDirection|keyboardHidden|keyboard|density|screenLayout"',
+		'            android:windowSoftInputMode="adjustResize"',
+		'            android:theme="@style/Theme.ingot" />',
+		"    </application>",
+	].join(lineEnding)
+
+	if (!updated.includes("JavaGameActivity")) {
+		updated = updated.replace(/[ \t]*<\/application>/, javaActivityTag)
+		changed = true
+		console.log("Injected JavaGameActivity into AndroidManifest.xml")
 	}
 
 	const barcodeMetadataTag = [
@@ -106,22 +128,57 @@ function patchManifestContent(manifest) {
 }
 
 function patchAppBuildGradleContent(content, isKotlinDsl) {
-	if (content.includes(CODE_SCANNER_ARTIFACT)) {
+	const allDeps = [
+		{ artifact: CODE_SCANNER_ARTIFACT, version: CODE_SCANNER_VERSION },
+		...EXTRA_ANDROID_DEPS,
+	]
+	const missingDeps = allDeps.filter((dep) => {
+		return !content.includes(dep.artifact)
+	})
+	if (missingDeps.length === 0) {
 		return { content, changed: false }
 	}
 
-	const depLine = isKotlinDsl ? CODE_SCANNER_DEP_KTS : CODE_SCANNER_DEP_GROOVY
+	const depLines = missingDeps.map((dep) => {
+		if (isKotlinDsl) {
+			return `    implementation("${dep.artifact}:${dep.version}")`
+		}
+		return `    implementation '${dep.artifact}:${dep.version}'`
+	})
 	const lineEnding = content.includes("\r\n") ? "\r\n" : "\n"
+	const block = depLines.join(lineEnding)
 	const dependenciesPattern = /(dependencies\s*\{[ \t]*(?:\r?\n))/
 
 	if (dependenciesPattern.test(content)) {
-		const updated = content.replace(dependenciesPattern, `$1${depLine}${lineEnding}`)
+		const updated = content.replace(dependenciesPattern, `$1${block}${lineEnding}`)
 		return { content: updated, changed: true }
 	}
 
 	const separator = content.endsWith("\n") ? "" : lineEnding
-	const updated = `${content}${separator}${lineEnding}dependencies {${lineEnding}${depLine}${lineEnding}}${lineEnding}`
+	const updated = `${content}${separator}${lineEnding}dependencies {${lineEnding}${block}${lineEnding}}${lineEnding}`
 	return { content: updated, changed: true }
+}
+
+function patchRootBuildGradle(androidGenDir) {
+	const rootGradlePath = path.join(androidGenDir, "build.gradle.kts")
+	if (!fs.existsSync(rootGradlePath)) {
+		return false
+	}
+	const content = fs.readFileSync(rootGradlePath, "utf8")
+	if (content.includes("jitpack.io")) {
+		return false
+	}
+	const lineEnding = content.includes("\r\n") ? "\r\n" : "\n"
+	const updated = content.replace(
+		/(allprojects\s*\{\s*repositories\s*\{[\s\S]*?mavenCentral\(\))/,
+		`$1${lineEnding}        maven("https://jitpack.io")`,
+	)
+	if (updated !== content) {
+		fs.writeFileSync(rootGradlePath, updated, "utf8")
+		console.log("Added JitPack repository to build.gradle.kts")
+		return true
+	}
+	return false
 }
 
 function patchAppBuildGradle(androidGenDir) {
@@ -167,6 +224,10 @@ function main(rootDir = ROOT_DIR) {
 		"ServerHostService.kt",
 		"MainActivity.kt",
 		"RemoteIdentityKeystore.kt",
+		"JavaControlSprites.kt",
+		"JavaControlLayout.kt",
+		"JavaControlOverlay.kt",
+		"JavaGameActivity.kt",
 	]) {
 		const src = path.join(rootDir, "src-tauri", "android", kotlinFile)
 		const dest = path.join(javaPkgDir, kotlinFile)
@@ -174,6 +235,15 @@ function main(rootDir = ROOT_DIR) {
 			fs.copyFileSync(src, dest)
 			console.log(`Copied ${kotlinFile} ->`, dest)
 		}
+	}
+
+	const assetsDir = path.join(androidAppDir, "assets")
+	const controlsManifestSrc = path.join(rootDir, "src-tauri", "android", "bedrock-controls.json")
+	if (fs.existsSync(controlsManifestSrc)) {
+		fs.mkdirSync(assetsDir, { recursive: true })
+		const controlsManifestDest = path.join(assetsDir, "bedrock-controls.json")
+		fs.copyFileSync(controlsManifestSrc, controlsManifestDest)
+		console.log("Copied bedrock-controls.json ->", controlsManifestDest)
 	}
 
 	// 2. Patch AndroidManifest.xml & app/build.gradle(.kts)
@@ -184,6 +254,7 @@ function main(rootDir = ROOT_DIR) {
 			fs.writeFileSync(manifestPath, patched.content, "utf8")
 		}
 	}
+	patchRootBuildGradle(androidGenDir)
 	patchAppBuildGradle(androidGenDir)
 
 	// 3. Bundled binaries: PRoot and its libraries (committed in src-tauri/android/jniLibs,

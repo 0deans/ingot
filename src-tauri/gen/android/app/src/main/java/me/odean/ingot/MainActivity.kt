@@ -412,6 +412,83 @@ class HostBridge(
   }
 
   @JavascriptInterface
+  fun launchJavaSession(
+    ticket: String,
+    appDataDirectory: String,
+    runtimeArchivePath: String,
+    rendererId: String,
+  ) {
+    if (!ticket.matches(Regex("[0-9a-fA-F-]{36}"))) return
+    val appDataDirectoryFile = try {
+      File(appDataDirectory).canonicalFile
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not resolve the Java data directory", error)
+      return
+    }
+    val privateFilesDirectory = try {
+      context.dataDir.canonicalFile
+    } catch (error: Exception) {
+      android.util.Log.e("Ingot", "Could not resolve the private application directory", error)
+      return
+    }
+    val isInsidePrivateDirectory = appDataDirectoryFile == privateFilesDirectory ||
+      appDataDirectoryFile.path.startsWith(privateFilesDirectory.path + File.separator)
+    if (!appDataDirectoryFile.isDirectory || !isInsidePrivateDirectory) {
+      android.util.Log.e("Ingot", "Refusing an invalid Java data directory")
+      return
+    }
+    val runtimeDirectory = File(appDataDirectoryFile, "engines/java-android").canonicalFile
+    val runtimeFile = try {
+      File(runtimeArchivePath).canonicalFile
+    } catch (error: Exception) {
+      writeJavaLaunchFailure(appDataDirectoryFile, ticket, "Could not resolve the selected Android Java runtime")
+      return
+    }
+    val isInsideRuntimeDirectory = runtimeFile.path.startsWith(runtimeDirectory.path + File.separator)
+    if (!isInsideRuntimeDirectory || (!runtimeFile.isFile && !runtimeFile.isDirectory)) {
+      writeJavaLaunchFailure(appDataDirectoryFile, ticket, "The selected Android Java runtime is invalid")
+      return
+    }
+    try {
+      val intent = Intent().apply {
+        setClassName(context, "me.odean.ingot.JavaGameActivity")
+        putExtra(JavaGameActivity.EXTRA_INGOT_TICKET, ticket)
+        putExtra(JavaGameActivity.EXTRA_INGOT_HOME, appDataDirectoryFile.path)
+        putExtra(JavaGameActivity.EXTRA_INGOT_RUNTIME, runtimeFile.path)
+        putExtra(JavaGameActivity.EXTRA_INGOT_RENDERER, rendererId)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(intent)
+    } catch (error: Exception) {
+      writeJavaLaunchFailure(
+        appDataDirectoryFile,
+        ticket,
+        "Could not start Java Android: ${error.message ?: error.javaClass.simpleName}",
+      )
+    }
+  }
+
+  private fun writeJavaLaunchFailure(appDataDirectory: File, ticket: String, message: String) {
+    val statusFile = File(File(appDataDirectory, "java-launch"), "$ticket.status.json")
+    val status = JSONObject()
+      .put("state", "failed")
+      .put("message", message)
+    try {
+      val directory = statusFile.parentFile
+      if (directory == null || (!directory.isDirectory && !directory.mkdirs())) {
+        throw IllegalStateException("Could not create Java launch directory")
+      }
+      val temporary = File(directory, "$ticket.status.tmp")
+      temporary.writeText(status.toString())
+      if (!temporary.renameTo(statusFile)) {
+        throw IllegalStateException("Could not publish Java launch status")
+      }
+    } catch (writeError: Exception) {
+      android.util.Log.e("Ingot", "Could not report Java launch failure", writeError)
+    }
+  }
+
+  @JavascriptInterface
   fun launchHorizonSession(ticket: String, appDataDirectory: String, runtimeLibraryPath: String) {
     if (!ticket.matches(Regex("[0-9a-fA-F-]{36}"))) return
     val appDataDirectoryFile = try {

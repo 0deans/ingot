@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
 
@@ -21,6 +22,7 @@ const AdvancedJavaSection = ({
 	onJvmArgsTextChange,
 }: AdvancedJavaSectionProps) => {
 	const { t } = useTranslation()
+	const isAndroid = isAndroidApp()
 
 	const [isOpen, setIsOpen] = useState(false)
 
@@ -42,21 +44,23 @@ const AdvancedJavaSection = ({
 			</button>
 
 			<AnimatedCollapse show={isOpen} innerClassName="pt-3">
-				<div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
-					<div className="flex flex-col gap-1.5">
-						<label htmlFor="instance-java-path" className="text-xs font-medium text-foreground">
-							{t("instanceSettings.memory.javaPath")}
-						</label>
-						<Input
-							id="instance-java-path"
-							value={javaPath}
-							disabled={disabled}
-							onChange={(e) => {
-								onJavaPathChange(e.target.value)
-							}}
-							placeholder={t("instanceSettings.memory.javaPathPlaceholder")}
-						/>
-					</div>
+				<div className={cn("grid grid-cols-1 gap-4", !isAndroid && "@xl:grid-cols-2")}>
+					{!isAndroid ? (
+						<div className="flex flex-col gap-1.5">
+							<label htmlFor="instance-java-path" className="text-xs font-medium text-foreground">
+								{t("instanceSettings.memory.javaPath")}
+							</label>
+							<Input
+								id="instance-java-path"
+								value={javaPath}
+								disabled={disabled}
+								onChange={(e) => {
+									onJavaPathChange(e.target.value)
+								}}
+								placeholder={t("instanceSettings.memory.javaPathPlaceholder")}
+							/>
+						</div>
+					) : null}
 					<div className="flex flex-col gap-1.5">
 						<label htmlFor="instance-jvm-args" className="text-xs font-medium text-foreground">
 							{t("instanceSettings.memory.jvmArgs")}

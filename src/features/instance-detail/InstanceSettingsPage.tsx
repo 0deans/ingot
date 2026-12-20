@@ -32,7 +32,7 @@ import SettingsSectionCard from "@/features/settings/components/SettingsSectionC
 import { WindowDisplayControls } from "@/features/settings/components/WindowDisplayCard"
 import {
 	clampMemoryRange,
-	getMaxAllocatableMemoryMb,
+	getPlatformMaxAllocatableMemoryMb,
 } from "@/features/settings/lib/memoryAllocation"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { resolveFormError } from "@/shared/i18n/formI18n"
@@ -47,9 +47,10 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 	const { t } = useTranslation()
 	const { data: instances = [] } = useInstances()
 	const { instance } = useInstanceById(instanceId)
-	const isAndroidHorizon = isAndroidApp() && instance?.loader === "horizon"
+	const isAndroid = isAndroidApp()
+	const isAndroidHorizon = isAndroid && instance?.loader === "horizon"
 	const supportsJavaMemorySettings = !isAndroidHorizon
-	const supportsWindowSettings = !isAndroidHorizon
+	const supportsWindowSettings = !isAndroid
 	const isRunning = useIsInstanceRunning(instanceId)
 	const systemMemoryQuery = useSystemMemory(supportsJavaMemorySettings)
 	const globalMemoryQuery = useMemorySettings(supportsJavaMemorySettings)
@@ -60,7 +61,10 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 
 	const lastSyncedDefaultValuesRef = useRef<InstanceSettingsFormValues | null>(null)
 
-	const maxSystemRamMb = getMaxAllocatableMemoryMb(systemMemoryQuery.data?.totalMb ?? 0)
+	const maxSystemRamMb = getPlatformMaxAllocatableMemoryMb(
+		systemMemoryQuery.data?.totalMb ?? 0,
+		isAndroid,
+	)
 	const memorySettingsReady = globalMemoryQuery.data !== undefined && maxSystemRamMb > 0
 	const globalMinMb = globalMemoryQuery.data?.minRamMb ?? 2048
 	const globalMaxMb = globalMemoryQuery.data?.maxRamMb ?? 4096

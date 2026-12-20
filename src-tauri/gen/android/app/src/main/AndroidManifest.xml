@@ -74,5 +74,14 @@
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="barcode_ui" />
+
+        <activity
+            android:name=".JavaGameActivity"
+            android:exported="false"
+            android:process=":java"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|uiMode|locale|fontScale|layoutDirection|keyboardHidden|keyboard|density|screenLayout"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.ingot" />
     </application>
 </manifest>

@@ -77,6 +77,13 @@ const resolveEffectiveLoaderVersion = (
 	return loaderVersions[0]
 }
 
+const ANDROID_SUPPORTED_LOADERS: ReadonlySet<ModLoaderType> = new Set([
+	"horizon",
+	"vanilla",
+	"fabric",
+	"quilt",
+])
+
 interface CreateInstanceVersionSectionProps {
 	loader: ModLoaderType
 	gameVersion: string
@@ -99,7 +106,7 @@ const CreateInstanceVersionSection = ({
 	const { t } = useTranslation()
 	const availableLoaders = isAndroidApp()
 		? MOD_LOADERS.filter((item) => {
-				return item.id === "horizon"
+				return ANDROID_SUPPORTED_LOADERS.has(item.id)
 			})
 		: MOD_LOADERS
 	const needsLoaderVersion = loader !== "vanilla" && loader !== "horizon"

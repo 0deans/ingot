@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
     rename_all = "camelCase",
     rename_all_fields = "camelCase"
 )]
-pub(super) enum HorizonAndroidLaunchState {
+pub enum HorizonAndroidLaunchState {
     Preparing {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pid: Option<u32>,

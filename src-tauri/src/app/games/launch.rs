@@ -1,4 +1,5 @@
 use super::exit::{finish_game, handle_launcher_behavior_on_launch};
+#[cfg(not(target_os = "android"))]
 use super::preparation::NativePreparation;
 use crate::app::instances::ensure_instance_dir;
 use crate::system::{self, LauncherSettings};
@@ -7,12 +8,13 @@ use ingot_minecraft::instance::InstanceConfig;
 use ingot_minecraft::launcher::models::{
     InstanceStatusEvent, LaunchError, LaunchProgressEvent, QuickPlayOptions, StatusFn,
 };
+#[cfg(not(target_os = "android"))]
 use ingot_minecraft::launcher::prepare::{prepare_launch_environment, LaunchDirectories};
 use ingot_minecraft::launcher::process::ProcessManager;
 use ingot_minecraft::launcher::progress::{make_progress_reporter, ProgressCallback};
-use ingot_minecraft::launcher::service::{
-    prepare_game_command, spawn_and_commit_process, CommandContext,
-};
+use ingot_minecraft::launcher::service::spawn_and_commit_process;
+#[cfg(not(target_os = "android"))]
+use ingot_minecraft::launcher::service::{prepare_game_command, CommandContext};
 use ingot_minecraft::logs::{InstanceLogBatchEvent, InstanceLogEvent, LogLevel};
 use std::path::Path;
 use std::sync::Arc;
@@ -43,9 +45,12 @@ pub(crate) enum GameLaunchError {
 }
 
 enum PreparedGameLaunch {
+    #[cfg_attr(target_os = "android", allow(dead_code))]
     Native(tokio::process::Command, Option<HorizonSessionGuard>),
     #[cfg(target_os = "android")]
     HorizonAndroid(super::android::PreparedHorizonAndroidLaunch),
+    #[cfg(target_os = "android")]
+    JavaAndroid(super::java_android::PreparedJavaAndroidLaunch),
 }
 
 impl GameLaunchError {
@@ -82,12 +87,14 @@ where
     let instance = reservation.instance;
 
     #[cfg(target_os = "android")]
-    if instance.loader != ingot_minecraft::instance::ModLoaderType::Horizon {
-        return Err(LaunchError::Horizon(
-            ingot_minecraft::horizon::HorizonError::UnsupportedInstance(
-                "Android currently supports Horizon instances only.",
-            ),
-        )
+    if matches!(
+        instance.loader,
+        ingot_minecraft::instance::ModLoaderType::Forge
+            | ingot_minecraft::instance::ModLoaderType::NeoForge
+    ) {
+        return Err(LaunchError::ProcessSpawn(std::io::Error::other(
+            "Forge and NeoForge are not supported on Android yet. Use Vanilla, Fabric, Quilt, or Horizon.",
+        ))
         .into());
     }
 
@@ -327,6 +334,105 @@ where
             );
             Ok(pid)
         }
+        #[cfg(target_os = "android")]
+        PreparedGameLaunch::JavaAndroid(prepared) => {
+            let (files, mut running) = super::java_android::start_and_wait(
+                &app,
+                &process_manager,
+                &instance_id,
+                &starting_guard,
+                &data_dir,
+                &prepared,
+                &report_prog,
+            )
+            .await?;
+            let pid = running.pid;
+            let proc_start_result =
+                tokio::task::spawn_blocking(move || crate::running::process_start(pid)).await;
+            let proc_start = match proc_start_result {
+                Ok(Some(proc_start)) => proc_start,
+                Ok(None) => {
+                    let _ = files.write_stop_request();
+                    running
+                        .log_stream
+                        .finish(&app, &process_manager, &instance_id, files.log_path())
+                        .await;
+                    files.cleanup_terminal();
+                    return Err(LaunchError::ProcessSpawn(std::io::Error::other(
+                        "Java Android did not report a live process.",
+                    ))
+                    .into());
+                }
+                Err(error) => {
+                    let _ = files.write_stop_request();
+                    running
+                        .log_stream
+                        .finish(&app, &process_manager, &instance_id, files.log_path())
+                        .await;
+                    return Err(LaunchError::ProcessSpawn(std::io::Error::other(format!(
+                        "Java Android process inspection failed: {error}"
+                    )))
+                    .into());
+                }
+            };
+            if let Err(error) = files.record_active_session(&instance_id, pid) {
+                let _ = files.write_stop_request();
+                running
+                    .log_stream
+                    .finish(&app, &process_manager, &instance_id, files.log_path())
+                    .await;
+                return Err(error.into());
+            }
+            if let Err(error) = starting_guard.commit(pid, now) {
+                let _ = files.write_stop_request();
+                running
+                    .log_stream
+                    .finish(&app, &process_manager, &instance_id, files.log_path())
+                    .await;
+                return Err(error.into());
+            }
+
+            let app_running = app.clone();
+            let id_running = instance_id.clone();
+            if let Err(error) = tokio::task::spawn_blocking(move || {
+                crate::running::add(
+                    &app_running,
+                    crate::running::Kind::Game,
+                    &id_running,
+                    pid,
+                    now,
+                );
+            })
+            .await
+            {
+                eprintln!("[Java Android] Could not persist running process record: {error}");
+            }
+            on_status(InstanceStatusEvent {
+                instance_id: instance_id.clone(),
+                is_running: true,
+                pid,
+                started_at: now,
+            });
+            handle_launcher_behavior_on_launch(
+                &app,
+                global_settings.launcher_behavior.as_str(),
+                &instance_id,
+                launched_from_cli,
+            );
+            super::java_android::spawn_monitor(
+                app,
+                process_manager,
+                instance,
+                files,
+                running.log_stream,
+                pid,
+                proc_start,
+                now,
+                launched_from_cli,
+                Arc::new(on_status),
+            );
+            Ok(pid)
+        }
     }
 }
 
@@ -356,9 +462,12 @@ async fn prepare_launch_command<R: Runtime>(
         extra_env,
         report_prog,
     } = input;
-    let cache_dir = data_dir.join("cache");
-    let assets_dir = data_dir.join("assets");
-    let libraries_dir = data_dir.join("libraries");
+    #[cfg(not(target_os = "android"))]
+    let (cache_dir, assets_dir, libraries_dir) = (
+        data_dir.join("cache"),
+        data_dir.join("assets"),
+        data_dir.join("libraries"),
+    );
 
     if instance.loader == ingot_minecraft::instance::ModLoaderType::Horizon {
         #[cfg(target_os = "android")]
@@ -392,35 +501,55 @@ async fn prepare_launch_command<R: Runtime>(
         }
     }
 
-    let prep = prepare_launch_environment(
-        &NativePreparation::new(app),
-        client,
-        instance,
-        LaunchDirectories {
-            cache: &cache_dir,
-            assets: &assets_dir,
-            libraries: &libraries_dir,
-        },
-        global_settings.integrations.asset_workers,
-        report_prog.clone(),
-    )
-    .await?;
-
-    let context = CommandContext {
-        instance,
-        settings: global_settings,
-        instance_dir,
-        cache_dir: &cache_dir,
-        assets_dir: &assets_dir,
-        libraries_dir: &libraries_dir,
-        quick_play,
-    };
-    let mut command = prepare_game_command(client, &prep, context, report_prog).await?;
-    for (key, value) in extra_env {
-        command.env(key, value);
+    #[cfg(target_os = "android")]
+    {
+        let prepared = super::java_android::prepare_launch(
+            app,
+            client,
+            instance,
+            instance_dir,
+            data_dir,
+            global_settings,
+            quick_play,
+            report_prog,
+        )
+        .await?;
+        let _ = extra_env;
+        return Ok(PreparedGameLaunch::JavaAndroid(prepared));
     }
 
-    Ok(PreparedGameLaunch::Native(command, None))
+    #[cfg(not(target_os = "android"))]
+    {
+        let prep = prepare_launch_environment(
+            &NativePreparation::new(app),
+            client,
+            instance,
+            LaunchDirectories {
+                cache: &cache_dir,
+                assets: &assets_dir,
+                libraries: &libraries_dir,
+            },
+            global_settings.integrations.asset_workers,
+            report_prog.clone(),
+        )
+        .await?;
+
+        let context = CommandContext {
+            instance,
+            settings: global_settings,
+            instance_dir,
+            cache_dir: &cache_dir,
+            assets_dir: &assets_dir,
+            libraries_dir: &libraries_dir,
+            quick_play,
+        };
+        let mut command = prepare_game_command(client, &prep, context, report_prog).await?;
+        for (key, value) in extra_env {
+            command.env(key, value);
+        }
+
+        Ok(PreparedGameLaunch::Native(command, None))
+    }
 }
 
 fn emit_instance_log<R: Runtime>(

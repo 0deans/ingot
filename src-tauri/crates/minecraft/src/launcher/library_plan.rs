@@ -1,3 +1,4 @@
+use super::substitutions::{LibrarySubstitutions, SubstitutionOutcome};
 use crate::loader::LoaderProfile;
 use crate::version::{DownloadArtifact, LibraryEntry, VersionPackage};
 use ingot_artifacts::downloader::DownloadTask;
@@ -12,20 +13,35 @@ pub(super) struct LibraryTargetPlatform<'a> {
     pub(super) os: &'a str,
     pub(super) rule_arch: &'a str,
     pub(super) native_arch_bits: &'a str,
+    pub(super) native_os_key: &'a str,
 }
 
 impl<'a> LibraryTargetPlatform<'a> {
     /// Captures the target platform values for the current host environment.
     pub(super) fn host() -> Self {
+        if cfg!(target_os = "android") && cfg!(target_arch = "aarch64") {
+            return Self::android_arm64();
+        }
+        let os = super::rules::current_os_name();
         let native_arch_bits = if std::mem::size_of::<usize>() == 8 {
             "64"
         } else {
             "32"
         };
         Self {
-            os: super::rules::current_os_name(),
+            os,
             rule_arch: super::rules::current_arch_name(),
             native_arch_bits,
+            native_os_key: os,
+        }
+    }
+
+    pub(super) fn android_arm64() -> Self {
+        Self {
+            os: "linux",
+            rule_arch: "arm64",
+            native_arch_bits: "64",
+            native_os_key: "android-arm64",
         }
     }
 }
@@ -38,11 +54,22 @@ pub(super) struct LibraryPlan {
 }
 
 /// Computes which libraries to download and load without mutating or inspecting disk state.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(super) fn build_library_plan(
     version_pkg: &VersionPackage,
     loader_profile: Option<&LoaderProfile>,
     libraries_dir: &Path,
     target: LibraryTargetPlatform<'_>,
+) -> LibraryPlan {
+    build_library_plan_with_substitutions(version_pkg, loader_profile, libraries_dir, target, None)
+}
+
+pub(super) fn build_library_plan_with_substitutions(
+    version_pkg: &VersionPackage,
+    loader_profile: Option<&LoaderProfile>,
+    libraries_dir: &Path,
+    target: LibraryTargetPlatform<'_>,
+    substitutions: Option<&LibrarySubstitutions>,
 ) -> LibraryPlan {
     let mut builder = PlanBuilder::new(libraries_dir, target);
 
@@ -54,8 +81,14 @@ pub(super) fn build_library_plan(
         .filter(|lib| should_include_for_target(lib, target));
 
     for lib in active_libraries {
-        builder.process_native_library(lib);
-        builder.process_classpath_library(lib);
+        let effective = match substitutions.map(|subs| subs.resolve(lib)) {
+            Some(SubstitutionOutcome::Skip) => continue,
+            Some(SubstitutionOutcome::Replace(replacement)) => replacement,
+            Some(SubstitutionOutcome::Keep) | None => lib,
+        };
+        builder.process_native_library(effective);
+        builder.process_classpath_library(effective);
+        builder.maybe_queue_android_jna_aar(effective);
     }
 
     // Loader maven_files must still be fetched without polluting the classpath or shadowing vanilla.
@@ -65,7 +98,12 @@ pub(super) fn build_library_plan(
             .iter()
             .filter(|lib| should_include_for_target(lib, target))
         {
-            if let Some(task) = builder.resolve_standard_library_task(lib) {
+            let effective = match substitutions.map(|subs| subs.resolve(lib)) {
+                Some(SubstitutionOutcome::Skip) => continue,
+                Some(SubstitutionOutcome::Replace(replacement)) => replacement,
+                Some(SubstitutionOutcome::Keep) | None => lib,
+            };
+            if let Some(task) = builder.resolve_standard_library_task(effective) {
                 builder.queue_download(task);
             }
         }
@@ -119,7 +157,8 @@ impl<'a> PlanBuilder<'a> {
         let Some(natives_map) = lib.natives.as_ref() else {
             return;
         };
-        let Some(classifier_tmpl) = get_native_classifier_template(natives_map, self.target.os)
+        let Some(classifier_tmpl) =
+            get_native_classifier_template(natives_map, self.target.native_os_key)
         else {
             return;
         };
@@ -168,6 +207,33 @@ impl<'a> PlanBuilder<'a> {
             self.classpath_entries.push(task.dest.clone());
             self.queue_download(task);
         }
+    }
+
+    fn maybe_queue_android_jna_aar(&mut self, lib: &LibraryEntry) {
+        if self.target.native_os_key != "android-arm64" {
+            return;
+        }
+        let mut parts = lib.name.split(':');
+        let (Some(group), Some(artifact), Some(version), None) =
+            (parts.next(), parts.next(), parts.next(), parts.next())
+        else {
+            return;
+        };
+        if group != "net.java.dev.jna" || artifact != "jna" || version.is_empty() {
+            return;
+        }
+        let rel_path = format!("net/java/dev/jna/jna/{version}/jna-{version}.aar");
+        let dest = self.libraries_dir.join(&rel_path);
+        let task = DownloadTask {
+            url: format!("https://repo1.maven.org/maven2/{rel_path}"),
+            dest: dest.clone(),
+            sha1: None,
+            size: None,
+        };
+        if self.seen_native_dests.insert(dest) {
+            self.native_jars.push(task.dest.clone());
+        }
+        self.queue_download(task);
     }
 
     fn resolve_standard_library_task(&self, lib: &LibraryEntry) -> Option<DownloadTask> {
@@ -269,6 +335,7 @@ mod tests {
         os: "windows",
         rule_arch: "x64",
         native_arch_bits: "64",
+        native_os_key: "windows",
     };
 
     fn artifact_lib(name: &str, path: &str, url: &str) -> LibraryEntry {
@@ -457,6 +524,7 @@ mod tests {
             os: "osx",
             rule_arch: "arm64",
             native_arch_bits: "64",
+            native_os_key: "osx",
         };
         let osx_plan = build_library_plan(&package, None, libs_dir, osx_arm64);
         assert_eq!(
@@ -518,6 +586,7 @@ mod tests {
             os: "osx",
             rule_arch: "x86",
             native_arch_bits: "32",
+            native_os_key: "osx",
         };
 
         let plan = build_library_plan(&package, None, libs_dir, osx_32);
@@ -659,5 +728,109 @@ mod tests {
             .downloads
             .iter()
             .all(|t| t.sha1.is_none() && t.size.is_none()));
+    }
+
+    #[test]
+    fn android_substitutions_skip_desktop_natives_and_resolve_android_arm64_classifiers() {
+        let libs_dir = Path::new("/libs");
+        let desktop_native = artifact_lib(
+            "org.lwjgl:lwjgl-glfw:3.3.3:natives-linux",
+            "org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar",
+            "https://libraries.minecraft.net/desktop.jar",
+        );
+        let replaced_lwjgl = artifact_lib(
+            "org.lwjgl:lwjgl:3.3.3",
+            "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar",
+            "https://libraries.minecraft.net/desktop-lwjgl.jar",
+        );
+        let package = minimal_package(vec![desktop_native, replaced_lwjgl]);
+        let subs = LibrarySubstitutions::from_json(
+            br#"{
+            "libraries": {
+                "org.lwjgl:lwjgl-glfw:3.3.3:natives-linux": { "skip": true },
+                "org.lwjgl:lwjgl:3.3.3": {
+                    "name": "org.lwjgl:lwjgl:3.3.3",
+                    "natives": { "android-arm64": "natives-linux-arm64" },
+                    "downloads": {
+                        "artifact": {
+                            "path": "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar",
+                            "url": "https://example.invalid/android-lwjgl.jar"
+                        },
+                        "classifiers": {
+                            "natives-linux-arm64": {
+                                "path": "org/lwjgl/lwjgl/3.3.3/lwjgl-natives-linux-arm64-3.3.3.jar",
+                                "url": "https://example.invalid/android-lwjgl-arm64.jar"
+                            }
+                        }
+                    }
+                }
+            }
+        }"#,
+        )
+        .unwrap();
+
+        let plan = build_library_plan_with_substitutions(
+            &package,
+            None,
+            libs_dir,
+            LibraryTargetPlatform::android_arm64(),
+            Some(&subs),
+        );
+
+        assert_eq!(
+            plan.classpath_entries,
+            vec![libs_dir.join("org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar")]
+        );
+        assert_eq!(
+            plan.native_jars,
+            vec![libs_dir.join("org/lwjgl/lwjgl/3.3.3/lwjgl-natives-linux-arm64-3.3.3.jar")]
+        );
+        let urls: Vec<&str> = plan.downloads.iter().map(|t| t.url.as_str()).collect();
+        assert_eq!(
+            urls,
+            vec![
+                "https://example.invalid/android-lwjgl-arm64.jar",
+                "https://example.invalid/android-lwjgl.jar",
+            ]
+        );
+    }
+
+    #[test]
+    fn android_queues_matching_jna_aar_without_affecting_desktop_or_platform_artifact() {
+        let libs_dir = Path::new("/libs");
+        let package = minimal_package(vec![
+            LibraryEntry {
+                name: "net.java.dev.jna:jna:5.17.0".to_string(),
+                downloads: None,
+                rules: None,
+                natives: None,
+                url: Some("https://libraries.minecraft.net/".to_string()),
+            },
+            LibraryEntry {
+                name: "net.java.dev.jna:jna-platform:5.17.0".to_string(),
+                downloads: None,
+                rules: None,
+                natives: None,
+                url: Some("https://libraries.minecraft.net/".to_string()),
+            },
+        ]);
+
+        let android_plan = build_library_plan_with_substitutions(
+            &package,
+            None,
+            libs_dir,
+            LibraryTargetPlatform::android_arm64(),
+            None,
+        );
+        assert_eq!(
+            android_plan.native_jars,
+            vec![libs_dir.join("net/java/dev/jna/jna/5.17.0/jna-5.17.0.aar")]
+        );
+        assert!(android_plan.downloads.iter().any(|task| task.url
+            == "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.aar"));
+
+        let desktop_plan =
+            build_library_plan_with_substitutions(&package, None, libs_dir, WINDOWS_X64, None);
+        assert!(desktop_plan.native_jars.is_empty());
     }
 }

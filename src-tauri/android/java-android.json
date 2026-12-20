@@ -1,0 +1,51 @@
+{
+  "mojoLauncher": {
+    "repository": "https://github.com/MojoLauncher/MojoLauncher.git",
+    "tag": "justicia-h2",
+    "commit": "a75d89545f2ef9e79f4e410734477ab21565c9fc",
+    "submodules": {
+      "glfw": {
+        "repository": "https://github.com/MojoLauncher/glfw.git",
+        "commit": "7a6c6ceb51f20cd0db84dec2914ac1a0237051f6"
+      },
+      "mojoexec": {
+        "repository": "https://github.com/MojoLauncher/mojoexec.git",
+        "commit": "9ec4b836e93900135bad823eaac16ebc81cf6b98"
+      },
+      "sdl": {
+        "repository": "https://github.com/MojoLauncher/MojoSDL.git",
+        "commit": "b997051f89c348168788730e732979e1af2aa995"
+      }
+    }
+  },
+  "ltw": {
+    "repository": "https://github.com/MojoLauncher/LTW.git",
+    "commit": "0d2adfb90f25dba459f6281c0170df09b4f49e8f"
+  },
+  "abi": "arm64-v8a",
+  "target": "aarch64-linux-android",
+  "minApi": 24,
+  "pageSize": 16384,
+  "runtimes": {
+    "8": {
+      "url": "https://github.com/MojoLauncher/android-openjdk-build-multiarch/releases/download/rolling/jre8-pojav.zip",
+      "size": 29105721,
+      "archive": "zip"
+    },
+    "17": {
+      "url": "https://github.com/MojoLauncher/android-openjdk-build-17-25/releases/download/rolling/jre17-pojav.zip",
+      "size": 42036072,
+      "archive": "zip"
+    },
+    "21": {
+      "url": "https://github.com/MojoLauncher/android-openjdk-build-17-25/releases/download/rolling/jre21-pojav.zip",
+      "size": 44658208,
+      "archive": "zip"
+    },
+    "25": {
+      "url": "https://github.com/MojoLauncher/android-openjdk-build-17-25/releases/download/rolling/jre25-pojav.zip",
+      "size": 39533202,
+      "archive": "zip"
+    }
+  }
+}

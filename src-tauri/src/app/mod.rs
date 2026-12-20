@@ -13,6 +13,7 @@ pub(crate) mod importer;
 pub(crate) mod instance_content;
 pub(crate) mod instance_export;
 pub(crate) mod instances;
+#[cfg(not(target_os = "android"))]
 pub(crate) mod java;
 pub(crate) mod lifecycle;
 pub(crate) mod paths;

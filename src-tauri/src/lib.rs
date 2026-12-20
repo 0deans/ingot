@@ -60,7 +60,7 @@ pub fn run() {
 
     let router = ipc::router::<tauri::Wry>();
 
-    #[cfg(debug_assertions)]
+    #[cfg(all(debug_assertions, desktop))]
     if let Err(error) = taurpc::Exporter::new().export(&router, "../src/bindings.ts") {
         eprintln!("[IPC] Failed to export TypeScript bindings: {error}");
     }
