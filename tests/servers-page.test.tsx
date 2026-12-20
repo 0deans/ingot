@@ -615,7 +615,7 @@ test("starts the selected managed server and keeps other servers available", asy
 		throw new Error("Expected two managed servers")
 	}
 	const user = userEvent.setup()
-	await within(alphaRow).findByText("Stopped")
+	expect((await within(alphaRow).findAllByText("Stopped")).length).toBeGreaterThan(0)
 	await user.click(within(alphaRow).getByRole("button", { name: "Start" }))
 
 	expect(rpc.servers.start_server).toHaveBeenCalledExactlyOnceWith(alpha.id)
@@ -635,7 +635,7 @@ test("starts the selected managed server and keeps other servers available", asy
 	})
 
 	expect(await within(alphaRow).findByRole("button", { name: "Stop" })).toBeTruthy()
-	expect(within(bravoRow).getByText("Stopped")).toBeTruthy()
+	expect(within(bravoRow).getAllByText("Stopped").length).toBeGreaterThan(0)
 
 	rpc.servers.stop_server.mockImplementation(async () => {
 		rpc.servers.get_running_servers.mockResolvedValue([])
@@ -643,7 +643,7 @@ test("starts the selected managed server and keeps other servers available", asy
 	await user.click(within(alphaRow).getByRole("button", { name: "Stop" }))
 
 	expect(rpc.servers.stop_server).toHaveBeenCalledExactlyOnceWith(alpha.id)
-	expect(await within(alphaRow).findByText("Stopped")).toBeTruthy()
+	expect((await within(alphaRow).findAllByText("Stopped")).length).toBeGreaterThan(0)
 })
 
 test("opens the requested console and preserves catalog filters on return", async () => {
@@ -686,7 +686,7 @@ test("distinguishes sleeping servers and previous-session processes from stopped
 	renderServers()
 
 	expect(await screen.findByRole("button", { name: "Wake" })).toBeTruthy()
-	expect(screen.getByText("Previous session")).toBeTruthy()
+	expect(screen.getAllByText("Previous session").length).toBeGreaterThan(0)
 	expect(screen.getByRole("button", { name: "Start" }).hasAttribute("disabled")).toBe(true)
 })
 test("stops a sleeping server directly without waking it first", async () => {

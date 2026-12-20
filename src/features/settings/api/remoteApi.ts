@@ -271,7 +271,6 @@ export const useSetPeerAddresses = () => {
 	})
 }
 
-
 export const useSetPeerDisplayName = () => {
 	const queryClient = useQueryClient()
 

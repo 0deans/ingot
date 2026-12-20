@@ -233,7 +233,10 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 							<ChevronRight aria-hidden="true" className="size-4" />
 						)}
 					</span>
-					<Laptop aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
+					<Laptop
+						aria-hidden="true"
+						className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0"
+					/>
 					<div className="min-w-0 flex-1">
 						<div className="flex min-w-0 items-center gap-2">
 							<span

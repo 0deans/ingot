@@ -197,7 +197,11 @@ const RemoteAuditCard = () => {
 							aria-hidden="true"
 							className={cn("size-3.5 shrink-0 transition-transform", expanded && "rotate-180")}
 						/>
-						<span>{expanded ? t("common.hide", { defaultValue: "Hide" }) : t("common.show", { defaultValue: "Show" })}</span>
+						<span>
+							{expanded
+								? t("common.hide", { defaultValue: "Hide" })
+								: t("common.show", { defaultValue: "Show" })}
+						</span>
 					</Button>
 				</div>
 			</SettingsSectionCard.Header>

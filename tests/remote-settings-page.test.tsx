@@ -179,17 +179,21 @@ describe("RemoteAccessSettingsPage", () => {
 		const user = userEvent.setup()
 		renderPage()
 
-		expect(await screen.findByText("Disabled")).toBeTruthy()
+		const hostSwitch = await screen.findByRole("switch", { name: "Enable inbound remote hosting" })
 		expect(await screen.findByText(/Internet mode is currently unavailable/)).toBeTruthy()
 		const internetButton = screen.getByRole("button", { name: "Internet" })
 		expect(internetButton).toHaveProperty("disabled", true)
 
-		const hostSwitch = screen.getByRole("switch", { name: "Enable inbound remote hosting" })
 		await user.click(hostSwitch)
 
 		expect(remoteApi.set_host_enabled).toHaveBeenCalledWith(true)
-		expect(await screen.findByText("Listening")).toBeTruthy()
-		expect(screen.getByText(PEER_A)).toBeTruthy()
+		await waitFor(() => {
+			expect(hostSwitch.getAttribute("aria-checked")).toBe("true")
+		})
+		await user.click(
+			screen.getByRole("button", { name: "Network details, custom relay & device ID" }),
+		)
+		expect(await screen.findByText(PEER_A)).toBeTruthy()
 	})
 
 	it("renders transient QR SVG on begin_pairing, keeps invitation out of query cache/URL, and expires cleanly", async () => {
@@ -751,6 +755,7 @@ describe("RemoteAccessSettingsPage", () => {
 		renderPage()
 
 		expect(await screen.findByText("Audit History")).toBeTruthy()
+		await user.click(screen.getByRole("button", { name: "Show" }))
 		expect(await screen.findByText("Start")).toBeTruthy()
 		expect(screen.getByText("Denied")).toBeTruthy()
 		expect(screen.getByText("srv-1")).toBeTruthy()
@@ -781,13 +786,23 @@ describe("RemoteAccessSettingsPage", () => {
 		const user = userEvent.setup()
 		renderPage()
 		const internet = await screen.findByRole("button", { name: "Internet" })
+		await waitFor(() => {
+			expect(internet).toHaveProperty("disabled", false)
+		})
+		await user.click(internet)
 		expect(await screen.findByText(/public relays are rate-limited/i)).toBeTruthy()
-		expect(internet).toHaveProperty("disabled", true)
 		expect(remoteApi.set_connectivity).not.toHaveBeenCalled()
+		const internetButtons = screen.getAllByRole("button", { name: "Internet" })
+		const confirmInternet = internetButtons[internetButtons.length - 1]
+		if (!confirmInternet) {
+			throw new Error("Expected Internet confirmation button")
+		}
+		expect(confirmInternet).toHaveProperty("disabled", true)
 		await user.click(
 			screen.getByRole("checkbox", { name: /relay server can observe connection metadata/ }),
 		)
-		await user.click(internet)
+		expect(confirmInternet).toHaveProperty("disabled", false)
+		await user.click(confirmInternet)
 		expect(remoteApi.set_connectivity).toHaveBeenCalledWith("internet")
 		expect(remoteApi.set_custom_relay).not.toHaveBeenCalled()
 		expect(await screen.findByText(/public relays selected/i)).toBeTruthy()
@@ -825,8 +840,10 @@ describe("RemoteAccessSettingsPage", () => {
 		const user = userEvent.setup()
 		renderPage()
 
-		expect(await screen.findByText("Disabled")).toBeTruthy()
-		const relayInput = screen.getByLabelText("Custom HTTPS relay URL")
+		await user.click(
+			await screen.findByRole("button", { name: "Network details, custom relay & device ID" }),
+		)
+		const relayInput = await screen.findByLabelText("Custom HTTPS relay URL")
 		const saveButton = screen.getByRole("button", { name: "Save Relay" })
 
 		// 1. Credential-bearing URL error is shown without echoing credentials.
@@ -848,18 +865,27 @@ describe("RemoteAccessSettingsPage", () => {
 			await screen.findByText(/Saved custom relay https:\/\/relay\.example\.com\//),
 		).toBeTruthy()
 		expect(screen.getByText("Public relays gated")).toBeTruthy()
-		expect(screen.getByText(/Third-party metadata notice:/)).toBeTruthy()
 
 		const internetButton = screen.getByRole("button", { name: "Internet" })
-		expect(internetButton).toHaveProperty("disabled", true)
+		expect(internetButton).toHaveProperty("disabled", false)
+		await user.click(internetButton)
+		expect(await screen.findByText(/Third-party metadata notice:/)).toBeTruthy()
+		expect(remoteApi.set_connectivity).not.toHaveBeenCalled()
+
+		const internetButtons = screen.getAllByRole("button", { name: "Internet" })
+		const confirmInternetButton = internetButtons[internetButtons.length - 1]
+		if (!confirmInternetButton) {
+			throw new Error("Expected Internet confirmation button")
+		}
+		expect(confirmInternetButton).toHaveProperty("disabled", true)
 
 		const consentCheckbox = screen.getByRole("checkbox", {
 			name: /relay server can observe connection metadata/,
 		})
 		await user.click(consentCheckbox)
-		expect(internetButton).toHaveProperty("disabled", false)
+		expect(confirmInternetButton).toHaveProperty("disabled", false)
 
-		await user.click(internetButton)
+		await user.click(confirmInternetButton)
 		expect(remoteApi.set_connectivity).toHaveBeenCalledWith("internet")
 		expect(
 			await screen.findByText(/Custom-only relay active: https:\/\/relay\.example\.com\//),
@@ -988,11 +1014,14 @@ describe("RemoteAccessSettingsPage", () => {
 			expect(remoteApi.list_local_audit).toHaveBeenCalledTimes(3)
 			expect(remoteApi.list_unresolved_operations).toHaveBeenCalledTimes(3)
 		})
-		expect(
-			await screen.findByText(
-				"No uncertain remote operations pending. Inbound remote mutation lock is clear.",
-			),
-		).toBeTruthy()
+		await waitFor(() => {
+			expect(screen.queryByText("op-uncertain-2")).toBeNull()
+			expect(
+				screen.queryByText(
+					"Inbound remote mutations are blocked until each uncertain operation below is inspected locally and confirmed.",
+				),
+			).toBeNull()
+		})
 	})
 
 	it("F2: renders joiner retry acknowledgement in pendingAck, surfaces retry errors, and shows inviter waiting guidance", async () => {
@@ -1115,6 +1144,7 @@ describe("RemoteAccessSettingsPage", () => {
 		const user = userEvent.setup()
 		renderPage()
 
+		await user.click(await screen.findByRole("button", { name: "Fallback & known addresses" }))
 		expect(await screen.findByText("192.168.1.25:41937")).toBeTruthy()
 		expect(screen.getByText("None configured")).toBeTruthy()
 
@@ -1165,6 +1195,7 @@ describe("RemoteAccessSettingsPage", () => {
 	})
 
 	it("F4: renders loopbackOnly warning, localInterfaces discovery & listen addresses, and gated hosting/internet notices", async () => {
+		const user = userEvent.setup()
 		remoteApi.get_remote_settings.mockResolvedValueOnce({
 			...BASE_SETTINGS,
 			hostState: { status: "listening" },
@@ -1178,6 +1209,9 @@ describe("RemoteAccessSettingsPage", () => {
 		})
 
 		const loopbackView = renderPage()
+		await user.click(
+			await screen.findByRole("button", { name: "Network details, custom relay & device ID" }),
+		)
 		expect(await screen.findByText("Loopback only (same device)")).toBeTruthy()
 		expect(
 			screen.getByText(
@@ -1201,6 +1235,9 @@ describe("RemoteAccessSettingsPage", () => {
 		})
 
 		renderPage()
+		await user.click(
+			await screen.findByRole("button", { name: "Network details, custom relay & device ID" }),
+		)
 		expect(await screen.findByText("Local network (LAN interfaces)")).toBeTruthy()
 		expect(screen.getByText("LAN discovery active")).toBeTruthy()
 		expect(screen.getByText("192.168.1.10:41937")).toBeTruthy()

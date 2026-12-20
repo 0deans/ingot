@@ -189,7 +189,10 @@ describe("MobileBottomBar & MobileLaunchStrip", () => {
 		rerender(<MobileBottomBar currentPath="/" />)
 
 		fireEvent.click(screen.getByRole("button", { name: "Stop" }))
-		expect(mockKillMutate).toHaveBeenCalledWith("inst-java")
+		expect(mockKillMutate).toHaveBeenCalledWith(
+			"inst-java",
+			expect.objectContaining({ onError: expect.any(Function) }),
+		)
 	})
 
 	it("renders Bedrock install vs play states without an instance link", () => {
