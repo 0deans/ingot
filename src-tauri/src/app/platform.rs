@@ -90,6 +90,33 @@ pub(crate) fn reveal_file(path: &Path) -> Result<(), OpenDirectoryError> {
     native_execute(Action::Reveal(path))
 }
 
+/// Removes a temporary file staged under `<cache_dir>/imports` after an import finishes.
+/// Paths outside that directory are never touched.
+pub(crate) fn cleanup_staged_import<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    candidate: &Path,
+) {
+    use tauri::Manager;
+    let Ok(cache_dir) = app.path().app_cache_dir() else {
+        return;
+    };
+    let imports_root = cache_dir.join("imports");
+    let Ok(canonical_root) = std::fs::canonicalize(&imports_root) else {
+        return;
+    };
+    let Ok(canonical_candidate) = std::fs::canonicalize(candidate) else {
+        return;
+    };
+    if canonical_candidate.starts_with(&canonical_root) && canonical_candidate.is_file() {
+        let _ = std::fs::remove_file(&canonical_candidate);
+        if let Some(parent) = canonical_candidate.parent() {
+            if parent != canonical_root && parent.starts_with(&canonical_root) {
+                let _ = std::fs::remove_dir(parent);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

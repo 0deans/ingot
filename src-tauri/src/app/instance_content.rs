@@ -258,6 +258,33 @@ pub(crate) async fn apply_content_updates<R: Runtime>(
     )
 }
 
+pub(crate) async fn import_local_content_file<R: Runtime>(
+    app: &AppHandle<R>,
+    instance_id: &str,
+    category: ContentCategory,
+    file_path: String,
+) -> Result<String, InstanceContentActionError> {
+    ensure_instance_not_running(app, instance_id).await?;
+    let app_clone = app.clone();
+    let instance_id_owned = instance_id.to_owned();
+    let source_path = std::path::PathBuf::from(file_path);
+    let result = tokio::task::spawn_blocking(move || {
+        let resolved = resolve_instance(&app_clone, &instance_id_owned)?;
+        if category == ContentCategory::Mod && !resolved.config.loader.supports_mods() {
+            return Err(InstanceContentError::InvalidOperation(format!(
+                "Instance '{}' uses {:?}, which does not support mods.",
+                resolved.config.name, resolved.config.loader
+            ))
+            .into());
+        }
+        let imported = mutation::import_local_file(&resolved.dir, category, &source_path)?;
+        super::platform::cleanup_staged_import(&app_clone, &source_path);
+        Ok(imported)
+    })
+    .await?;
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

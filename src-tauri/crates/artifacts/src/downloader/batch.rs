@@ -38,7 +38,40 @@ fn prepare_download(
     Ok(staging)
 }
 
-const MAX_ATTEMPTS: usize = 3;
+const MAX_ATTEMPTS: usize = 4;
+const MAX_RETRY_WAVES: usize = 2;
+
+fn retry_delay_ms(attempt: usize) -> u64 {
+    match attempt {
+        0 => 300,
+        1 => 900,
+        _ => 2100,
+    }
+}
+
+fn parse_retry_after_ms(headers: &reqwest::header::HeaderMap) -> Option<u64> {
+    let raw = headers.get(reqwest::header::RETRY_AFTER)?.to_str().ok()?;
+    let seconds = raw.trim().parse::<u64>().ok()?;
+    Some(seconds.min(10).saturating_mul(1000))
+}
+
+fn is_transient_http_status(status: reqwest::StatusCode) -> bool {
+    status.is_server_error()
+        || status == reqwest::StatusCode::TOO_MANY_REQUESTS
+        || status == reqwest::StatusCode::REQUEST_TIMEOUT
+}
+
+fn is_retryable_download_error(error: &DownloadError) -> bool {
+    match error {
+        DownloadError::Transport(source) => match source.status() {
+            Some(status) => is_transient_http_status(status),
+            None => true,
+        },
+        DownloadError::HttpStatus { status } => is_transient_http_status(*status),
+        DownloadError::Integrity(_) => true,
+        _ => false,
+    }
+}
 
 fn is_retryable_url(url: &str) -> bool {
     let lower = url.to_ascii_lowercase();
@@ -66,8 +99,8 @@ async fn fetch_task_bytes(
             Err(err) => {
                 let download_err = DownloadError::from(err);
                 if can_retry && attempt + 1 < MAX_ATTEMPTS {
-                    let delay_ms = 150 * (attempt + 1) as u64;
-                    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                    tokio::time::sleep(std::time::Duration::from_millis(retry_delay_ms(attempt)))
+                        .await;
                     last_error = Some(download_err);
                     continue;
                 }
@@ -76,12 +109,8 @@ async fn fetch_task_bytes(
         };
 
         let status = resp.status();
-        let is_transient_status = status.is_server_error()
-            || status == reqwest::StatusCode::TOO_MANY_REQUESTS
-            || status == reqwest::StatusCode::REQUEST_TIMEOUT;
-
-        if is_transient_status && can_retry && attempt + 1 < MAX_ATTEMPTS {
-            let delay_ms = 150 * (attempt + 1) as u64;
+        if is_transient_http_status(status) && can_retry && attempt + 1 < MAX_ATTEMPTS {
+            let delay_ms = parse_retry_after_ms(resp.headers()).unwrap_or(retry_delay_ms(attempt));
             tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
             if let Err(status_err) = resp.error_for_status() {
                 last_error = Some(DownloadError::from(status_err));
@@ -91,12 +120,30 @@ async fn fetch_task_bytes(
 
         let resp = resp.error_for_status()?;
         match resp.bytes().await {
-            Ok(bytes) => return Ok(bytes.to_vec()),
+            Ok(bytes) => {
+                let bytes = bytes.to_vec();
+                let size_mismatch = task.size.is_some_and(|size| size != bytes.len() as u64);
+                let sha_mismatch = task
+                    .sha1
+                    .as_deref()
+                    .is_some_and(|expected| !sha1_hex(&bytes).eq_ignore_ascii_case(expected));
+                if (size_mismatch || sha_mismatch) && can_retry && attempt + 1 < MAX_ATTEMPTS {
+                    tokio::time::sleep(std::time::Duration::from_millis(retry_delay_ms(attempt)))
+                        .await;
+                    last_error = Some(if size_mismatch {
+                        DownloadError::Integrity("size")
+                    } else {
+                        DownloadError::Integrity("SHA-1")
+                    });
+                    continue;
+                }
+                return Ok(bytes);
+            }
             Err(err) => {
                 let download_err = DownloadError::from(err);
                 if can_retry && attempt + 1 < MAX_ATTEMPTS {
-                    let delay_ms = 150 * (attempt + 1) as u64;
-                    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                    tokio::time::sleep(std::time::Duration::from_millis(retry_delay_ms(attempt)))
+                        .await;
                     last_error = Some(download_err);
                     continue;
                 }
@@ -140,8 +187,8 @@ async fn download_one_with_preparer(
     Ok(task)
 }
 
-/// Completed files are committed individually. Failure cancels remaining work;
-/// already committed, verified files remain valid cache entries for a retry.
+/// Completed files are committed individually. Transient failures are retried in
+/// calmer follow-up waves so a brief drop does not discard an otherwise healthy batch.
 pub async fn download_files_concurrent(
     client: &reqwest::Client,
     tasks: Vec<DownloadTask>,
@@ -157,48 +204,104 @@ async fn run_batch(
     max_concurrency: usize,
     progress: Option<BatchProgressCallback>,
 ) -> Result<(), DownloadError> {
+    run_batch_with_policy(client, tasks, max_concurrency, progress, false).await
+}
+
+async fn run_batch_with_policy(
+    client: &reqwest::Client,
+    tasks: Vec<DownloadTask>,
+    max_concurrency: usize,
+    progress: Option<BatchProgressCallback>,
+    allow_loopback_retries: bool,
+) -> Result<(), DownloadError> {
     let mut destinations = HashSet::new();
     for task in &tasks {
         if !destinations.insert(task.dest.clone()) {
             return Err(DownloadError::Duplicate(task.dest.clone()));
         }
     }
-    let mut needed = tasks
+    let mut pending = tasks
         .into_iter()
         .filter(|task| !is_download_task_cached(task))
         .collect::<Vec<_>>();
-    let total = needed.len();
-    let capacity = max_concurrency.max(1).min(total);
-    let mut workers = tokio::task::JoinSet::new();
-    for _ in 0..capacity {
-        if let Some(task) = needed.pop() {
-            workers.spawn(download_one(client.clone(), task));
+    let total = pending.len();
+    let mut completed = 0usize;
+
+    for wave in 0..=MAX_RETRY_WAVES {
+        if pending.is_empty() {
+            break;
         }
-    }
-    let mut completed = 0;
-    while let Some(result) = workers.join_next().await {
-        let task = match result {
-            Ok(Ok(task)) => task,
-            Ok(Err(error)) => {
-                workers.shutdown().await;
-                return Err(error);
-            }
-            Err(error) => {
-                workers.shutdown().await;
-                return Err(DownloadError::Task(error));
-            }
+        let wave_concurrency = match wave {
+            0 => max_concurrency.max(1).min(pending.len()),
+            1 => max_concurrency.clamp(1, 4).min(pending.len()),
+            _ => 1,
         };
-        completed += 1;
-        if let Some(callback) = &progress {
-            let filename = task
-                .dest
-                .file_name()
-                .and_then(|name| name.to_str())
-                .unwrap_or("file");
-            callback(completed, total, filename);
+        if wave > 0 {
+            let pause_ms = if wave == 1 { 500 } else { 1500 };
+            tokio::time::sleep(std::time::Duration::from_millis(pause_ms)).await;
         }
-        if let Some(task) = needed.pop() {
-            workers.spawn(download_one(client.clone(), task));
+        let can_retry_wave = wave < MAX_RETRY_WAVES;
+        let mut workers = tokio::task::JoinSet::new();
+        for _ in 0..wave_concurrency {
+            if let Some(task) = pending.pop() {
+                let task_for_retry = task.clone();
+                let client = client.clone();
+                workers.spawn(async move {
+                    let result = download_one(client, task).await;
+                    (task_for_retry, result)
+                });
+            }
+        }
+        let mut retry_later = Vec::new();
+        let mut last_transient_error: Option<DownloadError> = None;
+
+        while let Some(result) = workers.join_next().await {
+            let (attempted_task, outcome) = match result {
+                Ok(pair) => pair,
+                Err(error) => {
+                    workers.shutdown().await;
+                    return Err(DownloadError::Task(error));
+                }
+            };
+            match outcome {
+                Ok(task) => {
+                    completed += 1;
+                    if let Some(callback) = &progress {
+                        let filename = task
+                            .dest
+                            .file_name()
+                            .and_then(|name| name.to_str())
+                            .unwrap_or("file");
+                        callback(completed, total, filename);
+                    }
+                }
+                Err(error)
+                    if can_retry_wave
+                        && (allow_loopback_retries || is_retryable_url(&attempted_task.url))
+                        && is_retryable_download_error(&error) =>
+                {
+                    last_transient_error = Some(error);
+                    retry_later.push(attempted_task);
+                }
+                Err(error) => {
+                    workers.shutdown().await;
+                    return Err(error);
+                }
+            }
+            if let Some(task) = pending.pop() {
+                let task_for_retry = task.clone();
+                let client = client.clone();
+                workers.spawn(async move {
+                    let result = download_one(client, task).await;
+                    (task_for_retry, result)
+                });
+            }
+        }
+
+        pending = retry_later;
+        if !pending.is_empty() && !can_retry_wave {
+            return Err(last_transient_error
+                .unwrap_or(DownloadError::Integrity("download attempts exhausted")));
         }
     }
     Ok(())
@@ -470,5 +573,76 @@ mod tests {
             assert_eq!(peak.load(Ordering::SeqCst), limit);
             assert_eq!(std::fs::read_dir(temp.path()).unwrap().count(), total);
         }
+    }
+
+    #[test]
+    fn retry_after_parser_caps_delay_and_classifies_statuses() {
+        let mut headers = reqwest::header::HeaderMap::new();
+        headers.insert(reqwest::header::RETRY_AFTER, "2".parse().unwrap());
+        assert_eq!(parse_retry_after_ms(&headers), Some(2000));
+        headers.insert(reqwest::header::RETRY_AFTER, "999".parse().unwrap());
+        assert_eq!(parse_retry_after_ms(&headers), Some(10_000));
+
+        assert!(is_retryable_download_error(&DownloadError::HttpStatus {
+            status: reqwest::StatusCode::SERVICE_UNAVAILABLE
+        }));
+        assert!(is_retryable_download_error(&DownloadError::HttpStatus {
+            status: reqwest::StatusCode::TOO_MANY_REQUESTS
+        }));
+        assert!(!is_retryable_download_error(&DownloadError::HttpStatus {
+            status: reqwest::StatusCode::NOT_FOUND
+        }));
+        assert!(!is_retryable_download_error(&DownloadError::HttpStatus {
+            status: reqwest::StatusCode::FORBIDDEN
+        }));
+    }
+
+    #[tokio::test]
+    async fn transient_failure_does_not_abort_batch_and_recovers_in_retry_wave() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let temp = tempfile::tempdir().unwrap();
+        let flaky_hits = Arc::new(AtomicUsize::new(0));
+        let flaky_hits_server = flaky_hits.clone();
+        let server = ingot_test_support::LoopbackServer::with_handler(move |req| {
+            if req.path == "/flaky" {
+                let hit = flaky_hits_server.fetch_add(1, Ordering::SeqCst);
+                if hit == 0 {
+                    return ingot_test_support::ResponseSpec::status(503);
+                }
+                return ingot_test_support::ResponseSpec::bytes(200, b"recovered".to_vec());
+            }
+            ingot_test_support::ResponseSpec::bytes(200, b"healthy".to_vec())
+        })
+        .await;
+
+        let tasks = vec![
+            DownloadTask {
+                url: server.url("/flaky"),
+                dest: temp.path().join("flaky.asset"),
+                size: Some(9),
+                sha1: None,
+            },
+            DownloadTask {
+                url: server.url("/ok"),
+                dest: temp.path().join("ok.asset"),
+                size: Some(7),
+                sha1: None,
+            },
+        ];
+
+        run_batch_with_policy(&reqwest::Client::new(), tasks, 2, None, true)
+            .await
+            .unwrap();
+
+        assert_eq!(flaky_hits.load(Ordering::SeqCst), 2);
+        assert_eq!(
+            std::fs::read(temp.path().join("flaky.asset")).unwrap(),
+            b"recovered"
+        );
+        assert_eq!(
+            std::fs::read(temp.path().join("ok.asset")).unwrap(),
+            b"healthy"
+        );
     }
 }

@@ -86,18 +86,6 @@ where
     .await?;
     let instance = reservation.instance;
 
-    #[cfg(target_os = "android")]
-    if matches!(
-        instance.loader,
-        ingot_minecraft::instance::ModLoaderType::Forge
-            | ingot_minecraft::instance::ModLoaderType::NeoForge
-    ) {
-        return Err(LaunchError::ProcessSpawn(std::io::Error::other(
-            "Forge and NeoForge are not supported on Android yet. Use Vanilla, Fabric, Quilt, or Horizon.",
-        ))
-        .into());
-    }
-
     let starting_guard = reservation.ownership;
     let reservation_id = starting_guard.reservation_id();
     if let Some(tx) = on_reserved {

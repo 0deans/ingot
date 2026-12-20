@@ -43,8 +43,10 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 	const { instance } = useInstanceById(instanceId)
 	const isRunning = useIsInstanceRunning(instanceId)
 	const isAndroid = isAndroidApp()
+	const isHorizonInstance = instance?.loader === "horizon"
+	const canChangeVersion = !isHorizonInstance
 	const checkVersionMutation = useCheckInstanceVersionChange()
-	const gameVersionsQuery = useGameVersions(!isAndroid)
+	const gameVersionsQuery = useGameVersions(canChangeVersion)
 
 	const [loaderOverride, setLoaderOverride] = useState<ModLoaderType | null>(null)
 	const [gameVersionOverride, setGameVersionOverride] = useState<string | null>(null)
@@ -63,7 +65,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 	const targetLoaderVersion =
 		loaderVersionOverride !== undefined ? loaderVersionOverride : (instance?.loaderVersion ?? null)
 
-	const loaderVersionsQuery = useLoaderVersions(targetGameVersion, targetLoader, !isAndroid)
+	const loaderVersionsQuery = useLoaderVersions(targetGameVersion, targetLoader, canChangeVersion)
 
 	const gameVersionOptions = useMemo<SearchableSelectOption[]>(() => {
 		const versions = gameVersionsQuery.data ?? []
@@ -173,7 +175,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 				</div>
 			</AnimatedCollapse>
 
-			{isAndroid ? (
+			{isHorizonInstance ? (
 				<section className="rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground @md:p-5">
 					<h2 className="text-sm font-semibold text-foreground">{t("instanceVersion.title")}</h2>
 					<p className="mt-1">
@@ -181,8 +183,8 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 						{instance.loaderVersion ? ` (${instance.loaderVersion})` : ""}
 					</p>
 					<p className="mt-2">
-						Changing an instance version is not supported on Android yet. Create a new Horizon
-						Android instance to use a different release.
+						Horizon instances are pinned to their release. Create a new Horizon instance to use a
+						different release.
 					</p>
 				</section>
 			) : (
@@ -214,8 +216,13 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 							<span className="text-xs font-medium text-foreground">
 								{t("instanceVersion.targetLoader")}
 							</span>
-							<div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-6">
-								{MOD_LOADERS.map((loader) => {
+							<div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-5">
+								{MOD_LOADERS.filter((loader) => {
+									if (isAndroid && loader.id === "horizon") {
+										return false
+									}
+									return loader.id !== "horizon"
+								}).map((loader) => {
 									const isSelected = targetLoader === loader.id
 									return (
 										<Button

@@ -66,7 +66,14 @@ const WorldCardActionsMenu = ({
 		exportMutation.mutate(
 			{ instanceId: world.instanceId, folderName: world.folderName, dest: null },
 			{
-				onSuccess: () => {
+				onSuccess: (exportedPath) => {
+					if (isAndroid) {
+						window.IngotHost?.shareFile?.(
+							exportedPath,
+							"application/zip",
+							`${world.displayName}.zip`,
+						)
+					}
 					toast.success(t("worlds.actions.exportSuccess"))
 				},
 				onError: (err) => {
@@ -107,12 +114,10 @@ const WorldCardActionsMenu = ({
 					<Archive className="size-3.5" />
 					<span>{t("worlds.actions.createBackup")}</span>
 				</DropdownMenuItem>
-				{!isAndroid ? (
-					<DropdownMenuItem disabled={isRunning || exportMutation.isPending} onClick={handleExport}>
-						<Download className="size-3.5" />
-						<span>{t("worlds.actions.exportZip")}</span>
-					</DropdownMenuItem>
-				) : null}
+				<DropdownMenuItem disabled={isRunning || exportMutation.isPending} onClick={handleExport}>
+					<Download className="size-3.5" />
+					<span>{t("worlds.actions.exportZip")}</span>
+				</DropdownMenuItem>
 				<DropdownMenuItem
 					onClick={() => {
 						onViewBackups(world)

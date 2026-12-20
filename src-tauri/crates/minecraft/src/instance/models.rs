@@ -38,6 +38,23 @@ pub enum InstanceColorTag {
     Rose,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, specta::Type, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum AndroidRenderer {
+    #[default]
+    Opengles3Ltw,
+    Opengles2,
+}
+
+impl AndroidRenderer {
+    pub fn id(self) -> &'static str {
+        match self {
+            AndroidRenderer::Opengles3Ltw => "opengles3_ltw",
+            AndroidRenderer::Opengles2 => "opengles2",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct InstanceConfig {
@@ -76,6 +93,8 @@ pub struct InstanceConfig {
     pub group: Option<String>,
     #[serde(default)]
     pub color_tag: Option<String>,
+    #[serde(default)]
+    pub android_renderer: Option<AndroidRenderer>,
 }
 
 #[cfg(test)]
@@ -90,5 +109,13 @@ mod tests {
         assert!(ModLoaderType::Quilt.supports_mods());
         assert!(ModLoaderType::NeoForge.supports_mods());
         assert!(ModLoaderType::Forge.supports_mods());
+    }
+
+    #[test]
+    fn test_android_renderer_defaults_and_serde_names() {
+        assert_eq!(AndroidRenderer::default().id(), "opengles3_ltw");
+        assert_eq!(AndroidRenderer::Opengles2.id(), "opengles2");
+        let parsed: AndroidRenderer = serde_json::from_str("\"opengles2\"").unwrap();
+        assert_eq!(parsed, AndroidRenderer::Opengles2);
     }
 }

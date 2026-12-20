@@ -259,3 +259,22 @@ export const useOpenContentFolder = () => {
 		},
 	})
 }
+
+export const useImportLocalContentFile = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (input: { instanceId: string; category: ContentCategory; filePath: string }) => {
+			return rpc.instances.content.import_local_content_file(
+				input.instanceId,
+				input.category,
+				input.filePath,
+			)
+		},
+		onSuccess: (_data, variables) => {
+			void queryClient.invalidateQueries({
+				queryKey: instanceContentKeys.list(variables.instanceId, variables.category),
+			})
+		},
+	})
+}

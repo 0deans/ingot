@@ -49,6 +49,12 @@ pub trait ContentApi {
         download_url: String,
         filename: String,
     ) -> Result<InstanceConfig, ApiError>;
+
+    async fn install_local_modpack_instance(
+        app_handle: tauri::AppHandle<impl Runtime>,
+        name: String,
+        archive_path: String,
+    ) -> Result<InstanceConfig, ApiError>;
 }
 
 #[derive(Clone)]
@@ -142,6 +148,17 @@ impl ContentApi for ContentApiImpl {
         filename: String,
     ) -> Result<InstanceConfig, ApiError> {
         content::install_modpack_instance(&app_handle, &name, &source, &download_url, &filename)
+            .await
+            .map_err(ApiError::from)
+    }
+
+    async fn install_local_modpack_instance(
+        self,
+        app_handle: tauri::AppHandle<impl Runtime>,
+        name: String,
+        archive_path: String,
+    ) -> Result<InstanceConfig, ApiError> {
+        content::install_local_modpack_instance(&app_handle, &name, &archive_path)
             .await
             .map_err(ApiError::from)
     }

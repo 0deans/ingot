@@ -1,33 +1,61 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Keep attributes needed for JNI, JavaScript bridges, reflection, and readable crash traces.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Ingot app classes invoked via JS bridge, Intents, foreground service, or native callbacks.
+-keep class me.odean.ingot.RemoteIdentityKeystore** {
+    *;
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
--keep class me.odean.ingot.RemoteIdentityKeystore {
-    <methods>;
+-keep class me.odean.ingot.HostBridge** {
+    *;
 }
 
 -keepclassmembers class me.odean.ingot.HostBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
 
+-keep class me.odean.ingot.MainActivity {
+    *;
+}
+
+-keep class me.odean.ingot.ServerHostService** {
+    *;
+}
+
+-keep class me.odean.ingot.JavaGameActivity** {
+    *;
+}
+
+-keepclassmembers class me.odean.ingot.JavaGameActivity {
+    native <methods>;
+    @kotlin.jvm.JvmStatic <methods>;
+}
+
+-keep class me.odean.ingot.JavaControlSprites** { *; }
+-keep class me.odean.ingot.JavaControlLayout** { *; }
+-keep class me.odean.ingot.JavaControlOverlay** { *; }
+
+# Horizon Android native Activity.
+-keep class dev.horizon.android.** {
+    *;
+}
+
 -keepclasseswithmembernames class dev.horizon.android.HorizonActivity {
     native <methods>;
 }
+
+# MojoLauncher / MojoExec / GLFW / AWT / JREUtils / MojoSDL JNI bindings and callbacks.
+# Native libraries resolve these classes, methods, and fields by name via FindClass/GetMethodID.
+-keep class git.artdeell.** {
+    *;
+}
+
+-keep class git.mojo.** {
+    *;
+}
+
+# Compression libraries used for one-time Android JRE extraction.
+-keep class org.tukaani.xz.** { *; }
+-keep class org.apache.commons.compress.** { *; }
+-dontwarn org.tukaani.xz.**
+-dontwarn org.apache.commons.compress.**

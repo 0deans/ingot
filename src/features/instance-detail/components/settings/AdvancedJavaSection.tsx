@@ -1,30 +1,46 @@
 import { ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { AndroidRenderer } from "@/bindings"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
+
+const ANDROID_RENDERERS: ReadonlyArray<{ value: AndroidRenderer; label: string }> = [
+	{ value: "opengles3_ltw", label: "LTW (OpenGL ES 3.2 — MC 1.17+)" },
+	{ value: "opengles2", label: "GL4ES 1.1.4 (OpenGL ES 2 — Older MC)" },
+]
 
 interface AdvancedJavaSectionProps {
 	javaPath: string
 	jvmArgsText: string
+	androidRenderer: AndroidRenderer
 	disabled: boolean
 	onJavaPathChange: (value: string) => void
 	onJvmArgsTextChange: (value: string) => void
+	onAndroidRendererChange: (value: AndroidRenderer) => void
 }
 
 const AdvancedJavaSection = ({
 	javaPath,
 	jvmArgsText,
+	androidRenderer,
 	disabled,
 	onJavaPathChange,
 	onJvmArgsTextChange,
+	onAndroidRendererChange,
 }: AdvancedJavaSectionProps) => {
 	const { t } = useTranslation()
 	const isAndroid = isAndroidApp()
 
 	const [isOpen, setIsOpen] = useState(false)
+
+	const selectedRenderer = ANDROID_RENDERERS.find((item) => {
+		return item.value === androidRenderer
+	})
+	const selectedRendererLabel = selectedRenderer?.label ?? ANDROID_RENDERERS[0].label
 
 	return (
 		<div className="mt-4 border-t border-border/60 pt-3">
@@ -44,8 +60,41 @@ const AdvancedJavaSection = ({
 			</button>
 
 			<AnimatedCollapse show={isOpen} innerClassName="pt-3">
-				<div className={cn("grid grid-cols-1 gap-4", !isAndroid && "@xl:grid-cols-2")}>
-					{!isAndroid ? (
+				<div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
+					{isAndroid ? (
+						<div className="flex flex-col gap-1.5">
+							<label
+								htmlFor="instance-android-renderer"
+								className="text-xs font-medium text-foreground"
+							>
+								{t("instanceSettings.memory.androidRenderer", {
+									defaultValue: "Android renderer",
+								})}
+							</label>
+							<Select
+								value={androidRenderer}
+								disabled={disabled}
+								onValueChange={(value) => {
+									if (value === "opengles3_ltw" || value === "opengles2") {
+										onAndroidRendererChange(value)
+									}
+								}}
+							>
+								<SelectTrigger id="instance-android-renderer" className="h-9 rounded-xl text-xs">
+									<SelectValue>{selectedRendererLabel}</SelectValue>
+								</SelectTrigger>
+								<SelectContent>
+									{ANDROID_RENDERERS.map((renderer) => {
+										return (
+											<SelectItem key={renderer.value} value={renderer.value}>
+												{renderer.label}
+											</SelectItem>
+										)
+									})}
+								</SelectContent>
+							</Select>
+						</div>
+					) : (
 						<div className="flex flex-col gap-1.5">
 							<label htmlFor="instance-java-path" className="text-xs font-medium text-foreground">
 								{t("instanceSettings.memory.javaPath")}
@@ -60,7 +109,7 @@ const AdvancedJavaSection = ({
 								placeholder={t("instanceSettings.memory.javaPathPlaceholder")}
 							/>
 						</div>
-					) : null}
+					)}
 					<div className="flex flex-col gap-1.5">
 						<label htmlFor="instance-jvm-args" className="text-xs font-medium text-foreground">
 							{t("instanceSettings.memory.jvmArgs")}

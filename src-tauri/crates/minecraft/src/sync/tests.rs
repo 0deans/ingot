@@ -42,6 +42,7 @@ fn create_test_instance_config() -> InstanceConfig {
         last_synced_at: None,
         group: None,
         color_tag: None,
+        android_renderer: None,
     }
 }
 

@@ -3,7 +3,7 @@ use super::android::session::{AndroidLaunchChannel, HorizonAndroidSessionFiles};
 use super::android::status::HorizonAndroidLaunchState;
 use super::exit::finish_game;
 use crate::system::LauncherSettings;
-use ingot_minecraft::instance::InstanceConfig;
+use ingot_minecraft::instance::{AndroidRenderer, InstanceConfig};
 use ingot_minecraft::launcher::arguments::JvmProfile;
 use ingot_minecraft::launcher::models::{LaunchError, QuickPlayOptions, StatusFn};
 use ingot_minecraft::launcher::prepare::{prepare_launch_environment, LaunchDirectories};
@@ -16,7 +16,6 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, Runtime};
 
-const DEFAULT_RENDERER_ID: &str = "opengles3_ltw";
 const STARTUP_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
 const START_TIMEOUT: Duration = Duration::from_secs(60 * 60);
 const START_POLL_INTERVAL: Duration = Duration::from_millis(250);
@@ -129,10 +128,14 @@ pub(super) async fn prepare_launch<R: Runtime>(
         vec![prep.auth.access_token.clone()]
     };
 
+    let renderer = instance
+        .android_renderer
+        .unwrap_or(AndroidRenderer::Opengles3Ltw);
+
     Ok(PreparedJavaAndroidLaunch {
         spec,
         runtime_archive,
-        renderer_id: DEFAULT_RENDERER_ID.to_owned(),
+        renderer_id: renderer.id().to_owned(),
         cache_dir,
         redacted_tokens,
     })

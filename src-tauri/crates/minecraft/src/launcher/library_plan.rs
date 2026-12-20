@@ -222,7 +222,8 @@ impl<'a> PlanBuilder<'a> {
         if group != "net.java.dev.jna" || artifact != "jna" || version.is_empty() {
             return;
         }
-        let rel_path = format!("net/java/dev/jna/jna/{version}/jna-{version}.aar");
+        let aar_version = normalize_jna_aar_version(version);
+        let rel_path = format!("net/java/dev/jna/jna/{aar_version}/jna-{aar_version}.aar");
         let dest = self.libraries_dir.join(&rel_path);
         let task = DownloadTask {
             url: format!("https://repo1.maven.org/maven2/{rel_path}"),
@@ -267,6 +268,15 @@ fn should_include_for_target(lib: &LibraryEntry, target: LibraryTargetPlatform<'
     match lib.rules.as_deref() {
         Some(rules) => super::rules::check_rules_for_target(rules, target.os, target.rule_arch),
         None => true,
+    }
+}
+
+fn normalize_jna_aar_version(version: &str) -> &str {
+    // Mojang repackages JNA under `<ver>-mojang` on libraries.minecraft.net without publishing
+    // a matching `.aar` on Maven Central (e.g. `5.19.1-mojang` -> `5.19.1`).
+    match version.split_once("-mojang") {
+        Some((upstream, _)) if !upstream.is_empty() => upstream,
+        _ => version,
     }
 }
 
@@ -832,5 +842,31 @@ mod tests {
         let desktop_plan =
             build_library_plan_with_substitutions(&package, None, libs_dir, WINDOWS_X64, None);
         assert!(desktop_plan.native_jars.is_empty());
+    }
+
+    #[test]
+    fn android_normalizes_mojang_suffixed_jna_aar_version() {
+        let libs_dir = Path::new("/libs");
+        let package = minimal_package(vec![LibraryEntry {
+            name: "net.java.dev.jna:jna:5.19.1-mojang".to_string(),
+            downloads: None,
+            rules: None,
+            natives: None,
+            url: Some("https://libraries.minecraft.net/".to_string()),
+        }]);
+
+        let android_plan = build_library_plan_with_substitutions(
+            &package,
+            None,
+            libs_dir,
+            LibraryTargetPlatform::android_arm64(),
+            None,
+        );
+        assert_eq!(
+            android_plan.native_jars,
+            vec![libs_dir.join("net/java/dev/jna/jna/5.19.1/jna-5.19.1.aar")]
+        );
+        assert!(android_plan.downloads.iter().any(|task| task.url
+            == "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.19.1/jna-5.19.1.aar"));
     }
 }

@@ -5,16 +5,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -33,12 +37,16 @@ import org.json.JSONObject
 class MainActivity : TauriActivity() {
   private var hostBridge: HostBridge? = null
   private var activityVisible = false
+  private var filePickerLauncher: ActivityResultLauncher<Array<String>>? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
       navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
     )
+    filePickerLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+      hostBridge?.handlePickedDocument(uri)
+    }
     super.onCreate(savedInstanceState)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
       window.attributes = window.attributes.apply {
@@ -108,9 +116,16 @@ class MainActivity : TauriActivity() {
     super.onPause()
   }
 
+  internal fun launchDocumentPicker(mimeTypes: Array<String>) {
+    val launcher = filePickerLauncher
+      ?: throw IllegalStateException("Android document picker is unavailable.")
+    launcher.launch(mimeTypes)
+  }
+
   override fun onDestroy() {
     hostBridge?.release()
     hostBridge = null
+    filePickerLauncher = null
     super.onDestroy()
   }
 }
@@ -128,11 +143,19 @@ class HostBridge(
   companion object {
     private const val DEV_RUNTIME_SENTINEL = "ingot-bundled-horizon-development-runtime"
     private val SCAN_REQUEST_ID_REGEX = Regex("[a-zA-Z0-9_-]{1,128}")
+    private const val MAX_PICKED_FILE_BYTES = 512L * 1024L * 1024L
   }
+
+  private data class PendingFilePick(
+    val requestId: String,
+    val allowedExtensions: Set<String>,
+  )
 
   private val mainHandler = Handler(Looper.getMainLooper())
   private val scanLock = Any()
   private var activeScanRequestId: String? = null
+  private val filePickLock = Any()
+  private var pendingFilePick: PendingFilePick? = null
   private var lanDiscoveryRequested = false
   private var activityVisible = false
   private var multicastLock: WifiManager.MulticastLock? = null
@@ -630,6 +653,223 @@ class HostBridge(
     context.startActivity(
       Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
+  }
+
+  /** Opens the system document picker and stages the selected file under cacheDir/imports. */
+  @JavascriptInterface
+  fun pickFile(requestId: String, mimeTypesCsv: String, allowedExtensionsCsv: String) {
+    if (!requestId.matches(SCAN_REQUEST_ID_REGEX)) {
+      return
+    }
+    val extensions = allowedExtensionsCsv
+      .split(',')
+      .map { it.trim().trimStart('.').lowercase() }
+      .filter { it.isNotEmpty() }
+      .toSet()
+    val mimeTypes = mimeTypesCsv
+      .split(',')
+      .map { it.trim() }
+      .filter { it.isNotEmpty() }
+      .ifEmpty { listOf("*/*") }
+      .toTypedArray()
+
+    val superseded = synchronized(filePickLock) {
+      val prev = pendingFilePick
+      pendingFilePick = PendingFilePick(requestId, extensions)
+      prev
+    }
+    if (superseded != null && superseded.requestId != requestId) {
+      dispatchFilePickResult(
+        JSONObject()
+          .put("requestId", superseded.requestId)
+          .put("kind", "cancelled")
+      )
+    }
+
+    mainHandler.post {
+      val active = synchronized(filePickLock) { pendingFilePick?.requestId == requestId }
+      if (!active) {
+        return@post
+      }
+      val activity = activityRef.get()
+      if (activity == null || activity.isFinishing || activity.isDestroyed) {
+        if (claimPendingFilePick(requestId) != null) {
+          dispatchFilePickResult(
+            JSONObject()
+              .put("requestId", requestId)
+              .put("kind", "failed")
+              .put("reason", "Android activity is unavailable for file selection.")
+          )
+        }
+        return@post
+      }
+      try {
+        activity.launchDocumentPicker(mimeTypes)
+      } catch (error: Exception) {
+        if (claimPendingFilePick(requestId) != null) {
+          dispatchFilePickResult(
+            JSONObject()
+              .put("requestId", requestId)
+              .put("kind", "failed")
+              .put("reason", error.message ?: "Could not open file picker.")
+          )
+        }
+      }
+    }
+  }
+
+  @JavascriptInterface
+  fun cancelFilePick(requestId: String) {
+    if (!requestId.matches(SCAN_REQUEST_ID_REGEX)) {
+      return
+    }
+    if (claimPendingFilePick(requestId) != null) {
+      dispatchFilePickResult(
+        JSONObject()
+          .put("requestId", requestId)
+          .put("kind", "cancelled")
+      )
+    }
+  }
+
+  internal fun handlePickedDocument(uri: Uri?) {
+    val request = synchronized(filePickLock) {
+      val current = pendingFilePick
+      pendingFilePick = null
+      current
+    } ?: return
+
+    if (uri == null) {
+      dispatchFilePickResult(
+        JSONObject()
+          .put("requestId", request.requestId)
+          .put("kind", "cancelled")
+      )
+      return
+    }
+
+    Thread({
+      try {
+        val staged = copyDocumentToImportCache(uri, request.allowedExtensions)
+        dispatchFilePickResult(
+          JSONObject()
+            .put("requestId", request.requestId)
+            .put("kind", "picked")
+            .put("path", staged.absolutePath)
+            .put("name", staged.name)
+            .put("size", staged.length())
+        )
+      } catch (error: Exception) {
+        dispatchFilePickResult(
+          JSONObject()
+            .put("requestId", request.requestId)
+            .put("kind", "failed")
+            .put("reason", error.message ?: "Could not import selected file.")
+        )
+      }
+    }, "ingot-file-import").start()
+  }
+
+  private fun claimPendingFilePick(requestId: String): PendingFilePick? {
+    return synchronized(filePickLock) {
+      val current = pendingFilePick
+      if (current?.requestId == requestId) {
+        pendingFilePick = null
+        current
+      } else {
+        null
+      }
+    }
+  }
+
+  private fun copyDocumentToImportCache(uri: Uri, allowedExtensions: Set<String>): File {
+    val resolver = context.contentResolver
+    var displayName: String? = null
+    var reportedSize: Long? = null
+    resolver.query(
+      uri,
+      arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+      null,
+      null,
+      null,
+    )?.use { cursor ->
+      if (cursor.moveToFirst()) {
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if (nameIndex >= 0 && !cursor.isNull(nameIndex)) {
+          displayName = cursor.getString(nameIndex)
+        }
+        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+        if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+          reportedSize = cursor.getLong(sizeIndex)
+        }
+      }
+    }
+
+    if (reportedSize != null && reportedSize!! > MAX_PICKED_FILE_BYTES) {
+      throw IllegalArgumentException("Selected file exceeds the 512 MiB limit.")
+    }
+
+    val rawName = displayName?.substringAfterLast('/')?.substringAfterLast('\\')?.trim().orEmpty()
+    val sanitizedName = rawName
+      .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+      .trim('.')
+      .ifEmpty {
+        val fallbackExt = allowedExtensions.firstOrNull() ?: "bin"
+        "import.$fallbackExt"
+      }
+    val lowerName = sanitizedName.lowercase()
+    if (allowedExtensions.isNotEmpty() && allowedExtensions.none { lowerName.endsWith(".$it") }) {
+      val expected = allowedExtensions.joinToString(", ") { ".$it" }
+      throw IllegalArgumentException("Unsupported file type. Expected one of: $expected")
+    }
+
+    val importsRoot = File(context.cacheDir, "imports")
+    val batchDir = File(importsRoot, java.util.UUID.randomUUID().toString())
+    if (!batchDir.isDirectory && !batchDir.mkdirs()) {
+      throw IllegalStateException("Could not prepare import cache directory.")
+    }
+    val destination = File(batchDir, sanitizedName)
+    val tempFile = File(batchDir, "$sanitizedName.partial")
+    try {
+      val input = resolver.openInputStream(uri)
+        ?: throw IllegalStateException("Could not open selected document.")
+      input.use { stream ->
+        FileOutputStream(tempFile).use { output ->
+          val buffer = ByteArray(64 * 1024)
+          var total = 0L
+          while (true) {
+            val read = stream.read(buffer)
+            if (read <= 0) break
+            total += read
+            if (total > MAX_PICKED_FILE_BYTES) {
+              throw IllegalArgumentException("Selected file exceeds the 512 MiB limit.")
+            }
+            output.write(buffer, 0, read)
+          }
+          output.fd.sync()
+        }
+      }
+      if (!tempFile.renameTo(destination)) {
+        throw IllegalStateException("Could not stage imported file.")
+      }
+      return destination
+    } catch (error: Exception) {
+      tempFile.delete()
+      destination.delete()
+      batchDir.delete()
+      throw error
+    }
+  }
+
+  private fun dispatchFilePickResult(payload: JSONObject) {
+    val serialized = payload.toString()
+    mainHandler.post {
+      val webView = webViewRef.get() ?: return@post
+      webView.evaluateJavascript(
+        "window.__INGOT_ON_FILE_PICK_RESULT__ && window.__INGOT_ON_FILE_PICK_RESULT__($serialized)",
+        null,
+      )
+    }
   }
 
   /** Shares a file the app exported into its cache folder (e.g. a server backup) */

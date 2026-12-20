@@ -20,7 +20,6 @@ import {
 import NotFoundView from "@/shared/components/errors/NotFoundView"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import RouteNavTabs, { type RouteNavTabItem } from "@/shared/components/motion/RouteNavTabs"
-import { isAndroidApp } from "@/shared/lib/platform"
 import { toast } from "@/shared/ui/sonner"
 
 interface InstanceDetailLayoutProps {
@@ -212,8 +211,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 	}
 
 	const isVersionTxIncomplete = Boolean(versionTxQuery.data?.isIncomplete)
-	const showVersionIncompleteBanner =
-		!isAndroidApp() && isVersionTxIncomplete && activeSubRouteKey !== "version"
+	const showVersionIncompleteBanner = isVersionTxIncomplete && activeSubRouteKey !== "version"
 
 	return (
 		<div className="@container mx-auto flex w-full max-w-6xl flex-col">

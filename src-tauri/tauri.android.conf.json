@@ -4,6 +4,6 @@
 	"productName": "Ingot",
 	"build": {
 		"beforeDevCommand": "node scripts/prepare-horizon-android.mjs --dev && node scripts/prepare-android.cjs && pnpm dev",
-		"beforeBuildCommand": "node scripts/prepare-horizon-android.mjs && node scripts/prepare-android.cjs && pnpm build"
+		"beforeBuildCommand": "node scripts/prepare-horizon-android.mjs && node scripts/prepare-java-android.mjs && node scripts/prepare-android.cjs && pnpm build"
 	}
 }

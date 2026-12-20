@@ -758,6 +758,13 @@
 			"destination": "instances.imports"
 		},
 		{
+			"name": "import_local_content_file",
+			"currentPath": "instances.content",
+			"kind": "command",
+			"arguments": ["instance_id","category","file_path"],
+			"destination": "instances.content"
+		},
+		{
 			"name": "import_server",
 			"currentPath": "servers.transfer",
 			"kind": "command",
@@ -811,6 +818,13 @@
 			"currentPath": "content",
 			"kind": "command",
 			"arguments": ["instance_id","project_type","download_url","filename"],
+			"destination": "content"
+		},
+		{
+			"name": "install_local_modpack_instance",
+			"currentPath": "content",
+			"kind": "command",
+			"arguments": ["name","archive_path"],
 			"destination": "content"
 		},
 		{

@@ -233,6 +233,68 @@ where
         .ok_or(JavaAndroidRuntimeError::InvalidPath)?;
     fs::create_dir_all(archives_dir)?;
 
+    let partial_path = archives_dir.join(format!("jre{major}-pojav.zip.partial"));
+    let can_retry = {
+        let lower = asset.url.to_ascii_lowercase();
+        let is_http = lower.starts_with("http://") || lower.starts_with("https://");
+        let is_loopback = lower.starts_with("http://127.0.0.1")
+            || lower.starts_with("http://localhost")
+            || lower.starts_with("http://[::1]");
+        is_http && !is_loopback
+    };
+    const MAX_ATTEMPTS: usize = 3;
+    let mut last_error: Option<JavaAndroidRuntimeError> = None;
+
+    for attempt in 0..MAX_ATTEMPTS {
+        let attempt_result = download_runtime_attempt(
+            client,
+            major,
+            asset,
+            &partial_path,
+            &archive_dest,
+            &progress,
+        )
+        .await;
+        match attempt_result {
+            Ok(()) => return Ok(archive_dest),
+            Err(err) => {
+                let _ = fs::remove_file(&partial_path);
+                let retryable = match &err {
+                    JavaAndroidRuntimeError::Network(_) => true,
+                    JavaAndroidRuntimeError::HttpStatus { status } => {
+                        status.is_server_error()
+                            || *status == reqwest::StatusCode::TOO_MANY_REQUESTS
+                            || *status == reqwest::StatusCode::REQUEST_TIMEOUT
+                    }
+                    JavaAndroidRuntimeError::SizeMismatch { .. }
+                    | JavaAndroidRuntimeError::ChecksumMismatch => true,
+                    _ => false,
+                };
+                if retryable && can_retry && attempt + 1 < MAX_ATTEMPTS {
+                    let delay_ms = if attempt == 0 { 500 } else { 1500 };
+                    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                    last_error = Some(err);
+                    continue;
+                }
+                return Err(err);
+            }
+        }
+    }
+
+    Err(last_error.unwrap_or(JavaAndroidRuntimeError::ChecksumMismatch))
+}
+
+async fn download_runtime_attempt<F>(
+    client: &reqwest::Client,
+    major: u32,
+    asset: &JavaRuntimeAsset,
+    partial_path: &Path,
+    archive_dest: &Path,
+    progress: &F,
+) -> Result<(), JavaAndroidRuntimeError>
+where
+    F: Fn(&str, u64, u64, &str) + Send + Sync + 'static,
+{
     let response = client.get(&asset.url).send().await?;
     let status = response.status();
     if !status.is_success() {
@@ -240,50 +302,39 @@ where
     }
 
     let total = response.content_length().or(asset.size).unwrap_or(0);
-    let partial_path = archives_dir.join(format!("jre{major}-pojav.zip.partial"));
-    let mut file = tokio::fs::File::create(&partial_path).await?;
+    let mut file = tokio::fs::File::create(partial_path).await?;
     let mut hasher = Sha256Context::new(&SHA256);
     let mut downloaded: u64 = 0;
 
     let mut response = response;
-    let write_result: Result<(), JavaAndroidRuntimeError> = async {
-        while let Some(chunk) = response.chunk().await? {
-            file.write_all(&chunk).await?;
-            hasher.update(&chunk);
-            downloaded = downloaded.saturating_add(chunk.len() as u64);
-            let detail = if total > 0 {
-                format!(
-                    "Android Java {major} ({:.1}MB / {:.1}MB)",
-                    downloaded as f64 / 1_048_576.0,
-                    total as f64 / 1_048_576.0
-                )
-            } else {
-                format!(
-                    "Android Java {major} ({:.1}MB)",
-                    downloaded as f64 / 1_048_576.0
-                )
-            };
-            progress(
-                "Downloading Java",
-                downloaded,
-                total.max(downloaded),
-                &detail,
-            );
-        }
-        file.sync_all().await?;
-        Ok(())
+    while let Some(chunk) = response.chunk().await? {
+        file.write_all(&chunk).await?;
+        hasher.update(&chunk);
+        downloaded = downloaded.saturating_add(chunk.len() as u64);
+        let detail = if total > 0 {
+            format!(
+                "Android Java {major} ({:.1}MB / {:.1}MB)",
+                downloaded as f64 / 1_048_576.0,
+                total as f64 / 1_048_576.0
+            )
+        } else {
+            format!(
+                "Android Java {major} ({:.1}MB)",
+                downloaded as f64 / 1_048_576.0
+            )
+        };
+        progress(
+            "Downloading Java",
+            downloaded,
+            total.max(downloaded),
+            &detail,
+        );
     }
-    .await;
-
+    file.sync_all().await?;
     drop(file);
-    if let Err(err) = write_result {
-        let _ = fs::remove_file(&partial_path);
-        return Err(err);
-    }
 
     if let Some(expected_size) = asset.size {
         if downloaded != expected_size {
-            let _ = fs::remove_file(&partial_path);
             return Err(JavaAndroidRuntimeError::SizeMismatch {
                 expected: expected_size,
                 actual: downloaded,
@@ -294,19 +345,18 @@ where
     if let Some(expected_sha256) = asset.sha256.as_deref() {
         let actual_hex = encode_hex(hasher.finish().as_ref());
         if !actual_hex.eq_ignore_ascii_case(expected_sha256.trim()) {
-            let _ = fs::remove_file(&partial_path);
             return Err(JavaAndroidRuntimeError::ChecksumMismatch);
         }
     }
 
-    fs::rename(&partial_path, &archive_dest)?;
+    fs::rename(partial_path, archive_dest)?;
     progress(
         "Java Ready",
         1,
         1,
         &format!("Android Java {major} runtime downloaded."),
     );
-    Ok(archive_dest)
+    Ok(())
 }
 
 fn encode_hex(bytes: &[u8]) -> String {

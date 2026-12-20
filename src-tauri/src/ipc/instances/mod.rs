@@ -130,13 +130,6 @@ impl InstancesApi for InstancesApiImpl {
         loader: ModLoaderType,
         loader_version: Option<String>,
     ) -> Result<InstanceConfig, ApiError> {
-        #[cfg(target_os = "android")]
-        if matches!(loader, ModLoaderType::Forge | ModLoaderType::NeoForge) {
-            return Err(ApiError::invalid_input(
-                "Forge and NeoForge are not supported on Android yet. Use Vanilla, Fabric, Quilt, or Horizon.",
-            ));
-        }
-
         crate::app::instances::create_instance(
             &app_handle,
             name,

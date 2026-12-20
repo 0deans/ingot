@@ -142,6 +142,9 @@ vi.mock("@/features/instance-detail/api/instanceContentApi", () => {
 		useIdentifyInstanceContent: () => {
 			return { mutate: vi.fn(), isPending: false }
 		},
+		useImportLocalContentFile: () => {
+			return { mutate: vi.fn(), isPending: false }
+		},
 		useCheckContentUpdates: () => {
 			return { mutateAsync: mockCheckUpdatesMutateAsync, isPending: false }
 		},

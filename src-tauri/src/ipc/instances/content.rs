@@ -63,6 +63,13 @@ pub trait InstanceContentApi {
         category: ContentCategory,
         selections: Vec<ContentUpdateCandidate>,
     ) -> Result<ContentApplyReport, ApiError>;
+
+    async fn import_local_content_file(
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+        category: ContentCategory,
+        file_path: String,
+    ) -> Result<String, ApiError>;
 }
 
 #[derive(Clone)]
@@ -173,6 +180,18 @@ impl InstanceContentApi for InstanceContentApiImpl {
         selections: Vec<ContentUpdateCandidate>,
     ) -> Result<ContentApplyReport, ApiError> {
         instance_content::apply_content_updates(&app_handle, &instance_id, category, selections)
+            .await
+            .map_err(ApiError::from)
+    }
+
+    async fn import_local_content_file(
+        self,
+        app_handle: tauri::AppHandle<impl Runtime>,
+        instance_id: String,
+        category: ContentCategory,
+        file_path: String,
+    ) -> Result<String, ApiError> {
+        instance_content::import_local_content_file(&app_handle, &instance_id, category, file_path)
             .await
             .map_err(ApiError::from)
     }

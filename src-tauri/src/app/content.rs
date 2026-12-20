@@ -1,6 +1,5 @@
 use ingot_content::content::{self, ContentError};
 use ingot_minecraft::instance::InstanceConfig;
-#[cfg(not(target_os = "android"))]
 use ingot_minecraft::launcher::progress::make_progress_reporter;
 use tauri::{AppHandle, Runtime};
 
@@ -83,40 +82,58 @@ pub(crate) async fn install_modpack_instance<R: Runtime>(
     download_url: &str,
     filename: &str,
 ) -> Result<InstanceConfig, ContentError> {
-    #[cfg(target_os = "android")]
-    {
-        let _ = (app, name, source, download_url, filename);
-        Err(ContentError::UnsupportedPlatform(
-            "Installing Java modpacks is not supported on Android.",
-        ))
-    }
-
-    #[cfg(not(target_os = "android"))]
-    {
-        let handle = app.clone();
-        let root = tokio::task::spawn_blocking(move || {
-            crate::app::instances::ensure_instances_dir(&handle)
-        })
-        .await
-        .map_err(ContentError::Task)?
-        .map_err(ContentError::Instance)?;
-        let state = super::state(app);
-        let tracking_id = format!("installing:{}", name.trim());
-        let app_prog = app.clone();
-        let on_progress = make_progress_reporter(tracking_id, move |ev| {
-            crate::app::events::launch_progress(&app_prog, ev);
-        });
-        let installer = content::install::ModpackInstaller {
-            client: state.http.clone(),
-            instances: std::sync::Arc::clone(&state.instances),
-            root,
-            curseforge_base: content::curseforge::DEFAULT_CURSEFORGE_BASE.into(),
-            on_progress: Some(on_progress),
-        };
-        installer
-            .install(name, source, download_url, filename)
+    let handle = app.clone();
+    let root =
+        tokio::task::spawn_blocking(move || crate::app::instances::ensure_instances_dir(&handle))
             .await
-    }
+            .map_err(ContentError::Task)?
+            .map_err(ContentError::Instance)?;
+    let state = super::state(app);
+    let tracking_id = format!("installing:{}", name.trim());
+    let app_prog = app.clone();
+    let on_progress = make_progress_reporter(tracking_id, move |ev| {
+        crate::app::events::launch_progress(&app_prog, ev);
+    });
+    let installer = content::install::ModpackInstaller {
+        client: state.http.clone(),
+        instances: std::sync::Arc::clone(&state.instances),
+        root,
+        curseforge_base: content::curseforge::DEFAULT_CURSEFORGE_BASE.into(),
+        on_progress: Some(on_progress),
+    };
+    installer
+        .install(name, source, download_url, filename)
+        .await
+}
+
+pub(crate) async fn install_local_modpack_instance<R: Runtime>(
+    app: &AppHandle<R>,
+    name: &str,
+    archive_path: &str,
+) -> Result<InstanceConfig, ContentError> {
+    let handle = app.clone();
+    let root =
+        tokio::task::spawn_blocking(move || crate::app::instances::ensure_instances_dir(&handle))
+            .await
+            .map_err(ContentError::Task)?
+            .map_err(ContentError::Instance)?;
+    let state = super::state(app);
+    let tracking_id = format!("installing:{}", name.trim());
+    let app_prog = app.clone();
+    let on_progress = make_progress_reporter(tracking_id, move |ev| {
+        crate::app::events::launch_progress(&app_prog, ev);
+    });
+    let installer = content::install::ModpackInstaller {
+        client: state.http.clone(),
+        instances: std::sync::Arc::clone(&state.instances),
+        root,
+        curseforge_base: content::curseforge::DEFAULT_CURSEFORGE_BASE.into(),
+        on_progress: Some(on_progress),
+    };
+    let path = std::path::PathBuf::from(archive_path);
+    let result = installer.install_local(name, &path).await;
+    super::platform::cleanup_staged_import(app, &path);
+    result
 }
 
 #[cfg(test)]

@@ -10,6 +10,33 @@ use std::sync::Arc;
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 use tokio::sync::Semaphore;
 
+const MAX_SINGLE_ATTEMPTS: usize = 3;
+
+fn is_transient_status(status: reqwest::StatusCode) -> bool {
+    status.is_server_error()
+        || status == reqwest::StatusCode::TOO_MANY_REQUESTS
+        || status == reqwest::StatusCode::REQUEST_TIMEOUT
+}
+
+fn is_retryable_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    let is_http = lower.starts_with("http://") || lower.starts_with("https://");
+    let is_loopback = lower.starts_with("http://127.0.0.1")
+        || lower.starts_with("http://localhost")
+        || lower.starts_with("http://[::1]")
+        || lower.starts_with("https://127.0.0.1")
+        || lower.starts_with("https://localhost")
+        || lower.starts_with("https://[::1]");
+    is_http && !is_loopback
+}
+
+fn single_retry_delay_ms(attempt: usize) -> u64 {
+    match attempt {
+        0 => 300,
+        _ => 900,
+    }
+}
+
 /// Downloads a large file using HTTP Range multi-threaded chunking if supported,
 /// or regular streaming if ranges are not supported or file is small.
 pub async fn download_file_chunked(
@@ -160,32 +187,96 @@ pub(super) async fn download_file_chunked_with_chunk_listener(
             tasks.spawn(async move {
                 let _permit = acquire_chunk_permit(&sem).await?;
                 let range_header = format!("bytes={}-{}", start, end);
-                let response = client
-                    .get(&url)
-                    .header(reqwest::header::RANGE, range_header)
-                    .send()
-                    .await?;
+                let can_retry = is_retryable_url(&url);
+                let mut chunk_bytes = None;
+                let mut last_error: Option<DownloadError> = None;
 
-                let status = response.status();
-                if status == reqwest::StatusCode::OK {
-                    return Ok::<ChunkResult, DownloadError>(ChunkResult::RangeNotSupported);
+                for attempt in 0..MAX_SINGLE_ATTEMPTS {
+                    let response = match client
+                        .get(&url)
+                        .header(reqwest::header::RANGE, &range_header)
+                        .send()
+                        .await
+                    {
+                        Ok(resp) => resp,
+                        Err(err) => {
+                            let download_err = DownloadError::from(err);
+                            if can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                                tokio::time::sleep(std::time::Duration::from_millis(
+                                    single_retry_delay_ms(attempt),
+                                ))
+                                .await;
+                                last_error = Some(download_err);
+                                continue;
+                            }
+                            return Err(download_err);
+                        }
+                    };
+
+                    let status = response.status();
+                    if status == reqwest::StatusCode::OK {
+                        return Ok::<ChunkResult, DownloadError>(ChunkResult::RangeNotSupported);
+                    }
+
+                    if is_transient_status(status) && can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS
+                    {
+                        tokio::time::sleep(std::time::Duration::from_millis(
+                            single_retry_delay_ms(attempt),
+                        ))
+                        .await;
+                        last_error = Some(DownloadError::HttpStatus { status });
+                        continue;
+                    }
+
+                    if status != reqwest::StatusCode::PARTIAL_CONTENT {
+                        return Err(DownloadError::HttpStatus { status });
+                    }
+
+                    validate_content_range(response.headers(), start, end, content_length)?;
+
+                    match response.bytes().await {
+                        Ok(bytes) => {
+                            let expected_len = end - start + 1;
+                            if bytes.len() as u64 != expected_len {
+                                let err = DownloadError::ChunkLengthMismatch {
+                                    expected: expected_len,
+                                    actual: bytes.len() as u64,
+                                };
+                                if can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                                    tokio::time::sleep(std::time::Duration::from_millis(
+                                        single_retry_delay_ms(attempt),
+                                    ))
+                                    .await;
+                                    last_error = Some(err);
+                                    continue;
+                                }
+                                return Err(err);
+                            }
+                            chunk_bytes = Some(bytes);
+                            break;
+                        }
+                        Err(err) => {
+                            let download_err = DownloadError::from(err);
+                            if can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                                tokio::time::sleep(std::time::Duration::from_millis(
+                                    single_retry_delay_ms(attempt),
+                                ))
+                                .await;
+                                last_error = Some(download_err);
+                                continue;
+                            }
+                            return Err(download_err);
+                        }
+                    }
                 }
 
-                if status != reqwest::StatusCode::PARTIAL_CONTENT {
-                    return Err(DownloadError::HttpStatus { status });
-                }
-
-                validate_content_range(response.headers(), start, end, content_length)?;
-
-                let chunk_bytes = response.bytes().await?;
-
-                let expected_len = end - start + 1;
-                if chunk_bytes.len() as u64 != expected_len {
-                    return Err(DownloadError::ChunkLengthMismatch {
-                        expected: expected_len,
-                        actual: chunk_bytes.len() as u64,
-                    });
-                }
+                let chunk_bytes = match chunk_bytes {
+                    Some(bytes) => bytes,
+                    None => {
+                        return Err(last_error
+                            .unwrap_or(DownloadError::Integrity("chunk download exhausted")));
+                    }
+                };
 
                 {
                     let mut file = file_lock.lock().await;
@@ -237,49 +328,109 @@ pub(super) async fn download_file_chunked_with_chunk_listener(
     }
 
     if use_streaming {
-        // Standard streaming download
-        let mut response = match client.get(url).send().await {
-            Ok(r) => r,
-            Err(e) => {
-                let _ = tokio::fs::remove_file(&staging_dest).await;
-                return Err(DownloadError::from(e));
-            }
-        };
+        let can_retry = is_retryable_url(url);
+        let mut last_error: Option<DownloadError> = None;
+        let mut stream_succeeded = false;
 
-        if !response.status().is_success() {
+        for attempt in 0..MAX_SINGLE_ATTEMPTS {
+            let mut response = match client.get(url).send().await {
+                Ok(r) => r,
+                Err(e) => {
+                    let err = DownloadError::from(e);
+                    if can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                        tokio::time::sleep(std::time::Duration::from_millis(
+                            single_retry_delay_ms(attempt),
+                        ))
+                        .await;
+                        last_error = Some(err);
+                        continue;
+                    }
+                    let _ = tokio::fs::remove_file(&staging_dest).await;
+                    return Err(err);
+                }
+            };
+
+            let status = response.status();
+            if !status.is_success() {
+                if is_transient_status(status) && can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                    tokio::time::sleep(std::time::Duration::from_millis(single_retry_delay_ms(
+                        attempt,
+                    )))
+                    .await;
+                    last_error = Some(DownloadError::HttpStatus { status });
+                    continue;
+                }
+                let _ = tokio::fs::remove_file(&staging_dest).await;
+                return Err(DownloadError::HttpStatus { status });
+            }
+
+            let total_size = response.content_length().unwrap_or(content_length);
+            let mut file = tokio::fs::File::create(&staging_dest).await?;
+            let mut downloaded: u64 = 0;
+            report_throttled(0, total_size, true);
+
+            let mut chunk_error: Option<DownloadError> = None;
+            loop {
+                match response.chunk().await {
+                    Ok(Some(chunk)) => {
+                        if let Err(e) = file.write_all(&chunk).await {
+                            let _ = tokio::fs::remove_file(&staging_dest).await;
+                            return Err(DownloadError::Io(e));
+                        }
+                        downloaded += chunk.len() as u64;
+                        report_throttled(downloaded, total_size, false);
+                    }
+                    Ok(None) => break,
+                    Err(e) => {
+                        chunk_error = Some(DownloadError::from(e));
+                        break;
+                    }
+                }
+            }
+
+            if let Some(err) = chunk_error {
+                drop(file);
+                let _ = tokio::fs::remove_file(&staging_dest).await;
+                if can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                    tokio::time::sleep(std::time::Duration::from_millis(single_retry_delay_ms(
+                        attempt,
+                    )))
+                    .await;
+                    last_error = Some(err);
+                    continue;
+                }
+                return Err(err);
+            }
+
+            report_throttled(total_size, total_size, true);
+            file.flush().await?;
+            file.sync_all().await?;
+            drop(file);
+            if let Some(expected) = expected_sha1 {
+                if !verify_file_sha1(&staging_dest, expected) {
+                    let _ = tokio::fs::remove_file(&staging_dest).await;
+                    let err = DownloadError::Sha1Mismatch(dest.to_path_buf());
+                    if can_retry && attempt + 1 < MAX_SINGLE_ATTEMPTS {
+                        tokio::time::sleep(std::time::Duration::from_millis(
+                            single_retry_delay_ms(attempt),
+                        ))
+                        .await;
+                        last_error = Some(err);
+                        continue;
+                    }
+                    return Err(err);
+                }
+            }
+            stream_succeeded = true;
+            break;
+        }
+
+        if !stream_succeeded {
             let _ = tokio::fs::remove_file(&staging_dest).await;
-            return Err(DownloadError::HttpStatus {
-                status: response.status(),
-            });
+            return Err(last_error.unwrap_or(DownloadError::Integrity(
+                "streaming download attempts exhausted",
+            )));
         }
-
-        let total_size = response.content_length().unwrap_or(content_length);
-        let mut file = match tokio::fs::File::create(&staging_dest).await {
-            Ok(f) => f,
-            Err(e) => return Err(DownloadError::Io(e)),
-        };
-
-        let mut downloaded: u64 = 0;
-        report_throttled(0, total_size, true);
-
-        while let Some(chunk) = match response.chunk().await {
-            Ok(c) => c,
-            Err(e) => {
-                let _ = tokio::fs::remove_file(&staging_dest).await;
-                return Err(DownloadError::from(e));
-            }
-        } {
-            if let Err(e) = file.write_all(&chunk).await {
-                let _ = tokio::fs::remove_file(&staging_dest).await;
-                return Err(DownloadError::Io(e));
-            }
-            downloaded += chunk.len() as u64;
-            report_throttled(downloaded, total_size, false);
-        }
-
-        report_throttled(total_size, total_size, true);
-        file.flush().await?;
-        file.sync_all().await?;
     }
 
     // Verify SHA-1 on temporary file before committing to dest

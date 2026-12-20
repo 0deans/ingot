@@ -1,12 +1,23 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { CheckSquare, FolderOpen, MoreVertical, Plus, RefreshCw, Sparkles, X } from "lucide-react"
+import { invoke } from "@tauri-apps/api/core"
+import {
+	CheckSquare,
+	FolderOpen,
+	MoreVertical,
+	Plus,
+	RefreshCw,
+	Sparkles,
+	Upload,
+	X,
+} from "lucide-react"
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { ContentCategory } from "@/bindings"
 import {
 	instanceContentQueryOptions,
 	useIdentifyInstanceContent,
+	useImportLocalContentFile,
 	useOpenContentFolder,
 } from "@/features/instance-detail/api/instanceContentApi"
 import type { StateFilter } from "@/features/instance-detail/components/content/contentModel"
@@ -16,7 +27,7 @@ import { getDiscoveryLoaderFilter } from "@/features/modpacks/compatibility"
 import { useInstances } from "@/features/play/api/instancesApi"
 import { prefetchQuery } from "@/shared/api/queryClient"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
-import { isAndroidApp } from "@/shared/lib/platform"
+import { isAndroidApp, pickAndroidFile } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -35,6 +46,7 @@ const ContentToolbar = () => {
 	const queryClient = useQueryClient()
 	const { scope, list, filters, selection, updates } = useInstanceContentContext()
 	const identifyMutation = useIdentifyInstanceContent()
+	const importLocalMutation = useImportLocalContentFile()
 	const openFolderMutation = useOpenContentFolder()
 	const instances = useInstances()
 	const isAndroid = isAndroidApp()
@@ -158,6 +170,66 @@ const ContentToolbar = () => {
 		)
 	}, [category, instanceId, openFolderMutation, t])
 
+	const handleImportLocalFile = useCallback(async () => {
+		if (category === "dataPack") {
+			return
+		}
+		const isMod = category === "mod"
+		const extensions = isMod ? ["jar"] : ["zip"]
+		const mimeTypes = isMod
+			? ["application/java-archive", "application/x-java-archive", "application/octet-stream"]
+			: ["application/zip", "application/x-zip-compressed", "application/octet-stream"]
+		try {
+			let selectedPath: string | null = null
+			if (isAndroid) {
+				const picked = await pickAndroidFile({ mimeTypes, extensions })
+				selectedPath = picked?.path ?? null
+			} else {
+				const picked = await invoke<unknown>("plugin:dialog|open", {
+					options: {
+						multiple: false,
+						directory: false,
+						filters: [{ name: isMod ? "Mod JAR" : "Pack ZIP", extensions }],
+					},
+				})
+				if (typeof picked === "string") {
+					selectedPath = picked
+				}
+			}
+			if (!selectedPath) {
+				return
+			}
+			importLocalMutation.mutate(
+				{ instanceId, category, filePath: selectedPath },
+				{
+					onSuccess: (fileName) => {
+						toast.success(
+							t("instanceDetail.content.importLocalSuccess", {
+								defaultValue: "Imported {{name}}",
+								name: fileName,
+							}),
+						)
+					},
+					onError: (err) => {
+						toast.error(
+							t("instanceDetail.content.importLocalError", {
+								defaultValue: "Could not import file",
+							}),
+							{ description: String(err) },
+						)
+					},
+				},
+			)
+		} catch (err) {
+			toast.error(
+				t("instanceDetail.content.importLocalError", {
+					defaultValue: "Could not import file",
+				}),
+				{ description: String(err) },
+			)
+		}
+	}, [category, importLocalMutation, instanceId, isAndroid, t])
+
 	const isIdentifying = identifyMutation.isPending
 	const isCheckingUpdates = updates.isChecking
 
@@ -227,6 +299,22 @@ const ContentToolbar = () => {
 							<MoreVertical className="size-3.5" />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" sideOffset={6} className="w-52">
+							{category !== "dataPack" ? (
+								<DropdownMenuItem
+									disabled={importLocalMutation.isPending}
+									onClick={() => {
+										void handleImportLocalFile()
+									}}
+								>
+									<Upload className="size-3.5" />
+									<span>
+										{t("instanceDetail.content.importLocalFile", {
+											defaultValue: "Import file...",
+										})}
+									</span>
+								</DropdownMenuItem>
+							) : null}
+
 							<DropdownMenuItem
 								disabled={isIdentifying || isPlaceholderData}
 								onClick={handleIdentifyMetadata}

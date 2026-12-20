@@ -295,6 +295,7 @@ fn test_prism_export_all_loaders_and_horizon_rejection() {
         last_synced_at: None,
         group: None,
         color_tag: None,
+        android_renderer: None,
     };
 
     // 1. instance.cfg verification
@@ -555,6 +556,7 @@ async fn test_mrpack_resolved_unknown_disallowed_and_disabled_files() {
         last_synced_at: None,
         group: None,
         color_tag: None,
+        android_renderer: None,
     };
 
     let res = build_mrpack_plan(&config, &options, classified).unwrap();
@@ -666,6 +668,7 @@ fn test_mrpack_round_trip_with_modrinth_index_parser() {
         last_synced_at: None,
         group: None,
         color_tag: None,
+        android_renderer: None,
     };
 
     let options = ExportOptions {
@@ -798,6 +801,7 @@ async fn test_curseforge_export_tracking_fingerprint_modlist_and_roundtrip() {
         last_synced_at: None,
         group: None,
         color_tag: None,
+        android_renderer: None,
     };
 
     let options = ExportOptions {

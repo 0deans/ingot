@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import { useInstances } from "@/features/play/api/instancesApi"
 import { useImportWorld } from "@/features/worlds/api/worldsApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { isAndroidApp, pickAndroidFile } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
 	Dialog,
@@ -49,9 +50,11 @@ const ImportWorldDialog = ({ open, defaultInstanceId, onOpenChange }: ImportWorl
 	const { t } = useTranslation()
 	const { data: instances = [] } = useInstances()
 	const importMutation = useImportWorld()
+	const isAndroid = isAndroidApp()
 
 	const [selectedInstanceId, setSelectedInstanceId] = useState<string>("")
 	const [zipPath, setZipPath] = useState<string>("")
+	const [pickedLabel, setPickedLabel] = useState<string>("")
 
 	const effectiveInstanceId = resolveEffectiveInstanceId(
 		selectedInstanceId,
@@ -70,12 +73,28 @@ const ImportWorldDialog = ({ open, defaultInstanceId, onOpenChange }: ImportWorl
 		if (!nextOpen) {
 			setSelectedInstanceId("")
 			setZipPath("")
+			setPickedLabel("")
 		}
 		onOpenChange(nextOpen)
 	}
 
 	const handleBrowse = async () => {
 		try {
+			if (isAndroid) {
+				const picked = await pickAndroidFile({
+					mimeTypes: [
+						"application/zip",
+						"application/x-zip-compressed",
+						"application/octet-stream",
+					],
+					extensions: ["zip"],
+				})
+				if (picked) {
+					setZipPath(picked.path)
+					setPickedLabel(picked.name)
+				}
+				return
+			}
 			const picked = await invoke<unknown>("plugin:dialog|open", {
 				options: {
 					multiple: false,
@@ -85,6 +104,7 @@ const ImportWorldDialog = ({ open, defaultInstanceId, onOpenChange }: ImportWorl
 			})
 			if (typeof picked === "string") {
 				setZipPath(picked)
+				setPickedLabel("")
 			}
 		} catch (err) {
 			toast.error(t("worlds.importDialog.error"), {
@@ -167,11 +187,20 @@ const ImportWorldDialog = ({ open, defaultInstanceId, onOpenChange }: ImportWorl
 							<div className="flex min-w-0 items-center gap-2">
 								<Input
 									type="text"
-									value={zipPath}
+									value={isAndroid ? pickedLabel : zipPath}
+									readOnly={isAndroid}
 									onChange={(event) => {
-										setZipPath(event.target.value)
+										if (!isAndroid) {
+											setZipPath(event.target.value)
+										}
 									}}
-									placeholder={t("worlds.importDialog.filePlaceholder")}
+									placeholder={
+										isAndroid
+											? t("worlds.importDialog.browse", {
+													defaultValue: "Choose a .zip world archive",
+												})
+											: t("worlds.importDialog.filePlaceholder")
+									}
 									className="h-9 min-w-0 flex-1 rounded-xl font-mono text-xs"
 								/>
 								<Button

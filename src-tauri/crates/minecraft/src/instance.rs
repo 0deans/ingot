@@ -12,7 +12,7 @@ mod storage;
 mod tests;
 pub use error::InstanceError;
 mod worlds;
-pub use models::{InstanceColorTag, InstanceConfig, ModLoaderType};
+pub use models::{AndroidRenderer, InstanceColorTag, InstanceConfig, ModLoaderType};
 pub use shortcut::{ShortcutError, ShortcutLocation, ShortcutResult};
 pub use worlds::{get_instance_worlds, InstanceWorldSummary};
 
@@ -107,6 +107,7 @@ pub fn prepare_instance(
         last_synced_at: None,
         group: None,
         color_tag: None,
+        android_renderer: None,
     };
 
     Ok(instance)

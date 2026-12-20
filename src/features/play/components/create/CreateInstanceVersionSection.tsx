@@ -14,7 +14,6 @@ import {
 	getLoaderLabel,
 } from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
-import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -77,13 +76,6 @@ const resolveEffectiveLoaderVersion = (
 	return loaderVersions[0]
 }
 
-const ANDROID_SUPPORTED_LOADERS: ReadonlySet<ModLoaderType> = new Set([
-	"horizon",
-	"vanilla",
-	"fabric",
-	"quilt",
-])
-
 interface CreateInstanceVersionSectionProps {
 	loader: ModLoaderType
 	gameVersion: string
@@ -104,11 +96,7 @@ const CreateInstanceVersionSection = ({
 	onLoaderVersionChange,
 }: CreateInstanceVersionSectionProps) => {
 	const { t } = useTranslation()
-	const availableLoaders = isAndroidApp()
-		? MOD_LOADERS.filter((item) => {
-				return ANDROID_SUPPORTED_LOADERS.has(item.id)
-			})
-		: MOD_LOADERS
+	const availableLoaders = MOD_LOADERS
 	const needsLoaderVersion = loader !== "vanilla" && loader !== "horizon"
 	const { data: gameVersions = [], isLoading: isLoadingGameVersions } = useGameVersions()
 	const {

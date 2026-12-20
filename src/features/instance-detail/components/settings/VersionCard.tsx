@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next"
 import type { InstanceConfig, VersionTransactionStatus } from "@/bindings"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { getLoaderLabel } from "@/features/play/instanceModel"
-import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 
 interface VersionCardProps {
@@ -18,7 +17,7 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 	const loaderLabel = getLoaderLabel(instance.loader)
 	const hasBackup = Boolean(versionTx?.backup)
 	const isIncomplete = Boolean(versionTx?.isIncomplete)
-	const canChangeVersion = !isAndroidApp()
+	const canChangeVersion = instance.loader !== "horizon"
 
 	let statusBadge: ReactNode = null
 	if (isIncomplete) {

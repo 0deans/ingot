@@ -153,3 +153,16 @@ export const useInstallModpackInstance = (name: string) => {
 		},
 	})
 }
+
+export const useInstallLocalModpackInstance = () => {
+	const queryClient = useQueryClient()
+
+	return useMutation({
+		mutationFn: (input: { name: string; archivePath: string }) => {
+			return rpc.content.install_local_modpack_instance(input.name, input.archivePath)
+		},
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: instanceKeys.list() })
+		},
+	})
+}

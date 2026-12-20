@@ -240,7 +240,8 @@ pub async fn prepare_launch_environment(
                 );
             })
         };
-        download_files_concurrent(client, missing_libs, 16, Some(lib_cb)).await?;
+        let lib_concurrency = if cfg!(target_os = "android") { 8 } else { 16 };
+        download_files_concurrent(client, missing_libs, lib_concurrency, Some(lib_cb)).await?;
     }
 
     // Step 6: Assets

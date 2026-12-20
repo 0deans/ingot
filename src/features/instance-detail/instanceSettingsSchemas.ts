@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { InstanceConfig, SyncSettings } from "@/bindings"
+import type { AndroidRenderer, InstanceConfig, SyncSettings } from "@/bindings"
 import { i18nMessage } from "@/shared/i18n/formI18n"
 
 export const instanceNameFieldSchema = z
@@ -20,6 +20,7 @@ export const instanceSettingsSchema = z
 		memoryMaxMb: z.number().min(256, i18nMessage("instances.validation.maxRamTooLow")),
 		javaPath: z.string(),
 		jvmArgsText: z.string(),
+		androidRenderer: z.enum(["opengles3_ltw", "opengles2"]),
 		overrideWindow: z.boolean(),
 		fullscreen: z.boolean(),
 		windowWidth: z.number().min(320, i18nMessage("instances.validation.windowWidthTooSmall")),
@@ -79,6 +80,7 @@ export const buildInstanceSettingsDefaults = (
 		memoryMaxMb: instance?.memoryMaxMb ?? globals.maxRamMb,
 		javaPath: instance?.javaPath ?? "",
 		jvmArgsText: instance?.jvmArgs?.join(" ") ?? "",
+		androidRenderer: instance?.androidRenderer ?? "opengles3_ltw",
 		overrideWindow,
 		fullscreen: instance?.fullscreen ?? globals.fullscreen,
 		windowWidth: instance?.windowWidth ?? globals.width,
@@ -118,6 +120,7 @@ export const buildUpdatedInstanceConfig = (
 		memoryMaxMb: value.overrideMemory ? value.memoryMaxMb : null,
 		javaPath: trimmedJavaPath.length > 0 ? trimmedJavaPath : null,
 		jvmArgs: parsedJvmArgs.length > 0 ? parsedJvmArgs : null,
+		androidRenderer: value.androidRenderer satisfies AndroidRenderer,
 		fullscreen: value.overrideWindow ? value.fullscreen : null,
 		windowWidth: value.overrideWindow ? value.windowWidth : null,
 		windowHeight: value.overrideWindow ? value.windowHeight : null,

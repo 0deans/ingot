@@ -262,6 +262,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 								memoryMaxMb: state.values.memoryMaxMb,
 								javaPath: state.values.javaPath,
 								jvmArgsText: state.values.jvmArgsText,
+								androidRenderer: state.values.androidRenderer,
 							}
 						}}
 					>
@@ -318,12 +319,16 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 									<AdvancedJavaSection
 										javaPath={memValues.javaPath}
 										jvmArgsText={memValues.jvmArgsText}
+										androidRenderer={memValues.androidRenderer}
 										disabled={isRunning}
 										onJavaPathChange={(next) => {
 											form.setFieldValue("javaPath", next)
 										}}
 										onJvmArgsTextChange={(next) => {
 											form.setFieldValue("jvmArgsText", next)
+										}}
+										onAndroidRendererChange={(next) => {
+											form.setFieldValue("androidRenderer", next)
 										}}
 									/>
 								</SettingsSectionCard>

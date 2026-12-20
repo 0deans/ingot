@@ -1032,6 +1032,12 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     Os.setenv("allow_higher_compat_version", "true", true)
     Os.setenv("allow_glsl_extension_directive_midshader", "true", true)
     Os.setenv("LIBGL_NOERROR", "1", true)
+    if (rendererId == "opengles2") {
+      Os.setenv("LIBGL_ES", "2", true)
+      Os.setenv("LIBGL_MIPMAP", "3", true)
+      Os.setenv("LIBGL_NORMALIZE", "1", true)
+      Os.setenv("LIBGL_NOINTOVLHACK", "1", true)
+    }
     JREUtils.setLdLibraryPath(ldLibraryPath)
   }
 

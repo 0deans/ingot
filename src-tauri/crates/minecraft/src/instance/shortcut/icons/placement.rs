@@ -219,6 +219,7 @@ mod tests {
             sync_command_history: None,
             sync_creative_hotbars: None,
             last_synced_at: None,
+            android_renderer: None,
         }
     }
 

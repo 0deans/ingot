@@ -31,8 +31,8 @@ afterEach(() => {
 	vi.unstubAllGlobals()
 })
 
-describe("CreateInstanceVersionSection Android loader filtering", () => {
-	it("shows Vanilla, Fabric, Quilt, and Horizon while hiding Forge and NeoForge on Android", () => {
+describe("CreateInstanceVersionSection Android loader availability", () => {
+	it("shows all loaders including Forge and NeoForge on Android", () => {
 		vi.stubGlobal("IngotHost", {
 			isAndroidApp: () => {
 				return true
@@ -53,9 +53,9 @@ describe("CreateInstanceVersionSection Android loader filtering", () => {
 		expect(screen.getByRole("button", { name: /vanilla/i })).toBeTruthy()
 		expect(screen.getByRole("button", { name: /fabric/i })).toBeTruthy()
 		expect(screen.getByRole("button", { name: /quilt/i })).toBeTruthy()
+		expect(screen.getByRole("button", { name: /\bforge\b/i })).toBeTruthy()
+		expect(screen.getByRole("button", { name: /neoforge/i })).toBeTruthy()
 		expect(screen.getByRole("button", { name: /horizon/i })).toBeTruthy()
-		expect(screen.queryByRole("button", { name: /\bforge\b/i })).toBeNull()
-		expect(screen.queryByRole("button", { name: /neoforge/i })).toBeNull()
 	})
 
 	it("shows all loaders including Forge and NeoForge on desktop", () => {

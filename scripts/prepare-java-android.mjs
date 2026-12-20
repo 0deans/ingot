@@ -29,7 +29,7 @@ const STAGED_LIBRARIES = [
 	"libawt_xawt.so",
 ]
 
-const PREBUILT_MOJO_LIBRARIES = ["libjnidispatch.so", "libfreetype.so"]
+const PREBUILT_MOJO_LIBRARIES = ["libjnidispatch.so", "libfreetype.so", "libgl4es_114.so"]
 const PREBUILT_MOJO_AAR_LIBRARIES = [
 	{ aar: "shaderc.aar", entry: "jni/arm64-v8a/libshaderc.so", outName: "libshaderc.so" },
 	{

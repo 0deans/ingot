@@ -5,6 +5,7 @@ import type { ExportFormat } from "@/bindings"
 import type { ExportMetadataValues } from "@/features/instance-detail/components/export/exportModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
 
@@ -24,6 +25,7 @@ const ExportMetadataCard = ({
 	onMetadataChange,
 }: ExportMetadataCardProps) => {
 	const { t } = useTranslation()
+	const isAndroid = isAndroidApp()
 
 	const [showOptionalMeta, setShowOptionalMeta] = useState(false)
 
@@ -121,7 +123,7 @@ const ExportMetadataCard = ({
 
 					<AnimatedCollapse show={showOptionalMeta} innerClassName="pt-3">
 						<div className="flex flex-col gap-3">
-							<div className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
+							<div className={cn("grid grid-cols-1 gap-3", !isAndroid && "@lg:grid-cols-2")}>
 								<div className="flex flex-col gap-1.5">
 									<label htmlFor="export-author" className="text-xs font-medium text-foreground">
 										{t("instanceExport.author")}
@@ -135,19 +137,21 @@ const ExportMetadataCard = ({
 										placeholder={t("instanceExport.authorPlaceholder")}
 									/>
 								</div>
-								<div className="flex flex-col gap-1.5">
-									<label htmlFor="export-dest" className="text-xs font-medium text-foreground">
-										{t("instanceExport.destPath")}
-									</label>
-									<Input
-										id="export-dest"
-										value={metadata.destinationPath}
-										onChange={(event) => {
-											onMetadataChange({ destinationPath: event.target.value })
-										}}
-										placeholder={t("instanceExport.destPlaceholder")}
-									/>
-								</div>
+								{!isAndroid ? (
+									<div className="flex flex-col gap-1.5">
+										<label htmlFor="export-dest" className="text-xs font-medium text-foreground">
+											{t("instanceExport.destPath")}
+										</label>
+										<Input
+											id="export-dest"
+											value={metadata.destinationPath}
+											onChange={(event) => {
+												onMetadataChange({ destinationPath: event.target.value })
+											}}
+											placeholder={t("instanceExport.destPlaceholder")}
+										/>
+									</div>
+								) : null}
 							</div>
 							<div className="flex flex-col gap-1.5">
 								<label htmlFor="export-summary" className="text-xs font-medium text-foreground">

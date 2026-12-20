@@ -326,7 +326,7 @@ impl ModpackInstaller {
             self.on_progress.as_ref(),
         )
         .await?;
-        let mut prepared = pack::prepare_modpack(pack::PrepareModpackParams {
+        let prepared = pack::prepare_modpack(pack::PrepareModpackParams {
             client: &self.client,
             curseforge_base: &self.curseforge_base,
             root: &self.root,
@@ -339,6 +339,65 @@ impl ModpackInstaller {
         })
         .await?;
 
+        self.finalize_prepared(prepared).await
+    }
+
+    pub async fn install_local(
+        &self,
+        name: &str,
+        archive_path: &Path,
+    ) -> Result<InstanceConfig, ContentError> {
+        let path = archive_path.to_owned();
+        let (bytes, filename) = tokio::task::spawn_blocking(move || {
+            let metadata = fs::symlink_metadata(&path).map_err(ContentError::Io)?;
+            if !metadata.is_file() {
+                return Err(ContentError::InvalidFilename(
+                    path.to_string_lossy().into_owned(),
+                ));
+            }
+            const MAX_LOCAL_PACK_BYTES: u64 = 512 * 1024 * 1024;
+            if metadata.len() > MAX_LOCAL_PACK_BYTES {
+                return Err(ContentError::Io(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "Modpack archive exceeds the 512 MiB limit",
+                )));
+            }
+            let filename = path
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| ContentError::InvalidFilename(path.to_string_lossy().into_owned()))?
+                .to_owned();
+            let bytes = fs::read(&path).map_err(ContentError::Io)?;
+            Ok::<_, ContentError>((bytes, filename))
+        })
+        .await
+        .map_err(ContentError::Task)??;
+
+        let source = if filename.to_ascii_lowercase().ends_with(".mrpack") {
+            "modrinth"
+        } else {
+            "curseforge"
+        };
+        let prepared = pack::prepare_modpack(pack::PrepareModpackParams {
+            client: &self.client,
+            curseforge_base: &self.curseforge_base,
+            root: &self.root,
+            bytes,
+            source,
+            filename: &filename,
+            name,
+            manifest_url: None,
+            on_progress: self.on_progress.as_ref(),
+        })
+        .await?;
+
+        self.finalize_prepared(prepared).await
+    }
+
+    async fn finalize_prepared(
+        &self,
+        mut prepared: pack::PreparedModpack,
+    ) -> Result<InstanceConfig, ContentError> {
         if prepared.loader != ModLoaderType::Vanilla
             && prepared
                 .loader_version

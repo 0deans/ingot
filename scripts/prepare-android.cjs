@@ -246,6 +246,13 @@ function main(rootDir = ROOT_DIR) {
 		console.log("Copied bedrock-controls.json ->", controlsManifestDest)
 	}
 
+	const proguardSrc = path.join(rootDir, "src-tauri", "android", "proguard-rules.pro")
+	if (fs.existsSync(proguardSrc)) {
+		const proguardDest = path.join(androidGenDir, "app", "proguard-rules.pro")
+		fs.copyFileSync(proguardSrc, proguardDest)
+		console.log("Copied proguard-rules.pro ->", proguardDest)
+	}
+
 	// 2. Patch AndroidManifest.xml & app/build.gradle(.kts)
 	if (fs.existsSync(manifestPath)) {
 		const manifest = fs.readFileSync(manifestPath, "utf8")

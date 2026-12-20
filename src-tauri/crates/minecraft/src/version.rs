@@ -8,6 +8,81 @@ use std::time::{Duration, Instant};
 
 const MOJANG_MANIFEST_URL: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const MANIFEST_MEMORY_TTL: Duration = Duration::from_secs(15 * 60);
+const METADATA_MAX_ATTEMPTS: usize = 3;
+
+fn is_retryable_metadata_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    let is_http = lower.starts_with("http://") || lower.starts_with("https://");
+    let is_loopback = lower.starts_with("http://127.0.0.1")
+        || lower.starts_with("http://localhost")
+        || lower.starts_with("http://[::1]")
+        || lower.starts_with("https://127.0.0.1")
+        || lower.starts_with("https://localhost")
+        || lower.starts_with("https://[::1]");
+    is_http && !is_loopback
+}
+
+fn is_transient_metadata_status(status: reqwest::StatusCode) -> bool {
+    status.is_server_error()
+        || status == reqwest::StatusCode::TOO_MANY_REQUESTS
+        || status == reqwest::StatusCode::REQUEST_TIMEOUT
+}
+
+async fn fetch_json_with_retry<T: serde::de::DeserializeOwned>(
+    client: &reqwest::Client,
+    url: &str,
+) -> Result<T, VersionError> {
+    let can_retry = is_retryable_metadata_url(url);
+    let mut last_error: Option<reqwest::Error> = None;
+
+    for attempt in 0..METADATA_MAX_ATTEMPTS {
+        let resp = match client.get(url).send().await {
+            Ok(resp) => resp,
+            Err(err) => {
+                if can_retry && attempt + 1 < METADATA_MAX_ATTEMPTS {
+                    let delay_ms = if attempt == 0 { 300 } else { 900 };
+                    tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+                    last_error = Some(err);
+                    continue;
+                }
+                return Err(VersionError::Network(err));
+            }
+        };
+
+        let status = resp.status();
+        if is_transient_metadata_status(status) && can_retry && attempt + 1 < METADATA_MAX_ATTEMPTS
+        {
+            let delay_ms = if attempt == 0 { 300 } else { 900 };
+            tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+            if let Err(err) = resp.error_for_status() {
+                last_error = Some(err);
+            }
+            continue;
+        }
+
+        let resp = resp.error_for_status()?;
+        match resp.json::<T>().await {
+            Ok(parsed) => return Ok(parsed),
+            Err(err) => {
+                if err.is_decode() && !(err.is_timeout() || err.is_body()) {
+                    return Err(VersionError::Network(err));
+                }
+                if can_retry && attempt + 1 < METADATA_MAX_ATTEMPTS {
+                    let delay_ms = if attempt == 0 { 300 } else { 900 };
+                    tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+                    last_error = Some(err);
+                    continue;
+                }
+                return Err(VersionError::Network(err));
+            }
+        }
+    }
+
+    match last_error {
+        Some(err) => Err(VersionError::Network(err)),
+        None => Err(VersionError::NotFound(url.to_string())),
+    }
+}
 
 fn manifest_memory_cache() -> &'static RwLock<HashMap<PathBuf, (Instant, VersionManifest)>> {
     static CACHE: OnceLock<RwLock<HashMap<PathBuf, (Instant, VersionManifest)>>> = OnceLock::new();
@@ -180,12 +255,7 @@ pub async fn fetch_version_manifest(
         return Ok(manifest);
     }
 
-    let manifest = client
-        .get(MOJANG_MANIFEST_URL)
-        .send()
-        .await?
-        .json::<VersionManifest>()
-        .await?;
+    let manifest: VersionManifest = fetch_json_with_retry(client, MOJANG_MANIFEST_URL).await?;
 
     if let Ok(mut guard) = manifest_memory_cache().write() {
         guard.insert(cache_key, (Instant::now(), manifest.clone()));
@@ -230,12 +300,7 @@ pub async fn fetch_version_package(
         .find(|v| v.id == game_version)
         .ok_or_else(|| VersionError::NotFound(game_version.to_string()))?;
 
-    let pkg = client
-        .get(&entry.url)
-        .send()
-        .await?
-        .json::<VersionPackage>()
-        .await?;
+    let pkg: VersionPackage = fetch_json_with_retry(client, &entry.url).await?;
 
     let serialized = serde_json::to_string(&pkg).ok();
     let _ = tokio::task::spawn_blocking(move || {
@@ -268,12 +333,7 @@ pub async fn fetch_asset_index(
         return Ok(index);
     }
 
-    let index = client
-        .get(&asset_ref.url)
-        .send()
-        .await?
-        .json::<AssetIndex>()
-        .await?;
+    let index: AssetIndex = fetch_json_with_retry(client, &asset_ref.url).await?;
 
     let serialized = serde_json::to_string(&index).ok();
     let _ = tokio::task::spawn_blocking(move || {
