@@ -94,20 +94,17 @@ class HorizonActivity : NativeActivity() {
       if (!directory.isDirectory && !directory.mkdirs()) {
         throw IllegalStateException("Could not create Horizon launch directory")
       }
-      temporary.writeText(activeTicket)
-      if (destination.exists() && !destination.delete()) {
-        throw IllegalStateException("Could not replace the active Horizon launch ticket")
-      }
-      if (!temporary.renameTo(destination)) {
-        throw IllegalStateException("Could not publish the active Horizon launch ticket")
-      }
-      File(directory, "active-home.tmp").writeText(home.path)
+      val homeTmp = File(directory, "active-home.tmp")
       val homePath = File(directory, "active-home")
-      if (homePath.exists() && !homePath.delete()) {
-        throw IllegalStateException("Could not replace the active Horizon data directory")
-      }
-      if (!File(directory, "active-home.tmp").renameTo(homePath)) {
+      homeTmp.writeText(home.path)
+      if (!homeTmp.renameTo(homePath)) {
+        deleteIfPresent(homeTmp, "temporary Horizon data directory file")
         throw IllegalStateException("Could not publish the active Horizon data directory")
+      }
+      temporary.writeText(activeTicket)
+      if (!temporary.renameTo(destination)) {
+        deleteIfPresent(temporary, "temporary Horizon launch ticket")
+        throw IllegalStateException("Could not publish the active Horizon launch ticket")
       }
     } catch (error: Exception) {
       writeFailure(activeTicket, home, error)
@@ -130,9 +127,13 @@ class HorizonActivity : NativeActivity() {
   private fun clearActiveTicket(activeTicket: String) {
     val directory = File(filesDir, "horizon-launch")
     val destination = File(directory, "active-ticket")
-    if (destination.isFile && destination.readText() == activeTicket) {
-      destination.delete()
-      File(directory, "active-home").delete()
+    try {
+      if (destination.isFile && destination.readText() == activeTicket) {
+        deleteIfPresent(destination, "active Horizon launch ticket")
+        deleteIfPresent(File(directory, "active-home"), "active Horizon data directory file")
+      }
+    } catch (error: Exception) {
+      android.util.Log.w("Ingot", "Could not clear active Horizon launch ticket", error)
     }
   }
 
@@ -150,14 +151,18 @@ class HorizonActivity : NativeActivity() {
           .put("message", "Could not prepare Horizon Android: ${error.message ?: error.javaClass.simpleName}")
           .toString(),
       )
-      if (statusFile.exists() && !statusFile.delete()) {
-        throw IllegalStateException("Could not replace Horizon launch status")
-      }
       if (!temporary.renameTo(statusFile)) {
+        deleteIfPresent(temporary, "temporary Horizon launch status")
         throw IllegalStateException("Could not publish Horizon launch status")
       }
     } catch (writeError: Exception) {
       android.util.Log.e("Ingot", "Could not report Horizon launch failure", writeError)
+    }
+  }
+
+  private fun deleteIfPresent(file: File, label: String) {
+    if (file.exists() && !file.delete()) {
+      android.util.Log.w("Ingot", "Could not delete $label: ${file.path}")
     }
   }
 

@@ -9,8 +9,11 @@ use super::{
 pub(crate) use mapping::extract_technic_slug_from_query;
 use models::{SolderPackResponse, TechnicPackDetail, TechnicSearchEntry, TechnicSearchResponse};
 use reqwest::Client;
+use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 pub const DEFAULT_TECHNIC_BASE: &str = "https://api.technicpack.net";
+const MAX_CONCURRENT_HYDRATION: usize = 6;
 
 #[derive(Clone)]
 pub struct TechnicClient {
@@ -145,35 +148,43 @@ async fn hydrate_search_entries(
     base_url: &str,
     entries: &[TechnicSearchEntry],
 ) -> Result<Vec<(TechnicSearchEntry, String, Option<TechnicPackDetail>)>, ContentError> {
+    let semaphore = Arc::new(Semaphore::new(MAX_CONCURRENT_HYDRATION));
+    let mut hydrated: Vec<Option<(TechnicSearchEntry, String, Option<TechnicPackDetail>)>> =
+        (0..entries.len()).map(|_| None).collect();
     let mut set = tokio::task::JoinSet::new();
     for (idx, entry) in entries.iter().enumerate() {
         let real_slug = mapping::resolve_entry_slug(entry);
         let entry_clone = entry.clone();
+        if entry_clone.description.is_some() {
+            if let Some(slot) = hydrated.get_mut(idx) {
+                *slot = Some((entry_clone, real_slug, None));
+            }
+            continue;
+        }
         let base_url = base_url.to_string();
         let client = client.clone();
+        let semaphore = Arc::clone(&semaphore);
         set.spawn(async move {
-            if entry_clone.description.is_none() {
-                let url = format!("{base_url}/modpack/{real_slug}?build=ingot");
-                let res = client
-                    .get(url)
-                    .send()
-                    .await
-                    .map_err(ContentError::Transport)?;
-                if !res.status().is_success() {
-                    return Err(ContentError::HttpStatus(res.status()));
-                }
-                let detail = res
-                    .json::<TechnicPackDetail>()
-                    .await
-                    .map_err(ContentError::Response)?;
-                return Ok::<_, ContentError>((idx, entry_clone, real_slug, Some(detail)));
+            let _permit = semaphore.acquire_owned().await.map_err(|_| {
+                ContentError::Io(std::io::Error::other("hydration semaphore closed"))
+            })?;
+            let url = format!("{base_url}/modpack/{real_slug}?build=ingot");
+            let res = client
+                .get(url)
+                .send()
+                .await
+                .map_err(ContentError::Transport)?;
+            if !res.status().is_success() {
+                return Err(ContentError::HttpStatus(res.status()));
             }
-            Ok((idx, entry_clone, real_slug, None))
+            let detail = res
+                .json::<TechnicPackDetail>()
+                .await
+                .map_err(ContentError::Response)?;
+            Ok::<_, ContentError>((idx, entry_clone, real_slug, Some(detail)))
         });
     }
 
-    let mut hydrated: Vec<Option<(TechnicSearchEntry, String, Option<TechnicPackDetail>)>> =
-        (0..entries.len()).map(|_| None).collect();
     while let Some(res) = set.join_next().await {
         let (idx, entry, real_slug, detail_opt) = res.map_err(ContentError::Task)??;
         if let Some(slot) = hydrated.get_mut(idx) {

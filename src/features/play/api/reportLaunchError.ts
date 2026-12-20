@@ -1,11 +1,29 @@
 import { getApiErrorMessage, isApiError } from "@/shared/api/apiError"
 import { i18n } from "@/shared/i18n/i18n"
-import { toast } from "@/shared/ui/sonner"
+import { notifyBackgroundEvent } from "@/shared/lib/notify"
 
-export const reportLaunchError = (error: unknown) => {
+interface ReportLaunchErrorContext {
+	instanceId?: string
+	instanceName?: string
+}
+
+export const reportLaunchError = (error: unknown, context?: ReportLaunchErrorContext) => {
 	if (isApiError(error) && error.kind === "cancelled") {
 		return
 	}
-	const title = i18n.t("instanceDetail.launchError")
-	toast.error(title, { description: getApiErrorMessage(error, title) })
+	const fallbackTitle = i18n.t("instanceDetail.launchError")
+	const title = context?.instanceName ? `${context.instanceName}: ${fallbackTitle}` : fallbackTitle
+	const message = getApiErrorMessage(error, fallbackTitle)
+	notifyBackgroundEvent({
+		title,
+		message,
+		level: "error",
+		category: "instance",
+		action: context?.instanceId
+			? {
+					label: i18n.t("play.contextMenu.viewLogs"),
+					route: `/instances/${context.instanceId}/logs`,
+				}
+			: undefined,
+	})
 }

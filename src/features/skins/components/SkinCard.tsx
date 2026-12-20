@@ -1,13 +1,9 @@
 import { Check, Users } from "lucide-react"
-import { motion, type Transition } from "motion/react"
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
 import SkinPreviewCanvas from "@/features/skins/components/SkinPreviewCanvas"
 import type { SkinDisplayItem } from "@/features/skins/skinsModel"
-import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
-
-const CARD_TRANSITION: Transition = { duration: 0.2, ease: SMOOTH_EASE }
 
 interface SkinCardProps {
 	skin: SkinDisplayItem
@@ -28,12 +24,7 @@ const SkinCard = ({ skin, isSelected, onSelect }: SkinCardProps) => {
 	const modelBadgeLabel = skin.isSlim ? t("skins.slimBadge") : t("skins.classicBadge")
 
 	return (
-		<motion.article
-			initial={{ opacity: 0, y: 6 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={CARD_TRANSITION}
-			className={cardClassName}
-		>
+		<article className={cardClassName}>
 			<button
 				type="button"
 				aria-pressed={isSelected}
@@ -76,7 +67,7 @@ const SkinCard = ({ skin, isSelected, onSelect }: SkinCardProps) => {
 					</div>
 				</div>
 			</button>
-		</motion.article>
+		</article>
 	)
 }
 

@@ -6,6 +6,7 @@ import { useSaveSkinToDownloads, useSkinDataUrl } from "@/features/skins/api/ski
 import type { SkinArmModel } from "@/features/skins/skinsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -21,6 +22,8 @@ interface SkinViewer3DProps {
 	downloadUsername: string
 	onArmModelChange: (nextModel: SkinArmModel) => void
 }
+
+const supportsIntersectionObserver = typeof IntersectionObserver !== "undefined"
 
 const SkinViewer3D = ({
 	skinUrl,
@@ -40,7 +43,13 @@ const SkinViewer3D = ({
 	const containerRef = useRef<HTMLDivElement | null>(null)
 	const canvasRef = useRef<HTMLCanvasElement | null>(null)
 	const viewerRef = useRef<SkinViewer | null>(null)
+	const loadedTextureRef = useRef<string>("")
 
+	const [viewerReady, setViewerReady] = useState(false)
+	const [isInViewport, setIsInViewport] = useState(!supportsIntersectionObserver)
+	const [isDocumentHidden, setIsDocumentHidden] = useState(() => {
+		return typeof document !== "undefined" && document.hidden
+	})
 	const [animationMode, setAnimationMode] = useState<ViewerAnimationMode>("idle")
 	const [showOuterLayer, setShowOuterLayer] = useState(true)
 	const [autoRotate, setAutoRotate] = useState(true)
@@ -99,67 +108,142 @@ const SkinViewer3D = ({
 			return
 		}
 
-		const initialWidth = Math.max(180, Math.round(container.clientWidth))
-		const initialHeight = Math.max(220, Math.round(container.clientHeight))
-		const viewer = new SkinViewer({
-			canvas,
-			width: initialWidth,
-			height: initialHeight,
-		})
-		viewer.zoom = 0.85
-		viewer.autoRotate = true
-		viewer.autoRotateSpeed = 0.6
-		viewer.animation = new IdleAnimation()
-		viewerRef.current = viewer
-
-		let lastWidth = initialWidth
-		let lastHeight = initialHeight
+		let cancelled = false
+		let viewer: SkinViewer | null = null
 		let rafId: number | null = null
+		let observer: ResizeObserver | null = null
 
-		const observer = new ResizeObserver((entries) => {
-			const entry = entries[0]
-			if (!entry) {
+		const initFrameId = requestAnimationFrame(() => {
+			if (cancelled) {
 				return
 			}
-			const nextWidth = Math.max(180, Math.round(entry.contentRect.width))
-			const nextHeight = Math.max(220, Math.round(entry.contentRect.height))
-			if (nextWidth === lastWidth && nextHeight === lastHeight) {
-				return
-			}
-			lastWidth = nextWidth
-			lastHeight = nextHeight
-			if (rafId !== null) {
-				cancelAnimationFrame(rafId)
-			}
-			rafId = requestAnimationFrame(() => {
-				rafId = null
-				viewer.setSize(lastWidth, lastHeight)
+			const initialWidth = Math.max(180, Math.round(container.clientWidth))
+			const initialHeight = Math.max(220, Math.round(container.clientHeight))
+			const pixelRatio = isAndroidApp() ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+			const instance = new SkinViewer({
+				canvas,
+				width: initialWidth,
+				height: initialHeight,
+				pixelRatio,
 			})
+			instance.zoom = 0.85
+			instance.autoRotate = true
+			instance.autoRotateSpeed = 0.6
+			instance.animation = new IdleAnimation()
+			instance.renderPaused = true
+			viewer = instance
+			viewerRef.current = instance
+			loadedTextureRef.current = ""
+			setViewerReady(true)
+
+			let lastWidth = initialWidth
+			let lastHeight = initialHeight
+
+			observer = new ResizeObserver((entries) => {
+				const entry = entries[0]
+				if (!entry) {
+					return
+				}
+				const nextWidth = Math.max(180, Math.round(entry.contentRect.width))
+				const nextHeight = Math.max(220, Math.round(entry.contentRect.height))
+				if (nextWidth === lastWidth && nextHeight === lastHeight) {
+					return
+				}
+				lastWidth = nextWidth
+				lastHeight = nextHeight
+				if (rafId !== null) {
+					cancelAnimationFrame(rafId)
+				}
+				rafId = requestAnimationFrame(() => {
+					rafId = null
+					instance.setSize(lastWidth, lastHeight)
+				})
+			})
+			observer.observe(container)
 		})
-		observer.observe(container)
 
 		return () => {
+			cancelled = true
+			cancelAnimationFrame(initFrameId)
 			if (rafId !== null) {
 				cancelAnimationFrame(rafId)
 			}
+			observer?.disconnect()
+			if (viewer) {
+				viewer.dispose()
+				viewerRef.current = null
+				loadedTextureRef.current = ""
+				setViewerReady(false)
+			}
+		}
+	}, [])
+
+	useEffect(() => {
+		if (!supportsIntersectionObserver) {
+			return
+		}
+		const container = containerRef.current
+		if (!container) {
+			return
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const visible = entries.some((entry) => {
+					return entry.isIntersecting
+				})
+				setIsInViewport(visible)
+			},
+			{ threshold: 0 },
+		)
+		observer.observe(container)
+		return () => {
 			observer.disconnect()
-			viewer.dispose()
-			viewerRef.current = null
+		}
+	}, [])
+
+	useEffect(() => {
+		const handleVisibilityChange = () => {
+			setIsDocumentHidden(document.hidden)
+		}
+		document.addEventListener("visibilitychange", handleVisibilityChange)
+		return () => {
+			document.removeEventListener("visibilitychange", handleVisibilityChange)
 		}
 	}, [])
 
 	useEffect(() => {
 		const viewer = viewerRef.current
-		if (!viewer || resolvedTexture.length === 0) {
+		if (!viewerReady || !viewer) {
 			return
 		}
-		const model = armModel === "slim" ? "slim" : "default"
-		void viewer.loadSkin(resolvedTexture, { model })
-	}, [armModel, resolvedTexture])
+		viewer.renderPaused = resolvedTexture.length === 0 || !isInViewport || isDocumentHidden
+	}, [isDocumentHidden, isInViewport, resolvedTexture, viewerReady])
 
 	useEffect(() => {
 		const viewer = viewerRef.current
-		if (!viewer) {
+		if (!viewerReady || !viewer || resolvedTexture.length === 0) {
+			return
+		}
+		const model = armModel === "slim" ? "slim" : "default"
+		if (loadedTextureRef.current === resolvedTexture) {
+			viewer.playerObject.skin.modelType = model
+			return
+		}
+		let cancelled = false
+		loadedTextureRef.current = resolvedTexture
+		Promise.resolve(viewer.loadSkin(resolvedTexture, { model })).catch(() => {
+			if (!cancelled && loadedTextureRef.current === resolvedTexture) {
+				loadedTextureRef.current = ""
+			}
+		})
+		return () => {
+			cancelled = true
+		}
+	}, [armModel, resolvedTexture, viewerReady])
+
+	useEffect(() => {
+		const viewer = viewerRef.current
+		if (!viewerReady || !viewer) {
 			return
 		}
 		if (animationMode === "idle") {
@@ -171,19 +255,19 @@ const SkinViewer3D = ({
 		} else {
 			viewer.animation = null
 		}
-	}, [animationMode])
+	}, [animationMode, viewerReady])
 
 	useEffect(() => {
 		const viewer = viewerRef.current
-		if (!viewer) {
+		if (!viewerReady || !viewer) {
 			return
 		}
 		viewer.autoRotate = autoRotate
-	}, [autoRotate])
+	}, [autoRotate, viewerReady])
 
 	useEffect(() => {
 		const viewer = viewerRef.current
-		if (!viewer) {
+		if (!viewerReady || !viewer) {
 			return
 		}
 		const skinObject = viewer.playerObject.skin
@@ -193,7 +277,7 @@ const SkinViewer3D = ({
 		skinObject.rightArm.outerLayer.visible = showOuterLayer
 		skinObject.leftLeg.outerLayer.visible = showOuterLayer
 		skinObject.rightLeg.outerLayer.visible = showOuterLayer
-	}, [showOuterLayer])
+	}, [showOuterLayer, viewerReady])
 
 	return (
 		<div className="flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">

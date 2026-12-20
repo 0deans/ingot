@@ -168,10 +168,17 @@ pub(crate) async fn open_content_folder<R: Runtime>(
             _ => instance_dir.join(category.default_subfolder()),
         };
 
-        std::fs::create_dir_all(&path).map_err(|e| InstanceContentError::io(&path, e))?;
-        super::platform::open_directory(&path)?;
-
-        Ok(())
+        #[cfg(target_os = "android")]
+        {
+            let _ = path;
+            Err(super::platform::OpenDirectoryError::Unsupported.into())
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            std::fs::create_dir_all(&path).map_err(|e| InstanceContentError::io(&path, e))?;
+            super::platform::open_directory(&path)?;
+            Ok(())
+        }
     })
     .await?
 }

@@ -18,6 +18,9 @@ pub enum WorldError {
     #[error("Dimension not found for reset: {0:?}")]
     DimensionNotFound(WorldDimension),
 
+    #[error("{0}")]
+    UnsupportedPlatform(&'static str),
+
     #[error("Archive error: {0}")]
     Archive(String),
 

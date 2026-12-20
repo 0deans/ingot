@@ -148,6 +148,18 @@ pub struct ServerStatusEvent {
     pub pid: Option<u32>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerCrashEvent {
+    pub server_id: String,
+    pub server_name: String,
+    pub exit_code: Option<i32>,
+    pub crash_report_file: Option<String>,
+    pub description: Option<String>,
+    pub excerpt: String,
+    pub suspects: Vec<ingot_artifacts::crash::CrashSuspect>,
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum PortError {
     #[error("Port {port} is already used by \"{owner}\". Try {suggested}.")]

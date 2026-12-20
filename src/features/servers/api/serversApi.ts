@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ServerConfig, type ServerCoreType } from "@/bindings"
+import { DEFAULT_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
 
 export const serverKeys = {
@@ -61,8 +62,8 @@ export const runningServersQueryOptions = () => {
 		queryFn: () => {
 			return rpc.servers.get_running_servers()
 		},
-		staleTime: 0,
-		refetchOnWindowFocus: true,
+		staleTime: DEFAULT_STALE_TIME_MS,
+		refetchOnWindowFocus: false,
 	})
 }
 

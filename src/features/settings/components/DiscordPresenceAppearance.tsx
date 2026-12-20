@@ -146,7 +146,10 @@ const DiscordPresenceAppearance = ({
 					className="grid gap-1"
 					onSubmit={(event) => {
 						event.preventDefault()
-						if (validUrl) onChange({ ...appearance, customIconUrl: validUrl })
+						if (validUrl) {
+							onChange({ ...appearance, customIconUrl: validUrl })
+							setDraftUrl(null)
+						}
 					}}
 				>
 					<label htmlFor="discord-icon-url" className="text-xs">

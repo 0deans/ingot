@@ -92,11 +92,17 @@ fn resolve_shortcut_directory_handles_all_locations() {
         handle,
         ingot_minecraft::instance::ShortcutLocation::Steam,
     );
+    #[cfg(not(target_os = "android"))]
     assert!(matches!(
         steam,
         Err(ingot_minecraft::instance::ShortcutError::DirectoryNotFound(
             _
         ))
+    ));
+    #[cfg(target_os = "android")]
+    assert!(matches!(
+        steam,
+        Err(ingot_minecraft::instance::ShortcutError::UnsupportedPlatform(_))
     ));
 }
 

@@ -83,12 +83,12 @@ where
 
     #[cfg(target_os = "android")]
     if instance.loader != ingot_minecraft::instance::ModLoaderType::Horizon {
-        return Err(
-            LaunchError::Horizon(ingot_minecraft::horizon::HorizonError::Preparation(
-                "Android currently supports Horizon instances only.".to_owned(),
-            ))
-            .into(),
-        );
+        return Err(LaunchError::Horizon(
+            ingot_minecraft::horizon::HorizonError::UnsupportedInstance(
+                "Android currently supports Horizon instances only.",
+            ),
+        )
+        .into());
     }
 
     let starting_guard = reservation.ownership;
@@ -236,28 +236,70 @@ where
             )
             .await?;
             let pid = running.pid;
-            let Some(proc_start) = crate::running::process_start(pid) else {
-                let _ = files.write_stop_request();
-                return Err(super::android::fail_after_dead_running_process(
-                    &app,
-                    &process_manager,
-                    &instance_id,
-                    &files,
-                    &mut running.log_stream,
-                )
-                .await
-                .into());
+            let proc_start_result =
+                tokio::task::spawn_blocking(move || crate::running::process_start(pid)).await;
+            let proc_start = match proc_start_result {
+                Ok(Some(proc_start)) => proc_start,
+                Ok(None) => {
+                    let _ = files.write_stop_request();
+                    return Err(super::android::fail_after_dead_running_process(
+                        &app,
+                        &process_manager,
+                        &instance_id,
+                        &files,
+                        &mut running.log_stream,
+                    )
+                    .await
+                    .into());
+                }
+                Err(error) => {
+                    let _ = files.write_stop_request();
+                    running
+                        .log_stream
+                        .finish(&app, &process_manager, &instance_id, files.log_path())
+                        .await;
+                    return Err(LaunchError::Horizon(
+                        ingot_minecraft::horizon::HorizonError::Preparation(format!(
+                            "Horizon Android process inspection failed: {error}"
+                        )),
+                    )
+                    .into());
+                }
             };
             if let Err(error) = files.record_active_session(&instance_id, pid) {
                 let _ = files.write_stop_request();
+                running
+                    .log_stream
+                    .finish(&app, &process_manager, &instance_id, files.log_path())
+                    .await;
                 return Err(error.into());
             }
             if let Err(error) = starting_guard.commit(pid, now) {
+                // Leave .stop and .active.json intact so `:horizon` observes the stop request
+                // and startup recovery can clean up after the process exits.
                 let _ = files.write_stop_request();
+                running
+                    .log_stream
+                    .finish(&app, &process_manager, &instance_id, files.log_path())
+                    .await;
                 return Err(error.into());
             }
 
-            crate::running::add(&app, crate::running::Kind::Game, &instance_id, pid, now);
+            let app_running = app.clone();
+            let id_running = instance_id.clone();
+            if let Err(error) = tokio::task::spawn_blocking(move || {
+                crate::running::add(
+                    &app_running,
+                    crate::running::Kind::Game,
+                    &id_running,
+                    pid,
+                    now,
+                );
+            })
+            .await
+            {
+                eprintln!("[Horizon Android] Could not persist running process record: {error}");
+            }
             on_status(InstanceStatusEvent {
                 instance_id: instance_id.clone(),
                 is_running: true,
@@ -582,6 +624,9 @@ async fn reserve_instance_launch(
     processes: &ProcessManager,
     id: &str,
 ) -> Result<InstanceLaunchReservation, LaunchError> {
+    #[cfg(target_os = "android")]
+    let ownership = processes.reserve_exclusive_starting(id).await?;
+    #[cfg(not(target_os = "android"))]
     let ownership = processes.reserve_starting(id).await?;
     let repo = std::sync::Arc::clone(repository);
     let id_owned = id.to_owned();

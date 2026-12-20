@@ -180,6 +180,15 @@ pub fn delete_instance(
     parent: &Path,
     id: &str,
 ) -> Result<(), InstanceError> {
+    delete_instance_returning(repository, parent, id)?;
+    Ok(())
+}
+
+pub fn delete_instance_returning(
+    repository: &MetadataRepository<InstanceConfig>,
+    parent: &Path,
+    id: &str,
+) -> Result<InstanceConfig, InstanceError> {
     ensure_instances_directory(repository, parent)?;
     storage::delete_instance_record(repository, parent, id)
 }

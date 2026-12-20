@@ -61,6 +61,9 @@ pub enum ContentError {
     #[error("Modpack download failed integrity validation: {0}")]
     Integrity(&'static str),
 
+    #[error("{0}")]
+    UnsupportedPlatform(&'static str),
+
     #[error("Instance '{instance}' with loader {loader:?} does not support {category}")]
     UnsupportedLoader {
         instance: String,

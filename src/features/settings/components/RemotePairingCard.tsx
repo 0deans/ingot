@@ -1,22 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query"
-import {
-	Check,
-	CheckCircle2,
-	Copy,
-	KeyRound,
-	Link2,
-	Loader2,
-	QrCode,
-	RefreshCw,
-	ScanQrCode,
-	ShieldAlert,
-	X,
-} from "lucide-react"
+import { Link2, Loader2, QrCode, ScanQrCode } from "lucide-react"
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { RemotePairingAttempt } from "@/bindings"
 import { remoteKeys, useCompletePendingPairing } from "@/features/settings/api/remoteApi"
-import InvitationQrCode from "@/features/settings/components/InvitationQrCode"
+import PairingActivePanel from "@/features/settings/components/PairingActivePanel"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import {
 	scanPairingQrCode,
@@ -497,265 +485,7 @@ const RemotePairingCard = () => {
 			? Math.max(0, Math.ceil((activeAttempt.expiresAtUnixMs - nowMs) / 1000))
 			: 0
 
-	const renderActiveAttempt = () => {
-		if (!activeAttempt) {
-			return null
-		}
-
-		if (activeAttempt.state.phase === "awaitingJoiner") {
-			return (
-				<div className="flex flex-col gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-							<Loader2 className="size-3.5 animate-spin text-primary" />
-							<span>{t("settings.remote.pairing.awaitingJoiner")}</span>
-						</span>
-						<span className="rounded-full border border-border bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
-							{t("settings.remote.pairing.countdown", { seconds: remainingSeconds })}
-						</span>
-					</div>
-
-					{transientInvitation !== null && (
-						<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-							<InvitationQrCode
-								value={transientInvitation}
-								ariaLabel={t("settings.remote.pairing.qrAriaLabel")}
-							/>
-							<div className="flex min-w-0 flex-1 flex-col gap-2">
-								<p className="text-xs font-medium text-foreground">
-									{t("settings.remote.pairing.invitationLabel")}
-								</p>
-								<p className="text-[11.5px] leading-relaxed text-muted-foreground">
-									{t("settings.remote.pairing.invitationHelp")}
-								</p>
-								<code className="max-h-24 overflow-y-auto rounded-lg border border-border bg-background/80 p-2 font-mono text-[11px] break-all text-foreground select-all">
-									{transientInvitation}
-								</code>
-								<div className="flex flex-wrap items-center gap-2 pt-1">
-									<Button
-										type="button"
-										size="sm"
-										variant="secondary"
-										onClick={() => {
-											void handleCopyInvitation()
-										}}
-										className="cursor-pointer rounded-lg text-xs"
-									>
-										{copiedState === "copied" ? (
-											<Check className="size-3.5 shrink-0" />
-										) : (
-											<Copy className="size-3.5 shrink-0" />
-										)}
-										<span>
-											{copiedState === "copied"
-												? t("settings.remote.pairing.copiedInvitation")
-												: copiedState === "failed"
-													? t("settings.remote.pairing.copyFailedInvitation")
-													: t("settings.remote.pairing.copyInvitation")}
-										</span>
-									</Button>
-									<Button
-										type="button"
-										size="sm"
-										variant="outline"
-										disabled={controlsDisabled}
-										onClick={() => {
-											void handleCancelPairing()
-										}}
-										className="cursor-pointer rounded-lg text-xs"
-									>
-										<X className="size-3.5 shrink-0" />
-										<span>{t("settings.remote.pairing.hideInvitation")}</span>
-									</Button>
-								</div>
-							</div>
-						</div>
-					)}
-				</div>
-			)
-		}
-
-		if (activeAttempt.state.phase === "comparing") {
-			const { peerId, sasCode, localConfirmed, peerConfirmed } = activeAttempt.state
-			return (
-				<div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						<div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-							<KeyRound className="size-4 text-primary" />
-							<span>{t("settings.remote.pairing.sasLabel")}</span>
-						</div>
-						<span className="rounded-full border border-border bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
-							{t("settings.remote.pairing.countdown", { seconds: remainingSeconds })}
-						</span>
-					</div>
-
-					<div className="flex flex-col gap-2 rounded-xl border border-border bg-background/80 p-3 text-center">
-						<p
-							data-testid="pairing-sas-code"
-							className="font-mono text-2xl font-bold tracking-[0.28em] text-foreground"
-						>
-							{sasCode}
-						</p>
-						<p className="text-xs leading-relaxed text-muted-foreground">
-							{t("settings.remote.pairing.sasHelp", { peerId })}
-						</p>
-						<p className="text-[11px] font-medium text-primary">
-							{peerConfirmed
-								? t("settings.remote.pairing.peerConfirmed")
-								: t("settings.remote.pairing.waitingForPeerConfirm")}
-						</p>
-					</div>
-
-					<div className="flex flex-wrap items-center gap-2">
-						<Button
-							type="button"
-							size="sm"
-							disabled={controlsDisabled || localConfirmed}
-							onClick={() => {
-								void handleConfirmPairing()
-							}}
-							className="cursor-pointer rounded-lg text-xs font-semibold"
-						>
-							<CheckCircle2 className="size-3.5 shrink-0" />
-							<span>
-								{localConfirmed
-									? t("settings.remote.pairing.waitingForPeerConfirm")
-									: isBusy
-										? t("settings.remote.pairing.confirmingButton")
-										: t("settings.remote.pairing.confirmButton")}
-							</span>
-						</Button>
-						<Button
-							type="button"
-							size="sm"
-							variant="destructive"
-							disabled={controlsDisabled}
-							onClick={() => {
-								void handleRejectMismatch()
-							}}
-							className="cursor-pointer rounded-lg text-xs"
-						>
-							<ShieldAlert className="size-3.5 shrink-0" />
-							<span>{t("settings.remote.pairing.mismatchButton")}</span>
-						</Button>
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							disabled={controlsDisabled}
-							onClick={() => {
-								void handleCancelPairing()
-							}}
-							className="cursor-pointer rounded-lg text-xs"
-						>
-							<span>{t("settings.remote.pairing.cancelButton")}</span>
-						</Button>
-					</div>
-				</div>
-			)
-		}
-
-		if (activeAttempt.state.phase === "pendingAck") {
-			const isJoiner = activeAttempt.role === "joiner"
-			const guidanceText = isJoiner
-				? t("settings.remote.pairing.pendingAckJoinerNotice")
-				: t("settings.remote.pairing.pendingAckInviterNotice")
-
-			return (
-				<div className="flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
-					<div className="flex items-center justify-between gap-2">
-						<span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
-							<Loader2 className="size-3.5 animate-spin text-primary" />
-							<span>{t("settings.remote.pairing.waitingForFinalAck")}</span>
-						</span>
-						<span className="font-mono text-xs font-semibold text-foreground">
-							{activeAttempt.state.sasCode}
-						</span>
-					</div>
-					<p className="text-[11.5px] leading-relaxed text-muted-foreground">{guidanceText}</p>
-					<div className="flex flex-wrap items-center gap-2">
-						{isJoiner ? (
-							<Button
-								type="button"
-								size="sm"
-								disabled={controlsDisabled}
-								onClick={handleRetryPendingAck}
-								className="cursor-pointer rounded-lg text-xs font-semibold"
-							>
-								{isRetryingPendingAck ? (
-									<Loader2 className="size-3.5 animate-spin" />
-								) : (
-									<RefreshCw className="size-3.5 shrink-0" />
-								)}
-								<span>
-									{isRetryingPendingAck
-										? t("settings.remote.pairing.retryingAckButton")
-										: t("settings.remote.pairing.retryAckButton")}
-								</span>
-							</Button>
-						) : null}
-						<Button
-							type="button"
-							size="sm"
-							variant="outline"
-							disabled={controlsDisabled}
-							onClick={() => {
-								void handleCancelPairing()
-							}}
-							className="cursor-pointer rounded-lg text-xs"
-						>
-							<span>{t("settings.remote.pairing.cancelButton")}</span>
-						</Button>
-					</div>
-				</div>
-			)
-		}
-
-		if (activeAttempt.state.phase === "paired") {
-			return (
-				<div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5">
-					<p className="min-w-0 flex-1 text-xs font-medium wrap-anywhere text-emerald-700 dark:text-emerald-300">
-						{t("settings.remote.pairing.pairedSuccess", { peerId: activeAttempt.state.peerId })}
-					</p>
-					<Button
-						type="button"
-						size="xs"
-						variant="outline"
-						onClick={handleDismissAttempt}
-						className="cursor-pointer rounded-lg text-xs"
-					>
-						{t("settings.remote.pairing.dismissButton")}
-					</Button>
-				</div>
-			)
-		}
-
-		let terminalText = t("settings.remote.pairing.cancelledNotice")
-		if (activeAttempt.state.phase === "expired") {
-			terminalText = t("settings.remote.pairing.expiredNotice")
-		} else if (activeAttempt.state.phase === "failed") {
-			terminalText = t("settings.remote.pairing.failedNotice", {
-				reason: activeAttempt.state.reason,
-			})
-		}
-
-		return (
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-foreground/4 px-3.5 py-2.5">
-				<p role="status" className="min-w-0 flex-1 text-xs text-muted-foreground">
-					{terminalText}
-				</p>
-				<Button
-					type="button"
-					size="xs"
-					variant="outline"
-					onClick={handleDismissAttempt}
-					className="cursor-pointer rounded-lg text-xs"
-				>
-					{t("settings.remote.pairing.dismissButton")}
-				</Button>
-			</div>
-		)
-	}
+	const hasActiveInvitation = activeAttempt?.state.phase === "awaitingJoiner"
 
 	return (
 		<SettingsSectionCard>
@@ -768,11 +498,12 @@ const RemotePairingCard = () => {
 				<Button
 					type="button"
 					size="sm"
+					variant={hasActiveInvitation ? "outline" : "default"}
 					disabled={controlsDisabled}
 					onClick={() => {
 						void handleCreateInvitation()
 					}}
-					className="cursor-pointer rounded-xl px-3 text-xs font-semibold"
+					className="cursor-pointer rounded-xl px-3.5 text-xs font-semibold"
 				>
 					{isBusy ? (
 						<Loader2 className="size-3.5 animate-spin" />
@@ -787,21 +518,46 @@ const RemotePairingCard = () => {
 				</Button>
 			</SettingsSectionCard.Header>
 
-			<SettingsSectionCard.Body className="grid min-w-0 grid-cols-1 gap-3">
-				{renderActiveAttempt()}
+			<SettingsSectionCard.Body className="grid min-w-0 grid-cols-1 gap-3.5">
+				{activeAttempt ? (
+					<PairingActivePanel
+						attempt={activeAttempt}
+						transientInvitation={transientInvitation}
+						remainingSeconds={remainingSeconds}
+						copiedState={copiedState}
+						controlsDisabled={controlsDisabled}
+						isBusy={isBusy}
+						isRetryingPendingAck={isRetryingPendingAck}
+						onCopyInvitation={() => {
+							void handleCopyInvitation()
+						}}
+						onCancelPairing={() => {
+							void handleCancelPairing()
+						}}
+						onConfirmPairing={() => {
+							void handleConfirmPairing()
+						}}
+						onRejectMismatch={() => {
+							void handleRejectMismatch()
+						}}
+						onRetryPendingAck={handleRetryPendingAck}
+						onDismissAttempt={handleDismissAttempt}
+					/>
+				) : null}
 
 				<form
 					onSubmit={(event) => {
 						void handleJoinPairing(event)
 					}}
-					className="flex flex-col gap-2 rounded-xl border border-border bg-foreground/3 p-3"
+					className="flex flex-col gap-2.5 rounded-2xl border border-border/80 bg-foreground/2.5 p-3.5"
 				>
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<label
 							htmlFor="remote-pairing-paste-input"
-							className="text-xs font-medium text-foreground"
+							className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
 						>
-							{t("settings.remote.pairing.pasteLabel")}
+							<Link2 className="size-3.5 text-muted-foreground" />
+							<span>{t("settings.remote.pairing.pasteLabel")}</span>
 						</label>
 						{qrScannerAvailable && (
 							<Button
@@ -839,14 +595,14 @@ const RemotePairingCard = () => {
 							placeholder={t("settings.remote.pairing.pastePlaceholder")}
 							autoComplete="off"
 							spellCheck={false}
-							className="min-w-0 flex-1 font-mono text-xs"
+							className="h-9 min-w-0 flex-1 rounded-xl bg-background/70 font-mono text-xs"
 						/>
 						<Button
 							type="submit"
 							size="sm"
 							variant="secondary"
 							disabled={controlsDisabled || pasteInput.trim().length === 0}
-							className="cursor-pointer rounded-xl px-3 text-xs font-semibold"
+							className="h-9 shrink-0 cursor-pointer rounded-xl px-4 text-xs font-semibold"
 						>
 							<Link2 className="size-3.5 shrink-0" />
 							<span>

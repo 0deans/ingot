@@ -284,7 +284,7 @@ fn redact_jwt_tokens(input: &str) -> String {
 }
 
 fn redact_standard_home_paths(input: &str) -> String {
-    let mut current = input.to_string();
+    let mut current = redact_android_multi_user_paths(input);
     for prefix in [
         "C:\\Users\\",
         "c:\\Users\\",
@@ -292,6 +292,7 @@ fn redact_standard_home_paths(input: &str) -> String {
         "c:/Users/",
         "/home/",
         "/Users/",
+        "/data/data/",
     ] {
         let mut out = String::with_capacity(current.len());
         let mut rest = current.as_str();
@@ -326,6 +327,50 @@ fn redact_standard_home_paths(input: &str) -> String {
         current = out;
     }
     current
+}
+
+fn redact_android_multi_user_paths(input: &str) -> String {
+    const PREFIX: &str = "/data/user/";
+    let mut out = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(idx) = rest.find(PREFIX) {
+        out.push_str(&rest[..idx]);
+        out.push_str(PREFIX);
+        let after_prefix = &rest[idx + PREFIX.len()..];
+        let digit_len = after_prefix
+            .bytes()
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+        if digit_len == 0 || !after_prefix[digit_len..].starts_with('/') {
+            rest = after_prefix;
+            continue;
+        }
+        out.push_str(&after_prefix[..digit_len + 1]);
+        let after_user = &after_prefix[digit_len + 1..];
+        let segment_len = after_user
+            .chars()
+            .take_while(|&c| {
+                c != '\\'
+                    && c != '/'
+                    && !c.is_whitespace()
+                    && c != '"'
+                    && c != '\''
+                    && c != ';'
+                    && c != ':'
+            })
+            .map(char::len_utf8)
+            .sum::<usize>();
+        let segment = &after_user[..segment_len];
+        let next_char = after_user[segment_len..].chars().next();
+        if segment_len > 0 && matches!(next_char, Some('\\' | '/')) && segment != "[USER]" {
+            out.push_str("[USER]");
+            rest = &after_user[segment_len..];
+        } else {
+            rest = after_user;
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 fn replace_case_insensitive(input: &str, needle: &str, replacement: &str) -> String {
@@ -551,5 +596,21 @@ VersionsAndInvalidIps: 1.21.4.2 192.168.001.1 999.1.2.3 1.2.3.4-rc1 198.51.100.7
         assert!(sanitized.contains("NotJwtPrefixed: xeyJhbGciOiJIUzI1NiJ9"));
         assert!(sanitized.contains("RealJwt: [REDACTED_TOKEN]"));
         assert!(sanitized.contains("1.21.4.2 192.168.001.1 999.1.2.3 1.2.3.4-rc1 [REDACTED_IP]"));
+    }
+
+    #[test]
+    fn redacts_android_multi_user_paths() {
+        let ctx = SanitizeContext::default();
+        let raw = "\
+Primary: /data/user/0/me.odean.ingot/files/instances/a
+Secondary: /data/user/10/me.odean.ingot/cache/log.txt
+NonDigit: /data/user/profile/data/file.txt";
+
+        let sanitized = sanitize_log_content(raw, &ctx);
+
+        assert!(sanitized.contains("Primary: /data/user/0/[USER]/files/instances/a"));
+        assert!(sanitized.contains("Secondary: /data/user/10/[USER]/cache/log.txt"));
+        assert!(sanitized.contains("NonDigit: /data/user/profile/data/file.txt"));
+        assert!(!sanitized.contains("me.odean.ingot"));
     }
 }

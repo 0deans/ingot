@@ -32,6 +32,8 @@ pub enum HorizonError {
     AssetNotFound(String),
     #[error("Horizon is not available on this platform")]
     UnsupportedPlatform,
+    #[error("{0}")]
+    UnsupportedInstance(&'static str),
     #[error("Failed to extract Horizon engine archive: {0}")]
     Extraction(String),
     #[error("Horizon client executable not found in extracted directory: {0}")]

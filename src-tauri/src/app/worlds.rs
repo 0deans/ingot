@@ -215,30 +215,41 @@ pub(crate) async fn import_world<R: Runtime>(
     instance_id: String,
     zip_path: String,
 ) -> Result<WorldSummary, WorldError> {
-    let guard = crate::app::state(app)
-        .games
-        .reserve_maintenance(&instance_id)
-        .map_err(|_| WorldError::InstanceRunning)?;
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, instance_id, zip_path);
+        Err(WorldError::UnsupportedPlatform(
+            "Importing world archives is not supported on Android yet.",
+        ))
+    }
 
-    let app = app.clone();
-    tokio::task::spawn_blocking(move || {
-        let _guard = guard;
-        let crate::app::instances::ResolvedInstance {
-            config: instance,
-            dir,
-        } = resolve_instance(&app, &instance_id)?;
-        let saves_dir = dir.join("saves");
-        let source_path = PathBuf::from(zip_path);
+    #[cfg(not(target_os = "android"))]
+    {
+        let guard = crate::app::state(app)
+            .games
+            .reserve_maintenance(&instance_id)
+            .map_err(|_| WorldError::InstanceRunning)?;
 
-        let final_folder_name = transfer::import_world(&saves_dir, &source_path)?;
-        discovery::inspect_single_world(
-            &saves_dir.join(&final_folder_name),
-            &instance_id,
-            &instance.name,
-        )?
-        .ok_or_else(|| WorldError::NotFound(final_folder_name))
-    })
-    .await?
+        let app = app.clone();
+        tokio::task::spawn_blocking(move || {
+            let _guard = guard;
+            let crate::app::instances::ResolvedInstance {
+                config: instance,
+                dir,
+            } = resolve_instance(&app, &instance_id)?;
+            let saves_dir = dir.join("saves");
+            let source_path = PathBuf::from(zip_path);
+
+            let final_folder_name = transfer::import_world(&saves_dir, &source_path)?;
+            discovery::inspect_single_world(
+                &saves_dir.join(&final_folder_name),
+                &instance_id,
+                &instance.name,
+            )?
+            .ok_or_else(|| WorldError::NotFound(final_folder_name))
+        })
+        .await?
+    }
 }
 
 pub(crate) fn resolve_world_dir<R: Runtime>(

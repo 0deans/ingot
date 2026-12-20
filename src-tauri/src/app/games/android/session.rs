@@ -85,7 +85,7 @@ impl HorizonAndroidSessionFiles {
         &self.ticket
     }
 
-    pub(super) fn log_path(&self) -> &Path {
+    pub(in crate::app::games) fn log_path(&self) -> &Path {
         &self.log_path
     }
 
@@ -99,7 +99,7 @@ impl HorizonAndroidSessionFiles {
         }
     }
 
-    pub(super) fn cleanup_for(&self, instance_id: &str, pid: u32) {
+    pub(in crate::app::games) fn cleanup_for(&self, instance_id: &str, pid: u32) {
         if let Ok(bytes) = std::fs::read(&self.instance_path) {
             if let Ok(record) = serde_json::from_slice::<ActiveHorizonAndroidSession>(&bytes) {
                 if record.instance_id == instance_id && record.pid == pid {

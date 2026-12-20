@@ -492,9 +492,6 @@ class HostBridge(
       }
       val temporary = File(directory, "$ticket.status.tmp")
       temporary.writeText(status.toString())
-      if (statusFile.exists() && !statusFile.delete()) {
-        throw IllegalStateException("Could not replace Horizon launch status")
-      }
       if (!temporary.renameTo(statusFile)) {
         throw IllegalStateException("Could not publish Horizon launch status")
       }

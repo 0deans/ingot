@@ -7,6 +7,7 @@ import CreateInstanceFormPanel from "@/features/play/components/CreateInstanceFo
 import ImportInstancePanel from "@/features/play/components/ImportInstancePanel"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -22,9 +23,12 @@ const CreateInstancePage = () => {
 	const search = newInstanceRouteApi.useSearch()
 	const router = useRouter()
 	const canGoBack = useCanGoBack()
+	const isAndroid = isAndroidApp()
 
 	const [tabOverride, setTabOverride] = useState<CreateInstanceTab | null>(null)
-	const activeTab: CreateInstanceTab = tabOverride ?? search.tab ?? "create"
+	const activeTab: CreateInstanceTab = isAndroid
+		? "create"
+		: (tabOverride ?? search.tab ?? "create")
 
 	const tabOptions = useMemo<SegmentedOption<CreateInstanceTab>[]>(() => {
 		return [
@@ -119,14 +123,16 @@ const CreateInstancePage = () => {
 				</div>
 			</div>
 
-			<SegmentedControl
-				layoutId="create-instance-tabs"
-				options={tabOptions}
-				value={activeTab}
-				onChange={handleTabChange}
-				size="md"
-				fullWidth
-			/>
+			{!isAndroid ? (
+				<SegmentedControl
+					layoutId="create-instance-tabs"
+					options={tabOptions}
+					value={activeTab}
+					onChange={handleTabChange}
+					size="md"
+					fullWidth
+				/>
+			) : null}
 
 			<section
 				role="tabpanel"
@@ -140,9 +146,11 @@ const CreateInstancePage = () => {
 				<div className={cn(activeTab === "create" ? "block" : "hidden")}>
 					<CreateInstanceFormPanel onCreated={handleCreated} />
 				</div>
-				<div className={cn(activeTab === "import" ? "block" : "hidden")}>
-					<ImportInstancePanel onImported={handleImported} />
-				</div>
+				{!isAndroid ? (
+					<div className={cn(activeTab === "import" ? "block" : "hidden")}>
+						<ImportInstancePanel onImported={handleImported} />
+					</div>
+				) : null}
 			</section>
 		</div>
 	)

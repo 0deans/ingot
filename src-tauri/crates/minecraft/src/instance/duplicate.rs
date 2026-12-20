@@ -6,7 +6,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-const NOT_COPIED: &[&str] = &["logs", "crash-reports", "screenshots", ".ingot"];
+const NOT_COPIED: &[&str] = &["logs", "crash-reports", "screenshots", ".ingot", "sessions"];
 
 pub(super) fn copy_instance_tree(
     from: &Path,

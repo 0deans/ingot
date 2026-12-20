@@ -8,6 +8,7 @@ pub struct VaultFailure {
 
 enum VaultCause {
     Native(crate::keyring_store::KeyringError),
+    External(Box<dyn std::error::Error + Send + Sync + 'static>),
     Injected(InjectedVaultFailure),
 }
 
@@ -37,6 +38,7 @@ impl std::error::Error for VaultFailure {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match &self.cause {
             VaultCause::Native(source) => Some(source),
+            VaultCause::External(source) => Some(source.as_ref()),
             VaultCause::Injected(source) => Some(source),
         }
     }
@@ -47,6 +49,12 @@ impl std::error::Error for VaultFailure {
 pub struct InjectedVaultFailure;
 
 impl VaultFailure {
+    pub fn from_source(source: Box<dyn std::error::Error + Send + Sync + 'static>) -> Self {
+        Self {
+            cause: VaultCause::External(source),
+        }
+    }
+
     pub fn injected() -> Self {
         Self {
             cause: VaultCause::Injected(InjectedVaultFailure),

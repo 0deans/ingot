@@ -63,6 +63,13 @@ impl ProcessManager {
         self.registry.reserve_starting(instance_id)
     }
 
+    pub async fn reserve_exclusive_starting(
+        &self,
+        instance_id: &str,
+    ) -> Result<StartingGuard, LaunchError> {
+        self.registry.reserve_exclusive_starting(instance_id)
+    }
+
     pub fn reserve_maintenance(&self, instance_id: &str) -> Result<MaintenanceGuard, LaunchError> {
         self.registry.reserve_maintenance(instance_id)
     }

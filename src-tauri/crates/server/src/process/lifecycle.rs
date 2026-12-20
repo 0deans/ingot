@@ -21,6 +21,7 @@ pub trait ServerLifecycleHooks: Send + Sync + 'static {
     fn on_process_started(&self, server_id: &str, pid: u32, started_at: u64);
     fn on_process_exited(&self, server_id: &str, pid: u32);
     fn on_crash(&self, crash: ingot_artifacts::crash::CrashReport);
+    fn on_server_crash(&self, _crash: crate::config::ServerCrashEvent) {}
 }
 
 /// Strategy for constructing the server execution command.

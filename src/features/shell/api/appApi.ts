@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type TargetKind } from "@/bindings"
 import { serverKeys } from "@/features/servers/api/serversApi"
+import { DEFAULT_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
 
 export const appKeys = {
@@ -36,8 +37,8 @@ export const quitBlockersQueryOptions = () => {
 		queryFn: () => {
 			return rpc.app.get_quit_blockers()
 		},
-		staleTime: 0,
-		refetchOnWindowFocus: true,
+		staleTime: DEFAULT_STALE_TIME_MS,
+		refetchOnWindowFocus: false,
 	})
 }
 

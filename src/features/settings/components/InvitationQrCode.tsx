@@ -51,16 +51,23 @@ const InvitationQrCode = ({ value, ariaLabel, className }: InvitationQrCodeProps
 	}
 
 	return (
-		<svg
-			role="img"
-			aria-label={ariaLabel}
-			viewBox={`0 0 ${matrix.size} ${matrix.size}`}
-			shapeRendering="crispEdges"
-			className={cn("size-44 shrink-0 rounded-xl border border-border bg-white p-1.5", className)}
+		<div
+			className={cn(
+				"shrink-0 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-black/10 dark:ring-white/15",
+				className,
+			)}
 		>
-			<rect width={matrix.size} height={matrix.size} fill="#ffffff" />
-			<path d={matrix.pathData} fill="#09090b" />
-		</svg>
+			<svg
+				role="img"
+				aria-label={ariaLabel}
+				viewBox={`0 0 ${matrix.size} ${matrix.size}`}
+				shapeRendering="crispEdges"
+				className="block size-36 sm:size-40"
+			>
+				<rect width={matrix.size} height={matrix.size} fill="#ffffff" />
+				<path d={matrix.pathData} fill="#09090b" />
+			</svg>
+		</div>
 	)
 }
 

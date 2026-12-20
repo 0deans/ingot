@@ -61,16 +61,19 @@ export const serverCoreVersionsQueryOptions = (core: ServerCoreType) => {
 	})
 }
 
-export const useGameVersions = () => {
-	return useQuery(gameVersionsQueryOptions())
+export const useGameVersions = (enabled = true) => {
+	return useQuery({ ...gameVersionsQueryOptions(), enabled })
 }
 
 export const useHorizonReleases = (enabled = true) => {
 	return useQuery(horizonReleasesQueryOptions(enabled))
 }
 
-export const useLoaderVersions = (gameVersion: string, loader: ModLoaderType) => {
-	return useQuery(loaderVersionsQueryOptions(gameVersion, loader))
+export const useLoaderVersions = (gameVersion: string, loader: ModLoaderType, enabled = true) => {
+	return useQuery({
+		...loaderVersionsQueryOptions(gameVersion, loader),
+		enabled: enabled && gameVersion.length > 0,
+	})
 }
 
 export const useServerCoreVersions = (core: ServerCoreType) => {

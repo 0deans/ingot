@@ -31,6 +31,8 @@ const ModpackGallery = ({ screenshots, packName }: ModpackGalleryProps) => {
 							<img
 								src={image.url}
 								alt={image.title ?? packName}
+								loading="lazy"
+								decoding="async"
 								className="h-28 w-full rounded-xl object-cover"
 							/>
 						</button>

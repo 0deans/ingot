@@ -5,7 +5,7 @@ use super::lifecycle::ServerLifecycleHooks;
 use super::manager::ServerProcessManager;
 use crate::config::{ServerCoreType, ServerLogEvent, ServerStatus, ServerStatusEvent};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -200,19 +200,35 @@ pub(crate) fn spawn_exit_monitor(ctx: ExitMonitorContext) -> tokio::task::JoinHa
         }
         let stopping = pm.get_server_status(&server_id).await == ServerStatus::Stopping;
         let started = ready_flag.load(std::sync::atomic::Ordering::SeqCst);
-        if !started && !stopping {
-            let clean = exited.is_ok_and(|s| s.success());
+        if !stopping {
+            let clean = exited.as_ref().ok().is_some_and(|s| s.success());
+            let exit_code = exited.as_ref().ok().and_then(|s| s.code());
             let folder = crate::plugins::platform(&core).map(|p| p.folder);
-            if let Some(crash) = ingot_artifacts::crash::after_exit(
+            let version_crash = if !started {
+                ingot_artifacts::crash::after_exit(
+                    &server_dir,
+                    clean,
+                    ingot_artifacts::models::TargetKind::Server,
+                    &server_id,
+                    &server_name,
+                    folder.as_slice(),
+                    started_at,
+                )
+            } else {
+                None
+            };
+            if let Some(crash) = version_crash {
+                hooks.on_crash(crash);
+            } else if let Some(crash) = analyze_server_crash(
                 &server_dir,
-                clean,
-                ingot_artifacts::models::TargetKind::Server,
                 &server_id,
                 &server_name,
+                clean,
+                exit_code,
                 folder.as_slice(),
                 started_at,
             ) {
-                hooks.on_crash(crash);
+                hooks.on_server_crash(crash);
             }
         }
 
@@ -227,4 +243,141 @@ pub(crate) fn spawn_exit_monitor(ctx: ExitMonitorContext) -> tokio::task::JoinHa
             pid: None,
         });
     })
+}
+
+const MAX_CRASH_READ_BYTES: u64 = 512 * 1024;
+
+fn read_bounded_tail(path: &Path) -> String {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return String::new();
+    };
+    let Ok(len) = file.metadata().map(|m| m.len()) else {
+        return String::new();
+    };
+    if len > MAX_CRASH_READ_BYTES {
+        let _ = file.seek(SeekFrom::Start(len - MAX_CRASH_READ_BYTES));
+    }
+    let mut buf = Vec::new();
+    let _ = file.take(MAX_CRASH_READ_BYTES).read_to_end(&mut buf);
+    String::from_utf8_lossy(&buf).into_owned()
+}
+
+fn extract_description(text: &str) -> Option<String> {
+    text.lines().find_map(|line| {
+        let rest = line.trim().strip_prefix("Description:")?;
+        let trimmed = rest.trim();
+        if trimmed.is_empty() {
+            return None;
+        }
+        Some(trimmed.to_string())
+    })
+}
+
+pub(crate) fn analyze_server_crash(
+    server_dir: &Path,
+    server_id: &str,
+    server_name: &str,
+    clean_exit: bool,
+    exit_code: Option<i32>,
+    folders: &[&str],
+    since: SystemTime,
+) -> Option<crate::config::ServerCrashEvent> {
+    let newest_report = ingot_artifacts::crash::crash_report(server_dir, since);
+    if clean_exit && newest_report.is_none() {
+        return None;
+    }
+
+    let (text, excerpt, crash_report_file, description) = match newest_report {
+        Some(path) => {
+            let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned());
+            let report = read_bounded_tail(&path);
+            let desc = extract_description(&report);
+            let section = report
+                .lines()
+                .skip_while(|l| !l.starts_with("Description:"))
+                .take(25)
+                .collect::<Vec<_>>()
+                .join("\n");
+            let fallback_excerpt = if section.trim().is_empty() {
+                report.lines().take(25).collect::<Vec<_>>().join("\n")
+            } else {
+                section
+            };
+            (report, fallback_excerpt, file_name, desc)
+        }
+        None => {
+            let log = read_bounded_tail(&server_dir.join("logs/latest.log"));
+            let lines: Vec<&str> = log.lines().collect();
+            let tail = lines[lines.len().saturating_sub(400)..].join("\n");
+            let excerpt = lines[lines.len().saturating_sub(25)..].join("\n");
+            let desc = extract_description(&tail);
+            (tail, excerpt, None, desc)
+        }
+    };
+
+    if text.trim().is_empty() && exit_code.is_none() {
+        return None;
+    }
+
+    let suspects = ingot_artifacts::crash::find_suspect_jars(server_dir, folders, &text);
+    Some(crate::config::ServerCrashEvent {
+        server_id: server_id.to_string(),
+        server_name: server_name.to_string(),
+        exit_code,
+        crash_report_file,
+        description,
+        excerpt: excerpt.chars().take(4000).collect(),
+        suspects,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clean_exit_without_report_is_not_a_crash() {
+        let dir = tempfile::tempdir().unwrap();
+        let since = SystemTime::now() - Duration::from_secs(5);
+        assert!(analyze_server_crash(dir.path(), "s1", "Srv", true, Some(0), &[], since).is_none());
+    }
+
+    #[test]
+    fn nonzero_exit_reports_log_tail_and_exit_code() {
+        let dir = tempfile::tempdir().unwrap();
+        let logs = dir.path().join("logs");
+        std::fs::create_dir_all(&logs).unwrap();
+        std::fs::write(logs.join("latest.log"), "line 1\nError: out of memory\n").unwrap();
+        let since = SystemTime::now() - Duration::from_secs(5);
+
+        let event =
+            analyze_server_crash(dir.path(), "s1", "Srv", false, Some(137), &[], since).unwrap();
+        assert_eq!(event.server_id, "s1");
+        assert_eq!(event.server_name, "Srv");
+        assert_eq!(event.exit_code, Some(137));
+        assert!(event.crash_report_file.is_none());
+        assert!(event.excerpt.contains("out of memory"));
+    }
+
+    #[test]
+    fn clean_exit_with_new_crash_report_emits_event() {
+        let dir = tempfile::tempdir().unwrap();
+        let reports = dir.path().join("crash-reports");
+        std::fs::create_dir_all(&reports).unwrap();
+        let since = SystemTime::now() - Duration::from_secs(5);
+        std::fs::write(
+            reports.join("crash-test.txt"),
+            "---- Minecraft Crash Report ----\nDescription: Exception in server tick loop\nStack\n",
+        )
+        .unwrap();
+
+        let event =
+            analyze_server_crash(dir.path(), "s1", "Srv", true, Some(0), &[], since).unwrap();
+        assert_eq!(event.crash_report_file.as_deref(), Some("crash-test.txt"));
+        assert_eq!(
+            event.description.as_deref(),
+            Some("Exception in server tick loop")
+        );
+    }
 }

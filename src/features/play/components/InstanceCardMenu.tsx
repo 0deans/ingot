@@ -29,6 +29,8 @@ import {
 import { useInstanceCardActions } from "@/features/play/components/InstanceCardActionsContext"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
 	DropdownMenu,
@@ -42,6 +44,7 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
+import { toast } from "@/shared/ui/sonner"
 
 interface InstanceCardMenuProps {
 	instance: InstanceConfig
@@ -124,18 +127,37 @@ const InstanceCardMenu = ({
 	const { mutate: mutateCreateShortcut } = useCreateInstanceShortcut()
 
 	const isMobile = breakpoint === "mobile"
+	const isAndroid = isAndroidApp()
 
 	const handleCancelLaunch = () => {
 		useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
-		mutateCancelLaunch(instance.id)
+		mutateCancelLaunch(instance.id, {
+			onError: (err) => {
+				toast.error(t("instanceDetail.stopError"), {
+					description: getApiErrorMessage(err, t("instanceDetail.stopError")),
+				})
+			},
+		})
 	}
 
 	const handleDuplicate = () => {
-		mutateDuplicate({
-			instanceId: instance.id,
-			name: `${instance.name} (Copy)`,
-			includeWorlds: true,
-		})
+		mutateDuplicate(
+			{
+				instanceId: instance.id,
+				name: `${instance.name} (Copy)`,
+				includeWorlds: true,
+			},
+			{
+				onSuccess: () => {
+					toast.success(t("instanceDetail.duplicateSuccess"))
+				},
+				onError: (err) => {
+					toast.error(t("instanceDetail.duplicateError"), {
+						description: getApiErrorMessage(err, t("instanceDetail.duplicateError")),
+					})
+				},
+			},
+		)
 	}
 
 	const handleCreateShortcut = (location: ShortcutLocation) => {
@@ -172,14 +194,16 @@ const InstanceCardMenu = ({
 					e.stopPropagation()
 				}}
 			>
-				<DropdownMenuItem
-					onClick={() => {
-						actions.onLaunch(instance)
-					}}
-				>
-					<Play className="size-3.5 fill-current text-primary" />
-					<span>{isRunning ? t("play.launchBar.launchAnother") : t("common.launch")}</span>
-				</DropdownMenuItem>
+				{!(isAndroid && isRunning) ? (
+					<DropdownMenuItem
+						onClick={() => {
+							actions.onLaunch(instance)
+						}}
+					>
+						<Play className="size-3.5 fill-current text-primary" />
+						<span>{isRunning ? t("play.launchBar.launchAnother") : t("common.launch")}</span>
+					</DropdownMenuItem>
+				) : null}
 
 				{isLaunching ? (
 					<DropdownMenuItem onClick={handleCancelLaunch}>
@@ -191,7 +215,13 @@ const InstanceCardMenu = ({
 				{isRunning ? (
 					<DropdownMenuItem
 						onClick={() => {
-							mutateKill(instance.id)
+							mutateKill(instance.id, {
+								onError: (err) => {
+									toast.error(t("instanceDetail.stopError"), {
+										description: getApiErrorMessage(err, t("instanceDetail.stopError")),
+									})
+								},
+							})
 						}}
 					>
 						<Square className="size-3.5 fill-current text-rose-500 dark:text-rose-400" />
@@ -253,47 +283,59 @@ const InstanceCardMenu = ({
 					<span>{t("instanceDetail.tabs.settings")}</span>
 				</DropdownMenuItem>
 
-				<DropdownMenuItem
-					onClick={() => {
-						void navigate({
-							to: "/instances/$instanceId/export",
-							params: { instanceId: instance.id },
-						})
-					}}
-				>
-					<Download className="size-3.5" />
-					<span>{t("play.contextMenu.exportInstance")}</span>
-				</DropdownMenuItem>
+				{!isAndroid ? (
+					<DropdownMenuItem
+						onClick={() => {
+							void navigate({
+								to: "/instances/$instanceId/export",
+								params: { instanceId: instance.id },
+							})
+						}}
+					>
+						<Download className="size-3.5" />
+						<span>{t("play.contextMenu.exportInstance")}</span>
+					</DropdownMenuItem>
+				) : null}
 
-				<DropdownMenuSeparator />
+				{!isAndroid ? <DropdownMenuSeparator /> : null}
 
-				<DropdownMenuItem
-					onClick={() => {
-						mutateOpenFolder(instance.id)
-					}}
-				>
-					<FolderOpen className="size-3.5" />
-					<span>{t("play.contextMenu.openFolder")}</span>
-				</DropdownMenuItem>
+				{!isAndroid ? (
+					<>
+						<DropdownMenuItem
+							onClick={() => {
+								mutateOpenFolder(instance.id)
+							}}
+						>
+							<FolderOpen className="size-3.5" />
+							<span>{t("play.contextMenu.openFolder")}</span>
+						</DropdownMenuItem>
 
-				{isMobile ? (
-					<DropdownMenuGroup>
-						<DropdownMenuLabel className="text-[11px] text-muted-foreground">
-							{t("play.contextMenu.createShortcut")}
-						</DropdownMenuLabel>
-						<ShortcutMenuItems instanceId={instance.id} onCreateShortcut={handleCreateShortcut} />
-					</DropdownMenuGroup>
-				) : (
-					<DropdownMenuSub>
-						<DropdownMenuSubTrigger>
-							<Monitor className="size-3.5" />
-							<span>{t("play.contextMenu.createShortcut")}</span>
-						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent>
-							<ShortcutMenuItems instanceId={instance.id} onCreateShortcut={handleCreateShortcut} />
-						</DropdownMenuSubContent>
-					</DropdownMenuSub>
-				)}
+						{isMobile ? (
+							<DropdownMenuGroup>
+								<DropdownMenuLabel className="text-[11px] text-muted-foreground">
+									{t("play.contextMenu.createShortcut")}
+								</DropdownMenuLabel>
+								<ShortcutMenuItems
+									instanceId={instance.id}
+									onCreateShortcut={handleCreateShortcut}
+								/>
+							</DropdownMenuGroup>
+						) : (
+							<DropdownMenuSub>
+								<DropdownMenuSubTrigger>
+									<Monitor className="size-3.5" />
+									<span>{t("play.contextMenu.createShortcut")}</span>
+								</DropdownMenuSubTrigger>
+								<DropdownMenuSubContent>
+									<ShortcutMenuItems
+										instanceId={instance.id}
+										onCreateShortcut={handleCreateShortcut}
+									/>
+								</DropdownMenuSubContent>
+							</DropdownMenuSub>
+						)}
+					</>
+				) : null}
 
 				<DropdownMenuItem onClick={handleDuplicate}>
 					<Copy className="size-3.5" />

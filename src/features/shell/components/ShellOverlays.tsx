@@ -89,11 +89,20 @@ const ShellOverlays = ({ currentPath, layoutKey, isMobile }: ShellOverlaysProps)
 			}),
 		)
 
-	const { availableUpdate, isInstalling, dismissUpdate, startInstall } = useAppUpdateStore(
+	const {
+		availableUpdate,
+		isInstalling,
+		downloadProgress,
+		installError,
+		dismissUpdate,
+		startInstall,
+	} = useAppUpdateStore(
 		useShallow((s) => {
 			return {
 				availableUpdate: s.availableUpdate,
 				isInstalling: s.isInstalling,
+				downloadProgress: s.downloadProgress,
+				installError: s.installError,
 				dismissUpdate: s.dismissUpdate,
 				startInstall: s.startInstall,
 			}
@@ -159,6 +168,8 @@ const ShellOverlays = ({ currentPath, layoutKey, isMobile }: ShellOverlaysProps)
 				anchorRect={anchorsByKind.update ?? null}
 				update={availableUpdate}
 				isInstalling={isInstalling}
+				downloadProgress={downloadProgress}
+				installError={installError}
 				onClose={closeAll}
 				onInstall={startInstall}
 				onDismiss={dismissUpdate}

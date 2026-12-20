@@ -1,6 +1,6 @@
 import { Check, Copy, ExternalLink, Loader2, RotateCcw, ShieldCheck, Trash2 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { type AccountProfile, type MicrosoftDeviceCode } from "@/bindings"
 import {
@@ -14,8 +14,10 @@ import {
 import { getApiErrorMessage, isApiError } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import AnimatedHeight from "@/shared/components/motion/AnimatedHeight"
+import { openExternalUrl } from "@/shared/lib/openExternalUrl"
 import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
+import { toast } from "@/shared/ui/sonner"
 
 const COPY_FEEDBACK_DURATION_MS = 2000
 
@@ -109,6 +111,7 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 		try {
 			await navigator.clipboard.writeText(deviceCode.userCode)
 		} catch {
+			toast.error(t("common.copyFailed"))
 			return
 		}
 		if (!isMountedRef.current) {
@@ -124,7 +127,33 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 				setCopied(false)
 			}
 		}, COPY_FEEDBACK_DURATION_MS)
-	}, [deviceCode])
+	}, [deviceCode, t])
+
+	const handleOpenVerificationUri = useCallback(
+		(event: MouseEvent<HTMLAnchorElement>) => {
+			if (!deviceCode) {
+				return
+			}
+			if (
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.shiftKey ||
+				event.altKey
+			) {
+				return
+			}
+			event.preventDefault()
+			void openExternalUrl(deviceCode.verificationUri).catch((error: unknown) => {
+				if (!isMountedRef.current) {
+					return
+				}
+				setErrorMessage(getApiErrorMessage(error, t("accounts.auth.errorFallback")))
+			})
+		},
+		[deviceCode, t],
+	)
 
 	const handleResume = useCallback(
 		(ticket: string) => {
@@ -341,6 +370,7 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 										href={deviceCode.verificationUri}
 										target="_blank"
 										rel="noreferrer"
+										onClick={handleOpenVerificationUri}
 										className={cn(
 											buttonVariants({ variant: "default", size: "lg" }),
 											"w-full rounded-xl",

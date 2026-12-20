@@ -49,11 +49,11 @@ export const DEFAULT_WINDOW_PREFS: WindowPrefs = {
 }
 
 export const DEFAULT_SYNC_PREFS: SyncPrefs = {
-	syncOptions: true,
-	syncServers: true,
-	syncResourcePacks: true,
-	syncCommandHistory: true,
-	syncCreativeHotbars: true,
+	syncOptions: false,
+	syncServers: false,
+	syncResourcePacks: false,
+	syncCommandHistory: false,
+	syncCreativeHotbars: false,
 }
 
 const appThemeSchema = z.enum(["light", "dark", "purple", "custom"])

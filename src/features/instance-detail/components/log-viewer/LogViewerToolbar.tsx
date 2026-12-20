@@ -24,6 +24,7 @@ import {
 import { useLogViewer } from "@/features/instance-detail/components/log-viewer/LogViewerContext"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -41,6 +42,7 @@ const TOOLBAR_TRANSITION: Transition = { duration: 0.16, ease: SMOOTH_EASE }
 const LogViewerToolbar = () => {
 	const { t } = useTranslation()
 	const { source, filters, viewport, share } = useLogViewer()
+	const isAndroid = isAndroidApp()
 
 	const sourceOptions = useMemo<SegmentedOption<LogSourceMode>[]>(() => {
 		return [
@@ -155,14 +157,16 @@ const LogViewerToolbar = () => {
 							<MoreVertical className="size-3.5" />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" sideOffset={6} className="w-52">
-							<DropdownMenuItem onClick={share.openLocation}>
-								<FolderOpen className="size-3.5" />
-								<span>
-									{source.mode === "files" && source.activeFileName
-										? t("instanceDetail.logs.revealFile")
-										: t("instanceDetail.logs.openLogsFolder")}
-								</span>
-							</DropdownMenuItem>
+							{!isAndroid ? (
+								<DropdownMenuItem onClick={share.openLocation}>
+									<FolderOpen className="size-3.5" />
+									<span>
+										{source.mode === "files" && source.activeFileName
+											? t("instanceDetail.logs.revealFile")
+											: t("instanceDetail.logs.openLogsFolder")}
+									</span>
+								</DropdownMenuItem>
+							) : null}
 
 							<DropdownMenuItem onClick={viewport.toggleWrapLines}>
 								<WrapText className="size-3.5" />

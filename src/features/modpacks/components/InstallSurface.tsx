@@ -73,7 +73,7 @@ const InstallSurface = ({
 				onOpenChangeComplete={handleOpenChangeComplete}
 				showSwipeHandle
 			>
-				<DrawerContent className="mx-auto max-h-[85dvh] w-full max-w-lg rounded-t-2xl border-border bg-popover backdrop-blur-xl">
+				<DrawerContent className="mx-auto max-h-[85dvh] w-full max-w-lg rounded-t-2xl border-border bg-popover">
 					<DrawerHeader className="flex-row items-start justify-between gap-3 text-left">
 						<div className="min-w-0">
 							<DrawerTitle className="wrap-break-word">{title}</DrawerTitle>
@@ -95,7 +95,7 @@ const InstallSurface = ({
 		>
 			<DialogContent
 				showCloseButton={false}
-				className="flex max-h-[calc(100dvh-5rem)] w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-2xl backdrop-blur-xl sm:max-w-lg"
+				className="flex max-h-[calc(100dvh-5rem)] w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-2xl sm:max-w-lg"
 			>
 				<DialogHeader className="flex-row items-start justify-between gap-3 border-b border-border px-5 py-4 text-left">
 					<div className="min-w-0">

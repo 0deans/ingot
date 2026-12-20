@@ -7,86 +7,67 @@ import {
 	Sparkles,
 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
-import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
-import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { cn } from "@/shared/lib/utils"
-import { getCurrentAppVersion, useAppUpdateStore } from "@/shared/stores/useAppUpdateStore"
-import { useLauncherPrefsStore, type UpdateChannel } from "@/shared/stores/useLauncherPrefsStore"
+import {
+	formatUpdateInstallLabel,
+	getCurrentAppVersion,
+	useAppUpdateStore,
+} from "@/shared/stores/useAppUpdateStore"
 import { Button } from "@/shared/ui/button"
-
-type UpdateCheckState = "idle" | "checking" | "upToDate" | "available"
 
 const EASE_OUT_EXPO: readonly [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const UpdatesVersionCard = () => {
 	const { t } = useTranslation()
-	const checkTimerRef = useRef<number | null>(null)
-	const { updateChannel, setUpdateChannel } = useLauncherPrefsStore(
-		useShallow((s) => {
-			return {
-				updateChannel: s.updateChannel,
-				setUpdateChannel: s.setUpdateChannel,
-			}
-		}),
-	)
-	const { availableUpdate, isInstalling, startInstall } = useAppUpdateStore(
+	const {
+		availableUpdate,
+		isInstalling,
+		downloadProgress,
+		checkStatus,
+		lastCheckedAt,
+		errorMessage,
+		installError,
+		checkForUpdates,
+		startInstall,
+	} = useAppUpdateStore(
 		useShallow((s) => {
 			return {
 				availableUpdate: s.availableUpdate,
 				isInstalling: s.isInstalling,
+				downloadProgress: s.downloadProgress,
+				checkStatus: s.checkStatus,
+				lastCheckedAt: s.lastCheckedAt,
+				errorMessage: s.errorMessage,
+				installError: s.installError,
+				checkForUpdates: s.checkForUpdates,
 				startInstall: s.startInstall,
 			}
 		}),
 	)
 
-	const [checkState, setCheckState] = useState<UpdateCheckState>("idle")
-	const [lastCheckedLabel, setLastCheckedLabel] = useState<string | null>(null)
-
-	const channelOptions = useMemo<SegmentedOption<UpdateChannel>[]>(() => {
-		return [
-			{
-				value: "stable",
-				label: t("settings.general.updates.channels.stable"),
-			},
-			{
-				value: "nightly",
-				label: t("settings.general.updates.channels.nightly"),
-			},
-		]
-	}, [t])
-
-	useEffect(() => {
-		return () => {
-			if (checkTimerRef.current !== null) {
-				window.clearTimeout(checkTimerRef.current)
-			}
-		}
-	}, [])
-
 	const currentVersion = getCurrentAppVersion()
 
 	const handleCheckForUpdates = () => {
-		if (checkState === "checking") {
-			return
-		}
-		setCheckState("checking")
-
-		if (checkTimerRef.current !== null) {
-			window.clearTimeout(checkTimerRef.current)
-		}
-
-		checkTimerRef.current = window.setTimeout(() => {
-			checkTimerRef.current = null
-			setCheckState(availableUpdate ? "available" : "upToDate")
-			setLastCheckedLabel(t("settings.general.updates.lastCheckedJustNow"))
-		}, 550)
+		void checkForUpdates()
 	}
 
-	const lastCheckedText = lastCheckedLabel ?? t("settings.general.updates.lastCheckedNever")
-	const isChecking = checkState === "checking"
-	const showUpToDate = checkState === "upToDate" && availableUpdate === null
+	const lastCheckedText =
+		lastCheckedAt === null
+			? t("settings.general.updates.lastCheckedNever")
+			: t("settings.general.updates.lastCheckedAt", {
+					time: new Date(lastCheckedAt).toLocaleTimeString(),
+				})
+	const isChecking = checkStatus === "checking"
+	const showUpToDate = checkStatus === "upToDate" && availableUpdate === null
+	const activeError = installError ?? errorMessage
+	const installLabel = formatUpdateInstallLabel(
+		isInstalling,
+		downloadProgress,
+		t("shell.update.installing"),
+		t("settings.general.updates.downloadAndInstall"),
+	)
 
 	return (
 		<section className="@container flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5 backdrop-blur-md sm:p-4">
@@ -118,7 +99,7 @@ const UpdatesVersionCard = () => {
 								</p>
 
 								<AnimatePresence mode="wait" initial={false}>
-									{checkState === "checking" ? (
+									{isChecking ? (
 										<motion.span
 											key="checking-badge"
 											initial={{ opacity: 0, scale: 0.92 }}
@@ -165,7 +146,7 @@ const UpdatesVersionCard = () => {
 					<Button
 						type="button"
 						variant="outline"
-						disabled={isChecking}
+						disabled={isChecking || isInstalling}
 						onClick={handleCheckForUpdates}
 						className={cn(
 							"w-full rounded-md text-[12px] @lg:w-auto",
@@ -177,25 +158,11 @@ const UpdatesVersionCard = () => {
 					</Button>
 				</div>
 
-				<div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/60 pt-3">
-					<div className="min-w-0 flex-1">
-						<p className="text-[12px] font-medium text-foreground">
-							{t("settings.general.updates.channelLabel")}
-						</p>
-						<p className="text-[11px] leading-relaxed text-muted-foreground">
-							{t("settings.general.updates.channelDescription")}
-						</p>
-					</div>
-
-					<SegmentedControl
-						layoutId="updates-channel-pill"
-						options={channelOptions}
-						value={updateChannel}
-						onChange={setUpdateChannel}
-						size="sm"
-						tone="emerald"
-					/>
-				</div>
+				{activeError ? (
+					<p role="alert" className="text-xs wrap-anywhere text-destructive">
+						{activeError}
+					</p>
+				) : null}
 
 				<AnimatePresence initial={false}>
 					{availableUpdate ? (
@@ -243,11 +210,7 @@ const UpdatesVersionCard = () => {
 										className="w-full cursor-pointer rounded-md text-[12px] font-semibold @sm:w-auto"
 									>
 										<Download className="size-3.5" />
-										<span>
-											{isInstalling
-												? t("shell.update.installing")
-												: t("settings.general.updates.downloadAndInstall")}
-										</span>
+										<span>{installLabel}</span>
 									</Button>
 								</div>
 							</div>

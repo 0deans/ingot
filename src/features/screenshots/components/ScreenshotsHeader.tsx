@@ -13,6 +13,7 @@ import {
 	type ScreenshotSortOption,
 } from "@/features/screenshots/screenshotsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -28,6 +29,7 @@ const ScreenshotsHeader = () => {
 	const { data: screenshots = [], isFetching, refetch } = useAllScreenshots()
 	const { data: instances = [] } = useInstances()
 	const openFolderMutation = useOpenScreenshotsFolder()
+	const isAndroid = isAndroidApp()
 
 	const searchQuery = search.q ?? ""
 	const selectedInstanceId = search.instance ?? null
@@ -144,7 +146,7 @@ const ScreenshotsHeader = () => {
 						<RefreshCw className={cn("size-3.5 shrink-0", isFetching && "animate-spin")} />
 						<span className="hidden sm:inline">{t("screenshots.refresh")}</span>
 					</Button>
-					{selectedInstanceId !== null ? (
+					{!isAndroid && selectedInstanceId !== null ? (
 						<Button
 							type="button"
 							variant="outline"

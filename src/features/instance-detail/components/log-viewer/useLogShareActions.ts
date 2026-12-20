@@ -10,6 +10,7 @@ import type {
 	LogSourceMode,
 	ParsedDisplayLine,
 } from "@/features/instance-detail/components/log-viewer/logModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import { toast } from "@/shared/ui/sonner"
 
 interface UseLogShareActionsParams {
@@ -39,9 +40,14 @@ export const useLogShareActions = ({
 	const copyTimerRef = useRef<number | null>(null)
 
 	const [copied, setCopied] = useState(false)
-	const [bannerState, setBannerState] = useState<{ url: string | null; visible: boolean }>({
+	const [bannerState, setBannerState] = useState<{
+		url: string | null
+		visible: boolean
+		copied: boolean
+	}>({
 		url: null,
 		visible: false,
+		copied: false,
 	})
 
 	const handleCopyLogs = useCallback(async () => {
@@ -65,7 +71,7 @@ export const useLogShareActions = ({
 			toast.success(t("instanceDetail.logs.copied"))
 		} catch (err: unknown) {
 			toast.error(t("instanceDetail.logs.copyError"), {
-				description: String(err),
+				description: getApiErrorMessage(err, t("instanceDetail.logs.copyError")),
 			})
 		}
 	}, [filteredLines, t])
@@ -89,15 +95,17 @@ export const useLogShareActions = ({
 				content: sanitized,
 				provider: "mclogs",
 			})
-			setBannerState({ url: result.url, visible: true })
+			let copiedUrl = false
 			try {
 				await navigator.clipboard.writeText(result.url)
+				copiedUrl = true
 			} catch {
-				// Clipboard write may fail if window is unfocused
+				// Clipboard write may fail if window is unfocused or unsupported in WebView
 			}
+			setBannerState({ url: result.url, visible: true, copied: copiedUrl })
 		} catch (err: unknown) {
 			toast.error(t("instanceDetail.logs.shareError"), {
-				description: String(err),
+				description: getApiErrorMessage(err, t("instanceDetail.logs.shareError")),
 			})
 		}
 	}, [fileRawContent, logs, sanitizeMutation, sourceMode, t, uploadMutation])
@@ -144,6 +152,7 @@ export const useLogShareActions = ({
 			isUploading,
 			uploadedUrl,
 			bannerUrl,
+			bannerCopied: bannerState.copied,
 		},
 		actions,
 	}

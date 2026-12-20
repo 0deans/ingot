@@ -167,7 +167,8 @@ impl From<ingot_server::bedrock::BedrockServerError> for ApiError {
             | BedrockServerError::InvalidArchivePath(_)
             | BedrockServerError::UnsafeDestination(_)
             | BedrockServerError::InvalidStagingRoot(_)
-            | BedrockServerError::UnsupportedEntry(_) => Self::invalid_input(error.to_string()),
+            | BedrockServerError::UnsupportedEntry(_)
+            | BedrockServerError::UnsupportedPlatform => Self::invalid_input(error.to_string()),
             BedrockServerError::Zip(_)
             | BedrockServerError::Task(_)
             | BedrockServerError::RelativePath { .. } => Self::internal(error.to_string()),

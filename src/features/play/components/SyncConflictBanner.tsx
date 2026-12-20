@@ -2,8 +2,10 @@ import { ShieldAlert } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useResolveSyncConflict } from "@/features/instance-detail/api/instanceSyncApi"
 import type { PendingSyncConflict } from "@/features/play/hooks/usePlayInstanceActions"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { Button } from "@/shared/ui/button"
+import { toast } from "@/shared/ui/sonner"
 
 interface SyncConflictBannerProps {
 	open: boolean
@@ -20,8 +22,14 @@ const SyncConflictBanner = ({ open, conflict, onResolved, onDismiss }: SyncConfl
 		if (!conflict || !open) {
 			return
 		}
-		await mutateResolveSync({ instanceId: conflict.instance.id, resolution })
-		onResolved(conflict)
+		try {
+			await mutateResolveSync({ instanceId: conflict.instance.id, resolution })
+			onResolved(conflict)
+		} catch (err: unknown) {
+			toast.error(t("instanceSettings.sync.resolveError"), {
+				description: getApiErrorMessage(err, t("instanceSettings.sync.resolveError")),
+			})
+		}
 	}
 
 	return (

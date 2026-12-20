@@ -12,6 +12,7 @@ import {
 	type WorldSortOption,
 } from "@/features/worlds/worldsModel"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -157,17 +158,19 @@ const WorldsHeader = () => {
 						<RefreshCw className={cn("size-3.5 shrink-0", isFetching && "animate-spin")} />
 						<span className="hidden sm:inline">{t("worlds.refresh")}</span>
 					</Button>
-					<Button
-						type="button"
-						size="sm"
-						onClick={() => {
-							setImportOpen(true)
-						}}
-						className="cursor-pointer rounded-xl px-3 text-xs"
-					>
-						<Upload className="size-3.5 shrink-0" />
-						<span>{t("worlds.importWorld")}</span>
-					</Button>
+					{!isAndroidApp() ? (
+						<Button
+							type="button"
+							size="sm"
+							onClick={() => {
+								setImportOpen(true)
+							}}
+							className="cursor-pointer rounded-xl px-3 text-xs"
+						>
+							<Upload className="size-3.5 shrink-0" />
+							<span>{t("worlds.importWorld")}</span>
+						</Button>
+					) : null}
 				</div>
 			</div>
 

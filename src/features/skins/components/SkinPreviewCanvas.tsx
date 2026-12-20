@@ -1,34 +1,23 @@
 import { User } from "lucide-react"
-import { memo, useEffect, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 import { useSkinDataUrl } from "@/features/skins/api/skinsApi"
 import { cn } from "@/shared/lib/utils"
 
-const MAX_PREVIEW_CACHE_ENTRIES = 200
-const previewCache = new Map<string, string>()
-
-const setCachedPreview = (key: string, value: string) => {
-	if (previewCache.size >= MAX_PREVIEW_CACHE_ENTRIES) {
-		const oldestKey = previewCache.keys().next().value
-		if (oldestKey !== undefined) {
-			previewCache.delete(oldestKey)
-		}
-	}
-	previewCache.set(key, value)
-}
-
-const renderFrontSkinDataUrl = (image: HTMLImageElement, isSlim: boolean): string | null => {
+const drawFrontSkin = (
+	canvas: HTMLCanvasElement,
+	image: HTMLImageElement,
+	isSlim: boolean,
+): void => {
 	const scale = Math.max(1, Math.floor(image.width / 64))
 	const isLegacy = image.height < image.width
 	const armWidth = isSlim ? 3 : 4
 	const armOffset = isSlim ? 1 : 0
 
-	const canvas = document.createElement("canvas")
-	canvas.width = 16 * 4
-	canvas.height = 32 * 4
 	const ctx = canvas.getContext("2d")
 	if (!ctx) {
-		return null
+		return
 	}
+	ctx.clearRect(0, 0, canvas.width, canvas.height)
 	ctx.imageSmoothingEnabled = false
 
 	const drawPart = (
@@ -81,8 +70,6 @@ const renderFrontSkinDataUrl = (image: HTMLImageElement, isSlim: boolean): strin
 		drawPart(4, 36, 4, 12, 4, 20, 4, 12)
 		drawPart(4, 52, 4, 12, 8, 20, 4, 12)
 	}
-
-	return canvas.toDataURL("image/png")
 }
 
 interface SkinPreviewCanvasProps {
@@ -92,67 +79,96 @@ interface SkinPreviewCanvasProps {
 	className?: string
 }
 
+const supportsIntersectionObserver = typeof IntersectionObserver !== "undefined"
+
 const SkinPreviewCanvas = ({ skinUrl, isSlim, alt, className }: SkinPreviewCanvasProps) => {
 	const isDirectDataUrl = skinUrl.startsWith("data:")
-	const { data: fetchedDataUrl } = useSkinDataUrl(isDirectDataUrl ? "" : skinUrl)
-	const resolvedDataUrl = isDirectDataUrl ? skinUrl : (fetchedDataUrl ?? "")
-	const cacheKey = `${resolvedDataUrl}:${isSlim ? "slim" : "classic"}`
 
-	const [rendered, setRendered] = useState<{ key: string; url: string | null }>(() => {
-		const cached = resolvedDataUrl.length > 0 ? (previewCache.get(cacheKey) ?? null) : null
-		return { key: cacheKey, url: cached }
-	})
+	const containerRef = useRef<HTMLDivElement | null>(null)
+	const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+	const [isNearViewport, setIsNearViewport] = useState(!supportsIntersectionObserver)
+	const [readyKey, setReadyKey] = useState<string | null>(null)
+
+	const { data: fetchedDataUrl } = useSkinDataUrl(
+		isDirectDataUrl ? "" : skinUrl,
+		!isDirectDataUrl && isNearViewport,
+	)
+	const resolvedDataUrl = isDirectDataUrl ? skinUrl : (fetchedDataUrl ?? "")
+	const renderKey = `${resolvedDataUrl}:${isSlim ? "slim" : "classic"}`
 
 	useEffect(() => {
-		if (resolvedDataUrl.length === 0) {
+		if (isDirectDataUrl || isNearViewport || !supportsIntersectionObserver) {
 			return
 		}
-		const cached = previewCache.get(cacheKey)
-		if (cached) {
+		const element = containerRef.current
+		if (!element) {
+			return
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const isVisible = entries.some((entry) => {
+					return entry.isIntersecting
+				})
+				if (isVisible) {
+					setIsNearViewport(true)
+					observer.disconnect()
+				}
+			},
+			{ rootMargin: "200px" },
+		)
+		observer.observe(element)
+		return () => {
+			observer.disconnect()
+		}
+	}, [isDirectDataUrl, isNearViewport])
+
+	useEffect(() => {
+		const canvas = canvasRef.current
+		if (!canvas || resolvedDataUrl.length === 0) {
 			return
 		}
 
 		let cancelled = false
 		const image = new Image()
 		image.onload = () => {
-			if (cancelled) {
+			if (cancelled || canvasRef.current !== canvas) {
 				return
 			}
-			const preview = renderFrontSkinDataUrl(image, isSlim)
-			if (preview) {
-				setCachedPreview(cacheKey, preview)
-			}
-			setRendered({ key: cacheKey, url: preview })
+			drawFrontSkin(canvas, image, isSlim)
+			setReadyKey(renderKey)
 		}
 		image.onerror = () => {
 			if (!cancelled) {
-				setRendered({ key: cacheKey, url: null })
+				setReadyKey(null)
 			}
 		}
 		image.src = resolvedDataUrl
 
 		return () => {
 			cancelled = true
+			image.onload = null
+			image.onerror = null
 		}
-	}, [cacheKey, isSlim, resolvedDataUrl])
+	}, [isSlim, renderKey, resolvedDataUrl])
 
-	const cachedUrl = resolvedDataUrl.length > 0 ? (previewCache.get(cacheKey) ?? null) : null
-	const previewUrl = cachedUrl ?? (rendered.key === cacheKey ? rendered.url : null)
-
-	if (!previewUrl) {
-		return (
-			<div className={cn("flex items-center justify-center text-muted-foreground/35", className)}>
-				<User className="size-8" />
-			</div>
-		)
-	}
+	const isReady = readyKey === renderKey
 
 	return (
-		<img
-			src={previewUrl}
-			alt={alt}
-			className={cn("h-full w-auto object-contain [image-rendering:pixelated]", className)}
-		/>
+		<div ref={containerRef} className={cn("relative flex items-center justify-center", className)}>
+			{!isReady ? <User className="size-8 text-muted-foreground/35" aria-hidden="true" /> : null}
+			<canvas
+				ref={canvasRef}
+				width={64}
+				height={128}
+				role="img"
+				aria-label={alt}
+				className={cn(
+					"h-full w-auto object-contain [image-rendering:pixelated]",
+					!isReady && "hidden",
+				)}
+			/>
+		</div>
 	)
 }
 

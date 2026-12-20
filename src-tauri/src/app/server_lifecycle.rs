@@ -15,7 +15,8 @@ use ingot_server::process::{
     ServerLifecycleHooks,
 };
 use ingot_server::{
-    ServerLogEvent, ServerProcessManager, ServerStatus, ServerStatusEvent, ServerSupervisorManager,
+    ServerCrashEvent, ServerLogEvent, ServerProcessManager, ServerStatus, ServerStatusEvent,
+    ServerSupervisorManager,
 };
 use ingot_version_change::{detect_incomplete_transaction, TransactionPhase, VersionChangeError};
 use std::path::{Path, PathBuf};
@@ -30,6 +31,7 @@ pub(crate) trait ServerLifecycleEventSink: Send + Sync {
     fn on_server_status(&self, event: ServerStatusEvent);
     fn on_leftover_servers(&self, servers: Vec<crate::running::LeftoverServer>);
     fn on_version_change_crash(&self, crash: ingot_artifacts::crash::CrashReport);
+    fn on_server_crash(&self, crash: ServerCrashEvent);
 }
 
 struct TauriServerLifecycleEventSink<R: Runtime> {
@@ -51,6 +53,10 @@ impl<R: Runtime> ServerLifecycleEventSink for TauriServerLifecycleEventSink<R> {
 
     fn on_version_change_crash(&self, crash: ingot_artifacts::crash::CrashReport) {
         events::version_change_crash(&self.app, crash);
+    }
+
+    fn on_server_crash(&self, crash: ServerCrashEvent) {
+        events::server_crash(&self.app, crash);
     }
 }
 
@@ -121,6 +127,12 @@ impl ServerLifecycleBus {
             sink.on_version_change_crash(crash);
         }
     }
+
+    fn emit_server_crash(&self, crash: ServerCrashEvent) {
+        if let Some(sink) = self.current_sink() {
+            sink.on_server_crash(crash);
+        }
+    }
 }
 
 struct AppServerLifecycleHooks {
@@ -150,6 +162,10 @@ impl ServerLifecycleHooks for AppServerLifecycleHooks {
 
     fn on_crash(&self, crash: ingot_artifacts::crash::CrashReport) {
         self.bus.emit_version_change_crash(crash);
+    }
+
+    fn on_server_crash(&self, crash: ServerCrashEvent) {
+        self.bus.emit_server_crash(crash);
     }
 }
 

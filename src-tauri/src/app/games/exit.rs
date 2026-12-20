@@ -49,40 +49,48 @@ pub fn handle_launcher_behavior_on_launch<R: Runtime>(
     instance_id: &str,
     launched_from_cli: bool,
 ) {
-    if crate::app::lifecycle::is_direct_launch_session(app) || launched_from_cli {
-        if matches!(
-            behavior,
-            crate::system::BEHAVIOR_HIDE_TO_TRAY | crate::system::BEHAVIOR_CLOSE
-        ) {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.hide();
-            }
-        }
-        return;
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, behavior, instance_id, launched_from_cli);
     }
 
-    match behavior {
-        crate::system::BEHAVIOR_HIDE_TO_TRAY => {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.hide();
-            }
-        }
-        crate::system::BEHAVIOR_CLOSE => {
-            let _ = update_last_played(app, instance_id, 0);
-            let app_clone = app.clone();
-            tokio::spawn(async move {
-                if crate::app::lifecycle::busy_servers(&app_clone)
-                    .await
-                    .is_empty()
-                {
-                    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-                    crate::app::lifecycle::quit_now(&app_clone);
-                } else if let Some(window) = app_clone.get_webview_window("main") {
+    #[cfg(not(target_os = "android"))]
+    {
+        if crate::app::lifecycle::is_direct_launch_session(app) || launched_from_cli {
+            if matches!(
+                behavior,
+                crate::system::BEHAVIOR_HIDE_TO_TRAY | crate::system::BEHAVIOR_CLOSE
+            ) {
+                if let Some(window) = app.get_webview_window("main") {
                     let _ = window.hide();
                 }
-            });
+            }
+            return;
         }
-        _ => {}
+
+        match behavior {
+            crate::system::BEHAVIOR_HIDE_TO_TRAY => {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
+            crate::system::BEHAVIOR_CLOSE => {
+                let _ = update_last_played(app, instance_id, 0);
+                let app_clone = app.clone();
+                tokio::spawn(async move {
+                    if crate::app::lifecycle::busy_servers(&app_clone)
+                        .await
+                        .is_empty()
+                    {
+                        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                        crate::app::lifecycle::quit_now(&app_clone);
+                    } else if let Some(window) = app_clone.get_webview_window("main") {
+                        let _ = window.hide();
+                    }
+                });
+            }
+            _ => {}
+        }
     }
 }
 

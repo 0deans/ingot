@@ -1,9 +1,11 @@
 import { Maximize2, Monitor } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { useShallow } from "zustand/react/shallow"
+import { useSetWindowSettings, useWindowSettings } from "@/features/settings/api/settingsApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import WindowResolutionControl from "@/features/settings/components/WindowResolutionControl"
-import { useLauncherPrefsStore, type WindowPrefs } from "@/shared/stores/useLauncherPrefsStore"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { DEFAULT_WINDOW_PREFS, type WindowPrefs } from "@/shared/stores/useLauncherPrefsStore"
+import { Button } from "@/shared/ui/button"
 import { Switch } from "@/shared/ui/switch"
 
 export interface WindowDisplayControlsProps {
@@ -75,19 +77,67 @@ export const WindowDisplayControls = ({
 	)
 }
 
+interface GlobalWindowDisplayCardProps {
+	disabled: boolean
+}
+
+const GlobalWindowDisplayCard = ({ disabled }: GlobalWindowDisplayCardProps) => {
+	const { t } = useTranslation()
+	const windowQuery = useWindowSettings()
+	const updateWindow = useSetWindowSettings()
+
+	const windowSettings = windowQuery.data ?? DEFAULT_WINDOW_PREFS
+	const controlsDisabled =
+		disabled || windowQuery.isPending || windowQuery.isError || updateWindow.isPending
+	const activeError = updateWindow.error ?? windowQuery.error
+
+	return (
+		<SettingsSectionCard>
+			<SettingsSectionCard.Header>
+				<SettingsSectionCard.Heading
+					icon={Monitor}
+					title={t("settings.general.window.title")}
+					description={t("settings.general.window.description")}
+				/>
+			</SettingsSectionCard.Header>
+			<SettingsSectionCard.Body className="flex flex-col gap-3">
+				<WindowDisplayControls
+					value={windowSettings}
+					onChange={(next) => {
+						updateWindow.mutate(next)
+					}}
+					disabled={controlsDisabled}
+				/>
+				{activeError ? (
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<p role="alert" className="text-xs wrap-anywhere text-destructive">
+							{getApiErrorMessage(activeError, t("common.unknownError"))}
+						</p>
+						{windowQuery.isError ? (
+							<Button
+								type="button"
+								variant="outline"
+								size="xs"
+								onClick={() => {
+									void windowQuery.refetch()
+								}}
+							>
+								{t("common.retry")}
+							</Button>
+						) : null}
+					</div>
+				) : null}
+			</SettingsSectionCard.Body>
+		</SettingsSectionCard>
+	)
+}
+
 const WindowDisplayCard = ({ value, onChange, disabled = false }: WindowDisplayCardProps) => {
 	const { t } = useTranslation()
-	const { storedSettings, setStoredSettings } = useLauncherPrefsStore(
-		useShallow((s) => {
-			return {
-				storedSettings: s.windowSettings,
-				setStoredSettings: s.setWindowSettings,
-			}
-		}),
-	)
 
-	const windowSettings = value ?? storedSettings
-	const updateWindowSettings = onChange ?? setStoredSettings
+	if (value === undefined || onChange === undefined) {
+		return <GlobalWindowDisplayCard disabled={disabled} />
+	}
 
 	return (
 		<SettingsSectionCard>
@@ -99,11 +149,7 @@ const WindowDisplayCard = ({ value, onChange, disabled = false }: WindowDisplayC
 				/>
 			</SettingsSectionCard.Header>
 			<SettingsSectionCard.Body>
-				<WindowDisplayControls
-					value={windowSettings}
-					onChange={updateWindowSettings}
-					disabled={disabled}
-				/>
+				<WindowDisplayControls value={value} onChange={onChange} disabled={disabled} />
 			</SettingsSectionCard.Body>
 		</SettingsSectionCard>
 	)

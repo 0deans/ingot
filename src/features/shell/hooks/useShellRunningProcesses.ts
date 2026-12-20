@@ -277,12 +277,15 @@ export const useShellRunningProcesses = () => {
 		stopServer,
 	])
 
-	const pendingIds = new Set(stoppingIds)
-	for (const [id, server] of serverProcesses) {
-		if (stoppingServers.includes(server.serverId)) {
-			pendingIds.add(id)
+	const pendingIds = useMemo(() => {
+		const next = new Set(stoppingIds)
+		for (const [id, server] of serverProcesses) {
+			if (stoppingServers.includes(server.serverId)) {
+				next.add(id)
+			}
 		}
-	}
+		return next
+	}, [serverProcesses, stoppingIds, stoppingServers])
 
 	return {
 		runningProcesses,

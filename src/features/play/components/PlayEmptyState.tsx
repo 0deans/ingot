@@ -8,7 +8,7 @@ interface PlayEmptyStateProps {
 	hasActiveFilters: boolean
 	onResetFilters: () => void
 	onNewInstance: () => void
-	onImportInstance: () => void
+	onImportInstance?: () => void
 }
 
 const SECTION_TRANSITION: Transition = { duration: 0.18, ease: SMOOTH_EASE }
@@ -58,15 +58,17 @@ const PlayEmptyState = ({
 					>
 						{t("play.empty.createAction")}
 					</Button>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={onImportInstance}
-						className="h-8 rounded-xl px-3.5 text-xs"
-					>
-						{t("play.empty.importAction")}
-					</Button>
+					{onImportInstance ? (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={onImportInstance}
+							className="h-8 rounded-xl px-3.5 text-xs"
+						>
+							{t("play.empty.importAction")}
+						</Button>
+					) : null}
 				</div>
 			)}
 		</motion.div>

@@ -74,14 +74,20 @@ pub(crate) async fn upload_microsoft_skin<R: tauri::Runtime>(
     save_skin_url(app, account_id, new_url).map_err(SkinError::MetadataAfterProvider)
 }
 
-pub(crate) async fn get_ely_skins_catalog(
+pub(crate) async fn get_ely_skins_catalog<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
     page: u32,
     query: Option<String>,
     sort: Option<String>,
     model: Option<String>,
     uploader: Option<String>,
 ) -> Result<ElySkinsCatalogResponse, SkinError> {
-    Ok(ElyAuthService::new()
+    let service = ElyAuthService::with_endpoints(
+        crate::app::state(app).http.clone(),
+        ElyAuthService::DEFAULT_ELY_BASE,
+        ElyAuthService::DEFAULT_ACCOUNT_BASE,
+    );
+    Ok(service
         .fetch_catalog(page, query, sort, model, uploader)
         .await?)
 }
@@ -189,7 +195,11 @@ async fn change_ely_skin<R: tauri::Runtime>(
         Err(error) => return Err(SkinError::Credentials(error)),
     };
     let password = prepare_password(secrets, password)?;
-    let service = ElyAuthService::new();
+    let service = ElyAuthService::with_endpoints(
+        state.http.clone(),
+        ElyAuthService::DEFAULT_ELY_BASE,
+        ElyAuthService::DEFAULT_ACCOUNT_BASE,
+    );
     match action {
         ElySkinAction::Wear(skin_id) => {
             service

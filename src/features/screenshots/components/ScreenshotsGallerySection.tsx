@@ -3,10 +3,14 @@ import { AlertCircle, Camera, Loader2, RefreshCw } from "lucide-react"
 import { useCallback, useDeferredValue, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ScreenshotInfo } from "@/bindings"
-import { useAllScreenshots } from "@/features/screenshots/api/screenshotsApi"
+import {
+	useAllScreenshots,
+	useRevealScreenshotFile,
+} from "@/features/screenshots/api/screenshotsApi"
 import DeleteScreenshotDialog from "@/features/screenshots/components/DeleteScreenshotDialog"
 import LightboxModal from "@/features/screenshots/components/LightboxModal"
 import ScreenshotCard from "@/features/screenshots/components/ScreenshotCard"
+import { useCopyScreenshotImage } from "@/features/screenshots/hooks/useCopyScreenshotImage"
 import {
 	filterScreenshots,
 	sortScreenshots,
@@ -15,6 +19,7 @@ import {
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
 import { Button } from "@/shared/ui/button"
+import { toast } from "@/shared/ui/sonner"
 
 const GALLERY_PAGE_SIZE = 36
 
@@ -23,6 +28,8 @@ const ScreenshotsGallerySection = () => {
 	const navigate = useNavigate({ from: "/screenshots" })
 	const search = useSearch({ from: "/screenshots" })
 	const { data: screenshots, isLoading, isError, error, refetch } = useAllScreenshots()
+	const revealMutation = useRevealScreenshotFile()
+	const copyMutation = useCopyScreenshotImage()
 
 	const searchQuery = search.q ?? ""
 	const instanceId = search.instance ?? null
@@ -118,6 +125,28 @@ const ScreenshotsGallerySection = () => {
 		setDeleteTarget(shot)
 	}, [])
 
+	const handleRevealFile = useCallback(
+		(filePath: string) => {
+			revealMutation.mutate(filePath, {
+				onError: (err) => {
+					toast.error(t("screenshots.actions.revealError"), {
+						description: getApiErrorMessage(err, t("screenshots.actions.revealError")),
+					})
+				},
+			})
+		},
+		[revealMutation, t],
+	)
+
+	const handleCopyImage = useCallback(
+		(filePath: string) => {
+			copyMutation.mutate(filePath)
+		},
+		[copyMutation],
+	)
+
+	const copyingFilePath = copyMutation.isPending ? (copyMutation.variables ?? null) : null
+
 	const handleDeleted = useCallback(
 		(deletedId: string) => {
 			if (lightboxId === deletedId) {
@@ -204,7 +233,7 @@ const ScreenshotsGallerySection = () => {
 
 	return (
 		<>
-			<ContentStateTransition stateKey={`screenshots-list-${instanceId ?? "all"}-${sort}`}>
+			<ContentStateTransition stateKey="screenshots-list">
 				<div className="flex flex-col gap-4">
 					<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
 						{visibleScreenshots.map((shot) => {
@@ -212,7 +241,10 @@ const ScreenshotsGallerySection = () => {
 								<ScreenshotCard
 									key={shot.id}
 									screenshot={shot}
+									isCopying={copyingFilePath === shot.filePath}
 									onOpenLightbox={handleOpenLightbox}
+									onCopyImage={handleCopyImage}
+									onRevealFile={handleRevealFile}
 									onRequestDelete={handleRequestDelete}
 								/>
 							)

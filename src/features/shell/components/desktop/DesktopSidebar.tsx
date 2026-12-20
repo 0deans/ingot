@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsUpDown, Settings, User } from "lucide-react"
 import { motion, useReducedMotion, type Transition } from "motion/react"
-import { useCallback, useLayoutEffect, useRef, useState } from "react"
+import { memo, useCallback, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { AccountAvatar } from "@/features/accounts/AccountAvatar"
@@ -68,6 +68,7 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 
 	const navRef = useRef<HTMLElement>(null)
 	const navItemsRef = useRef(new Map<AppRoutePath, HTMLAnchorElement>())
+	const highlightedPathRef = useRef<AppRoutePath | null | undefined>(undefined)
 
 	const [hoveredPath, setHoveredPath] = useState<AppRoutePath | null>(null)
 	const [pillTop, setPillTop] = useState<number | null>(null)
@@ -125,27 +126,39 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 		})
 	const highlightedPath = hoveredItemIsVisible ? hoveredPath : activePath
 
+	const measurePill = useCallback((path: AppRoutePath | null | undefined) => {
+		const nav = navRef.current
+		const target = path ? navItemsRef.current.get(path) : undefined
+		if (!nav || !target) {
+			setPillTop((prev) => {
+				return prev === null ? prev : null
+			})
+			return
+		}
+		const nextTop = target.offsetTop
+		setPillTop((prev) => {
+			return prev === nextTop ? prev : nextTop
+		})
+	}, [])
+
+	useLayoutEffect(() => {
+		highlightedPathRef.current = highlightedPath
+		measurePill(highlightedPath)
+	}, [highlightedPath, isIconOnly, measurePill, showDeveloperPages])
+
 	useLayoutEffect(() => {
 		const nav = navRef.current
-		const target = highlightedPath ? navItemsRef.current.get(highlightedPath) : undefined
-		if (!nav || !target) {
-			setPillTop(null)
+		if (!nav || typeof ResizeObserver === "undefined") {
 			return
 		}
-
-		const measure = () => {
-			setPillTop(target.offsetTop)
-		}
-		measure()
-		if (typeof ResizeObserver === "undefined") {
-			return
-		}
-		const observer = new ResizeObserver(measure)
+		const observer = new ResizeObserver(() => {
+			measurePill(highlightedPathRef.current)
+		})
 		observer.observe(nav)
 		return () => {
 			observer.disconnect()
 		}
-	}, [highlightedPath, isIconOnly, showDeveloperPages])
+	}, [measurePill])
 
 	const outerTargetWidth = isSequoia ? targetWidth + 10 : targetWidth
 	const signInLabel = t("accounts.empty.signIn")
@@ -325,4 +338,6 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 	)
 }
 
-export default DesktopSidebar
+DesktopSidebar.displayName = "DesktopSidebar"
+
+export default memo(DesktopSidebar)

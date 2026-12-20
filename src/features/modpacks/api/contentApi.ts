@@ -6,6 +6,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query"
 import { instanceContentKeys } from "@/features/instance-detail/api/instanceContentApi"
+import { resolveLegacyContentId } from "@/features/modpacks/contentIdentity"
 import { buildContentSearchParams } from "@/features/modpacks/contentSearchParams"
 import type { ModpacksRouteSearch } from "@/features/modpacks/search"
 import { instanceKeys } from "@/features/play/api/instancesApi"
@@ -47,13 +48,22 @@ export const contentInstallKeys = {
 	},
 }
 
+const normalizeProjectId = (source: string, projectId: string): string => {
+	const prefixed = resolveLegacyContentId(projectId)
+	if (prefixed && prefixed.source === source) {
+		return prefixed.projectId
+	}
+	return projectId
+}
+
 export const contentKeys = {
 	all: ["content"] as const,
 	search: (params: ContentSearchParams) => {
 		return [...contentKeys.all, "search", params] as const
 	},
 	details: (source: string, projectId: string) => {
-		return [...contentKeys.all, "details", source, projectId] as const
+		const normalizedId = normalizeProjectId(source, projectId)
+		return [...contentKeys.all, "details", source, normalizedId] as const
 	},
 }
 
@@ -78,12 +88,13 @@ export const contentSearchQueryOptions = (params: ContentSearchParams) => {
 }
 
 export const contentDetailsQueryOptions = (source: string, projectId: string) => {
+	const normalizedId = normalizeProjectId(source, projectId)
 	return queryOptions({
-		queryKey: contentKeys.details(source, projectId),
+		queryKey: contentKeys.details(source, normalizedId),
 		queryFn: () => {
-			return rpc.content.get_content_details(source, projectId)
+			return rpc.content.get_content_details(source, normalizedId)
 		},
-		enabled: source.length > 0 && projectId.length > 0,
+		enabled: source.length > 0 && normalizedId.length > 0,
 		staleTime: STATIC_STALE_TIME_MS,
 	})
 }

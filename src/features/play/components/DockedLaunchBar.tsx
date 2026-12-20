@@ -8,11 +8,11 @@ import LaunchBarStopControl from "@/features/play/components/launch-bar/LaunchBa
 import { useSelectedLaunchTarget } from "@/features/play/hooks/useSelectedLaunchTarget"
 import { isVersionAtLeast } from "@/features/play/instanceModel"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 
-const BAR_CONTAINER_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
-const LAYOUT_TRANSITION: Transition = { layout: { duration: 0.22, ease: SMOOTH_EASE } }
+const BAR_CONTAINER_TRANSITION: Transition = { duration: 0.16, ease: SMOOTH_EASE }
 const PROGRESS_TRANSITION: Transition = { duration: 0.2, ease: "easeOut" }
 const LAUNCH_TEXT_TRANSITION: Transition = { duration: 0.12, ease: "easeOut" }
 
@@ -31,6 +31,8 @@ const DockedLaunchBar = () => {
 	const progress = isJava ? target.progress : null
 	const isRunning = runningInstances.length > 0
 	const isLaunching = progress !== null
+	const isAndroid = isAndroidApp()
+	const hideLaunchButton = isAndroid && isRunning && !isLaunching
 	const progressPct =
 		progress?.percentage !== null && progress?.percentage !== undefined
 			? Math.min(100, Math.max(0, Math.round(progress.percentage)))
@@ -48,11 +50,11 @@ const DockedLaunchBar = () => {
 	return (
 		<motion.footer
 			key="desktop-launch-bar"
-			initial={{ opacity: 0, height: 0, overflow: "hidden" }}
-			animate={{ opacity: 1, height: "auto", transitionEnd: { overflow: "visible" } }}
-			exit={{ opacity: 0, height: 0, overflow: "hidden" }}
+			initial={{ opacity: 0, y: 10 }}
+			animate={{ opacity: 1, y: 0 }}
+			exit={{ opacity: 0, y: 10 }}
 			transition={BAR_CONTAINER_TRANSITION}
-			className="@container relative z-10 shrink-0 border-t border-border bg-sidebar/85 backdrop-blur-2xl"
+			className="@container relative z-10 shrink-0 border-t border-border bg-sidebar"
 		>
 			{isLaunching ? (
 				<div className="absolute inset-x-0 top-0 h-0.5 bg-foreground/10">
@@ -65,9 +67,7 @@ const DockedLaunchBar = () => {
 				</div>
 			) : null}
 
-			<motion.div
-				layout
-				transition={LAYOUT_TRANSITION}
+			<div
 				className={cn(
 					"flex min-h-17 flex-col items-stretch gap-2.5 px-3.5 py-2.5 @md:px-5",
 					isRunning
@@ -77,9 +77,7 @@ const DockedLaunchBar = () => {
 			>
 				<LaunchBarIdentity target={target} username={username} />
 
-				<motion.div
-					layout
-					transition={LAYOUT_TRANSITION}
+				<div
 					className={cn(
 						"flex shrink-0 items-center gap-2",
 						isRunning ? "w-full @2xl:w-auto" : "w-full @md:w-auto",
@@ -92,67 +90,67 @@ const DockedLaunchBar = () => {
 						onStopProcess={actions.stopProcess}
 					/>
 
-					<motion.div
-						layout
-						transition={LAYOUT_TRANSITION}
-						className={cn(
-							"flex flex-1 shrink-0",
-							isRunning ? "@2xl:flex-initial" : "@md:flex-initial",
-						)}
-					>
-						<div className="inline-flex w-full shrink-0 items-stretch">
-							<Button
-								type="button"
-								variant={isLaunching ? "ghost" : "default"}
-								onClick={isLaunching ? actions.cancelLaunch : handleLaunchDefault}
-								className={cn(
-									"h-10 min-w-28 flex-1 shrink-0 justify-center gap-2 rounded-l-xl px-3.5 text-xs font-bold transition-all duration-200 active:scale-95 @md:px-5",
-									showQuickPlay ? "rounded-r-none" : "rounded-r-xl",
-									isLaunching
-										? "border border-border bg-foreground/6 text-foreground/90 shadow-none hover:border-amber-500/35 hover:bg-amber-500/12 hover:text-amber-600 dark:hover:bg-amber-500/15 dark:hover:text-amber-300"
-										: "shadow-lg shadow-primary/20",
-								)}
-							>
-								<AnimatePresence initial={false} mode="popLayout">
-									{isLaunching ? (
-										<motion.span
-											key="cancel-content"
-											initial={{ opacity: 0, y: 4 }}
-											animate={{ opacity: 1, y: 0 }}
-											exit={{ opacity: 0, y: -4 }}
-											transition={LAUNCH_TEXT_TRANSITION}
-											className="inline-flex items-center gap-2"
-										>
-											<Loader2 className="h-3.5 w-3.5 animate-spin text-amber-500 dark:text-amber-400" />
-											<span>{t("common.cancel")}</span>
-											<X className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
-										</motion.span>
-									) : (
-										<motion.span
-											key="launch-content"
-											initial={{ opacity: 0, y: 4 }}
-											animate={{ opacity: 1, y: 0 }}
-											exit={{ opacity: 0, y: -4 }}
-											transition={LAUNCH_TEXT_TRANSITION}
-											className="inline-flex items-center gap-2"
-										>
-											<Play className="h-4 w-4 fill-current" />
-											<span>{launchLabel}</span>
-										</motion.span>
+					{!hideLaunchButton ? (
+						<div
+							className={cn(
+								"flex flex-1 shrink-0",
+								isRunning ? "@2xl:flex-initial" : "@md:flex-initial",
+							)}
+						>
+							<div className="inline-flex w-full shrink-0 items-stretch">
+								<Button
+									type="button"
+									variant={isLaunching ? "ghost" : "default"}
+									onClick={isLaunching ? actions.cancelLaunch : handleLaunchDefault}
+									className={cn(
+										"h-10 min-w-28 flex-1 shrink-0 justify-center gap-2 rounded-l-xl px-3.5 text-xs font-bold transition-all duration-200 active:scale-95 @md:px-5",
+										showQuickPlay ? "rounded-r-none" : "rounded-r-xl",
+										isLaunching
+											? "border border-border bg-foreground/6 text-foreground/90 shadow-none hover:border-amber-500/35 hover:bg-amber-500/12 hover:text-amber-600 dark:hover:bg-amber-500/15 dark:hover:text-amber-300"
+											: "shadow-lg shadow-primary/20",
 									)}
-								</AnimatePresence>
-							</Button>
-							{isJava ? (
-								<LaunchBarQuickPlayPopover
-									instanceId={target.instance.id}
-									show={showQuickPlay}
-									onLaunch={actions.launch}
-								/>
-							) : null}
+								>
+									<AnimatePresence initial={false} mode="popLayout">
+										{isLaunching ? (
+											<motion.span
+												key="cancel-content"
+												initial={{ opacity: 0, y: 4 }}
+												animate={{ opacity: 1, y: 0 }}
+												exit={{ opacity: 0, y: -4 }}
+												transition={LAUNCH_TEXT_TRANSITION}
+												className="inline-flex items-center gap-2"
+											>
+												<Loader2 className="h-3.5 w-3.5 animate-spin text-amber-500 dark:text-amber-400" />
+												<span>{t("common.cancel")}</span>
+												<X className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+											</motion.span>
+										) : (
+											<motion.span
+												key="launch-content"
+												initial={{ opacity: 0, y: 4 }}
+												animate={{ opacity: 1, y: 0 }}
+												exit={{ opacity: 0, y: -4 }}
+												transition={LAUNCH_TEXT_TRANSITION}
+												className="inline-flex items-center gap-2"
+											>
+												<Play className="h-4 w-4 fill-current" />
+												<span>{launchLabel}</span>
+											</motion.span>
+										)}
+									</AnimatePresence>
+								</Button>
+								{isJava ? (
+									<LaunchBarQuickPlayPopover
+										instanceId={target.instance.id}
+										show={showQuickPlay}
+										onLaunch={actions.launch}
+									/>
+								) : null}
+							</div>
 						</div>
-					</motion.div>
-				</motion.div>
-			</motion.div>
+					) : null}
+				</div>
+			</div>
 		</motion.footer>
 	)
 }

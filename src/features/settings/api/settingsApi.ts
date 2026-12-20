@@ -143,8 +143,8 @@ export const useSetMemorySettings = () => {
 	})
 }
 
-export const useLauncherBehavior = () => {
-	return useQuery(launcherBehaviorQueryOptions())
+export const useLauncherBehavior = (enabled = true) => {
+	return useQuery({ ...launcherBehaviorQueryOptions(), enabled })
 }
 
 export const useSetLauncherBehavior = () => {
@@ -160,8 +160,8 @@ export const useSetLauncherBehavior = () => {
 	})
 }
 
-export const useWindowSettings = () => {
-	return useQuery(windowSettingsQueryOptions())
+export const useWindowSettings = (enabled = true) => {
+	return useQuery({ ...windowSettingsQueryOptions(), enabled })
 }
 
 export const useSetWindowSettings = () => {

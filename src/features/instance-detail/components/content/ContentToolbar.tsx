@@ -16,6 +16,7 @@ import { getDiscoveryLoaderFilter } from "@/features/modpacks/compatibility"
 import { useInstances } from "@/features/play/api/instancesApi"
 import { prefetchQuery } from "@/shared/api/queryClient"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -36,6 +37,7 @@ const ContentToolbar = () => {
 	const identifyMutation = useIdentifyInstanceContent()
 	const openFolderMutation = useOpenContentFolder()
 	const instances = useInstances()
+	const isAndroid = isAndroidApp()
 
 	const { instanceId, category, canHaveMods, setCategory } = scope
 	const { isPlaceholderData } = list
@@ -233,10 +235,12 @@ const ContentToolbar = () => {
 								<span>{identifyLabel}</span>
 							</DropdownMenuItem>
 
-							<DropdownMenuItem onClick={handleOpenFolder}>
-								<FolderOpen className="size-3.5" />
-								<span>{t("instanceDetail.content.openFolder")}</span>
-							</DropdownMenuItem>
+							{!isAndroid ? (
+								<DropdownMenuItem onClick={handleOpenFolder}>
+									<FolderOpen className="size-3.5" />
+									<span>{t("instanceDetail.content.openFolder")}</span>
+								</DropdownMenuItem>
+							) : null}
 
 							{hasVisibleItems ? (
 								<>

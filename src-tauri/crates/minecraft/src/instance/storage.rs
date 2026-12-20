@@ -52,10 +52,10 @@ pub(super) fn delete_instance_record(
     repository: &MetadataRepository<InstanceConfig>,
     parent: &Path,
     id: &str,
-) -> Result<(), InstanceError> {
+) -> Result<InstanceConfig, InstanceError> {
     ingot_core::safe_enclosed_filename(parent, id).ok_or(InstanceError::InvalidId)?;
-    repository.delete_record(id, DeletionFiles::Remove)?;
-    Ok(())
+    let removed = repository.delete_record_returning(id, DeletionFiles::Remove)?;
+    Ok(removed)
 }
 
 #[cfg(test)]

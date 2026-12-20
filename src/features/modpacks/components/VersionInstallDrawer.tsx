@@ -71,10 +71,16 @@ const VersionInstallDrawer = ({
 				version.versionType.toLowerCase() === "release" && version.downloadUrl && version.filename
 			)
 		})
-		stableReleases.sort((left, right) => {
-			return Date.parse(right.datePublished) - Date.parse(left.datePublished)
+		const timestamped = stableReleases.map((version) => {
+			return {
+				version,
+				timestamp: Date.parse(version.datePublished),
+			}
 		})
-		return stableReleases[0]
+		timestamped.sort((left, right) => {
+			return right.timestamp - left.timestamp
+		})
+		return timestamped[0]?.version
 	}, [compatibleReleases, releases, versionId])
 
 	const releaseOptions = useMemo<SearchableSelectOption[]>(() => {

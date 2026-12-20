@@ -1,18 +1,23 @@
 use crate::config::ServerConfig;
+#[cfg(not(target_os = "android"))]
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
+#[cfg(not(target_os = "android"))]
 use std::time::Duration;
 
+#[cfg(not(target_os = "android"))]
 #[derive(Debug, Deserialize)]
 struct DownloadLinksResponse {
     result: DownloadLinksResult,
 }
 
+#[cfg(not(target_os = "android"))]
 #[derive(Debug, Deserialize)]
 struct DownloadLinksResult {
     links: Vec<DownloadLinkEntry>,
 }
 
+#[cfg(not(target_os = "android"))]
 #[derive(Debug, Deserialize)]
 struct DownloadLinkEntry {
     #[serde(rename = "downloadType")]
@@ -36,6 +41,7 @@ pub fn get_bedrock_binary_path(server_dir: &Path) -> PathBuf {
 
 /// Extracts a clean version number from a Bedrock download URL
 /// e.g. "https://www.minecraft.net/bedrockdedicatedserver/bin-win/bedrock-server-1.26.52.3.zip" -> "1.26.52.3"
+#[cfg(not(target_os = "android"))]
 fn extract_version_from_url(url: &str) -> Option<String> {
     let filename = url.rsplit('/').next()?;
     let stripped = filename
@@ -92,59 +98,72 @@ pub enum BedrockServerError {
 
     #[error("Extracted Bedrock server files, but executable {0} was not found")]
     BinaryNotFound(PathBuf),
+
+    #[error("Bedrock Dedicated Server is not supported on Android")]
+    UnsupportedPlatform,
 }
 
 /// Fetches available Bedrock Dedicated Server versions from Mojang's API
 pub async fn fetch_bedrock_versions(
     client: &reqwest::Client,
 ) -> Result<Vec<String>, BedrockServerError> {
-    let url = "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links";
-    let res = client
-        .get(url)
-        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-        .timeout(Duration::from_secs(10))
-        .send()
-        .await;
+    #[cfg(target_os = "android")]
+    {
+        let _ = client;
+        Err(BedrockServerError::UnsupportedPlatform)
+    }
 
-    let mut versions = Vec::new();
+    #[cfg(not(target_os = "android"))]
+    {
+        let url = "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links";
+        let res = client
+            .get(url)
+            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+            .timeout(Duration::from_secs(10))
+            .send()
+            .await;
 
-    if let Ok(response) = res {
-        if let Ok(data) = response.json::<DownloadLinksResponse>().await {
-            let win_target = if cfg!(target_os = "windows") {
-                "serverBedrockWindows"
-            } else {
-                "serverBedrockLinux"
-            };
-            let preview_target = if cfg!(target_os = "windows") {
-                "serverBedrockPreviewWindows"
-            } else {
-                "serverBedrockPreviewLinux"
-            };
+        let mut versions = Vec::new();
 
-            for entry in &data.result.links {
-                if entry.download_type == win_target {
-                    if let Some(v) = extract_version_from_url(&entry.download_url) {
-                        versions.push(v);
-                    }
-                } else if entry.download_type == preview_target {
-                    if let Some(v) = extract_version_from_url(&entry.download_url) {
-                        versions.push(format!("{v} (Preview)"));
+        if let Ok(response) = res {
+            if let Ok(data) = response.json::<DownloadLinksResponse>().await {
+                let win_target = if cfg!(target_os = "windows") {
+                    "serverBedrockWindows"
+                } else {
+                    "serverBedrockLinux"
+                };
+                let preview_target = if cfg!(target_os = "windows") {
+                    "serverBedrockPreviewWindows"
+                } else {
+                    "serverBedrockPreviewLinux"
+                };
+
+                for entry in &data.result.links {
+                    if entry.download_type == win_target {
+                        if let Some(v) = extract_version_from_url(&entry.download_url) {
+                            versions.push(v);
+                        }
+                    } else if entry.download_type == preview_target {
+                        if let Some(v) = extract_version_from_url(&entry.download_url) {
+                            versions.push(format!("{v} (Preview)"));
+                        }
                     }
                 }
             }
         }
-    }
 
-    if versions.is_empty() {
-        // Fallback versions if offline or API format changed
-        versions.push("1.26.52.3".to_string());
-        versions.push("1.26.60.29 (Preview)".to_string());
-    }
+        if versions.is_empty() {
+            // Fallback versions if offline or API format changed
+            versions.push("1.26.52.3".to_string());
+            versions.push("1.26.60.29 (Preview)".to_string());
+        }
 
-    Ok(versions)
+        Ok(versions)
+    }
 }
 
 /// Resolves the download URL for a given version or default latest
+#[cfg(not(target_os = "android"))]
 async fn resolve_download_url(client: &reqwest::Client, version: &str) -> String {
     let is_preview = version.to_lowercase().contains("preview");
     let clean_ver = version.split_whitespace().next().unwrap_or(version).trim();
@@ -203,85 +222,97 @@ pub async fn ensure_bedrock_server_binary(
     server_dir: &Path,
     version: &str,
 ) -> Result<PathBuf, BedrockServerError> {
-    let bin_path = get_bedrock_binary_path(server_dir);
-    if bin_path.exists() {
-        if let Ok(meta) = std::fs::metadata(&bin_path) {
-            if meta.len() > 1_000_000 {
-                return Ok(bin_path);
+    #[cfg(target_os = "android")]
+    {
+        let _ = (client, server_dir, version);
+        Err(BedrockServerError::UnsupportedPlatform)
+    }
+
+    #[cfg(not(target_os = "android"))]
+    {
+        let bin_path = get_bedrock_binary_path(server_dir);
+        if bin_path.exists() {
+            if let Ok(meta) = std::fs::metadata(&bin_path) {
+                if meta.len() > 1_000_000 {
+                    return Ok(bin_path);
+                }
             }
         }
-    }
 
-    std::fs::create_dir_all(server_dir)?;
+        std::fs::create_dir_all(server_dir)?;
 
-    let download_url = resolve_download_url(client, version).await;
+        let download_url = resolve_download_url(client, version).await;
 
-    let res = client
-        .get(&download_url)
-        .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-        .send()
-        .await?;
+        let res = client
+            .get(&download_url)
+            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+            .send()
+            .await?;
 
-    if !res.status().is_success() {
-        return Err(BedrockServerError::HttpStatus {
-            url: download_url,
-            status: res.status(),
-        });
-    }
+        if !res.status().is_success() {
+            return Err(BedrockServerError::HttpStatus {
+                url: download_url,
+                status: res.status(),
+            });
+        }
 
-    let bytes = res.bytes().await?;
+        let bytes = res.bytes().await?;
 
-    let parent = server_dir.to_path_buf();
-    let binary_name = bin_path
-        .file_name()
-        .ok_or_else(|| BedrockServerError::InvalidBinaryPath(bin_path.clone()))?
-        .to_os_string();
-    let PreparedArchive { staging, mut files } =
-        tokio::task::spawn_blocking(move || prepare_archive(&parent, bytes.as_ref(), &binary_name))
-            .await??;
-    for (relative, file) in files.drain(..) {
-        let name = relative
-            .to_str()
-            .ok_or_else(|| BedrockServerError::InvalidArchivePath(relative.clone()))?;
-        let output = ingot_core::safe_enclosed_path(server_dir, name)
-            .ok_or_else(|| BedrockServerError::UnsafeDestination(server_dir.join(&relative)))?;
-        let filename = output
+        let parent = server_dir.to_path_buf();
+        let binary_name = bin_path
             .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("");
-        if output.exists()
-            && matches!(
-                filename,
-                "server.properties" | "allowlist.json" | "whitelist.json" | "permissions.json"
-            )
+            .ok_or_else(|| BedrockServerError::InvalidBinaryPath(bin_path.clone()))?
+            .to_os_string();
+        let PreparedArchive { staging, mut files } = tokio::task::spawn_blocking(move || {
+            prepare_archive(&parent, bytes.as_ref(), &binary_name)
+        })
+        .await??;
+        for (relative, file) in files.drain(..) {
+            let name = relative
+                .to_str()
+                .ok_or_else(|| BedrockServerError::InvalidArchivePath(relative.clone()))?;
+            let output = ingot_core::safe_enclosed_path(server_dir, name)
+                .ok_or_else(|| BedrockServerError::UnsafeDestination(server_dir.join(&relative)))?;
+            let filename = output
+                .file_name()
+                .and_then(|name| name.to_str())
+                .unwrap_or("");
+            if output.exists()
+                && matches!(
+                    filename,
+                    "server.properties" | "allowlist.json" | "whitelist.json" | "permissions.json"
+                )
+            {
+                continue;
+            }
+            if let Some(parent) = output.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            file.persist(&output)
+                .map_err(|error| BedrockServerError::Io(error.error))?;
+        }
+        drop(staging);
+        #[cfg(unix)]
         {
-            continue;
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(&bin_path, std::fs::Permissions::from_mode(0o755));
         }
-        if let Some(parent) = output.parent() {
-            std::fs::create_dir_all(parent)?;
+
+        if !bin_path.exists() {
+            return Err(BedrockServerError::BinaryNotFound(bin_path));
         }
-        file.persist(&output)
-            .map_err(|error| BedrockServerError::Io(error.error))?;
-    }
-    drop(staging);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&bin_path, std::fs::Permissions::from_mode(0o755));
-    }
 
-    if !bin_path.exists() {
-        return Err(BedrockServerError::BinaryNotFound(bin_path));
+        Ok(bin_path)
     }
-
-    Ok(bin_path)
 }
 
+#[cfg(not(target_os = "android"))]
 struct PreparedArchive {
     staging: tempfile::TempDir,
     files: Vec<(PathBuf, tempfile::NamedTempFile)>,
 }
 
+#[cfg(not(target_os = "android"))]
 fn prepare_archive(
     parent: &Path,
     bytes: &[u8],
@@ -304,6 +335,7 @@ fn prepare_archive(
     })
 }
 
+#[cfg(not(target_os = "android"))]
 fn prepare_files(
     root: &Path,
     directory: &Path,

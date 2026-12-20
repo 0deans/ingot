@@ -47,11 +47,13 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 	const { t } = useTranslation()
 	const { data: instances = [] } = useInstances()
 	const { instance } = useInstanceById(instanceId)
-	const supportsJavaMemorySettings = !(isAndroidApp() && instance?.loader === "horizon")
+	const isAndroidHorizon = isAndroidApp() && instance?.loader === "horizon"
+	const supportsJavaMemorySettings = !isAndroidHorizon
+	const supportsWindowSettings = !isAndroidHorizon
 	const isRunning = useIsInstanceRunning(instanceId)
 	const systemMemoryQuery = useSystemMemory(supportsJavaMemorySettings)
 	const globalMemoryQuery = useMemorySettings(supportsJavaMemorySettings)
-	const globalWindowQuery = useWindowSettings()
+	const globalWindowQuery = useWindowSettings(supportsWindowSettings)
 	const globalSyncQuery = useSyncSettings()
 	const versionTxQuery = useInstanceVersionTransactionStatus(instanceId)
 	const updateInstanceMutation = useUpdateInstance()
@@ -326,57 +328,59 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 					</form.Subscribe>
 				) : null}
 
-				<form.Subscribe
-					selector={(state) => {
-						return {
-							overrideWindow: state.values.overrideWindow,
-							fullscreen: state.values.fullscreen,
-							windowWidth: state.values.windowWidth,
-							windowHeight: state.values.windowHeight,
-						}
-					}}
-				>
-					{(winValues) => {
-						return (
-							<SettingsSectionCard>
-								<SettingsSectionCard.Header>
-									<SettingsSectionCard.Heading
-										icon={Monitor}
-										title={t("settings.general.window.title")}
-										description={
-											winValues.overrideWindow
-												? t("settings.general.window.description")
-												: inheritedWindowSummary
-										}
-									/>
-									<SettingsSectionCard.OverrideToggle
-										label={t("instanceSettings.window.overrideLabel")}
-										checked={winValues.overrideWindow}
-										disabled={isRunning}
-										onCheckedChange={(enabled) => {
-											form.setFieldValue("overrideWindow", enabled)
-										}}
-									/>
-								</SettingsSectionCard.Header>
-								<SettingsSectionCard.CollapsibleBody open={winValues.overrideWindow}>
-									<WindowDisplayControls
-										value={{
-											fullscreen: winValues.fullscreen,
-											width: winValues.windowWidth,
-											height: winValues.windowHeight,
-										}}
-										disabled={isRunning}
-										onChange={(next) => {
-											form.setFieldValue("fullscreen", next.fullscreen)
-											form.setFieldValue("windowWidth", next.width)
-											form.setFieldValue("windowHeight", next.height)
-										}}
-									/>
-								</SettingsSectionCard.CollapsibleBody>
-							</SettingsSectionCard>
-						)
-					}}
-				</form.Subscribe>
+				{supportsWindowSettings ? (
+					<form.Subscribe
+						selector={(state) => {
+							return {
+								overrideWindow: state.values.overrideWindow,
+								fullscreen: state.values.fullscreen,
+								windowWidth: state.values.windowWidth,
+								windowHeight: state.values.windowHeight,
+							}
+						}}
+					>
+						{(winValues) => {
+							return (
+								<SettingsSectionCard>
+									<SettingsSectionCard.Header>
+										<SettingsSectionCard.Heading
+											icon={Monitor}
+											title={t("settings.general.window.title")}
+											description={
+												winValues.overrideWindow
+													? t("settings.general.window.description")
+													: inheritedWindowSummary
+											}
+										/>
+										<SettingsSectionCard.OverrideToggle
+											label={t("instanceSettings.window.overrideLabel")}
+											checked={winValues.overrideWindow}
+											disabled={isRunning}
+											onCheckedChange={(enabled) => {
+												form.setFieldValue("overrideWindow", enabled)
+											}}
+										/>
+									</SettingsSectionCard.Header>
+									<SettingsSectionCard.CollapsibleBody open={winValues.overrideWindow}>
+										<WindowDisplayControls
+											value={{
+												fullscreen: winValues.fullscreen,
+												width: winValues.windowWidth,
+												height: winValues.windowHeight,
+											}}
+											disabled={isRunning}
+											onChange={(next) => {
+												form.setFieldValue("fullscreen", next.fullscreen)
+												form.setFieldValue("windowWidth", next.width)
+												form.setFieldValue("windowHeight", next.height)
+											}}
+										/>
+									</SettingsSectionCard.CollapsibleBody>
+								</SettingsSectionCard>
+							)
+						}}
+					</form.Subscribe>
+				) : null}
 
 				<form.Subscribe
 					selector={(state) => {

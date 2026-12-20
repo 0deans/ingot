@@ -340,7 +340,9 @@
 			"recentWorlds": "Recent Worlds"
 		},
 		"crashAlert": {
-			"title": "{{name}} crashed (exit code {{code}})"
+			"title": "{{name}} crashed (exit code {{code}})",
+			"afterUpdateTitle": "{{name}} crashed after updating to {{version}}",
+			"suspects": "Possible culprits: {{names}}"
 		},
 		"syncConflict": {
 			"title": "Sync conflict detected for {{name}}",

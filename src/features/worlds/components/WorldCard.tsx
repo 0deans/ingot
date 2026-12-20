@@ -60,12 +60,18 @@ const WorldCard = ({
 			? formatRelativeTimestamp(world.lastPlayed)
 			: t("instanceDetail.worlds.neverPlayed")
 
-	const handleCopySeed = () => {
+	const handleCopySeed = async () => {
 		if (!world.seed) {
 			return
 		}
-		void navigator.clipboard.writeText(world.seed)
-		toast.success(t("worlds.seedCopied"))
+		try {
+			await navigator.clipboard.writeText(world.seed)
+			toast.success(t("worlds.seedCopied"))
+		} catch (err: unknown) {
+			toast.error(t("common.unknownError"), {
+				description: getApiErrorMessage(err, t("common.unknownError")),
+			})
+		}
 	}
 
 	const handleQuickPlay = () => {

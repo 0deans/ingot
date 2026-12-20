@@ -2,18 +2,32 @@
 use ingot_minecraft::screenshots::service::{self, ScreenshotKind, ScreenshotSource};
 use ingot_minecraft::screenshots::{self, ScreenshotError, ScreenshotInfo};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, OnceLock};
 use tauri::{Manager, Runtime};
+use tokio::sync::Semaphore;
+
+const MAX_CONCURRENT_THUMBNAILS: usize = 4;
+
+fn thumbnail_semaphore() -> &'static Arc<Semaphore> {
+    static SEMAPHORE: OnceLock<Arc<Semaphore>> = OnceLock::new();
+    SEMAPHORE.get_or_init(|| Arc::new(Semaphore::new(MAX_CONCURRENT_THUMBNAILS)))
+}
 
 fn sources<R: Runtime>(
     app: &tauri::AppHandle<R>,
 ) -> Result<Vec<ScreenshotSource>, ScreenshotError> {
+    let instances_root =
+        crate::app::instances::instances_dir_readonly(app).map_err(ScreenshotError::InstanceDir)?;
     let mut sources = Vec::new();
     for instance in
         crate::app::instances::load_instances(app).map_err(ScreenshotError::LoadInstances)?
     {
-        let directory = crate::app::instances::ensure_instance_dir(app, &instance.id)
-            .map_err(ScreenshotError::InstanceDir)?
-            .join("screenshots");
+        let directory = ingot_minecraft::instance::resolve_instance_directory_readonly(
+            &instances_root,
+            &instance.id,
+        )
+        .map_err(ScreenshotError::InstanceDir)?
+        .join("screenshots");
         sources.push(ScreenshotSource {
             instance_id: instance.id,
             instance_name: instance.name,
@@ -32,6 +46,39 @@ fn sources<R: Runtime>(
     Ok(sources)
 }
 
+fn sources_for_instance<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    instance_id: &str,
+) -> Result<Vec<ScreenshotSource>, ScreenshotError> {
+    if instance_id == "bedrock" {
+        return Ok(screenshots::get_bedrock_screenshot_dirs()
+            .into_iter()
+            .map(|directory| ScreenshotSource {
+                instance_id: "bedrock".into(),
+                instance_name: "Bedrock Edition".into(),
+                directory,
+                kind: ScreenshotKind::Bedrock,
+            })
+            .collect());
+    }
+    let resolved = crate::app::instances::resolve_registered_instance_readonly(app, instance_id)
+        .map_err(ScreenshotError::InstanceDir)?;
+    Ok(vec![ScreenshotSource {
+        instance_id: resolved.config.id,
+        instance_name: resolved.config.name,
+        directory: resolved.dir.join("screenshots"),
+        kind: ScreenshotKind::Java,
+    }])
+}
+
+fn cache_dir_readonly<R: Runtime>(app: &tauri::AppHandle<R>) -> Result<PathBuf, ScreenshotError> {
+    let root = app
+        .path()
+        .app_cache_dir()
+        .map_err(|source| ScreenshotError::CacheDir(std::io::Error::other(source)))?;
+    Ok(root.join("screenshot_thumbnails"))
+}
+
 fn cache_dir<R: Runtime>(app: &tauri::AppHandle<R>) -> Result<PathBuf, ScreenshotError> {
     let root = app
         .path()
@@ -46,7 +93,7 @@ pub(crate) async fn get_all_screenshots<R: Runtime>(
     let app = app.clone();
     tokio::task::spawn_blocking(move || {
         let sources = sources(&app)?;
-        let cache = cache_dir(&app)?;
+        let cache = cache_dir_readonly(&app)?;
         service::get_all_screenshots(&sources, &cache)
     })
     .await?
@@ -59,15 +106,31 @@ pub(crate) async fn get_or_create_thumbnail<R: Runtime>(
     file_path: String,
     modified_at: u64,
 ) -> Result<String, ScreenshotError> {
+    let lookup_app = app.clone();
+    let lookup_instance_id = instance_id.clone();
+    let lookup_file_name = file_name.clone();
+    let item = tokio::task::spawn_blocking(move || {
+        let sources = sources_for_instance(&lookup_app, &lookup_instance_id)?;
+        let cache = cache_dir_readonly(&lookup_app)?;
+        let item =
+            service::resolve_screenshot(&sources, &cache, &lookup_instance_id, &lookup_file_name)?;
+        service::validate_thumbnail_request(&item, Path::new(&file_path), modified_at)?;
+        Ok::<_, ScreenshotError>(item)
+    })
+    .await??;
+
+    if let Some(cached) = item.thumbnail_path {
+        return Ok(cached);
+    }
+
+    let permit = Arc::clone(thumbnail_semaphore())
+        .acquire_owned()
+        .await
+        .map_err(|_| ScreenshotError::Io(std::io::Error::other("Thumbnail semaphore closed")))?;
     let app = app.clone();
     tokio::task::spawn_blocking(move || {
-        let sources = sources(&app)?
-            .into_iter()
-            .filter(|source| source.instance_id == instance_id)
-            .collect::<Vec<_>>();
+        let _permit = permit;
         let cache = cache_dir(&app)?;
-        let item = service::resolve_screenshot(&sources, &cache, &instance_id, &file_name)?;
-        service::validate_thumbnail_request(&item, Path::new(&file_path), modified_at)?;
         screenshots::thumbnails::get_or_create_thumbnail(
             &cache,
             &instance_id,
@@ -88,11 +151,8 @@ pub(crate) async fn delete_screenshot<R: Runtime>(
     let instance_id = instance_id.to_string();
     let file_name = file_name.to_string();
     tokio::task::spawn_blocking(move || {
-        let sources = sources(&app)?
-            .into_iter()
-            .filter(|source| source.instance_id == instance_id)
-            .collect::<Vec<_>>();
-        let cache = cache_dir(&app)?;
+        let sources = sources_for_instance(&app, &instance_id)?;
+        let cache = cache_dir_readonly(&app)?;
         service::delete_screenshot(&sources, &cache, &instance_id, &file_name)
     })
     .await?
@@ -102,17 +162,29 @@ pub(crate) fn open_screenshots_folder<R: Runtime>(
     app: &tauri::AppHandle<R>,
     instance_id: Option<&str>,
 ) -> Result<(), ScreenshotActionError> {
-    let directory = match instance_id {
-        Some("bedrock") => screenshots::get_primary_bedrock_screenshots_folder(),
-        Some(id) if !id.is_empty() => crate::app::instances::resolve_registered_instance(app, id)
-            .map_err(ScreenshotError::InstanceDir)?
-            .dir
-            .join("screenshots"),
-        _ => crate::app::instances::ensure_instances_dir(app)
-            .map_err(ScreenshotError::InstanceDir)?,
-    };
-    std::fs::create_dir_all(&directory).map_err(ScreenshotError::Io)?;
-    super::platform::open_directory(&directory).map_err(ScreenshotActionError::FileManager)
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, instance_id);
+        Err(ScreenshotActionError::FileManager(
+            super::platform::OpenDirectoryError::Unsupported,
+        ))
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let directory = match instance_id {
+            Some("bedrock") => screenshots::get_primary_bedrock_screenshots_folder(),
+            Some(id) if !id.is_empty() => {
+                crate::app::instances::resolve_registered_instance(app, id)
+                    .map_err(ScreenshotError::InstanceDir)?
+                    .dir
+                    .join("screenshots")
+            }
+            _ => crate::app::instances::ensure_instances_dir(app)
+                .map_err(ScreenshotError::InstanceDir)?,
+        };
+        std::fs::create_dir_all(&directory).map_err(ScreenshotError::Io)?;
+        super::platform::open_directory(&directory).map_err(ScreenshotActionError::FileManager)
+    }
 }
 
 #[derive(Debug, thiserror::Error)]

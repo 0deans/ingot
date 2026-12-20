@@ -114,14 +114,21 @@ const MobileLaunchStrip = () => {
 					<Square className="size-3 fill-current" />
 					<span>{t("common.stop")}</span>
 				</button>
+			) : target.isLaunching ? (
+				<button
+					type="button"
+					onClick={actions.cancelLaunch}
+					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 text-[12px] font-semibold text-amber-700 transition-all hover:bg-amber-500/25 dark:text-amber-300"
+				>
+					<span>{t("common.cancel")}</span>
+				</button>
 			) : (
 				<button
 					type="button"
-					disabled={target.isLaunching}
 					onClick={() => {
 						actions.launch()
 					}}
-					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[12px] font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:opacity-90 disabled:opacity-60"
+					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[12px] font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:opacity-90"
 				>
 					<Play className="size-3.5 fill-current" />
 					<span>{view.playLabel}</span>

@@ -1038,6 +1038,13 @@
 			"destination": "events"
 		},
 		{
+			"name": "on_server_crash",
+			"currentPath": "events",
+			"kind": "event",
+			"arguments": ["event"],
+			"destination": "events"
+		},
+		{
 			"name": "on_server_log",
 			"currentPath": "events",
 			"kind": "event",

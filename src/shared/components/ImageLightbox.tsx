@@ -73,7 +73,7 @@ const ImageLightbox = ({
 			<DialogContent
 				fullScreenBelowTitlebar
 				showCloseButton={false}
-				className="bg-black/88 text-white backdrop-blur-md"
+				className="bg-black/90 text-white"
 			>
 				<div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
 					<div className="flex min-w-0 items-center gap-2">
@@ -132,6 +132,7 @@ const ImageLightbox = ({
 							key={imageKey}
 							src={url}
 							alt={alt}
+							decoding="async"
 							onError={() => {
 								setFailedUrl(url)
 							}}

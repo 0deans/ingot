@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { RefreshCw } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import { skinKeys } from "@/features/skins/api/skinsApi"
@@ -27,15 +27,53 @@ const SkinsToolbar = () => {
 	const { t } = useTranslation()
 	const queryClient = useQueryClient()
 	const navigate = useNavigate({ from: "/skins" })
-	const search = useSearch({ from: "/skins" })
+	const search = useSearch({
+		from: "/skins",
+		select: (state) => {
+			return {
+				tab: state.tab ?? "catalog",
+				q: state.q ?? "",
+				sort: state.sort ?? "wearers",
+				model: state.model ?? "any",
+			}
+		},
+	})
 	const { activeAccount } = useActiveAccount()
 
 	const [isRefreshing, setIsRefreshing] = useState(false)
+	const [queryInput, setQueryInput] = useState(search.q)
+	const [previousUrlQuery, setPreviousUrlQuery] = useState(search.q)
 
-	const tab: SkinsTab = search.tab ?? "catalog"
-	const searchQuery = search.q ?? ""
-	const sort: SkinSortOption = search.sort ?? "wearers"
-	const model: SkinModelFilter = search.model ?? "any"
+	const tab: SkinsTab = search.tab
+	const sort: SkinSortOption = search.sort
+	const model: SkinModelFilter = search.model
+
+	if (search.q !== previousUrlQuery) {
+		setPreviousUrlQuery(search.q)
+		setQueryInput(search.q)
+	}
+
+	useEffect(() => {
+		const trimmed = queryInput.trim()
+		if (trimmed === search.q) {
+			return
+		}
+		const timer = window.setTimeout(() => {
+			void navigate({
+				search: (prev) => {
+					return {
+						...prev,
+						q: trimmed.length > 0 ? trimmed : undefined,
+						page: undefined,
+					}
+				},
+				replace: true,
+			})
+		}, 300)
+		return () => {
+			window.clearTimeout(timer)
+		}
+	}, [navigate, queryInput, search.q])
 
 	const tabOptions = useMemo<SegmentedOption<SkinsTab>[]>(() => {
 		return [
@@ -81,21 +119,9 @@ const SkinsToolbar = () => {
 		[navigate],
 	)
 
-	const handleSearchChange = useCallback(
-		(nextQuery: string) => {
-			void navigate({
-				search: (prev) => {
-					return {
-						...prev,
-						q: nextQuery.length > 0 ? nextQuery : undefined,
-						page: undefined,
-					}
-				},
-				replace: true,
-			})
-		},
-		[navigate],
-	)
+	const handleSearchChange = useCallback((nextQuery: string) => {
+		setQueryInput(nextQuery)
+	}, [])
 
 	const handleModelChange = useCallback(
 		(value: string | null) => {
@@ -138,7 +164,7 @@ const SkinsToolbar = () => {
 	const handleRefresh = useCallback(async () => {
 		setIsRefreshing(true)
 		try {
-			await queryClient.invalidateQueries({ queryKey: skinKeys.all })
+			await queryClient.invalidateQueries({ queryKey: skinKeys.elyCatalogAll() })
 		} finally {
 			setIsRefreshing(false)
 		}
@@ -168,7 +194,7 @@ const SkinsToolbar = () => {
 				<div className="flex flex-col gap-2 p-0.5 sm:flex-row sm:items-center">
 					<div className="min-w-0 flex-1">
 						<SearchInput
-							value={searchQuery}
+							value={queryInput}
 							onChange={handleSearchChange}
 							placeholder={t("skins.searchPlaceholder")}
 						/>

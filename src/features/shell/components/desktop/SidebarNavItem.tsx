@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { type LucideIcon } from "lucide-react"
+import { memo, useCallback } from "react"
 import { type AppRoutePath } from "@/features/shell/navigation"
 import { cn } from "@/shared/lib/utils"
 
@@ -34,19 +35,29 @@ const SidebarNavItem = ({
 		? "bg-primary/20 text-primary tabular-nums"
 		: "bg-foreground/10 text-foreground/80"
 
+	const handleRef = useCallback(
+		(element: HTMLAnchorElement | null) => {
+			registerItem(path, element)
+		},
+		[path, registerItem],
+	)
+
+	const handlePointerEnter = useCallback(
+		(event: React.PointerEvent<HTMLAnchorElement>) => {
+			if (event.pointerType !== "touch") {
+				onHover(path)
+			}
+		},
+		[onHover, path],
+	)
+
 	return (
 		<Link
 			to={path}
-			ref={(element) => {
-				registerItem(path, element)
-			}}
+			ref={handleRef}
 			title={isIconOnly ? label : undefined}
 			data-highlighted={hasPill || undefined}
-			onPointerEnter={(event) => {
-				if (event.pointerType !== "touch") {
-					onHover(path)
-				}
-			}}
+			onPointerEnter={handlePointerEnter}
 			className={cn(
 				"relative flex h-9 items-center rounded-xl",
 				isIconOnly ? "justify-center px-2" : "gap-2.5 px-2.5",
@@ -81,4 +92,6 @@ const SidebarNavItem = ({
 	)
 }
 
-export default SidebarNavItem
+SidebarNavItem.displayName = "SidebarNavItem"
+
+export default memo(SidebarNavItem)

@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
-import { accountsQueryOptions } from "@/features/settings/api/accountsApi"
-import { elySkinsQueryOptions } from "@/features/skins/api/skinsApi"
 import SkinsPage from "@/features/skins/SkinsPage"
-import { prefetchQuery } from "@/shared/api/queryClient"
 
 const skinsSearchSchema = z.object({
 	tab: z.enum(["catalog", "my-skins", "upload"]).optional().catch(undefined),
@@ -18,18 +15,5 @@ export type SkinsRouteSearch = z.infer<typeof skinsSearchSchema>
 
 export const Route = createFileRoute("/skins")({
 	validateSearch: skinsSearchSchema,
-	loader: ({ context }) => {
-		prefetchQuery(
-			context.queryClient,
-			elySkinsQueryOptions({
-				page: 1,
-				query: null,
-				sort: "best",
-				model: null,
-				uploader: null,
-			}),
-		)
-		prefetchQuery(context.queryClient, accountsQueryOptions())
-	},
 	component: SkinsPage,
 })

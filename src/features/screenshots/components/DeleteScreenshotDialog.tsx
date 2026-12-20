@@ -68,6 +68,7 @@ const DeleteScreenshotDialog = ({
 						<img
 							src={convertFileSrc(screenshot.thumbnailPath ?? screenshot.filePath)}
 							alt={screenshot.fileName}
+							decoding="async"
 							className="aspect-video w-full object-cover"
 						/>
 					</div>

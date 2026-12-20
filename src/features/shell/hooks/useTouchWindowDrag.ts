@@ -6,153 +6,187 @@ const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, [role='button'
 const DRAG_THRESHOLD_PX = 6
 
 interface TouchDragSession {
-  pointerId: number
-  startScreenX: number
-  startScreenY: number
-  windowOriginX: number
-  windowOriginY: number
-  scaleFactor: number
-  dragging: boolean
-  ready: boolean
+	pointerId: number
+	startClientX: number
+	startClientY: number
+	windowX: number
+	windowY: number
+	scaleFactor: number
+	dragging: boolean
+	ready: boolean
+	inFlight: boolean
+	targetElement: HTMLElement
 }
 
 const isInteractiveTarget = (target: EventTarget): boolean => {
-  return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null
+	return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null
 }
 
 const releaseCaptureSafely = (target: Element, pointerId: number) => {
-  try {
-    if (target.hasPointerCapture(pointerId)) {
-      target.releasePointerCapture(pointerId)
-    }
-  } catch {
-    // Pointer capture may already be released by the browser.
-  }
+	try {
+		if (target.hasPointerCapture(pointerId)) {
+			target.releasePointerCapture(pointerId)
+		}
+	} catch {
+		// Pointer capture may already be released by the browser.
+	}
 }
 
 export const useTouchWindowDrag = () => {
-  const sessionRef = useRef<TouchDragSession | null>(null)
-  const frameIdRef = useRef<number | null>(null)
-  const nextPositionRef = useRef<PhysicalPosition | null>(null)
+	const sessionRef = useRef<TouchDragSession | null>(null)
+	const frameIdRef = useRef<number | null>(null)
 
-  const cancelScheduledMove = useCallback(() => {
-    if (frameIdRef.current !== null) {
-      cancelAnimationFrame(frameIdRef.current)
-      frameIdRef.current = null
-    }
-    nextPositionRef.current = null
-  }, [])
+	const cancelPendingFrame = useCallback(() => {
+		if (frameIdRef.current !== null) {
+			cancelAnimationFrame(frameIdRef.current)
+			frameIdRef.current = null
+		}
+	}, [])
 
-  const finishDrag = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      const session = sessionRef.current
-      if (!session || session.pointerId !== event.pointerId) {
-        return
-      }
-      cancelScheduledMove()
-      sessionRef.current = null
-      releaseCaptureSafely(event.currentTarget, event.pointerId)
-    },
-    [cancelScheduledMove],
-  )
+	const finishDrag = useCallback(
+		(event: ReactPointerEvent<HTMLElement>) => {
+			const session = sessionRef.current
+			if (!session || session.pointerId !== event.pointerId) {
+				return
+			}
+			cancelPendingFrame()
+			sessionRef.current = null
+			releaseCaptureSafely(session.targetElement, event.pointerId)
+		},
+		[cancelPendingFrame],
+	)
 
-  const onPointerDown = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "touch" || !event.isPrimary) {
-      return
-    }
-    if (isInteractiveTarget(event.target)) {
-      return
-    }
+	const onPointerDown = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+		if (event.pointerType !== "touch" || !event.isPrimary) {
+			return
+		}
+		if (isInteractiveTarget(event.target)) {
+			return
+		}
 
-    const session: TouchDragSession = {
-      pointerId: event.pointerId,
-      startScreenX: event.screenX,
-      startScreenY: event.screenY,
-      windowOriginX: 0,
-      windowOriginY: 0,
-      scaleFactor: window.devicePixelRatio || 1,
-      dragging: false,
-      ready: false,
-    }
-    sessionRef.current = session
+		const targetElement = event.currentTarget
+		const session: TouchDragSession = {
+			pointerId: event.pointerId,
+			startClientX: event.clientX,
+			startClientY: event.clientY,
+			windowX: 0,
+			windowY: 0,
+			scaleFactor: window.devicePixelRatio || 1,
+			dragging: false,
+			ready: false,
+			inFlight: false,
+			targetElement,
+		}
+		sessionRef.current = session
 
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId)
-    } catch {
-      sessionRef.current = null
-      return
-    }
+		try {
+			targetElement.setPointerCapture(event.pointerId)
+		} catch {
+			sessionRef.current = null
+			return
+		}
 
-    const appWindow = getCurrentWindow()
-    void Promise.all([appWindow.outerPosition(), appWindow.scaleFactor(), appWindow.isMaximized()])
-      .then(([origin, scaleFactor, isMaximized]) => {
-        if (sessionRef.current !== session) {
-          return
-        }
-        if (isMaximized) {
-          sessionRef.current = null
-          return
-        }
-        session.windowOriginX = origin.x
-        session.windowOriginY = origin.y
-        session.scaleFactor = scaleFactor
-        session.ready = true
-      })
-      .catch(() => {
-        if (sessionRef.current === session) {
-          sessionRef.current = null
-        }
-      })
-  }, [])
+		const appWindow = getCurrentWindow()
+		void Promise.all([appWindow.outerPosition(), appWindow.scaleFactor(), appWindow.isMaximized()])
+			.then(([origin, scaleFactor, isMaximized]) => {
+				if (sessionRef.current !== session) {
+					return
+				}
+				if (isMaximized) {
+					sessionRef.current = null
+					releaseCaptureSafely(targetElement, session.pointerId)
+					return
+				}
+				session.windowX = origin.x
+				session.windowY = origin.y
+				session.scaleFactor = scaleFactor
+				session.ready = true
+			})
+			.catch(() => {
+				if (sessionRef.current === session) {
+					sessionRef.current = null
+					releaseCaptureSafely(targetElement, session.pointerId)
+				}
+			})
+	}, [])
 
-  const onPointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    const session = sessionRef.current
-    if (!session || session.pointerId !== event.pointerId || !session.ready) {
-      return
-    }
+	const onPointerMove = useCallback(
+		(event: ReactPointerEvent<HTMLElement>) => {
+			const session = sessionRef.current
+			if (!session || session.pointerId !== event.pointerId || !session.ready) {
+				return
+			}
+			if (session.inFlight) {
+				return
+			}
 
-    const deltaX = event.screenX - session.startScreenX
-    const deltaY = event.screenY - session.startScreenY
+			// Use window-relative client coordinates rather than screenX/screenY because
+			// WebView2 recomputes screenX asynchronously during SetWindowPos, which causes
+			// oscillation feedback loops on Windows touchscreens.
+			const deltaX = event.clientX - session.startClientX
+			const deltaY = event.clientY - session.startClientY
 
-    if (!session.dragging) {
-      if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) {
-        return
-      }
-      session.dragging = true
-    }
+			if (!session.dragging) {
+				if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) {
+					return
+				}
+				session.dragging = true
+			}
 
-    const targetX = Math.round(session.windowOriginX + deltaX * session.scaleFactor)
-    const targetY = Math.round(session.windowOriginY + deltaY * session.scaleFactor)
-    nextPositionRef.current = new PhysicalPosition(targetX, targetY)
+			const currentScale = window.devicePixelRatio || session.scaleFactor
+			session.scaleFactor = currentScale
+			const targetX = Math.round(session.windowX + deltaX * currentScale)
+			const targetY = Math.round(session.windowY + deltaY * currentScale)
+			if (targetX === session.windowX && targetY === session.windowY) {
+				return
+			}
 
-    if (frameIdRef.current !== null) {
-      return
-    }
+			session.inFlight = true
+			const appWindow = getCurrentWindow()
+			void appWindow
+				.setPosition(new PhysicalPosition(targetX, targetY))
+				.then(() => {
+					if (sessionRef.current !== session) {
+						return
+					}
+					session.windowX = targetX
+					session.windowY = targetY
+				})
+				.catch(() => {
+					// Ignore transient platform window move errors during drag.
+				})
+				.finally(() => {
+					if (sessionRef.current !== session) {
+						return
+					}
+					cancelPendingFrame()
+					frameIdRef.current = requestAnimationFrame(() => {
+						frameIdRef.current = null
+						if (sessionRef.current !== session) {
+							return
+						}
+						session.inFlight = false
+					})
+				})
+		},
+		[cancelPendingFrame],
+	)
 
-    frameIdRef.current = requestAnimationFrame(() => {
-      frameIdRef.current = null
-      const position = nextPositionRef.current
-      nextPositionRef.current = null
-      if (!position || sessionRef.current !== session) {
-        return
-      }
-      void getCurrentWindow()
-        .setPosition(position)
-        .catch(() => { })
-    })
-  }, [])
+	useEffect(() => {
+		return () => {
+			cancelPendingFrame()
+			const session = sessionRef.current
+			sessionRef.current = null
+			if (session) {
+				releaseCaptureSafely(session.targetElement, session.pointerId)
+			}
+		}
+	}, [cancelPendingFrame])
 
-  useEffect(() => {
-    return () => {
-      cancelScheduledMove()
-      sessionRef.current = null
-    }
-  }, [cancelScheduledMove])
-
-  return {
-    onPointerDown,
-    onPointerMove,
-    onPointerUp: finishDrag,
-    onPointerCancel: finishDrag,
-  }
+	return {
+		onPointerDown,
+		onPointerMove,
+		onPointerUp: finishDrag,
+		onPointerCancel: finishDrag,
+	}
 }

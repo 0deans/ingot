@@ -9,10 +9,12 @@ import {
 	type LucideIcon,
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { useShallow } from "zustand/react/shallow"
+import { useSetSyncSettings, useSyncSettings } from "@/features/settings/api/settingsApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import { cn } from "@/shared/lib/utils"
-import { useLauncherPrefsStore, type SyncPrefs } from "@/shared/stores/useLauncherPrefsStore"
+import { DEFAULT_SYNC_PREFS, type SyncPrefs } from "@/shared/stores/useLauncherPrefsStore"
+import { Button } from "@/shared/ui/button"
 import { Switch } from "@/shared/ui/switch"
 
 interface SyncItemDef {
@@ -154,19 +156,82 @@ export const GameDataSyncControls = ({
 	)
 }
 
+interface GlobalGameDataSyncCardProps {
+	disabled: boolean
+}
+
+const GlobalGameDataSyncCard = ({ disabled }: GlobalGameDataSyncCardProps) => {
+	const { t } = useTranslation()
+	const syncQuery = useSyncSettings()
+	const updateSync = useSetSyncSettings()
+
+	const savedSync = syncQuery.data
+	const syncSettings: SyncPrefs = savedSync
+		? {
+				syncOptions: savedSync.syncOptions,
+				syncServers: savedSync.syncServers,
+				syncResourcePacks: savedSync.syncResourcePacks,
+				syncCommandHistory: savedSync.syncCommandHistory,
+				syncCreativeHotbars: savedSync.syncCreativeHotbars,
+			}
+		: DEFAULT_SYNC_PREFS
+	const controlsDisabled =
+		disabled || syncQuery.isPending || syncQuery.isError || updateSync.isPending
+	const activeError = updateSync.error ?? syncQuery.error
+
+	return (
+		<SettingsSectionCard>
+			<SettingsSectionCard.Header>
+				<SettingsSectionCard.Heading
+					icon={RefreshCw}
+					title={t("settings.general.sync.title")}
+					description={t("settings.general.sync.description")}
+				/>
+			</SettingsSectionCard.Header>
+			<SettingsSectionCard.Body className="flex flex-col gap-3">
+				<GameDataSyncControls
+					value={syncSettings}
+					onToggleKey={(key, enabled) => {
+						if (!savedSync) {
+							return
+						}
+						updateSync.mutate({
+							...savedSync,
+							[key]: enabled,
+						})
+					}}
+					disabled={controlsDisabled}
+				/>
+				{activeError ? (
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<p role="alert" className="text-xs wrap-anywhere text-destructive">
+							{getApiErrorMessage(activeError, t("common.unknownError"))}
+						</p>
+						{syncQuery.isError ? (
+							<Button
+								type="button"
+								variant="outline"
+								size="xs"
+								onClick={() => {
+									void syncQuery.refetch()
+								}}
+							>
+								{t("common.retry")}
+							</Button>
+						) : null}
+					</div>
+				) : null}
+			</SettingsSectionCard.Body>
+		</SettingsSectionCard>
+	)
+}
+
 const GameDataSyncCard = ({ value, onToggleKey, disabled = false }: GameDataSyncCardProps) => {
 	const { t } = useTranslation()
-	const { storedSync, setStoredSyncKey } = useLauncherPrefsStore(
-		useShallow((s) => {
-			return {
-				storedSync: s.syncSettings,
-				setStoredSyncKey: s.setSyncSetting,
-			}
-		}),
-	)
 
-	const syncSettings = value ?? storedSync
-	const handleToggle = onToggleKey ?? setStoredSyncKey
+	if (value === undefined || onToggleKey === undefined) {
+		return <GlobalGameDataSyncCard disabled={disabled} />
+	}
 
 	return (
 		<SettingsSectionCard>
@@ -178,7 +243,7 @@ const GameDataSyncCard = ({ value, onToggleKey, disabled = false }: GameDataSync
 				/>
 			</SettingsSectionCard.Header>
 			<SettingsSectionCard.Body>
-				<GameDataSyncControls value={syncSettings} onToggleKey={handleToggle} disabled={disabled} />
+				<GameDataSyncControls value={value} onToggleKey={onToggleKey} disabled={disabled} />
 			</SettingsSectionCard.Body>
 		</SettingsSectionCard>
 	)

@@ -9,6 +9,8 @@ export interface IngotHostBridge {
 	syncLanDiscoveryDemand?: (active: boolean) => boolean
 	isHostServiceRunning?: () => boolean
 	canEnableIdleHosting?: () => boolean
+	shareFile?: (path: string, mimeType: string, title: string) => void
+	shareText?: (title: string, text: string) => void
 }
 
 declare global {

@@ -82,6 +82,7 @@ const sanitizeElement = (element: Element) => {
 
 	if (tagName === "img") {
 		element.setAttribute("loading", "lazy")
+		element.setAttribute("decoding", "async")
 	}
 
 	const children = Array.from(element.children)

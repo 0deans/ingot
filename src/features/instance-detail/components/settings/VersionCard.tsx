@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import type { InstanceConfig, VersionTransactionStatus } from "@/bindings"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { getLoaderLabel } from "@/features/play/instanceModel"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 
 interface VersionCardProps {
@@ -17,6 +18,7 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 	const loaderLabel = getLoaderLabel(instance.loader)
 	const hasBackup = Boolean(versionTx?.backup)
 	const isIncomplete = Boolean(versionTx?.isIncomplete)
+	const canChangeVersion = !isAndroidApp()
 
 	let statusBadge: ReactNode = null
 	if (isIncomplete) {
@@ -35,15 +37,8 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 		)
 	}
 
-	return (
-		<Link
-			to="/instances/$instanceId/version"
-			params={{ instanceId: instance.id }}
-			className={cn(
-				"group flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-foreground/4 @md:p-5",
-				isIncomplete ? "border-amber-500/40" : "border-border",
-			)}
-		>
+	const content = (
+		<>
 			<div className="flex min-w-0 flex-1 items-center gap-3">
 				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5">
 					<LoaderIcon loader={instance.loader} size={20} />
@@ -62,11 +57,34 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 				</div>
 			</div>
 
-			<div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-				<GitBranch className="size-3.5" />
-				<span className="hidden @sm:inline">{t("instanceSettings.versionCard.change")}</span>
-				<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+			{canChangeVersion ? (
+				<div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+					<GitBranch className="size-3.5" />
+					<span className="hidden @sm:inline">{t("instanceSettings.versionCard.change")}</span>
+					<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+				</div>
+			) : null}
+		</>
+	)
+
+	if (!canChangeVersion) {
+		return (
+			<div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 @md:p-5">
+				{content}
 			</div>
+		)
+	}
+
+	return (
+		<Link
+			to="/instances/$instanceId/version"
+			params={{ instanceId: instance.id }}
+			className={cn(
+				"group flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-foreground/4 @md:p-5",
+				isIncomplete ? "border-amber-500/40" : "border-border",
+			)}
+		>
+			{content}
 		</Link>
 	)
 }

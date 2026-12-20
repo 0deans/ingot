@@ -29,13 +29,13 @@ const ModpacksToolbar = () => {
 	const { t } = useTranslation()
 	const navigate = modpacksRoute.useNavigate()
 	const search = modpacksRoute.useSearch()
+	const category = search.category ?? "modpack"
 	const versions = useGameVersions()
-	const instances = useInstances()
+	const instances = useInstances(category !== "modpack")
 
 	const [query, setQuery] = useState(search.q ?? "")
 	const [previousQuery, setPreviousQuery] = useState(search.q)
 
-	const category = search.category ?? "modpack"
 	const sources = getContentSourceFilters(category)
 	const allSources = !search.source || search.source === "all"
 	const target = instances.data?.find((instance) => {

@@ -45,8 +45,11 @@ export const instanceWorldsQueryOptions = (instanceId: string) => {
 	})
 }
 
-export const useInstances = () => {
-	return useQuery(instancesQueryOptions())
+export const useInstances = (enabled = true) => {
+	return useQuery({
+		...instancesQueryOptions(),
+		enabled,
+	})
 }
 
 export const useRunningInstances = () => {

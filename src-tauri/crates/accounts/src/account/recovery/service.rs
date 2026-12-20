@@ -120,12 +120,31 @@ impl AccountRecovery {
         }
         pending.push(intent);
         let value = serde_json::to_string(&pending).map_err(|_| RecoveryError::Invalid)?;
-        if !self.marker.exists() {
-            self.create_marker()?;
-        }
+        let created_marker = match std::fs::symlink_metadata(&self.marker) {
+            Ok(_) => false,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                self.create_marker()?;
+                true
+            }
+            Err(error) => return Err(RecoveryError::Discovery(error)),
+        };
         // Marker publication precedes journal publication. A crash in between leaves
         // an empty marker, safe to clear; no canonical credentials were changed yet.
-        store.write(&self.key, &value)?;
+        // Invariant: `store.write` must not leave a committed journal when returning `Err`,
+        // because rolling back a newly created marker relies on no durable intent existing.
+        if let Err(error) = store.write(&self.key, &value) {
+            if created_marker {
+                if let Err(remove_error) = std::fs::remove_file(&self.marker) {
+                    if remove_error.kind() != std::io::ErrorKind::NotFound {
+                        eprintln!(
+                            "[Account Recovery] Could not roll back recovery marker {}: {remove_error}",
+                            self.marker.display()
+                        );
+                    }
+                }
+            }
+            return Err(error.into());
+        }
         self.replay(store, repository, pending)
     }
 

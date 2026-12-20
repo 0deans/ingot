@@ -14,6 +14,7 @@ pub(super) trait SkinsApi {
         skin_url: String,
     ) -> Result<String, ApiError>;
     async fn get_ely_skins(
+        app_handle: tauri::AppHandle<impl Runtime>,
         page: u32,
         query: Option<String>,
         sort: Option<String>,
@@ -76,13 +77,14 @@ impl SkinsApi for SkinsApiImpl {
 
     async fn get_ely_skins(
         self,
+        app_handle: tauri::AppHandle<impl Runtime>,
         page: u32,
         query: Option<String>,
         sort: Option<String>,
         model: Option<String>,
         uploader: Option<String>,
     ) -> Result<ingot_accounts::auth::ely::ElySkinsCatalogResponse, ApiError> {
-        account::get_ely_skins_catalog(page, query, sort, model, uploader)
+        account::get_ely_skins_catalog(&app_handle, page, query, sort, model, uploader)
             .await
             .map_err(ApiError::from)
     }

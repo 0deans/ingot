@@ -20,7 +20,8 @@ pub use config::{
     add_to_server_whitelist, get_server_icon_base64, read_server_properties_from_dir,
     read_server_whitelist, remove_from_server_whitelist, save_server_icon,
     write_server_properties_to_dir, RunningServerSummary, ServerConfig, ServerCoreType,
-    ServerLogEvent, ServerProperties, ServerStatus, ServerStatusEvent, WhitelistEntry,
+    ServerCrashEvent, ServerLogEvent, ServerProperties, ServerStatus, ServerStatusEvent,
+    WhitelistEntry,
 };
 pub use downloader::{fetch_core_versions, ServerCoreError};
 pub use process::ServerProcessManager;

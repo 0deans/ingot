@@ -23,6 +23,7 @@ import {
 	useKillInstance,
 	useLaunchInstance,
 } from "@/features/play/api/instancesApi"
+import { reportLaunchError } from "@/features/play/api/reportLaunchError"
 import InstanceIcon from "@/features/play/components/InstanceIcon"
 import {
 	useInstanceLaunchProgress,
@@ -37,7 +38,9 @@ import {
 	getLoaderLabel,
 } from "@/features/play/instanceModel"
 import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import DetailHeader from "@/shared/components/DetailHeader"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -68,6 +71,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 	const launchMutation = useLaunchInstance()
 	const cancelLaunchMutation = useCancelLaunch()
 	const killMutation = useKillInstance()
+	const isAndroid = isAndroidApp()
 
 	const progressPct =
 		progress?.percentage !== null && progress?.percentage !== undefined
@@ -83,8 +87,9 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 			{
 				onError: (err) => {
 					useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
-					toast.error(t("instanceDetail.launchError"), {
-						description: String(err),
+					reportLaunchError(err, {
+						instanceId: instance.id,
+						instanceName: instance.name,
 					})
 				},
 			},
@@ -93,14 +98,20 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 
 	const handleCancelLaunch = () => {
 		useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
-		cancelLaunchMutation.mutate(instance.id)
+		cancelLaunchMutation.mutate(instance.id, {
+			onError: (err) => {
+				toast.error(t("instanceDetail.stopError"), {
+					description: getApiErrorMessage(err, t("instanceDetail.stopError")),
+				})
+			},
+		})
 	}
 
 	const handleStop = () => {
 		killMutation.mutate(instance.id, {
 			onError: (err) => {
 				toast.error(t("instanceDetail.stopError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceDetail.stopError")),
 				})
 			},
 		})
@@ -114,7 +125,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				variant="outline"
 				size="sm"
 				onClick={handleCancelLaunch}
-				className="h-9 w-full rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 @sm:w-auto md:h-8 dark:text-amber-300"
+				className="h-9 w-full rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 md:h-8 @sm:w-auto dark:text-amber-300"
 			>
 				<Loader2 className="size-3.5 animate-spin" />
 				<span>
@@ -132,7 +143,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				size="sm"
 				disabled={killMutation.isPending}
 				onClick={handleStop}
-				className="h-9 w-full rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 @sm:w-auto md:h-8 dark:text-rose-300"
+				className="h-9 w-full rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 md:h-8 @sm:w-auto dark:text-rose-300"
 			>
 				<Square className="size-3 fill-current" />
 				<span>{t("common.stop")}</span>
@@ -144,7 +155,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				type="button"
 				size="sm"
 				onClick={handleLaunch}
-				className="h-9 w-full rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 @sm:w-auto md:h-8"
+				className="h-9 w-full rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 md:h-8 @sm:w-auto"
 			>
 				<Play className="size-3.5 fill-current" />
 				<span>{t("common.play")}</span>
@@ -154,16 +165,18 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 
 	return (
 		<div className="flex min-w-0 flex-1 items-center gap-2 @sm:flex-initial @sm:shrink-0">
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				onClick={onOpenFolder}
-				className="hidden h-8 rounded-xl border-border bg-foreground/5 px-3 text-xs font-medium text-foreground hover:bg-foreground/10 @md:inline-flex"
-			>
-				<FolderOpen className="size-3.5" />
-				<span>{t("instanceDetail.folder")}</span>
-			</Button>
+			{!isAndroid ? (
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					onClick={onOpenFolder}
+					className="hidden h-8 rounded-xl border-border bg-foreground/5 px-3 text-xs font-medium text-foreground hover:bg-foreground/10 @md:inline-flex"
+				>
+					<FolderOpen className="size-3.5" />
+					<span>{t("instanceDetail.folder")}</span>
+				</Button>
+			) : null}
 
 			{primaryAction}
 		</div>
@@ -198,6 +211,7 @@ const InstanceHeader = ({
 	const navigate = useNavigate()
 	const breakpoint = useBreakpoint()
 	const isMobile = breakpoint === "mobile"
+	const isAndroid = isAndroidApp()
 
 	const tagMeta = getColorTagDefinition(instance.colorTag)
 	const loaderLabel = getLoaderLabel(instance.loader)
@@ -214,7 +228,7 @@ const InstanceHeader = ({
 				>
 					<ArrowLeft className="size-4" />
 				</Link>
-				<div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 @sm:size-11 md:size-10">
+				<div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 md:size-10 @sm:size-11">
 					<InstanceIcon icon={instance.icon} loader={instance.loader} size={22} />
 					<span
 						className={cn(
@@ -240,21 +254,34 @@ const InstanceHeader = ({
 						) : null}
 					</div>
 					<div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground @md:text-xs">
-						<Link
-							to="/instances/$instanceId/version"
-							params={{ instanceId: instance.id }}
-							title={t("instanceDetail.changeVersionLink")}
-							className="-ml-1.5 inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground"
-						>
-							<span className="truncate">
-								{loaderLabel}
-								{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
+						{isAndroid ? (
+							<span className="inline-flex min-w-0 items-center gap-1">
+								<span className="truncate">
+									{loaderLabel}
+									{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
+								</span>
+								<span aria-hidden="true" className="shrink-0">
+									·
+								</span>
+								<span className="shrink-0">{instance.gameVersion}</span>
 							</span>
-							<span aria-hidden="true" className="shrink-0">
-								·
-							</span>
-							<span className="shrink-0">{instance.gameVersion}</span>
-						</Link>
+						) : (
+							<Link
+								to="/instances/$instanceId/version"
+								params={{ instanceId: instance.id }}
+								title={t("instanceDetail.changeVersionLink")}
+								className="-ml-1.5 inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground"
+							>
+								<span className="truncate">
+									{loaderLabel}
+									{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
+								</span>
+								<span aria-hidden="true" className="shrink-0">
+									·
+								</span>
+								<span className="shrink-0">{instance.gameVersion}</span>
+							</Link>
+						)}
 						<span aria-hidden="true" className="shrink-0">
 							·
 						</span>
@@ -283,34 +310,38 @@ const InstanceHeader = ({
 						<MoreVertical className="size-4" />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" sideOffset={6} collisionPadding={12} className="w-52">
-						<DropdownMenuItem onClick={onOpenFolder} className="md:hidden">
-							<FolderOpen className="size-3.5" />
-							<span>{t("play.contextMenu.openFolder")}</span>
-						</DropdownMenuItem>
+						{!isAndroid ? (
+							<>
+								<DropdownMenuItem onClick={onOpenFolder} className="md:hidden">
+									<FolderOpen className="size-3.5" />
+									<span>{t("play.contextMenu.openFolder")}</span>
+								</DropdownMenuItem>
 
-						<DropdownMenuItem
-							onClick={() => {
-								void navigate({
-									to: "/instances/$instanceId/version",
-									params: { instanceId: instance.id },
-								})
-							}}
-						>
-							<GitBranch className="size-3.5" />
-							<span>{t("instanceDetail.changeVersionMenu")}</span>
-						</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => {
+										void navigate({
+											to: "/instances/$instanceId/version",
+											params: { instanceId: instance.id },
+										})
+									}}
+								>
+									<GitBranch className="size-3.5" />
+									<span>{t("instanceDetail.changeVersionMenu")}</span>
+								</DropdownMenuItem>
 
-						<DropdownMenuItem
-							onClick={() => {
-								void navigate({
-									to: "/instances/$instanceId/export",
-									params: { instanceId: instance.id },
-								})
-							}}
-						>
-							<PackageOpen className="size-3.5" />
-							<span>{t("play.contextMenu.exportInstance")}</span>
-						</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={() => {
+										void navigate({
+											to: "/instances/$instanceId/export",
+											params: { instanceId: instance.id },
+										})
+									}}
+								>
+									<PackageOpen className="size-3.5" />
+									<span>{t("play.contextMenu.exportInstance")}</span>
+								</DropdownMenuItem>
+							</>
+						) : null}
 
 						<DropdownMenuItem disabled={isDuplicating} onClick={onDuplicate}>
 							{isDuplicating ? (
@@ -323,72 +354,76 @@ const InstanceHeader = ({
 							</span>
 						</DropdownMenuItem>
 
-						<DropdownMenuSeparator />
+						{!isAndroid ? (
+							<>
+								<DropdownMenuSeparator />
 
-						{isMobile ? (
-							<DropdownMenuGroup>
-								<DropdownMenuLabel className="text-[11px] text-muted-foreground">
-									{t("play.contextMenu.createShortcut")}
-								</DropdownMenuLabel>
-								<DropdownMenuItem
-									onClick={() => {
-										onCreateShortcut("desktop")
-									}}
-								>
-									<Monitor className="size-3.5" />
-									<span>{t("play.contextMenu.shortcutDesktop")}</span>
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => {
-										onCreateShortcut("applicationsMenu")
-									}}
-								>
-									<LayoutGrid className="size-3.5" />
-									<span>{t("play.contextMenu.shortcutApplications")}</span>
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => {
-										onCreateShortcut("steam")
-									}}
-								>
-									<Gamepad2 className="size-3.5" />
-									<span>{t("play.contextMenu.shortcutSteam")}</span>
-								</DropdownMenuItem>
-							</DropdownMenuGroup>
-						) : (
-							<DropdownMenuSub>
-								<DropdownMenuSubTrigger>
-									<Monitor className="size-3.5" />
-									<span>{t("play.contextMenu.createShortcut")}</span>
-								</DropdownMenuSubTrigger>
-								<DropdownMenuSubContent>
-									<DropdownMenuItem
-										onClick={() => {
-											onCreateShortcut("desktop")
-										}}
-									>
-										<Monitor className="size-3.5" />
-										<span>{t("play.contextMenu.shortcutDesktop")}</span>
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										onClick={() => {
-											onCreateShortcut("applicationsMenu")
-										}}
-									>
-										<LayoutGrid className="size-3.5" />
-										<span>{t("play.contextMenu.shortcutApplications")}</span>
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										onClick={() => {
-											onCreateShortcut("steam")
-										}}
-									>
-										<Gamepad2 className="size-3.5" />
-										<span>{t("play.contextMenu.shortcutSteam")}</span>
-									</DropdownMenuItem>
-								</DropdownMenuSubContent>
-							</DropdownMenuSub>
-						)}
+								{isMobile ? (
+									<DropdownMenuGroup>
+										<DropdownMenuLabel className="text-[11px] text-muted-foreground">
+											{t("play.contextMenu.createShortcut")}
+										</DropdownMenuLabel>
+										<DropdownMenuItem
+											onClick={() => {
+												onCreateShortcut("desktop")
+											}}
+										>
+											<Monitor className="size-3.5" />
+											<span>{t("play.contextMenu.shortcutDesktop")}</span>
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											onClick={() => {
+												onCreateShortcut("applicationsMenu")
+											}}
+										>
+											<LayoutGrid className="size-3.5" />
+											<span>{t("play.contextMenu.shortcutApplications")}</span>
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											onClick={() => {
+												onCreateShortcut("steam")
+											}}
+										>
+											<Gamepad2 className="size-3.5" />
+											<span>{t("play.contextMenu.shortcutSteam")}</span>
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+								) : (
+									<DropdownMenuSub>
+										<DropdownMenuSubTrigger>
+											<Monitor className="size-3.5" />
+											<span>{t("play.contextMenu.createShortcut")}</span>
+										</DropdownMenuSubTrigger>
+										<DropdownMenuSubContent>
+											<DropdownMenuItem
+												onClick={() => {
+													onCreateShortcut("desktop")
+												}}
+											>
+												<Monitor className="size-3.5" />
+												<span>{t("play.contextMenu.shortcutDesktop")}</span>
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												onClick={() => {
+													onCreateShortcut("applicationsMenu")
+												}}
+											>
+												<LayoutGrid className="size-3.5" />
+												<span>{t("play.contextMenu.shortcutApplications")}</span>
+											</DropdownMenuItem>
+											<DropdownMenuItem
+												onClick={() => {
+													onCreateShortcut("steam")
+												}}
+											>
+												<Gamepad2 className="size-3.5" />
+												<span>{t("play.contextMenu.shortcutSteam")}</span>
+											</DropdownMenuItem>
+										</DropdownMenuSubContent>
+									</DropdownMenuSub>
+								)}
+							</>
+						) : null}
 
 						<DropdownMenuSeparator />
 

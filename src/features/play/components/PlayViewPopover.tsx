@@ -22,6 +22,7 @@ import {
 	TagSwatch,
 } from "@/features/play/components/PlayToolbarPrimitives"
 import type { GroupByOption, SortByOption } from "@/features/play/types"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover"
@@ -33,18 +34,25 @@ interface PlayViewPopoverProps {
 const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 	const { t } = useTranslation()
 	const { state, actions } = usePlayFilters()
+	const isAndroid = isAndroidApp()
 
 	const [open, setOpen] = useState(false)
 
 	const groupByOptions: { value: GroupByOption; label: string; icon: LucideIcon }[] =
 		useMemo(() => {
-			return [
+			const options: { value: GroupByOption; label: string; icon: LucideIcon }[] = [
 				{ value: "group", label: t("play.groupBy.group"), icon: Folder },
 				{ value: "none", label: t("play.groupBy.all"), icon: LayoutGrid },
 				{ value: "tag", label: t("play.groupBy.tag"), icon: Tag },
 				{ value: "engine", label: t("play.groupBy.engine"), icon: Cpu },
 			]
-		}, [t])
+			if (!isAndroid) {
+				return options
+			}
+			return options.filter((option) => {
+				return option.value !== "engine"
+			})
+		}, [isAndroid, t])
 
 	const sortByOptions: { value: SortByOption; label: string; icon: LucideIcon }[] = useMemo(() => {
 		return [
@@ -180,33 +188,35 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 						</div>
 					</PopoverSection>
 
-					<PopoverSection
-						label={t("play.toolbar.engineLabel")}
-						onReset={
-							state.isEngineFiltered
-								? () => {
-										actions.setEngine("all")
-									}
-								: undefined
-						}
-					>
-						<div className="grid grid-cols-2 gap-1.5">
-							{engineOptions.map((option) => {
-								return (
-									<FilterOptionButton
-										key={option.value}
-										isActive={state.engine === option.value}
-										className="justify-center"
-										onClick={() => {
-											actions.setEngine(option.value)
-										}}
-									>
-										<span className="truncate">{option.label}</span>
-									</FilterOptionButton>
-								)
-							})}
-						</div>
-					</PopoverSection>
+					{!isAndroid ? (
+						<PopoverSection
+							label={t("play.toolbar.engineLabel")}
+							onReset={
+								state.isEngineFiltered
+									? () => {
+											actions.setEngine("all")
+										}
+									: undefined
+							}
+						>
+							<div className="grid grid-cols-2 gap-1.5">
+								{engineOptions.map((option) => {
+									return (
+										<FilterOptionButton
+											key={option.value}
+											isActive={state.engine === option.value}
+											className="justify-center"
+											onClick={() => {
+												actions.setEngine(option.value)
+											}}
+										>
+											<span className="truncate">{option.label}</span>
+										</FilterOptionButton>
+									)
+								})}
+							</div>
+						</PopoverSection>
+					) : null}
 
 					{state.hasActiveFilters ? (
 						<div className="border-t border-border/70 pt-2">

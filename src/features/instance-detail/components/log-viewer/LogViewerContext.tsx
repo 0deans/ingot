@@ -65,6 +65,7 @@ export interface LogShareSlice {
 	isUploading: boolean
 	uploadedUrl: string | null
 	bannerUrl: string | null
+	bannerCopied: boolean
 	copyLogs: () => void
 	uploadPaste: () => void
 	openLocation: () => void
@@ -295,6 +296,7 @@ export const LogViewerProvider = ({ instanceId, children }: LogViewerProviderPro
 			isUploading: shareHook.state.isUploading,
 			uploadedUrl: shareHook.state.uploadedUrl,
 			bannerUrl: shareHook.state.bannerUrl,
+			bannerCopied: shareHook.state.bannerCopied,
 			copyLogs,
 			uploadPaste,
 			openLocation: shareHook.actions.openLocation,
@@ -304,6 +306,7 @@ export const LogViewerProvider = ({ instanceId, children }: LogViewerProviderPro
 		copyLogs,
 		shareHook.actions.dismissUploadedUrl,
 		shareHook.actions.openLocation,
+		shareHook.state.bannerCopied,
 		shareHook.state.bannerUrl,
 		shareHook.state.copied,
 		shareHook.state.isUploading,

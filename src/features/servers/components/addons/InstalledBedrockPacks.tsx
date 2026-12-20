@@ -11,6 +11,7 @@ import AddonRequestState from "@/features/servers/components/addons/AddonRequest
 import AddonRow from "@/features/servers/components/addons/AddonRow"
 import RemoveAddonDialog from "@/features/servers/components/addons/RemoveAddonDialog"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 
 interface InstalledBedrockPacksProps {
@@ -21,6 +22,7 @@ interface InstalledBedrockPacksProps {
 
 const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedrockPacksProps) => {
 	const { t } = useTranslation()
+	const isAndroid = isAndroidApp()
 	const installed = useBedrockPacks(serverId)
 	const remove = useDeleteBedrockPack()
 	const toggle = useSetBedrockPackEnabled()
@@ -68,27 +70,29 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 				<h3 className="text-sm font-semibold">
 					{t("servers.addons.installed", { defaultValue: "Installed" })}
 				</h3>
-				<div className="flex flex-wrap gap-2">
-					{locations.map(({ folder, label }) => {
-						return (
-							<Button
-								key={folder}
-								type="button"
-								variant="outline"
-								disabled={openFolder.isPending}
-								onClick={() => {
-									openFolder.mutate({ serverId, subfolder: folder })
-								}}
-								className="min-h-11 pointer-fine:min-h-0"
-							>
-								{t("servers.addons.openPackFolder", {
-									defaultValue: "Open {{label}} folder",
-									label,
-								})}
-							</Button>
-						)
-					})}
-				</div>
+				{!isAndroid && (
+					<div className="flex flex-wrap gap-2">
+						{locations.map(({ folder, label }) => {
+							return (
+								<Button
+									key={folder}
+									type="button"
+									variant="outline"
+									disabled={openFolder.isPending}
+									onClick={() => {
+										openFolder.mutate({ serverId, subfolder: folder })
+									}}
+									className="min-h-11 pointer-fine:min-h-0"
+								>
+									{t("servers.addons.openPackFolder", {
+										defaultValue: "Open {{label}} folder",
+										label,
+									})}
+								</Button>
+							)
+						})}
+					</div>
+				)}
 			</div>
 
 			{actionError && (

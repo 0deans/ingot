@@ -52,10 +52,12 @@ pub fn sync_before_launch<R: Runtime>(
     instance: &InstanceConfig,
     instance_dir: &Path,
 ) -> Result<(), SyncError> {
-    let shared = get_shared_dir(app)?;
     let eff = get_effective_sync(app, instance)?;
-    execute_sync_before_launch(&shared, instance_dir, &eff)?;
-    mark_instance_synced(app, &instance.id)?;
+    if eff.has_any_enabled() {
+        let shared = get_shared_dir(app)?;
+        execute_sync_before_launch(&shared, instance_dir, &eff)?;
+        mark_instance_synced(app, &instance.id)?;
+    }
     Ok(())
 }
 
@@ -64,10 +66,12 @@ pub fn sync_after_exit<R: Runtime>(
     instance: &InstanceConfig,
     instance_dir: &Path,
 ) -> Result<(), SyncError> {
-    let shared = get_shared_dir(app)?;
     let eff = get_effective_sync(app, instance)?;
-    execute_sync_after_exit(&shared, instance_dir, &eff)?;
-    mark_instance_synced(app, &instance.id)?;
+    if eff.has_any_enabled() {
+        let shared = get_shared_dir(app)?;
+        execute_sync_after_exit(&shared, instance_dir, &eff)?;
+        mark_instance_synced(app, &instance.id)?;
+    }
     Ok(())
 }
 

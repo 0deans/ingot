@@ -1,10 +1,9 @@
 import { useNavigate, useSearch } from "@tanstack/react-router"
-import { useCallback, useState } from "react"
+import { lazy, Suspense, useCallback, useState } from "react"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import ApplySkinBar from "@/features/skins/components/ApplySkinBar"
 import SkinsCatalogSection from "@/features/skins/components/SkinsCatalogSection"
 import SkinsToolbar from "@/features/skins/components/SkinsToolbar"
-import SkinViewer3D from "@/features/skins/components/SkinViewer3D"
 import UploadSkinPanel, {
 	type UploadedSkinPreview,
 } from "@/features/skins/components/UploadSkinPanel"
@@ -17,16 +16,23 @@ import {
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
 
+const SkinViewer3D = lazy(() => {
+	return import("@/features/skins/components/SkinViewer3D")
+})
+
 const SkinsPage = () => {
 	const navigate = useNavigate({ from: "/skins" })
-	const search = useSearch({ from: "/skins" })
+	const tab: SkinsTab = useSearch({
+		from: "/skins",
+		select: (search) => {
+			return search.tab ?? "catalog"
+		},
+	})
 	const { activeAccount } = useActiveAccount()
 
 	const [selectedSkin, setSelectedSkin] = useState<SkinDisplayItem | null>(null)
 	const [uploadedPreview, setUploadedPreview] = useState<UploadedSkinPreview | null>(null)
 	const [armModel, setArmModel] = useState<SkinArmModel>("classic")
-
-	const tab: SkinsTab = search.tab ?? "catalog"
 
 	const handleSelectSkin = useCallback(
 		(skin: SkinDisplayItem) => {
@@ -90,14 +96,20 @@ const SkinsPage = () => {
 				</div>
 
 				<aside className="flex w-full shrink-0 flex-col gap-3 lg:sticky lg:top-4 lg:w-80 xl:w-88">
-					<SkinViewer3D
-						skinUrl={previewSkinUrl}
-						skinTitle={previewTitle}
-						armModel={armModel}
-						allowModelToggle={allowModelToggle}
-						downloadUsername={activeAccount?.username ?? "skin"}
-						onArmModelChange={setArmModel}
-					/>
+					<Suspense
+						fallback={
+							<div className="h-96 w-full animate-pulse rounded-2xl border border-border bg-card/60" />
+						}
+					>
+						<SkinViewer3D
+							skinUrl={previewSkinUrl}
+							skinTitle={previewTitle}
+							armModel={armModel}
+							allowModelToggle={allowModelToggle}
+							downloadUsername={activeAccount?.username ?? "skin"}
+							onArmModelChange={setArmModel}
+						/>
+					</Suspense>
 
 					<AnimatedCollapse show={tab !== "upload"}>
 						<ApplySkinBar skin={selectedSkin} armModel={armModel} />

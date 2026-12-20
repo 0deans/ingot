@@ -46,13 +46,17 @@ export const useAllScreenshots = () => {
 	return useQuery(allScreenshotsQueryOptions())
 }
 
-export const useScreenshotThumbnail = (input: {
-	instanceId: string
-	fileName: string
-	filePath: string
-	modifiedAt: number
-}) => {
-	return useQuery(screenshotThumbnailQueryOptions(input))
+export const useScreenshotThumbnail = (
+	instanceId: string,
+	fileName: string,
+	filePath: string,
+	modifiedAt: number,
+	enabled = true,
+) => {
+	return useQuery({
+		...screenshotThumbnailQueryOptions({ instanceId, fileName, filePath, modifiedAt }),
+		enabled: enabled && filePath.length > 0,
+	})
 }
 
 export const useDeleteScreenshot = () => {

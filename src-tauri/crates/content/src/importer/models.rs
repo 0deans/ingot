@@ -87,6 +87,9 @@ pub enum ImportError {
     #[error("Failed to resolve native import paths: {0}")]
     NativePath(#[source] std::io::Error),
 
+    #[error("{0}")]
+    UnsupportedPlatform(&'static str),
+
     #[error("I/O error during import: {0}")]
     Io(#[source] std::io::Error),
 

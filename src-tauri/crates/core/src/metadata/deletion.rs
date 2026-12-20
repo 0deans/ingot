@@ -21,7 +21,16 @@ struct Receipt {
 
 impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
     pub fn delete_record(&self, id: &str, files: DeletionFiles) -> Result<(), MetadataError> {
-        self.delete_with_rename(id, files, |source, destination| {
+        self.delete_record_returning(id, files)?;
+        Ok(())
+    }
+
+    pub fn delete_record_returning(
+        &self,
+        id: &str,
+        files: DeletionFiles,
+    ) -> Result<T, MetadataError> {
+        self.delete_with_rename_returning(id, files, |source, destination| {
             fs::rename(source, destination)
         })
     }
@@ -32,6 +41,16 @@ impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
         files: DeletionFiles,
         rename: impl Fn(&Path, &Path) -> io::Result<()>,
     ) -> Result<(), MetadataError> {
+        self.delete_with_rename_returning(id, files, rename)?;
+        Ok(())
+    }
+
+    pub fn delete_with_rename_returning(
+        &self,
+        id: &str,
+        files: DeletionFiles,
+        rename: impl Fn(&Path, &Path) -> io::Result<()>,
+    ) -> Result<T, MetadataError> {
         let _guard = self.lock.lock().map_err(|_| MetadataError::LockPoisoned)?;
         self.invalidate_cache();
         let mut records = self.read()?;
@@ -61,10 +80,10 @@ impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
             let backup = checked_path(&policy.directory, &receipt.backup)?;
             if let Err(source) = rename(&directory, &backup) {
                 let primary = path_io("retain deleted directory", &directory, source);
-                return self.failed_delete(primary, &records);
+                return Err(self.failed_delete(primary, &records));
             }
             if let Err(primary) = sync_parent(&directory) {
-                return self.failed_delete(primary, &records);
+                return Err(self.failed_delete(primary, &records));
             }
             Some(receipt)
         } else {
@@ -75,21 +94,21 @@ impl<T: Clone + Serialize + DeserializeOwned> MetadataRepository<T> {
             // The failed replacement did not commit: restore from the intent using
             // the pre-commit record set, even if the store itself is now unreadable.
             records.insert(index, removed);
-            return self.failed_delete(primary, &records);
+            return Err(self.failed_delete(primary, &records));
         }
         if receipt.is_some() {
             self.recover_deletion(&records)?;
         }
-        Ok(())
+        Ok(removed)
     }
 
-    fn failed_delete(&self, primary: MetadataError, previous: &[T]) -> Result<(), MetadataError> {
+    fn failed_delete(&self, primary: MetadataError, previous: &[T]) -> MetadataError {
         match self.recover_deletion(previous) {
-            Ok(()) => Err(primary),
-            Err(rollback) => Err(MetadataError::Rollback {
+            Ok(()) => primary,
+            Err(rollback) => MetadataError::Rollback {
                 primary: Box::new(primary),
                 rollback: Box::new(rollback),
-            }),
+            },
         }
     }
 

@@ -57,7 +57,6 @@ const PlayCardRoot = ({
 
 	return (
 		<motion.div
-			layout="position"
 			initial={{ opacity: 0, scale: 0.96 }}
 			animate={{ opacity: 1, scale: isSelected ? [0.98, 1.008, 1] : 1 }}
 			exit={{ opacity: 0, scale: 0.96 }}

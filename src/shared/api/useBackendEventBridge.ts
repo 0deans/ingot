@@ -9,8 +9,20 @@ import { settingsKeys } from "@/features/settings/api/settingsApi"
 import { appKeys } from "@/features/shell/api/appApi"
 import { rpc } from "@/shared/api/rpc"
 import { i18n } from "@/shared/i18n/i18n"
+import { notifyBackgroundEvent } from "@/shared/lib/notify"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { isTauriRuntime } from "@/shared/lib/tauriCommands"
-import { useNotificationStore } from "@/shared/stores/useNotificationStore"
+
+const firstNonEmptyLine = (text: string): string | undefined => {
+	const lines = text.split("\n")
+	for (const line of lines) {
+		const trimmed = line.trim()
+		if (trimmed.length > 0) {
+			return trimmed
+		}
+	}
+	return undefined
+}
 
 export const useBackendEventBridge = () => {
 	const queryClient = useQueryClient()
@@ -56,9 +68,10 @@ export const useBackendEventBridge = () => {
 							name: instanceName,
 							code: event.exitCode ?? "?",
 						})
-						useNotificationStore.getState().pushNotification({
+						const fallbackExcerpt = firstNonEmptyLine(event.excerpt)
+						notifyBackgroundEvent({
 							title,
-							message: event.description || undefined,
+							message: event.description || fallbackExcerpt || undefined,
 							level: "error",
 							category: "instance",
 							action: {
@@ -67,6 +80,63 @@ export const useBackendEventBridge = () => {
 							},
 						})
 						scheduleInstanceSync()
+					}),
+					rpc.events.on_version_change_crash.on((event) => {
+						const isServer = event.targetKind === "server"
+						const title = i18n.t("play.crashAlert.afterUpdateTitle", {
+							defaultValue: "{{name}} crashed after updating to {{version}}",
+							name: event.name,
+							version: event.toGameVersion,
+						})
+						const firstExcerptLine = firstNonEmptyLine(event.excerpt)
+						const suspectTitles = event.suspects.slice(0, 3).map((suspect) => {
+							return suspect.title
+						})
+						const message =
+							suspectTitles.length > 0
+								? i18n.t("play.crashAlert.suspects", {
+										defaultValue: "Possible culprits: {{names}}",
+										names: suspectTitles.join(", "),
+									})
+								: firstExcerptLine
+						notifyBackgroundEvent({
+							title,
+							message: message || undefined,
+							level: "error",
+							category: isServer ? "server" : "instance",
+							action: isServer
+								? {
+										label: i18n.t("common.open"),
+										route: "/servers",
+									}
+								: {
+										label: i18n.t("play.contextMenu.viewLogs"),
+										route: `/instances/${event.targetId}/logs`,
+									},
+						})
+						scheduleInstanceSync()
+					}),
+					rpc.events.on_server_crash.on((event) => {
+						const title = i18n.t("play.crashAlert.title", {
+							name: event.serverName,
+							code: event.exitCode ?? "?",
+						})
+						const fallbackExcerpt = firstNonEmptyLine(event.excerpt)
+						notifyBackgroundEvent({
+							title,
+							message: event.description || fallbackExcerpt || undefined,
+							level: "error",
+							category: "server",
+							action: {
+								label: i18n.t("common.open"),
+								route: "/servers",
+							},
+						})
+						void queryClient.invalidateQueries({ queryKey: serverKeys.running() })
+						void queryClient.invalidateQueries({ queryKey: serverKeys.list() })
+						void queryClient.invalidateQueries({ queryKey: serverKeys.logs(event.serverId) })
+						void queryClient.invalidateQueries({ queryKey: serverKeys.stats(event.serverId) })
+						void queryClient.invalidateQueries({ queryKey: appKeys.quitBlockers() })
 					}),
 					rpc.events.on_server_status_changed.on((event) => {
 						void queryClient.invalidateQueries({ queryKey: serverKeys.running() })
@@ -102,10 +172,18 @@ export const useBackendEventBridge = () => {
 			}
 		}
 
+		const handleVisibilityChange = () => {
+			if (isAndroidApp() && document.visibilityState === "visible") {
+				scheduleInstanceSync()
+			}
+		}
+		document.addEventListener("visibilitychange", handleVisibilityChange)
+
 		void register()
 
 		return () => {
 			cancelled = true
+			document.removeEventListener("visibilitychange", handleVisibilityChange)
 			if (invalidationTimer !== null) {
 				clearTimeout(invalidationTimer)
 				invalidationTimer = null

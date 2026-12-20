@@ -31,7 +31,7 @@ const PlayToolbar = ({ customTags = [], onNewInstance }: PlayToolbarProps) => {
 	}
 
 	return (
-		<div className="rounded-2xl border border-border bg-card/65 p-2 backdrop-blur-md @md:p-2.5">
+		<div className="rounded-2xl border border-border bg-card p-2 @md:p-2.5">
 			<div className="flex items-center gap-2">
 				<div className="relative min-w-0 flex-1">
 					<Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />

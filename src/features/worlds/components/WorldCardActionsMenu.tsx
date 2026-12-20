@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import type { WorldDimension, WorldSummary } from "@/bindings"
 import { useBackupWorld, useExportWorld, useOpenWorldFolder } from "@/features/worlds/api/worldsApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
 	DropdownMenu,
@@ -30,6 +31,7 @@ const WorldCardActionsMenu = ({
 	const openFolderMutation = useOpenWorldFolder()
 	const backupMutation = useBackupWorld()
 	const exportMutation = useExportWorld()
+	const isAndroid = isAndroidApp()
 
 	const handleOpenFolder = () => {
 		openFolderMutation.mutate(
@@ -92,10 +94,12 @@ const WorldCardActionsMenu = ({
 				<MoreHorizontal className="size-4" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-48">
-				<DropdownMenuItem onClick={handleOpenFolder}>
-					<FolderOpen className="size-3.5" />
-					<span>{t("worlds.actions.openFolder")}</span>
-				</DropdownMenuItem>
+				{!isAndroid ? (
+					<DropdownMenuItem onClick={handleOpenFolder}>
+						<FolderOpen className="size-3.5" />
+						<span>{t("worlds.actions.openFolder")}</span>
+					</DropdownMenuItem>
+				) : null}
 				<DropdownMenuItem
 					disabled={isRunning || backupMutation.isPending}
 					onClick={handleCreateBackup}
@@ -103,10 +107,12 @@ const WorldCardActionsMenu = ({
 					<Archive className="size-3.5" />
 					<span>{t("worlds.actions.createBackup")}</span>
 				</DropdownMenuItem>
-				<DropdownMenuItem disabled={isRunning || exportMutation.isPending} onClick={handleExport}>
-					<Download className="size-3.5" />
-					<span>{t("worlds.actions.exportZip")}</span>
-				</DropdownMenuItem>
+				{!isAndroid ? (
+					<DropdownMenuItem disabled={isRunning || exportMutation.isPending} onClick={handleExport}>
+						<Download className="size-3.5" />
+						<span>{t("worlds.actions.exportZip")}</span>
+					</DropdownMenuItem>
+				) : null}
 				<DropdownMenuItem
 					onClick={() => {
 						onViewBackups(world)

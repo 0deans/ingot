@@ -5,7 +5,7 @@ use crate::system::MemorySettings;
 use ingot_artifacts::crash::VersionChangeCrash;
 use ingot_minecraft::launcher::{InstanceStatusEvent, LaunchProgressEvent};
 use ingot_minecraft::logs::{InstanceCrashEvent, InstanceLogBatchEvent, InstanceLogEvent};
-use ingot_server::{ServerLogEvent, ServerStatusEvent};
+use ingot_server::{ServerCrashEvent, ServerLogEvent, ServerStatusEvent};
 
 #[taurpc::procedures(path = "events")]
 pub(crate) trait EventsApi {
@@ -41,6 +41,9 @@ pub(crate) trait EventsApi {
 
     #[taurpc(event)]
     async fn on_server_log(event: ServerLogEvent);
+
+    #[taurpc(event)]
+    async fn on_server_crash(event: ServerCrashEvent);
 
     #[taurpc(event)]
     async fn on_server_status_changed(event: ServerStatusEvent);

@@ -2,9 +2,10 @@
 use super::models::ScreenshotError;
 use md5::Digest;
 use std::fs;
+use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 
-pub const SUPPORTED_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp"];
+pub const SUPPORTED_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg"];
 
 /// Resolves and ensures the cache directory for screenshot thumbnails.
 pub fn get_thumbnail_cache_dir(root: &Path) -> Result<PathBuf, ScreenshotError> {
@@ -33,6 +34,10 @@ pub fn create_thumbnail(source_path: &Path, dest_path: &Path) -> Result<(), Scre
         return Ok(());
     }
 
+    write_thumbnail(source_path, dest_path)
+}
+
+fn write_thumbnail(source_path: &Path, dest_path: &Path) -> Result<(), ScreenshotError> {
     let img = image::open(source_path).map_err(|e| ScreenshotError::Image {
         path: source_path.display().to_string(),
         source: e,
@@ -43,15 +48,21 @@ pub fn create_thumbnail(source_path: &Path, dest_path: &Path) -> Result<(), Scre
     let parent = dest_path
         .parent()
         .ok_or_else(|| ScreenshotError::MissingCacheParent(dest_path.to_path_buf()))?;
-    fs::create_dir_all(parent).map_err(ScreenshotError::Io)?;
-    let mut staged = tempfile::NamedTempFile::new_in(parent).map_err(ScreenshotError::Io)?;
+    let staged = tempfile::NamedTempFile::new_in(parent).map_err(ScreenshotError::Io)?;
+    let mut writer = BufWriter::new(staged);
     thumb
-        .write_to(&mut staged, image::ImageFormat::Jpeg)
+        .write_to(&mut writer, image::ImageFormat::Jpeg)
         .map_err(|source| ScreenshotError::Image {
             path: dest_path.display().to_string(),
             source,
         })?;
-    ingot_core::persist_staged_file(staged, dest_path, false).map_err(ScreenshotError::Io)?;
+    // Cached thumbnails are disposable, so skip fsync and rely on atomic rename.
+    let staged = writer
+        .into_inner()
+        .map_err(|error| ScreenshotError::Io(error.into_error()))?;
+    staged
+        .persist(dest_path)
+        .map_err(|error| ScreenshotError::Io(error.error))?;
     Ok(())
 }
 
@@ -69,7 +80,7 @@ pub fn get_or_create_thumbnail(
         return Ok(thumb_path.to_string_lossy().to_string());
     }
 
-    create_thumbnail(Path::new(file_path), &thumb_path)?;
+    write_thumbnail(Path::new(file_path), &thumb_path)?;
     Ok(thumb_path.to_string_lossy().to_string())
 }
 

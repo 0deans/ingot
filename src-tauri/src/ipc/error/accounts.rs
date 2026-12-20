@@ -43,16 +43,19 @@ impl From<crate::app::accounts::DownloadError> for ApiError {
     fn from(error: crate::app::accounts::DownloadError) -> Self {
         use crate::app::accounts::DownloadError;
         match error {
-            DownloadError::EmptyUrl
-            | DownloadError::InvalidDataUrl
-            | DownloadError::Decode(_)
-            | DownloadError::InvalidDestination => Self::invalid_input(error.to_string()),
+            DownloadError::EmptyUrl | DownloadError::InvalidDataUrl | DownloadError::Decode(_) => {
+                Self::invalid_input(error.to_string())
+            }
+            #[cfg(not(target_os = "android"))]
+            DownloadError::InvalidDestination => Self::invalid_input(error.to_string()),
             DownloadError::Path(_) | DownloadError::Io(_) => {
                 Self::storage_failure(error.to_string())
             }
             DownloadError::Transport(_) | DownloadError::Body(_) | DownloadError::HttpStatus(_) => {
                 Self::provider_unavailable(error.to_string())
             }
+            #[cfg(target_os = "android")]
+            DownloadError::ShareFailed(_) => Self::internal(error.to_string()),
             DownloadError::Task(_) => Self::internal(error.to_string()),
         }
     }

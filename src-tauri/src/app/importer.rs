@@ -1,9 +1,11 @@
 //! Native launcher paths and import repository publication.
+#[cfg(not(target_os = "android"))]
+use ingot_content::importer::execute::execute_import_instance;
 use ingot_content::importer::{
     discovery::{self, DiscoveryRoots},
-    execute::execute_import_instance,
     DetectedLauncher, ImportError, ImportInstanceOptions, ImportReport, ImportableInstance,
 };
+#[cfg(not(target_os = "android"))]
 use ingot_core::metadata::MetadataError;
 use std::path::PathBuf;
 use tauri::{Manager, Runtime};
@@ -61,24 +63,35 @@ pub(crate) async fn import_instance<R: Runtime>(
     app: &tauri::AppHandle<R>,
     options: ImportInstanceOptions,
 ) -> Result<ImportReport, ImportError> {
-    let parent =
-        crate::app::instances::ensure_instances_dir(app).map_err(ImportError::InstanceDir)?;
-    let app = app.clone();
-    tokio::task::spawn_blocking(move || {
-        execute_import_instance(&parent, options, |stage, instance| {
-            let destination = parent.join(&instance.id);
-            crate::app::state(&app).instances.publish(
-                stage,
-                &destination,
-                instance,
-                |records, candidate| {
-                    if records.iter().any(|record| record.id == candidate.id) {
-                        return Err(MetadataError::Conflict("Instance already exists".into()));
-                    }
-                    Ok(())
-                },
-            )
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, options);
+        Err(ImportError::UnsupportedPlatform(
+            "Importing desktop instances is not supported on Android.",
+        ))
+    }
+
+    #[cfg(not(target_os = "android"))]
+    {
+        let parent =
+            crate::app::instances::ensure_instances_dir(app).map_err(ImportError::InstanceDir)?;
+        let app = app.clone();
+        tokio::task::spawn_blocking(move || {
+            execute_import_instance(&parent, options, |stage, instance| {
+                let destination = parent.join(&instance.id);
+                crate::app::state(&app).instances.publish(
+                    stage,
+                    &destination,
+                    instance,
+                    |records, candidate| {
+                        if records.iter().any(|record| record.id == candidate.id) {
+                            return Err(MetadataError::Conflict("Instance already exists".into()));
+                        }
+                        Ok(())
+                    },
+                )
+            })
         })
-    })
-    .await?
+        .await?
+    }
 }

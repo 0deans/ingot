@@ -33,7 +33,7 @@ const CapsuleGroupedNav = ({ currentPath, showDeveloperPages }: CapsuleGroupedNa
 				aria-label={t("shell.primaryNavigationAria")}
 				onMouseEnter={actions.cancelCloseTimer}
 				onMouseLeave={actions.scheduleClose}
-				className="no-scrollbar flex max-w-full min-w-0 items-center overflow-x-auto rounded-full border border-border bg-foreground/5 p-0.5 backdrop-blur-md"
+				className="no-scrollbar flex max-w-full min-w-0 items-center overflow-x-auto rounded-full border border-border bg-foreground/5 p-0.5"
 			>
 				{groups.map((group) => {
 					return (

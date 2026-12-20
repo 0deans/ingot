@@ -16,7 +16,6 @@ const GROUP_TRANSITION: Transition = { duration: 0.18, ease: SMOOTH_EASE }
 const InstanceGroup = ({ section, hideHeader = false, children }: InstanceGroupProps) => {
 	return (
 		<motion.section
-			layout="position"
 			initial={{ opacity: 0, y: 6 }}
 			animate={{ opacity: 1, y: 0 }}
 			exit={{ opacity: 0, y: -6 }}

@@ -8,6 +8,7 @@ import { useDeleteInstance, useDuplicateInstance } from "@/features/play/api/ins
 import DeleteInstanceDialog from "@/features/play/components/DeleteInstanceDialog"
 import AnimatedWidth from "@/shared/components/motion/AnimatedWidth"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -25,6 +26,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 	const deleteMutation = useDeleteInstance()
 
 	const [confirmDelete, setConfirmDelete] = useState(false)
+	const isAndroid = isAndroidApp()
 
 	const handleDuplicate = () => {
 		duplicateMutation.mutate(
@@ -70,14 +72,16 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 			</p>
 
 			<div className="mt-4 flex flex-wrap items-center gap-2">
-				<Link
-					to="/instances/$instanceId/export"
-					params={{ instanceId: instance.id }}
-					className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-foreground/5 px-3 text-xs font-medium text-foreground transition-colors hover:bg-foreground/10"
-				>
-					<PackageOpen className="size-3.5" />
-					<span>{t("instanceSettings.management.exportPack")}</span>
-				</Link>
+				{!isAndroid ? (
+					<Link
+						to="/instances/$instanceId/export"
+						params={{ instanceId: instance.id }}
+						className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-foreground/5 px-3 text-xs font-medium text-foreground transition-colors hover:bg-foreground/10"
+					>
+						<PackageOpen className="size-3.5" />
+						<span>{t("instanceSettings.management.exportPack")}</span>
+					</Link>
+				) : null}
 
 				<Button
 					type="button"

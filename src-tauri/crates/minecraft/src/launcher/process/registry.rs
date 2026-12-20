@@ -217,6 +217,42 @@ impl ProcessRegistry {
         })
     }
 
+    /// Reserves a launch only when no instance is starting, running, or in maintenance.
+    /// Used on Android where `:horizon` supports a single active session at a time.
+    pub(super) fn reserve_exclusive_starting(
+        &self,
+        instance_id: &str,
+    ) -> Result<StartingGuard, LaunchError> {
+        let mut lock = self
+            .running
+            .lock()
+            .map_err(|_| LaunchError::RegistryPoisoned)?;
+        let has_any_activity = lock.values().any(|state| match state {
+            InstanceState::Maintenance { .. } => true,
+            InstanceState::Active { starting, running } => {
+                !starting.is_empty() || !running.is_empty()
+            }
+        });
+        if has_any_activity {
+            return Err(LaunchError::AlreadyRunning);
+        }
+        let reservation_id = self.next_reservation_id.fetch_add(1, Ordering::SeqCst);
+        lock.insert(
+            instance_id.to_string(),
+            InstanceState::Active {
+                starting: vec![reservation_id],
+                running: Vec::new(),
+            },
+        );
+        Ok(StartingGuard {
+            running: self.running.clone(),
+            state_changed: self.state_changed.clone(),
+            instance_id: instance_id.to_string(),
+            reservation_id,
+            committed: false,
+        })
+    }
+
     pub(super) fn reserve_maintenance(
         &self,
         instance_id: &str,
@@ -710,5 +746,49 @@ mod tests {
         ));
         assert_eq!(registry.get_running_instances().len(), 1);
         assert_eq!(registry.get_running_instances()[0].pid, 100);
+    }
+
+    #[test]
+    fn reserve_exclusive_starting_rejects_any_starting_running_or_maintenance_entry() {
+        let registry = ProcessRegistry::new();
+
+        let first = registry.reserve_exclusive_starting("inst-a").unwrap();
+        assert!(matches!(
+            registry.reserve_exclusive_starting("inst-a"),
+            Err(LaunchError::AlreadyRunning)
+        ));
+        assert!(matches!(
+            registry.reserve_exclusive_starting("inst-b"),
+            Err(LaunchError::AlreadyRunning)
+        ));
+
+        first.commit_with_proc_start(101, 10, Some(1)).unwrap();
+        assert!(matches!(
+            registry.reserve_exclusive_starting("inst-a"),
+            Err(LaunchError::AlreadyRunning)
+        ));
+        assert!(matches!(
+            registry.reserve_exclusive_starting("inst-b"),
+            Err(LaunchError::AlreadyRunning)
+        ));
+
+        let Some(ExitClaim::LastExited(exit_guard)) = registry.claim_exit("inst-a", 101) else {
+            panic!("expected maintenance guard");
+        };
+        assert!(matches!(
+            registry.reserve_exclusive_starting("inst-b"),
+            Err(LaunchError::AlreadyRunning)
+        ));
+        drop(exit_guard);
+
+        let maint = registry.reserve_maintenance("inst-b").unwrap();
+        assert!(matches!(
+            registry.reserve_exclusive_starting("inst-a"),
+            Err(LaunchError::AlreadyRunning)
+        ));
+        drop(maint);
+
+        let next = registry.reserve_exclusive_starting("inst-b").unwrap();
+        next.check_active().unwrap();
     }
 }

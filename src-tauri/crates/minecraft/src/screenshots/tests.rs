@@ -59,6 +59,7 @@ fn test_scan_screenshot_files_filtering_and_depth() {
     fs::write(root.join("root.png"), b"png").expect("write");
     fs::write(root.join("root.txt"), b"txt").expect("write");
     fs::write(sub1.join("sub1.jpg"), b"jpg").expect("write");
+    fs::write(sub2.join("sub2.jpeg"), b"jpeg").expect("write");
     fs::write(sub2.join("sub2.webp"), b"webp").expect("write");
 
     // Depth 1 -> only root.png
@@ -73,9 +74,12 @@ fn test_scan_screenshot_files_filtering_and_depth() {
     let files_d2 = scan_screenshot_files(root, 2).unwrap();
     assert_eq!(files_d2.len(), 2);
 
-    // Depth 3 -> root.png, sub1.jpg, and sub2.webp
+    // Depth 3 -> root.png, sub1.jpg, and sub2.jpeg (webp excluded)
     let files_d3 = scan_screenshot_files(root, 3).unwrap();
     assert_eq!(files_d3.len(), 3);
+    assert!(files_d3
+        .iter()
+        .all(|path| path.extension().and_then(|s| s.to_str()) != Some("webp")));
 }
 
 #[test]
@@ -245,4 +249,46 @@ fn thumbnail_destination_without_a_parent_is_an_explicit_path_failure() {
         matches!(result, Err(ScreenshotError::MissingCacheParent(path)) if path.as_os_str().is_empty())
     );
     assert!(source.is_file());
+}
+
+#[test]
+fn scan_screenshot_files_matches_extensions_case_insensitively() {
+    let temp = tempfile::tempdir().unwrap();
+    fs::write(temp.path().join("upper.PNG"), b"png").unwrap();
+    fs::write(temp.path().join("mixed.JpEg"), b"jpeg").unwrap();
+    fs::write(temp.path().join("ignored.WEBP"), b"webp").unwrap();
+    let files = scan_screenshot_files(temp.path(), 1).unwrap();
+    assert_eq!(files.len(), 2);
+}
+
+#[test]
+fn resolve_screenshot_fallback_ignores_non_matching_sources() {
+    use super::service::{resolve_screenshot, ScreenshotKind, ScreenshotSource};
+    let temp = tempfile::tempdir().unwrap();
+    let valid_dir = temp.path().join("bedrock");
+    let invalid_other = temp.path().join("not-a-dir");
+    let cache = temp.path().join("cache");
+    fs::create_dir_all(&valid_dir).unwrap();
+    fs::create_dir_all(&cache).unwrap();
+    fs::write(valid_dir.join("shot.png"), b"png").unwrap();
+    fs::write(&invalid_other, b"file").unwrap();
+
+    let sources = vec![
+        ScreenshotSource {
+            instance_id: "broken-other".into(),
+            instance_name: "Broken".into(),
+            directory: invalid_other,
+            kind: ScreenshotKind::Java,
+        },
+        ScreenshotSource {
+            instance_id: "bedrock".into(),
+            instance_name: "Bedrock".into(),
+            directory: valid_dir,
+            kind: ScreenshotKind::Bedrock,
+        },
+    ];
+
+    let resolved = resolve_screenshot(&sources, &cache, "bedrock", "shot.png").unwrap();
+    assert_eq!(resolved.instance_id, "bedrock");
+    assert_eq!(resolved.file_name, "shot.png");
 }

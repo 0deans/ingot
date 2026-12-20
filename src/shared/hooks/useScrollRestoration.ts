@@ -14,7 +14,9 @@ export const useScrollRestoration = (
 		}
 
 		const savedTop = scrollPositionCache.get(scrollKey) ?? 0
-		element.scrollTop = savedTop
+		if (element.scrollTop !== savedTop) {
+			element.scrollTop = savedTop
+		}
 
 		return () => {
 			if (scrollPositionCache.has(scrollKey)) {

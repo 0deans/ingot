@@ -26,7 +26,6 @@ import SettingsSectionCard from "@/features/settings/components/SettingsSectionC
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
-import { Input } from "@/shared/ui/input"
 import {
 	Dialog,
 	DialogContent,
@@ -35,6 +34,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/shared/ui/dialog"
+import { Input } from "@/shared/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 import { Textarea } from "@/shared/ui/textarea"
 
@@ -118,7 +118,8 @@ const RemoteDevicesCard = () => {
 		revokePeer.isPending ||
 		setPeerAddresses.isPending ||
 		setPeerDisplayName.isPending
-	const activeError = setGrant.error ?? revokePeer.error ?? peersQuery.error
+	const activeError =
+		setGrant.error ?? revokePeer.error ?? setPeerDisplayName.error ?? peersQuery.error
 
 	const grantLabels: Record<RemoteGrantLevel, string> = {
 		none: t("settings.remote.devices.grants.none"),
@@ -490,7 +491,10 @@ const RemoteDevicesCard = () => {
 													event.preventDefault()
 													const trimmed = nameDraft.trim()
 													setPeerDisplayName.mutate(
-														{ peerId: peer.peerId, displayName: trimmed.length > 0 ? trimmed : null },
+														{
+															peerId: peer.peerId,
+															displayName: trimmed.length > 0 ? trimmed : null,
+														},
 														{
 															onSuccess: () => {
 																setEditingNamePeerId(null)

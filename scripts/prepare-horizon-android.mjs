@@ -367,7 +367,7 @@ const addActivityToManifest = () => {
             android:exported="false"
             android:process=":horizon"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|density|screenLayout"
+            android:configChanges="orientation|screenSize|smallestScreenSize|uiMode|locale|fontScale|layoutDirection|keyboardHidden|keyboard|density|screenLayout"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.ingot">
             <meta-data

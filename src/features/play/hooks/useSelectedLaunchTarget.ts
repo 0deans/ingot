@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react"
+import { useTranslation } from "react-i18next"
 import type { InstanceConfig, LaunchProgressEvent, RunningInstanceSummary } from "@/bindings"
 import {
 	useBedrockClientStatus,
@@ -18,6 +19,8 @@ import {
 	useRunningInstanceList,
 	useSelectedInstance,
 } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { toast } from "@/shared/ui/sonner"
 
 export interface JavaLaunchTarget {
 	kind: "java"
@@ -55,6 +58,7 @@ export interface UseSelectedLaunchTargetResult {
 }
 
 export const useSelectedLaunchTarget = (): UseSelectedLaunchTargetResult => {
+	const { t } = useTranslation()
 	const { selectedInstanceId, selectedInstance } = useSelectedInstance()
 	const isBedrockSelected = selectedInstanceId === "bedrock"
 	const javaTargetId = !isBedrockSelected && selectedInstance ? selectedInstance.id : ""
@@ -118,12 +122,17 @@ export const useSelectedLaunchTarget = (): UseSelectedLaunchTargetResult => {
 				return
 			}
 			const launchId = selectedInstance.id
-			useInstanceRuntimeStore.getState().setInitialLaunchProgress(launchId, "Preparing launch...")
+			useInstanceRuntimeStore
+				.getState()
+				.setInitialLaunchProgress(launchId, t("instanceDetail.preparingLaunch"))
 			launchMutation.mutate(
 				{ instanceId: launchId, quickPlay: quickPlay ?? null },
 				{
 					onError: (error) => {
-						reportLaunchError(error)
+						reportLaunchError(error, {
+							instanceId: selectedInstance.id,
+							instanceName: selectedInstance.name,
+						})
 						useInstanceRuntimeStore.getState().clearLaunchProgress(launchId)
 					},
 				},
@@ -136,6 +145,7 @@ export const useSelectedLaunchTarget = (): UseSelectedLaunchTargetResult => {
 			launchBedrockMutation,
 			launchMutation,
 			selectedInstance,
+			t,
 		],
 	)
 
@@ -145,24 +155,45 @@ export const useSelectedLaunchTarget = (): UseSelectedLaunchTargetResult => {
 		}
 		const cancelId = selectedInstance.id
 		useInstanceRuntimeStore.getState().clearLaunchProgress(cancelId)
-		cancelLaunchMutation.mutate(cancelId)
-	}, [cancelLaunchMutation, selectedInstance])
+		cancelLaunchMutation.mutate(cancelId, {
+			onError: (error) => {
+				toast.error(t("instanceDetail.stopError"), {
+					description: getApiErrorMessage(error, t("instanceDetail.stopError")),
+				})
+			},
+		})
+	}, [cancelLaunchMutation, selectedInstance, t])
 
 	const stop = useCallback(() => {
 		if (!selectedInstance) {
 			return
 		}
-		killMutation.mutate(selectedInstance.id)
-	}, [killMutation, selectedInstance])
+		killMutation.mutate(selectedInstance.id, {
+			onError: (error) => {
+				toast.error(t("instanceDetail.stopError"), {
+					description: getApiErrorMessage(error, t("instanceDetail.stopError")),
+				})
+			},
+		})
+	}, [killMutation, selectedInstance, t])
 
 	const stopProcess = useCallback(
 		(pid: number) => {
 			if (!selectedInstance) {
 				return
 			}
-			killProcessMutation.mutate({ instanceId: selectedInstance.id, pid })
+			killProcessMutation.mutate(
+				{ instanceId: selectedInstance.id, pid },
+				{
+					onError: (error) => {
+						toast.error(t("instanceDetail.stopError"), {
+							description: getApiErrorMessage(error, t("instanceDetail.stopError")),
+						})
+					},
+				},
+			)
 		},
-		[killProcessMutation, selectedInstance],
+		[killProcessMutation, selectedInstance, t],
 	)
 
 	const actions = useMemo<SelectedLaunchTargetActions>(() => {

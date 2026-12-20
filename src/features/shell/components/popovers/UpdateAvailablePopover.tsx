@@ -7,7 +7,11 @@ import {
 	type PopoverAnchorRect,
 } from "@/features/shell/components/popovers/AccountSwitcherPopover"
 import { cn } from "@/shared/lib/utils"
-import { getCurrentAppVersion, type AppUpdateInfo } from "@/shared/stores/useAppUpdateStore"
+import {
+	formatUpdateInstallLabel,
+	getCurrentAppVersion,
+	type AppUpdateInfo,
+} from "@/shared/stores/useAppUpdateStore"
 import { Button } from "@/shared/ui/button"
 
 interface UpdateAvailablePopoverProps {
@@ -15,6 +19,8 @@ interface UpdateAvailablePopoverProps {
 	anchorRect: PopoverAnchorRect | null
 	update: AppUpdateInfo | null
 	isInstalling: boolean
+	downloadProgress?: number | null
+	installError?: string | null
 	onClose: () => void
 	onInstall: () => void
 	onDismiss: () => void
@@ -27,6 +33,8 @@ const UpdateAvailablePopover = ({
 	anchorRect,
 	update,
 	isInstalling,
+	downloadProgress = null,
+	installError = null,
 	onClose,
 	onInstall,
 	onDismiss,
@@ -51,6 +59,12 @@ const UpdateAvailablePopover = ({
 	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 340)
 	const fallbackClass = anchoredStyle ? "" : "top-11 right-4"
 	const currentVersion = getCurrentAppVersion()
+	const installLabel = formatUpdateInstallLabel(
+		isInstalling,
+		downloadProgress,
+		t("shell.update.installing"),
+		t("shell.update.updateNow"),
+	)
 
 	return (
 		<AnimatePresence>
@@ -105,6 +119,12 @@ const UpdateAvailablePopover = ({
 							{update.notes}
 						</p>
 
+						{installError ? (
+							<p role="alert" className="text-[11.5px] wrap-anywhere text-destructive">
+								{installError}
+							</p>
+						) : null}
+
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							{update.changelogUrl ? (
 								<a
@@ -141,9 +161,7 @@ const UpdateAvailablePopover = ({
 									className="cursor-pointer rounded-md px-3 text-[11.5px] font-semibold"
 								>
 									<Download className="size-3.5" />
-									<span>
-										{isInstalling ? t("shell.update.installing") : t("shell.update.updateNow")}
-									</span>
+									<span>{installLabel}</span>
 								</Button>
 							</div>
 						</div>

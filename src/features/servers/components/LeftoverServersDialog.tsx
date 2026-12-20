@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { LeftoverServer } from "@/bindings"
 import { useLeftoverServers, useStopLeftoverServer } from "@/features/shell/api/appApi"
@@ -38,10 +38,13 @@ const ServerRecoveryDialog = () => {
 		return getProcessKey(server) === confirmationKey
 	})
 	const isOpen = visibleServers.length > 0 || isStopping || hasStoppedServer || stopError !== null
-	const dateFormatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-		dateStyle: "medium",
-		timeStyle: "short",
-	})
+	const locale = i18n.resolvedLanguage
+	const dateFormatter = useMemo(() => {
+		return new Intl.DateTimeFormat(locale, {
+			dateStyle: "medium",
+			timeStyle: "short",
+		})
+	}, [locale])
 
 	const dismiss = () => {
 		if (stopInFlight.current) {

@@ -1,8 +1,7 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
-import OnboardingFlow from "@/features/onboarding/components/OnboardingFlow"
 import DockedLaunchBar from "@/features/play/components/DockedLaunchBar"
 import LeftoverServersDialog from "@/features/servers/components/LeftoverServersDialog"
 import DesktopSidebar from "@/features/shell/components/desktop/DesktopSidebar"
@@ -21,6 +20,18 @@ import { MainScrollContainerProvider } from "@/shared/contexts/MainScrollContain
 import { useScrollRestoration } from "@/shared/hooks/useScrollRestoration"
 import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
+
+const OnboardingFlow = lazy(() => {
+	return import("@/features/onboarding/components/OnboardingFlow")
+})
+
+const renderSidebarFallback = ({ reset }: { reset: () => void }) => {
+	return <SidebarErrorFallback onRetry={reset} />
+}
+
+const renderMainFallback = ({ error, reset }: { error: unknown; reset: () => void }) => {
+	return <ErrorFallbackView error={error} reset={reset} />
+}
 
 const AppShell = () => {
 	const pathname = useRouterState({
@@ -108,12 +119,7 @@ const AppShell = () => {
 				</div>
 
 				<div className="flex min-h-0 flex-1 overflow-hidden">
-					<ErrorBoundary
-						resetKey={currentLayoutKey}
-						fallback={({ reset }) => {
-							return <SidebarErrorFallback onRetry={reset} />
-						}}
-					>
+					<ErrorBoundary resetKey={currentLayoutKey} fallback={renderSidebarFallback}>
 						<AnimatePresence initial={false}>
 							{showDesktopSidebar ? (
 								<DesktopSidebar
@@ -132,12 +138,7 @@ const AppShell = () => {
 							className="custom-scrollbar min-h-0 min-w-0 flex-1 scrollbar-gutter-stable overflow-x-clip overflow-y-auto px-3 py-4 [overflow-anchor:none] md:px-4 md:py-5"
 						>
 							<MainScrollContainerProvider value={mainEl}>
-								<ErrorBoundary
-									resetKey={pageTransitionKey}
-									fallback={({ error, reset }) => {
-										return <ErrorFallbackView error={error} reset={reset} />
-									}}
-								>
+								<ErrorBoundary resetKey={pageTransitionKey} fallback={renderMainFallback}>
 									<PageTransition routeKey={pageTransitionKey}>
 										<Outlet />
 									</PageTransition>
@@ -172,7 +173,9 @@ const AppShell = () => {
 			<ErrorBoundary resetKey={onboardingCompleted ? "done" : "open"} fallback={null}>
 				<AnimatePresence>
 					{!onboardingCompleted ? (
-						<OnboardingFlow key="onboarding-flow" isMobile={isMobile} />
+						<Suspense key="onboarding-flow" fallback={null}>
+							<OnboardingFlow isMobile={isMobile} />
+						</Suspense>
 					) : null}
 				</AnimatePresence>
 			</ErrorBoundary>

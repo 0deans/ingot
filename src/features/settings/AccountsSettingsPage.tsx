@@ -93,7 +93,7 @@ const AccountsSettingsPage = () => {
 	}
 
 	return (
-		<section className="flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
+		<section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div className="min-w-0 flex-1">
 					<h2 className="text-[13.5px] font-semibold text-foreground">

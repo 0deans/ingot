@@ -2,24 +2,32 @@ import { marked } from "marked"
 import { useMemo } from "react"
 import { sanitizeHtml } from "@/shared/lib/sanitizeHtml"
 
+export const renderProjectDescriptionHtml = (body: string, source: string): string => {
+	const trimmed = body.trim()
+	if (!trimmed) {
+		return ""
+	}
+	const isHtml =
+		source === "curseforge" ||
+		source === "technic" ||
+		(source !== "modrinth" && trimmed.startsWith("<"))
+	const rendered = isHtml ? body : marked.parse(body, { async: false })
+	return sanitizeHtml(rendered)
+}
+
 interface ProjectDescriptionProps {
 	body: string
 	source: string
+	sanitizedHtml?: string
 }
 
-const ProjectDescription = ({ body, source }: ProjectDescriptionProps) => {
+const ProjectDescription = ({ body, source, sanitizedHtml }: ProjectDescriptionProps) => {
 	const html = useMemo(() => {
-		const trimmed = body.trim()
-		if (!trimmed) {
-			return ""
+		if (sanitizedHtml !== undefined) {
+			return sanitizedHtml
 		}
-		const isHtml =
-			source === "curseforge" ||
-			source === "technic" ||
-			(source !== "modrinth" && trimmed.startsWith("<"))
-		const rendered = isHtml ? body : marked.parse(body, { async: false })
-		return sanitizeHtml(rendered)
-	}, [body, source])
+		return renderProjectDescriptionHtml(body, source)
+	}, [body, sanitizedHtml, source])
 
 	if (!html) {
 		return null

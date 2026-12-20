@@ -4,7 +4,7 @@ use crate::running::{LeftoverServer, QuitRequest};
 use ingot_artifacts::crash::VersionChangeCrash;
 use ingot_minecraft::launcher::{InstanceStatusEvent, LaunchProgressEvent};
 use ingot_minecraft::logs::{InstanceCrashEvent, InstanceLogBatchEvent, InstanceLogEvent};
-use ingot_server::{ServerLogEvent, ServerStatusEvent};
+use ingot_server::{ServerCrashEvent, ServerLogEvent, ServerStatusEvent};
 use tauri::{Manager, Runtime};
 
 pub(crate) fn instance_status<R: Runtime>(app: &tauri::AppHandle<R>, event: InstanceStatusEvent) {
@@ -49,6 +49,12 @@ pub(crate) fn version_change_crash<R: Runtime>(
     if let Err(error) = TauRpcEventsApiEventTrigger::new(app.clone()).on_version_change_crash(event)
     {
         eprintln!("[Events] Failed to emit version-change crash: {error}");
+    }
+}
+
+pub(crate) fn server_crash<R: Runtime>(app: &tauri::AppHandle<R>, event: ServerCrashEvent) {
+    if let Err(error) = TauRpcEventsApiEventTrigger::new(app.clone()).on_server_crash(event) {
+        eprintln!("[Events] Failed to emit server crash: {error}");
     }
 }
 

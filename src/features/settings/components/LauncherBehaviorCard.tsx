@@ -1,7 +1,9 @@
 import { AppWindow, Layers, Minimize2, Power, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { useShallow } from "zustand/react/shallow"
-import { useLauncherPrefsStore, type LauncherBehavior } from "@/shared/stores/useLauncherPrefsStore"
+import { useLauncherBehavior, useSetLauncherBehavior } from "@/features/settings/api/settingsApi"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { type LauncherBehavior } from "@/shared/stores/useLauncherPrefsStore"
+import { Button } from "@/shared/ui/button"
 import SettingsChoiceCard from "./SettingsChoiceCard"
 
 interface BehaviorOptionDef {
@@ -40,14 +42,12 @@ const BEHAVIOR_OPTIONS: readonly BehaviorOptionDef[] = [
 
 const LauncherBehaviorCard = () => {
 	const { t } = useTranslation()
-	const { launcherBehavior, setLauncherBehavior } = useLauncherPrefsStore(
-		useShallow((s) => {
-			return {
-				launcherBehavior: s.launcherBehavior,
-				setLauncherBehavior: s.setLauncherBehavior,
-			}
-		}),
-	)
+	const behaviorQuery = useLauncherBehavior()
+	const updateBehavior = useSetLauncherBehavior()
+
+	const launcherBehavior = behaviorQuery.data ?? "keepOpen"
+	const isDisabled = behaviorQuery.isPending || behaviorQuery.isError || updateBehavior.isPending
+	const activeError = updateBehavior.error ?? behaviorQuery.error
 
 	return (
 		<section className="@container flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5 backdrop-blur-md sm:p-4">
@@ -81,13 +81,37 @@ const LauncherBehaviorCard = () => {
 							title={t(option.titleKey)}
 							description={t(option.descriptionKey)}
 							isSelected={isSelected}
+							disabled={isDisabled}
 							onSelect={() => {
-								setLauncherBehavior(option.id)
+								if (isDisabled || isSelected) {
+									return
+								}
+								updateBehavior.mutate(option.id)
 							}}
 						/>
 					)
 				})}
 			</div>
+
+			{activeError ? (
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<p role="alert" className="text-xs wrap-anywhere text-destructive">
+						{getApiErrorMessage(activeError, t("common.unknownError"))}
+					</p>
+					{behaviorQuery.isError ? (
+						<Button
+							type="button"
+							variant="outline"
+							size="xs"
+							onClick={() => {
+								void behaviorQuery.refetch()
+							}}
+						>
+							{t("common.retry")}
+						</Button>
+					) : null}
+				</div>
+			) : null}
 		</section>
 	)
 }

@@ -222,7 +222,7 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 	const title = isAndroid
 		? t("settings.java.androidTitle", { defaultValue: "Device Memory" })
 		: t("settings.java.title", {
-				ramGb: isMemoryReady ? rangeValue.maxRamMb / 1024 : "—",
+				ramGb: isMemoryReady ? formatRamGb(rangeValue.maxRamMb) : "—",
 			})
 	const description = isAndroid
 		? t("settings.java.androidManagedDescription", {

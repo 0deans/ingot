@@ -1,10 +1,22 @@
 import { Link } from "@tanstack/react-router"
 import { Package } from "lucide-react"
+import { memo } from "react"
 import { useTranslation } from "react-i18next"
 import type { UnifiedContentItem } from "@/bindings"
 import DownloadCount from "@/features/modpacks/components/DownloadCount"
 import type { ModpacksRouteSearch } from "@/features/modpacks/search"
 import { Button } from "@/shared/ui/button"
+
+const dateFormattersByLocale = new Map<string, Intl.DateTimeFormat>()
+
+const formatModifiedDate = (value: string, locale: string): string => {
+	let formatter = dateFormattersByLocale.get(locale)
+	if (!formatter) {
+		formatter = new Intl.DateTimeFormat(locale)
+		dateFormattersByLocale.set(locale, formatter)
+	}
+	return formatter.format(new Date(value))
+}
 
 interface ModpackCardProps {
 	item: UnifiedContentItem
@@ -14,13 +26,22 @@ interface ModpackCardProps {
 }
 
 const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps) => {
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
+	const locale = i18n.resolvedLanguage ?? i18n.language
 
 	return (
 		<article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
 			<div className="flex items-start gap-3">
 				{item.iconUrl ? (
-					<img src={item.iconUrl} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+					<img
+						src={item.iconUrl}
+						alt=""
+						width={48}
+						height={48}
+						loading="lazy"
+						decoding="async"
+						className="size-12 shrink-0 rounded-xl object-cover"
+					/>
 				) : (
 					<Package className="size-12 shrink-0 rounded-xl bg-foreground/5 p-3" />
 				)}
@@ -55,9 +76,7 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
 				<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
 					<DownloadCount count={item.downloads} />
-					{item.dateModified ? (
-						<span>{new Date(item.dateModified).toLocaleDateString()}</span>
-					) : null}
+					{item.dateModified ? <span>{formatModifiedDate(item.dateModified, locale)}</span> : null}
 				</div>
 				<Button
 					type="button"
@@ -75,4 +94,6 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 	)
 }
 
-export default ModpackCard
+ModpackCard.displayName = "ModpackCard"
+
+export default memo(ModpackCard)

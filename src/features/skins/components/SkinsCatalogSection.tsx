@@ -28,14 +28,25 @@ interface SkinsCatalogSectionProps {
 const SkinsCatalogSection = ({ selectedSkinKey, onSelectSkin }: SkinsCatalogSectionProps) => {
 	const { t } = useTranslation()
 	const navigate = useNavigate({ from: "/skins" })
-	const search = useSearch({ from: "/skins" })
+	const search = useSearch({
+		from: "/skins",
+		select: (state) => {
+			return {
+				tab: state.tab ?? "catalog",
+				q: state.q ?? "",
+				sort: state.sort ?? "wearers",
+				model: state.model ?? "any",
+				page: state.page ?? 1,
+			}
+		},
+	})
 	const { activeAccount } = useActiveAccount()
 
-	const tab: SkinsTab = search.tab ?? "catalog"
-	const searchQuery = search.q ?? ""
-	const sort: SkinSortOption = search.sort ?? "wearers"
-	const model: SkinModelFilter = search.model ?? "any"
-	const page = search.page ?? 1
+	const tab: SkinsTab = search.tab
+	const searchQuery = search.q
+	const sort: SkinSortOption = search.sort
+	const model: SkinModelFilter = search.model
+	const page = search.page
 
 	const deferredQuery = useDeferredValue(searchQuery)
 
@@ -105,7 +116,6 @@ const SkinsCatalogSection = ({ selectedSkinKey, onSelectSkin }: SkinsCatalogSect
 		tab === "catalog" ? catalogQuery.isPlaceholderData : myElyQuery.isPlaceholderData
 	const isError = tab === "catalog" ? catalogQuery.isError : myElyQuery.isError
 	const error = tab === "catalog" ? catalogQuery.error : myElyQuery.error
-	const displayedPage = tab === "catalog" ? (catalogQuery.data?.currentPage ?? page) : 1
 	const lastPage = tab === "catalog" ? (catalogQuery.data?.lastPage ?? 1) : 1
 
 	if (isLoading && items.length === 0) {
@@ -175,7 +185,7 @@ const SkinsCatalogSection = ({ selectedSkinKey, onSelectSkin }: SkinsCatalogSect
 	}
 
 	return (
-		<ContentStateTransition stateKey={`skins-list-${tab}-${displayedPage}-${model}-${sort}`}>
+		<ContentStateTransition stateKey="skins-list">
 			<div className="flex flex-col gap-4">
 				<div
 					className={

@@ -47,8 +47,11 @@ export const launcherInstancesQueryOptions = (launcherId: string, customPath: st
 	})
 }
 
-export const useInstanceExportPreview = (instanceId: string) => {
-	return useQuery(exportPreviewQueryOptions(instanceId))
+export const useInstanceExportPreview = (instanceId: string, enabled = true) => {
+	return useQuery({
+		...exportPreviewQueryOptions(instanceId),
+		enabled: enabled && instanceId.length > 0,
+	})
 }
 
 export const useExportInstance = () => {

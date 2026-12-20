@@ -8,6 +8,7 @@ import { useCopyScreenshotImage } from "@/features/screenshots/hooks/useCopyScre
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import ImageLightbox from "@/shared/components/ImageLightbox"
 import { formatBytes } from "@/shared/lib/formatBytes"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -43,6 +44,7 @@ const LightboxModal = ({
 	const { t } = useTranslation()
 	const reveal = useRevealScreenshotFile()
 	const copy = useCopyScreenshotImage()
+	const isAndroid = isAndroidApp()
 
 	useEffect(() => {
 		if (!screenshot || disabledKeyboard) {
@@ -71,38 +73,42 @@ const LightboxModal = ({
 
 	const actions = screenshot ? (
 		<>
-			<Button
-				type="button"
-				variant="ghost"
-				size="icon-sm"
-				disabled={copy.isPending || disabledKeyboard}
-				aria-label={t("screenshots.actions.copyImage")}
-				onClick={() => {
-					copy.mutate(screenshot.filePath)
-				}}
-				className="rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
-			>
-				<Copy className="size-4" />
-			</Button>
-			<Button
-				type="button"
-				variant="ghost"
-				size="icon-sm"
-				disabled={disabledKeyboard}
-				aria-label={t("screenshots.actions.revealInFolder")}
-				onClick={() => {
-					reveal.mutate(screenshot.filePath, {
-						onError: (error) => {
-							toast.error(t("screenshots.actions.revealError"), {
-								description: getApiErrorMessage(error, t("screenshots.actions.revealError")),
-							})
-						},
-					})
-				}}
-				className="rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
-			>
-				<FolderOpen className="size-4" />
-			</Button>
+			{!isAndroid ? (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-sm"
+					disabled={copy.isPending || disabledKeyboard}
+					aria-label={t("screenshots.actions.copyImage")}
+					onClick={() => {
+						copy.mutate(screenshot.filePath)
+					}}
+					className="rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
+				>
+					<Copy className="size-4" />
+				</Button>
+			) : null}
+			{!isAndroid ? (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-sm"
+					disabled={disabledKeyboard}
+					aria-label={t("screenshots.actions.revealInFolder")}
+					onClick={() => {
+						reveal.mutate(screenshot.filePath, {
+							onError: (error) => {
+								toast.error(t("screenshots.actions.revealError"), {
+									description: getApiErrorMessage(error, t("screenshots.actions.revealError")),
+								})
+							},
+						})
+					}}
+					className="rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
+				>
+					<FolderOpen className="size-4" />
+				</Button>
+			) : null}
 			<Button
 				type="button"
 				variant="ghost"

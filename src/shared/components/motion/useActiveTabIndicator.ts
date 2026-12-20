@@ -23,26 +23,26 @@ export const useActiveTabIndicator = <E extends HTMLElement = HTMLDivElement>(
 		}
 	}, [])
 
-	const measure = useCallback(
-		(animate: boolean) => {
-			const activeEl = itemRefs.current.get(activeKey)
-			if (!activeEl) {
-				setIndicator(null)
-				return
+	const activeKeyRef = useRef(activeKey)
+
+	const measure = useCallback((animate: boolean) => {
+		const activeEl = itemRefs.current.get(activeKeyRef.current)
+		if (!activeEl) {
+			setIndicator(null)
+			return
+		}
+		const left = activeEl.offsetLeft
+		const width = activeEl.offsetWidth
+		setIndicator((prev) => {
+			if (prev && prev.left === left && prev.width === width && prev.shouldAnimate === animate) {
+				return prev
 			}
-			const left = activeEl.offsetLeft
-			const width = activeEl.offsetWidth
-			setIndicator((prev) => {
-				if (prev && prev.left === left && prev.width === width && prev.shouldAnimate === animate) {
-					return prev
-				}
-				return { left, width, shouldAnimate: animate }
-			})
-		},
-		[activeKey],
-	)
+			return { left, width, shouldAnimate: animate }
+		})
+	}, [])
 
 	useLayoutEffect(() => {
+		activeKeyRef.current = activeKey
 		const isTabSwitch = prevKeyRef.current !== null && prevKeyRef.current !== activeKey
 		prevKeyRef.current = activeKey
 		measure(isTabSwitch)
@@ -58,15 +58,11 @@ export const useActiveTabIndicator = <E extends HTMLElement = HTMLDivElement>(
 			measure(false)
 		})
 		observer.observe(container)
-		const activeEl = itemRefs.current.get(activeKey)
-		if (activeEl) {
-			observer.observe(activeEl)
-		}
 
 		return () => {
 			observer.disconnect()
 		}
-	}, [activeKey, measure])
+	}, [measure])
 
 	return {
 		containerRef,

@@ -1,12 +1,13 @@
 import { Cpu, Loader2, SlidersHorizontal } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useShallow } from "zustand/react/shallow"
 import OnboardingStepIntro from "@/features/onboarding/components/OnboardingStepIntro"
 import SelectionCheckBadge from "@/features/onboarding/components/SelectionCheckBadge"
 import { ONBOARDING_BEHAVIORS } from "@/features/onboarding/onboardingSteps"
 import {
+	useLauncherBehavior,
 	useMemorySettings,
+	useSetLauncherBehavior,
 	useSetMemorySettings,
 	useSystemMemory,
 } from "@/features/settings/api/settingsApi"
@@ -17,9 +18,9 @@ import {
 	RAM_PRESETS_GB,
 	type JavaMemoryRangeValue,
 } from "@/features/settings/lib/memoryAllocation"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
-import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -33,14 +34,11 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 	const systemMemoryQuery = useSystemMemory()
 	const memorySettingsQuery = useMemorySettings(!isAndroid)
 	const updateMemorySettings = useSetMemorySettings()
-	const { launcherBehavior, setLauncherBehavior } = useLauncherPrefsStore(
-		useShallow((state) => {
-			return {
-				launcherBehavior: state.launcherBehavior,
-				setLauncherBehavior: state.setLauncherBehavior,
-			}
-		}),
-	)
+	const behaviorQuery = useLauncherBehavior(!isMobile && !isAndroid)
+	const updateBehavior = useSetLauncherBehavior()
+	const launcherBehavior = behaviorQuery.data ?? "keepOpen"
+	const isBehaviorDisabled =
+		behaviorQuery.isPending || behaviorQuery.isError || updateBehavior.isPending
 	const [draftRange, setDraftRange] = useState<JavaMemoryRangeValue | null>(null)
 	const maxAllocatableMemoryMb = getMaxAllocatableMemoryMb(systemMemoryQuery.data?.totalMb ?? 0)
 	const savedRange = memorySettingsQuery.data
@@ -77,7 +75,12 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 				toast.error(
 					t("settings.java.memorySaveError", { defaultValue: "Could not save memory settings." }),
 					{
-						description: String(error),
+						description: getApiErrorMessage(
+							error,
+							t("settings.java.memorySaveError", {
+								defaultValue: "Could not save memory settings.",
+							}),
+						),
 					},
 				)
 			},
@@ -197,7 +200,7 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 				)}
 			</div>
 
-			{!isMobile ? (
+			{!isMobile && !isAndroid ? (
 				<div className="flex flex-col gap-2">
 					<span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
 						<SlidersHorizontal className="size-3" />
@@ -212,11 +215,21 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 								<button
 									key={option.id}
 									type="button"
+									disabled={isBehaviorDisabled}
 									onClick={() => {
-										setLauncherBehavior(option.id)
+										if (isBehaviorDisabled || isSelected) {
+											return
+										}
+										updateBehavior.mutate(option.id, {
+											onError: (error) => {
+												toast.error(t("common.unknownError"), {
+													description: getApiErrorMessage(error, t("common.unknownError")),
+												})
+											},
+										})
 									}}
 									className={cn(
-										"flex cursor-pointer flex-col gap-1 rounded-xl border p-3 text-left backdrop-blur-md outline-none",
+										"flex cursor-pointer flex-col gap-1 rounded-xl border p-3 text-left backdrop-blur-md outline-none disabled:cursor-not-allowed disabled:opacity-60",
 										isSelected
 											? "border-primary/50 bg-primary/14 text-foreground"
 											: "border-border/80 bg-card/55 text-muted-foreground hover:bg-card/80 hover:text-foreground",
@@ -235,6 +248,24 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 							)
 						})}
 					</div>
+
+					{behaviorQuery.isError ? (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<p role="alert" className="text-xs wrap-anywhere text-destructive">
+								{getApiErrorMessage(behaviorQuery.error, t("common.unknownError"))}
+							</p>
+							<Button
+								type="button"
+								variant="outline"
+								size="xs"
+								onClick={() => {
+									void behaviorQuery.refetch()
+								}}
+							>
+								{t("common.retry")}
+							</Button>
+						</div>
+					) : null}
 				</div>
 			) : null}
 		</div>

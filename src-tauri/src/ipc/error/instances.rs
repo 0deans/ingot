@@ -33,9 +33,9 @@ impl From<ingot_content::importer::models::ImportError> for ApiError {
     fn from(error: ingot_content::importer::models::ImportError) -> Self {
         use ingot_content::importer::models::ImportError;
         match error {
-            ImportError::OverlappingPaths | ImportError::UnknownLauncher(_) => {
-                Self::invalid_input(error.to_string())
-            }
+            ImportError::OverlappingPaths
+            | ImportError::UnknownLauncher(_)
+            | ImportError::UnsupportedPlatform(_) => Self::invalid_input(error.to_string()),
             ImportError::SourceNotFound(_) => Self::not_found(error.to_string()),
             ImportError::Metadata(error) => Self::from(error),
             ImportError::Cleanup { .. } => Self::incomplete_recovery(error.to_string()),
@@ -101,6 +101,7 @@ impl From<ingot_content::content::error::ContentError> for ApiError {
             | ContentError::Integrity(_)
             | ContentError::Json(_)
             | ContentError::UnsupportedLoader { .. }
+            | ContentError::UnsupportedPlatform(_)
             | ContentError::Zip(_) => Self::invalid_input(error.to_string()),
             ContentError::Io(error) => Self::storage_failure(error.to_string()),
             ContentError::FileAlreadyExists(filename) => Self::conflict(filename),
@@ -358,7 +359,9 @@ impl From<ingot_minecraft::horizon::HorizonError> for ApiError {
             HorizonError::Transport(_) => Self::provider_unavailable(error.to_string()),
             HorizonError::Io(_) => Self::storage_failure(error.to_string()),
             HorizonError::AssetNotFound(_) => Self::not_found(error.to_string()),
-            HorizonError::UnsupportedPlatform => Self::invalid_input(error.to_string()),
+            HorizonError::UnsupportedPlatform | HorizonError::UnsupportedInstance(_) => {
+                Self::invalid_input(error.to_string())
+            }
             HorizonError::Json(_)
             | HorizonError::Extraction(_)
             | HorizonError::ExecutableNotFound(_)
@@ -413,6 +416,7 @@ impl From<ingot_minecraft::worlds::WorldError> for ApiError {
             WorldError::InstanceRunning => {
                 Self::conflict("Instance is currently running or in maintenance")
             }
+            WorldError::UnsupportedPlatform(msg) => Self::invalid_input(msg),
             WorldError::InvalidFolderName(msg)
             | WorldError::Archive(msg)
             | WorldError::Nbt(msg)

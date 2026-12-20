@@ -123,9 +123,12 @@ async fn failed_journal_publication_changes_neither_profile_nor_canonical_creden
     ));
     assert_eq!(std::fs::read(&store.profile_path).unwrap(), previous);
     assert_eq!(store.read(operation.id()).unwrap().as_deref(), Some("old"));
-    AccountRecovery::new(recovery.marker.clone())
+    assert!(!recovery.marker.exists());
+    store.vault.fail_reads();
+    let offline_profiles = AccountRecovery::new(recovery.marker.clone())
         .with_recovered(&store, &repository, || repository.load())
         .unwrap();
+    assert_eq!(offline_profiles.len(), 1);
     assert!(!recovery.marker.exists());
 }
 

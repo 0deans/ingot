@@ -5,7 +5,9 @@ import { useDeleteInstance, useLaunchInstance } from "@/features/play/api/instan
 import { reportLaunchError } from "@/features/play/api/reportLaunchError"
 import type { InstanceCardActions } from "@/features/play/components/InstanceCardActionsContext"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import { rpc } from "@/shared/api/rpc"
+import { toast } from "@/shared/ui/sonner"
 
 export interface PendingSyncConflict {
 	instance: InstanceConfig
@@ -44,7 +46,7 @@ export const usePlayInstanceActions = () => {
 				{ instanceId: instance.id, quickPlay: quickPlay ?? null },
 				{
 					onError: (error) => {
-						reportLaunchError(error)
+						reportLaunchError(error, { instanceId: instance.id, instanceName: instance.name })
 						useInstanceRuntimeStore.getState().clearLaunchProgress(instance.id)
 					},
 				},
@@ -114,8 +116,13 @@ export const usePlayInstanceActions = () => {
 					return { active: null, snapshot: prev.snapshot }
 				})
 			},
+			onError: (err) => {
+				toast.error(t("instanceDetail.deleteError"), {
+					description: getApiErrorMessage(err, t("instanceDetail.deleteError")),
+				})
+			},
 		})
-	}, [deleteState.active, mutateDelete])
+	}, [deleteState.active, mutateDelete, t])
 
 	const cardActions = useMemo<InstanceCardActions>(() => {
 		return {

@@ -8,6 +8,7 @@ import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntim
 import { formatRelativeTimestamp } from "@/features/play/instanceModel"
 import { useOpenWorldFolder, useResetWorldDimension } from "@/features/worlds/api/worldsApi"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
 	DropdownMenu,
@@ -37,6 +38,7 @@ const WorldCard = ({
 	const launchMutation = useLaunchInstance()
 	const openFolderMutation = useOpenWorldFolder()
 	const resetDimensionMutation = useResetWorldDimension()
+	const isAndroid = isAndroidApp()
 
 	const [isBackupsOpen, setIsBackupsOpen] = useState(false)
 	const [isResetOpen, setIsResetOpen] = useState(false)
@@ -176,18 +178,22 @@ const WorldCard = ({
 							<MoreVertical className="size-3.5" />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" sideOffset={6} className="w-48">
-							<DropdownMenuItem
-								onClick={() => {
-									openFolderMutation.mutate({
-										instanceId,
-										folderName: world.folderName,
-									})
-								}}
-							>
-								<FolderOpen className="size-3.5" />
-								<span>{t("instanceDetail.worlds.openFolder")}</span>
-							</DropdownMenuItem>
-							<DropdownMenuSeparator />
+							{!isAndroid ? (
+								<>
+									<DropdownMenuItem
+										onClick={() => {
+											openFolderMutation.mutate({
+												instanceId,
+												folderName: world.folderName,
+											})
+										}}
+									>
+										<FolderOpen className="size-3.5" />
+										<span>{t("instanceDetail.worlds.openFolder")}</span>
+									</DropdownMenuItem>
+									<DropdownMenuSeparator />
+								</>
+							) : null}
 							<DropdownMenuItem disabled={isRunning} onClick={handleToggleReset}>
 								<RotateCcw className="size-3.5" />
 								<span>{t("instanceDetail.worlds.resetDimension")}</span>

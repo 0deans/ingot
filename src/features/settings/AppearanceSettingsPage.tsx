@@ -1,5 +1,5 @@
 import { Check, Copy, Layout, Monitor, Palette } from "lucide-react"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { useShallow } from "zustand/react/shallow"
@@ -58,6 +58,8 @@ const AppearanceSettingsPage = () => {
 			}
 		}),
 	)
+
+	const copyResetTimerRef = useRef<number | null>(null)
 
 	const [copiedActiveJson, setCopiedActiveJson] = useState<boolean>(false)
 
@@ -119,7 +121,11 @@ const AppearanceSettingsPage = () => {
 		try {
 			await navigator.clipboard.writeText(payload)
 			setCopiedActiveJson(true)
-			window.setTimeout(() => {
+			if (copyResetTimerRef.current !== null) {
+				window.clearTimeout(copyResetTimerRef.current)
+			}
+			copyResetTimerRef.current = window.setTimeout(() => {
+				copyResetTimerRef.current = null
 				setCopiedActiveJson(false)
 			}, 1600)
 			toast.success(
@@ -130,6 +136,14 @@ const AppearanceSettingsPage = () => {
 		}
 	}, [customTheme, t, theme])
 
+	useEffect(() => {
+		return () => {
+			if (copyResetTimerRef.current !== null) {
+				window.clearTimeout(copyResetTimerRef.current)
+			}
+		}
+	}, [])
+
 	const CopyJsonIcon = copiedActiveJson ? Check : Copy
 	const copyJsonLabel = copiedActiveJson
 		? t("settings.appearance.copiedJson")
@@ -137,7 +151,7 @@ const AppearanceSettingsPage = () => {
 
 	return (
 		<div className="flex flex-col gap-5">
-			<section className="@container rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
+			<section className="@container rounded-2xl border border-border bg-card p-4">
 				<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<div className="flex items-center gap-2">
 						<Palette className="size-4 text-primary" />
@@ -181,7 +195,7 @@ const AppearanceSettingsPage = () => {
 
 			{theme === "custom" ? <CustomThemeEditor /> : null}
 
-			<section className="rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
+			<section className="rounded-2xl border border-border bg-card p-4">
 				<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 					<div className="flex items-center gap-2">
 						<Layout className="size-4 text-primary" />

@@ -32,12 +32,17 @@ pub(crate) struct AppState {
     pub(crate) server_lifecycle:
         std::sync::Arc<crate::app::server_lifecycle::ServerLifecycleService>,
     pub(crate) remote: crate::app::remote::AppRemoteManager,
+    /// Coordinates Horizon Android shared-asset cleanup (write) against create/duplicate/launch prep (read).
+    /// Lock ordering: process-manager ownership guard -> `horizon_assets_lock` -> instances repository lock.
+    #[cfg(target_os = "android")]
+    pub(crate) horizon_assets_lock: tokio::sync::RwLock<()>,
 }
 
 impl AppState {
     pub(crate) fn new(paths: AppPaths) -> Result<Self, reqwest::Error> {
         let http = reqwest::Client::builder()
             .user_agent(ingot_core::USER_AGENT)
+            .connect_timeout(std::time::Duration::from_secs(10))
             .build()?;
         let server_configs = std::sync::Arc::new(
             ingot_core::metadata::MetadataRepository::with_deletion_directory(
@@ -104,6 +109,8 @@ impl AppState {
             credentials: Box::new(super::accounts::vault::OsCredentialStore),
             server_lifecycle,
             remote,
+            #[cfg(target_os = "android")]
+            horizon_assets_lock: tokio::sync::RwLock::new(()),
         })
     }
 }

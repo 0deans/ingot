@@ -57,9 +57,11 @@ const PlayPageContent = () => {
 		return extractCustomTags(instances)
 	}, [instances])
 
+	const isAndroid = isAndroidApp()
+
 	const showBedrockCard = useMemo(() => {
-		return !isAndroidApp() && shouldShowBedrockCard(filters.engine, filters.tag, filters.query)
-	}, [filters.engine, filters.query, filters.tag])
+		return !isAndroid && shouldShowBedrockCard(filters.engine, filters.tag, filters.query)
+	}, [filters.engine, filters.query, filters.tag, isAndroid])
 
 	const handleNewInstance = useCallback(() => {
 		void routerNavigate({ to: "/instances/new" })
@@ -103,7 +105,7 @@ const PlayPageContent = () => {
 								hasActiveFilters={filters.hasActiveFilters}
 								onResetFilters={filterActions.resetFilters}
 								onNewInstance={handleNewInstance}
-								onImportInstance={handleImportInstance}
+								onImportInstance={isAndroid ? undefined : handleImportInstance}
 							/>
 						) : (
 							<motion.div

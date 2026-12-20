@@ -18,6 +18,7 @@ import {
 	type ServerRuntimeStatus,
 } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
 	Dialog,
@@ -39,6 +40,12 @@ type RecoveryAction = "recover" | "undo" | "discard"
 
 const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) => {
 	const { t } = useTranslation()
+	const isAndroid = isAndroidApp()
+	const availableCores = isAndroid
+		? SERVER_CORES.filter((choice) => {
+				return choice !== "bedrock" || choice === server.core
+			})
+		: SERVER_CORES
 	const transaction = useServerVersionTransactionStatus(server.id)
 	const preflight = useCheckServerVersionChange()
 	const apply = useApplyServerVersionChange()
@@ -211,7 +218,7 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
-						{SERVER_CORES.map((choice) => {
+						{availableCores.map((choice) => {
 							return (
 								<SelectItem key={choice} value={choice}>
 									<span className="inline-flex items-center gap-2">

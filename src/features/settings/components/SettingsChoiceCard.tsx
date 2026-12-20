@@ -6,6 +6,7 @@ interface SettingsChoiceCardProps {
 	title: string
 	description: string
 	isSelected: boolean
+	disabled?: boolean
 	onSelect: () => void
 }
 const SettingsChoiceCard = ({
@@ -13,6 +14,7 @@ const SettingsChoiceCard = ({
 	title,
 	description,
 	isSelected,
+	disabled = false,
 	onSelect,
 }: SettingsChoiceCardProps) => {
 	return (
@@ -21,9 +23,10 @@ const SettingsChoiceCard = ({
 			type="button"
 			role="radio"
 			aria-checked={isSelected}
+			disabled={disabled}
 			onClick={onSelect}
 			className={cn(
-				"flex cursor-pointer flex-col gap-1.5 rounded-xl border p-3.5 text-left transition-colors",
+				"flex cursor-pointer flex-col gap-1.5 rounded-xl border p-3.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60",
 				isSelected
 					? "border-primary/50 bg-primary/10"
 					: "border-border bg-foreground/3 hover:bg-foreground/6",

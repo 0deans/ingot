@@ -93,12 +93,15 @@ pub(crate) fn scan_screenshot_files(
         let kind = entry.file_type()?;
         let path = entry.path();
         if kind.is_file() {
-            let extension = path
+            let is_supported = path
                 .extension()
                 .and_then(|value| value.to_str())
-                .unwrap_or("")
-                .to_ascii_lowercase();
-            if SUPPORTED_EXTENSIONS.contains(&extension.as_str()) {
+                .is_some_and(|extension| {
+                    SUPPORTED_EXTENSIONS
+                        .iter()
+                        .any(|supported| supported.eq_ignore_ascii_case(extension))
+                });
+            if is_supported {
                 files.push(path);
             }
         } else if kind.is_dir() && max_depth > 1 {
@@ -112,25 +115,23 @@ pub(crate) fn get_companion_capture_time(image_path: &Path) -> Option<u64> {
     let parent = image_path.parent()?;
     let stem = image_path.file_stem()?.to_str()?;
     let json_path = parent.join(format!("{stem}.json"));
-    if json_path.exists() {
-        if let Ok(content) = fs::read_to_string(json_path) {
-            #[derive(Deserialize)]
-            struct CompanionMeta {
-                #[serde(rename = "captureTime")]
-                capture_time: Option<u64>,
-            }
-            if let Ok(meta) = serde_json::from_str::<CompanionMeta>(&content) {
-                if let Some(time) = meta.capture_time {
-                    return Some(if time < 100_000_000_000 {
-                        time * 1000
-                    } else {
-                        time
-                    });
-                }
-            }
-        }
+    let content = match fs::read_to_string(json_path) {
+        Ok(content) => content,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
+        Err(_) => return None,
+    };
+    #[derive(Deserialize)]
+    struct CompanionMeta {
+        #[serde(rename = "captureTime")]
+        capture_time: Option<u64>,
     }
-    None
+    let meta = serde_json::from_str::<CompanionMeta>(&content).ok()?;
+    let time = meta.capture_time?;
+    Some(if time < 100_000_000_000 {
+        time * 1000
+    } else {
+        time
+    })
 }
 
 /// Identifies the primary or most active Bedrock screenshots directory.

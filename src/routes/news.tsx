@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
-import { newsFeedQueryOptions } from "@/features/news/api/newsApi"
 import NewsPage from "@/features/news/NewsPage"
-import { prefetchQuery } from "@/shared/api/queryClient"
 
 const newsSearchSchema = z.object({
 	query: z.string().optional().catch(undefined),
@@ -15,8 +13,5 @@ export type NewsRouteSearch = z.infer<typeof newsSearchSchema>
 
 export const Route = createFileRoute("/news")({
 	validateSearch: newsSearchSchema,
-	loader: ({ context }) => {
-		prefetchQuery(context.queryClient, newsFeedQueryOptions(false))
-	},
 	component: NewsPage,
 })

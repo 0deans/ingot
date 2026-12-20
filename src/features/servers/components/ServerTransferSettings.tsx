@@ -10,8 +10,10 @@ import SettingsSection from "@/features/servers/components/settings/SettingsSect
 import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
+import { toast } from "@/shared/ui/sonner"
 
 interface ServerTransferSettingsProps {
 	server: ServerConfig
@@ -52,7 +54,32 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 	] satisfies { mode: ExportMode; label: string; description: string }[]
 	const exportArchive = (mode: ExportMode) => {
 		if (!pending && (mode === "configs" || stopped)) {
-			archive.mutate({ serverId: server.id, mode, dest: null })
+			archive.mutate(
+				{ serverId: server.id, mode, dest: null },
+				{
+					onSuccess: (exportedPath) => {
+						if (!isAndroidApp() || !exportedPath) {
+							return
+						}
+						const shareFile = window.IngotHost?.shareFile
+						if (typeof shareFile !== "function") {
+							return
+						}
+						const fileName = exportedPath.split(/[\\/]/).pop()
+						const title = fileName && fileName.length > 0 ? fileName : `${server.name}.zip`
+						try {
+							shareFile(exportedPath, "application/zip", title)
+						} catch (error: unknown) {
+							toast.error(
+								getApiErrorMessage(
+									error,
+									t("servers.transfer.failed", { defaultValue: "The transfer failed." }),
+								),
+							)
+						}
+					},
+				},
+			)
 		}
 	}
 

@@ -19,14 +19,20 @@ export interface ElySkinsQueryParams {
 
 export const skinKeys = {
 	all: ["skins"] as const,
+	elyCatalogAll: () => {
+		return [...skinKeys.all, "elyCatalog"] as const
+	},
 	elyCatalog: (params: ElySkinsQueryParams) => {
-		return [...skinKeys.all, "elyCatalog", params] as const
+		return [...skinKeys.elyCatalogAll(), params] as const
 	},
 	dataUrl: (skinUrl: string) => {
 		return [...skinKeys.all, "dataUrl", skinUrl] as const
 	},
+	elyCredentialsAll: () => {
+		return [...skinKeys.all, "elyCredentials"] as const
+	},
 	elyCredentials: (accountId: string) => {
-		return [...skinKeys.all, "elyCredentials", accountId] as const
+		return [...skinKeys.elyCredentialsAll(), accountId] as const
 	},
 }
 
@@ -75,8 +81,11 @@ export const useElySkins = (params: ElySkinsQueryParams, enabled = true) => {
 	})
 }
 
-export const useSkinDataUrl = (skinUrl: string) => {
-	return useQuery(skinDataUrlQueryOptions(skinUrl))
+export const useSkinDataUrl = (skinUrl: string, enabled = true) => {
+	return useQuery({
+		...skinDataUrlQueryOptions(skinUrl),
+		enabled: enabled && skinUrl.length > 0,
+	})
 }
 
 export const useHasElyWebCredentials = (accountId: string) => {
@@ -118,7 +127,8 @@ export const useApplyElySkin = () => {
 		},
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: accountKeys.list() })
-			void queryClient.invalidateQueries({ queryKey: skinKeys.all })
+			void queryClient.invalidateQueries({ queryKey: skinKeys.elyCatalogAll() })
+			void queryClient.invalidateQueries({ queryKey: skinKeys.elyCredentialsAll() })
 		},
 	})
 }
@@ -132,7 +142,8 @@ export const useUploadElySkin = () => {
 		},
 		onSuccess: () => {
 			void queryClient.invalidateQueries({ queryKey: accountKeys.list() })
-			void queryClient.invalidateQueries({ queryKey: skinKeys.all })
+			void queryClient.invalidateQueries({ queryKey: skinKeys.elyCatalogAll() })
+			void queryClient.invalidateQueries({ queryKey: skinKeys.elyCredentialsAll() })
 		},
 	})
 }

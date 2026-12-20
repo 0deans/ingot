@@ -4,8 +4,55 @@ use super::level_dat::{parse_level_dat, read_external_world_seed};
 use super::models::WorldSummary;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
+use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+use std::time::UNIX_EPOCH;
+
+#[derive(Clone, Copy)]
+struct CachedWorldSize {
+    level_dat_modified_ns: u128,
+    level_dat_len: u64,
+    size_bytes: u64,
+}
+
+fn world_size_cache() -> &'static Mutex<HashMap<PathBuf, CachedWorldSize>> {
+    static CACHE: OnceLock<Mutex<HashMap<PathBuf, CachedWorldSize>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn cached_dir_size(world_dir: &Path, level_dat: &Path) -> u64 {
+    let stamp = fs::metadata(level_dat).ok().and_then(|meta| {
+        let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
+        Some((modified.as_nanos(), meta.len()))
+    });
+    if let Some((modified_ns, len)) = stamp {
+        if let Ok(cache) = world_size_cache().lock() {
+            if let Some(entry) = cache.get(world_dir) {
+                if entry.level_dat_modified_ns == modified_ns && entry.level_dat_len == len {
+                    return entry.size_bytes;
+                }
+            }
+        }
+        let size_bytes = calculate_dir_size(world_dir);
+        if let Ok(mut cache) = world_size_cache().lock() {
+            if cache.len() >= 256 {
+                cache.clear();
+            }
+            cache.insert(
+                world_dir.to_path_buf(),
+                CachedWorldSize {
+                    level_dat_modified_ns: modified_ns,
+                    level_dat_len: len,
+                    size_bytes,
+                },
+            );
+        }
+        return size_bytes;
+    }
+    calculate_dir_size(world_dir)
+}
 
 pub fn calculate_dir_size(path: &Path) -> u64 {
     let mut total = 0u64;
@@ -13,13 +60,18 @@ pub fn calculate_dir_size(path: &Path) -> u64 {
         return 0;
     };
     for entry in entries.flatten() {
-        let p = entry.path();
-        if let Ok(meta) = fs::symlink_metadata(&p) {
-            if meta.is_file() {
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        if file_type.is_symlink() {
+            continue;
+        }
+        if file_type.is_file() {
+            if let Ok(meta) = entry.metadata() {
                 total += meta.len();
-            } else if meta.is_dir() {
-                total += calculate_dir_size(&p);
             }
+        } else if file_type.is_dir() {
+            total += calculate_dir_size(&entry.path());
         }
     }
     total
@@ -76,7 +128,7 @@ pub fn inspect_single_world(
         }
     }
 
-    let size_bytes = calculate_dir_size(world_dir);
+    let size_bytes = cached_dir_size(world_dir, &level_dat);
     let nether_present = has_nether(world_dir);
     let the_end_present = has_the_end(world_dir);
     let seed = parsed.seed.or_else(|| read_external_world_seed(world_dir));

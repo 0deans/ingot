@@ -9,7 +9,9 @@ import DownloadCount from "@/features/modpacks/components/DownloadCount"
 import ModpackGallery from "@/features/modpacks/components/ModpackGallery"
 import ModpacksLoading from "@/features/modpacks/components/ModpacksLoading"
 import ModpacksPageLayout from "@/features/modpacks/components/ModpacksPageLayout"
-import ProjectDescription from "@/features/modpacks/components/ProjectDescription"
+import ProjectDescription, {
+	renderProjectDescriptionHtml,
+} from "@/features/modpacks/components/ProjectDescription"
 import ProjectVersions from "@/features/modpacks/components/ProjectVersions"
 import VersionInstallDrawer from "@/features/modpacks/components/VersionInstallDrawer"
 import { resolveLegacyContentId } from "@/features/modpacks/contentIdentity"
@@ -61,6 +63,13 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 			return []
 		}
 		return getSupportedGameVersions(details.data)
+	}, [details.data])
+
+	const descriptionHtml = useMemo(() => {
+		if (!details.data) {
+			return ""
+		}
+		return renderProjectDescriptionHtml(details.data.body, details.data.source)
 	}, [details.data])
 
 	if (!validIdentity) {
@@ -129,7 +138,12 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 					</Link>
 					<div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-foreground/5 md:size-10">
 						{project.iconUrl ? (
-							<img src={project.iconUrl} alt="" className="size-full object-cover" />
+							<img
+								src={project.iconUrl}
+								alt=""
+								decoding="async"
+								className="size-full object-cover"
+							/>
 						) : (
 							<Package aria-hidden="true" className="size-6 text-muted-foreground" />
 						)}
@@ -201,7 +215,11 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 									{t("modpacks.loader", { defaultValue: "Loader" })}: {project.loaders.join(", ")}
 								</p>
 							) : null}
-							<ProjectDescription body={project.body} source={project.source} />
+							<ProjectDescription
+								body={project.body}
+								source={project.source}
+								sanitizedHtml={descriptionHtml}
+							/>
 						</div>
 					) : null}
 					{section === "versions" ? (

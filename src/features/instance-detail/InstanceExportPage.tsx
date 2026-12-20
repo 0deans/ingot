@@ -21,6 +21,7 @@ import {
 import ExportReportBanner from "@/features/instance-detail/components/export/ExportReportBanner"
 import { useInstanceById, useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -32,7 +33,8 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 	const { t } = useTranslation()
 	const { instance } = useInstanceById(instanceId)
 	const isRunning = useIsInstanceRunning(instanceId)
-	const previewQuery = useInstanceExportPreview(instanceId)
+	const isAndroid = isAndroidApp()
+	const previewQuery = useInstanceExportPreview(instanceId, !isAndroid)
 	const exportMutation = useExportInstance()
 
 	const [format, setFormat] = useState<ExportFormat>("modrinth")
@@ -83,6 +85,31 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 
 	if (!instance) {
 		return null
+	}
+
+	if (isAndroid) {
+		return (
+			<div className="@container flex flex-col gap-4 pb-4">
+				<div className="flex items-center justify-between gap-2">
+					<Link
+						to="/instances/$instanceId/settings"
+						params={{ instanceId }}
+						className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
+					>
+						<ArrowLeft className="size-3.5" />
+						<span>{t("instanceDetail.backToSettings")}</span>
+					</Link>
+				</div>
+
+				<section className="rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground @md:p-5">
+					<h2 className="text-sm font-semibold text-foreground">{t("instanceExport.title")}</h2>
+					<p className="mt-2">
+						Exporting instance archives is not available on Android yet because app storage is
+						private and no save picker is integrated.
+					</p>
+				</section>
+			</div>
+		)
 	}
 
 	const metadata: ExportMetadataValues = {

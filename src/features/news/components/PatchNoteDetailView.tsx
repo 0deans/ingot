@@ -74,7 +74,7 @@ const PatchNoteDetailBody = ({
 	}
 
 	return (
-		<div className="rounded-2xl border border-border bg-card/65 p-5 backdrop-blur-md md:p-6">
+		<div className="rounded-2xl border border-border bg-card p-5 md:p-6">
 			<div className="news-prose" dangerouslySetInnerHTML={{ __html: sanitizedBody }} />
 		</div>
 	)
@@ -167,7 +167,7 @@ const PatchNoteDetailView = ({
 				</div>
 			</div>
 
-			<header className="flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card/65 backdrop-blur-md">
+			<header className="flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card">
 				{imageUrl ? (
 					<div className="aspect-21/9 max-h-80 w-full overflow-hidden border-b border-border bg-foreground/4">
 						<img src={imageUrl} alt={title} className="size-full object-cover" />
@@ -210,7 +210,7 @@ const PatchNoteDetailView = ({
 			/>
 
 			{version ? (
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
+				<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
 					<div className="min-w-0 flex-1">
 						<p className="text-sm font-semibold text-foreground">
 							{t("news.detail.readyToPlayTitle", { version })}

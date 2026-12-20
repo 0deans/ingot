@@ -1,11 +1,13 @@
 //! Native OS vault adapter; existing key names, chunking and service names are preserved.
-use ingot_accounts::{
-    account::credentials::{CredentialError, CredentialStore, VaultFailure},
-    keyring_store,
-};
+//! On Android, `keyring` has no backend, so secrets are stored via the app's
+//! AES-GCM Android Keystore vault (`RemoteIdentityKeystore`).
+use ingot_accounts::account::credentials::{CredentialError, CredentialStore, VaultFailure};
+#[cfg(not(target_os = "android"))]
+use ingot_accounts::keyring_store;
 
 pub(crate) struct OsCredentialStore;
 
+#[cfg(not(target_os = "android"))]
 fn failure(operation: &'static str, source: keyring_store::KeyringError) -> CredentialError {
     CredentialError::Vault {
         operation,
@@ -13,6 +15,7 @@ fn failure(operation: &'static str, source: keyring_store::KeyringError) -> Cred
     }
 }
 
+#[cfg(not(target_os = "android"))]
 impl CredentialStore for OsCredentialStore {
     fn read(&self, id: &str) -> Result<Option<String>, CredentialError> {
         keyring_store::get_secret(id).map_err(|source| failure("read", source))
@@ -25,7 +28,45 @@ impl CredentialStore for OsCredentialStore {
     }
 }
 
-#[cfg(test)]
+#[cfg(target_os = "android")]
+const ANDROID_ACCOUNTS_SERVICE: &str = "ingot-launcher";
+
+#[cfg(target_os = "android")]
+fn android_failure(
+    operation: &'static str,
+    source: ingot_remote::identity::error::IdentityVaultError,
+) -> CredentialError {
+    CredentialError::Vault {
+        operation,
+        source: VaultFailure::from_source(Box::new(source)),
+    }
+}
+
+#[cfg(target_os = "android")]
+impl CredentialStore for OsCredentialStore {
+    fn read(&self, id: &str) -> Result<Option<String>, CredentialError> {
+        use ingot_remote::identity::vault::{IdentitySecretStore, OsIdentitySecretStore};
+        OsIdentitySecretStore
+            .read(ANDROID_ACCOUNTS_SERVICE, id)
+            .map_err(|source| android_failure("read", source))
+    }
+
+    fn write(&self, id: &str, value: &str) -> Result<(), CredentialError> {
+        use ingot_remote::identity::vault::{IdentitySecretStore, OsIdentitySecretStore};
+        OsIdentitySecretStore
+            .write(ANDROID_ACCOUNTS_SERVICE, id, value)
+            .map_err(|source| android_failure("write", source))
+    }
+
+    fn delete(&self, id: &str) -> Result<(), CredentialError> {
+        use ingot_remote::identity::vault::{IdentitySecretStore, OsIdentitySecretStore};
+        OsIdentitySecretStore
+            .delete(ANDROID_ACCOUNTS_SERVICE, id)
+            .map_err(|source| android_failure("delete", source))
+    }
+}
+
+#[cfg(all(test, not(target_os = "android")))]
 mod tests {
     use super::*;
     use std::error::Error;

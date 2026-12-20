@@ -152,3 +152,33 @@ fn fake_vault_failures_keep_a_typed_source() {
         .downcast_ref::<InjectedVaultFailure>()
         .is_some());
 }
+
+#[test]
+fn vault_failure_from_source_chains_cause_and_redacts_outer_diagnostics() {
+    #[derive(Debug, thiserror::Error)]
+    #[error("keystore rejected private-secret-value")]
+    struct ExternalSecretError;
+
+    let failure = VaultFailure::from_source(Box::new(ExternalSecretError));
+    assert!(failure
+        .source()
+        .unwrap()
+        .downcast_ref::<ExternalSecretError>()
+        .is_some());
+
+    let failure_diagnostics = format!("{failure} {failure:?}");
+    let credentials = CredentialError::Vault {
+        operation: "write",
+        source: failure,
+    };
+    let credential_diagnostics = format!("{credentials} {credentials:?}");
+    let recovery = crate::account::recovery::RecoveryError::Credentials(credentials);
+    let recovery_diagnostics = format!("{recovery} {recovery:?}");
+    for diagnostics in [
+        failure_diagnostics,
+        credential_diagnostics,
+        recovery_diagnostics,
+    ] {
+        assert!(!diagnostics.contains("private-secret-value"));
+    }
+}

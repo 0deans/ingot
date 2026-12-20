@@ -8,8 +8,11 @@ use super::{
 };
 use models::{FtbPackDetail, FtbPackListResponse};
 use reqwest::Client;
+use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 pub const DEFAULT_FTB_BASE: &str = "https://api.modpacks.ch/public";
+const MAX_CONCURRENT_HYDRATION: usize = 6;
 
 #[derive(Clone)]
 pub struct FtbClient {
@@ -105,11 +108,16 @@ async fn hydrate_pack_details(
     base_url: &str,
     pack_ids: &[u64],
 ) -> Result<Vec<FtbPackDetail>, ContentError> {
+    let semaphore = Arc::new(Semaphore::new(MAX_CONCURRENT_HYDRATION));
     let mut set = tokio::task::JoinSet::new();
     for (idx, &pack_id) in pack_ids.iter().enumerate() {
         let detail_url = format!("{base_url}/modpack/{pack_id}");
         let client = client.clone();
+        let semaphore = Arc::clone(&semaphore);
         set.spawn(async move {
+            let _permit = semaphore.acquire_owned().await.map_err(|_| {
+                ContentError::Io(std::io::Error::other("hydration semaphore closed"))
+            })?;
             let res = client
                 .get(detail_url)
                 .send()

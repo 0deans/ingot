@@ -11,6 +11,7 @@ import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { useInstanceById, useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
 import { MOD_LOADERS, getLoaderLabel } from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchableSelect, { type SearchableSelectOption } from "@/shared/ui/searchable-select"
@@ -41,8 +42,9 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 	const { t } = useTranslation()
 	const { instance } = useInstanceById(instanceId)
 	const isRunning = useIsInstanceRunning(instanceId)
+	const isAndroid = isAndroidApp()
 	const checkVersionMutation = useCheckInstanceVersionChange()
-	const gameVersionsQuery = useGameVersions()
+	const gameVersionsQuery = useGameVersions(!isAndroid)
 
 	const [loaderOverride, setLoaderOverride] = useState<ModLoaderType | null>(null)
 	const [gameVersionOverride, setGameVersionOverride] = useState<string | null>(null)
@@ -61,7 +63,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 	const targetLoaderVersion =
 		loaderVersionOverride !== undefined ? loaderVersionOverride : (instance?.loaderVersion ?? null)
 
-	const loaderVersionsQuery = useLoaderVersions(targetGameVersion, targetLoader)
+	const loaderVersionsQuery = useLoaderVersions(targetGameVersion, targetLoader, !isAndroid)
 
 	const gameVersionOptions = useMemo<SearchableSelectOption[]>(() => {
 		const versions = gameVersionsQuery.data ?? []
@@ -171,156 +173,178 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 				</div>
 			</AnimatedCollapse>
 
-			<VersionRecoveryBanner
-				instanceId={instanceId}
-				isRunning={isRunning}
-				onRecovered={resetSelectionOverrides}
-			/>
+			{isAndroid ? (
+				<section className="rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground @md:p-5">
+					<h2 className="text-sm font-semibold text-foreground">{t("instanceVersion.title")}</h2>
+					<p className="mt-1">
+						{t("instanceVersion.current")} {getLoaderLabel(instance.loader)} {instance.gameVersion}
+						{instance.loaderVersion ? ` (${instance.loaderVersion})` : ""}
+					</p>
+					<p className="mt-2">
+						Changing an instance version is not supported on Android yet. Create a new Horizon
+						Android instance to use a different release.
+					</p>
+				</section>
+			) : (
+				<>
+					<VersionRecoveryBanner
+						instanceId={instanceId}
+						isRunning={isRunning}
+						onRecovered={resetSelectionOverrides}
+					/>
 
-			<section className="rounded-2xl border border-border bg-card p-4 @md:p-5">
-				<div className="mb-4 flex min-w-0 items-start gap-2.5">
-					<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
-						<GitBranch className="size-4" />
-					</div>
-					<div className="min-w-0">
-						<h2 className="text-sm font-semibold text-foreground">{t("instanceVersion.title")}</h2>
-						<p className="mt-0.5 text-xs text-muted-foreground">
-							{t("instanceVersion.current")} {getLoaderLabel(instance.loader)}{" "}
-							{instance.gameVersion}
-							{instance.loaderVersion ? ` (${instance.loaderVersion})` : ""}
-						</p>
-					</div>
-				</div>
+					<section className="rounded-2xl border border-border bg-card p-4 @md:p-5">
+						<div className="mb-4 flex min-w-0 items-start gap-2.5">
+							<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
+								<GitBranch className="size-4" />
+							</div>
+							<div className="min-w-0">
+								<h2 className="text-sm font-semibold text-foreground">
+									{t("instanceVersion.title")}
+								</h2>
+								<p className="mt-0.5 text-xs text-muted-foreground">
+									{t("instanceVersion.current")} {getLoaderLabel(instance.loader)}{" "}
+									{instance.gameVersion}
+									{instance.loaderVersion ? ` (${instance.loaderVersion})` : ""}
+								</p>
+							</div>
+						</div>
 
-				<div className="flex flex-col gap-2">
-					<span className="text-xs font-medium text-foreground">
-						{t("instanceVersion.targetLoader")}
-					</span>
-					<div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-6">
-						{MOD_LOADERS.map((loader) => {
-							const isSelected = targetLoader === loader.id
-							return (
-								<Button
-									key={loader.id}
-									type="button"
-									variant="outline"
-									disabled={isRunning}
-									onClick={() => {
-										setLoaderOverride(loader.id)
+						<div className="flex flex-col gap-2">
+							<span className="text-xs font-medium text-foreground">
+								{t("instanceVersion.targetLoader")}
+							</span>
+							<div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-6">
+								{MOD_LOADERS.map((loader) => {
+									const isSelected = targetLoader === loader.id
+									return (
+										<Button
+											key={loader.id}
+											type="button"
+											variant="outline"
+											disabled={isRunning}
+											onClick={() => {
+												setLoaderOverride(loader.id)
+												setLoaderVersionOverride(null)
+												clearActivePlan()
+											}}
+											className={cn(
+												"h-auto justify-start rounded-xl px-3 py-2.5 text-xs font-medium",
+												isSelected
+													? "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
+													: "border-border bg-foreground/5 text-foreground/80 hover:bg-foreground/10",
+											)}
+										>
+											<LoaderIcon loader={loader.id} size={16} />
+											<span>{loader.label}</span>
+										</Button>
+									)
+								})}
+							</div>
+						</div>
+
+						<div className="mt-4 grid grid-cols-1 gap-4 @xl:grid-cols-2">
+							<div className="flex flex-col gap-1.5">
+								<div className="flex min-h-5 flex-wrap items-center justify-between gap-2">
+									<span className="text-xs font-medium text-foreground">
+										{t("instanceVersion.targetGameVersion")}
+									</span>
+									<label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
+										<Switch
+											checked={showSnapshots}
+											disabled={isRunning}
+											onCheckedChange={setShowSnapshots}
+										/>
+										<span>{t("instanceVersion.snapshots")}</span>
+									</label>
+								</div>
+								<SearchableSelect
+									value={targetGameVersion}
+									options={gameVersionOptions}
+									disabled={isRunning || gameVersionsQuery.isLoading}
+									placeholder={t("instanceVersion.selectGameVersion")}
+									searchPlaceholder={t("instanceVersion.searchGameVersion")}
+									emptyLabel={t("instanceVersion.noMatchingVersions")}
+									onValueChange={(value) => {
+										setGameVersionOverride(value)
 										setLoaderVersionOverride(null)
 										clearActivePlan()
 									}}
-									className={cn(
-										"h-auto justify-start rounded-xl px-3 py-2.5 text-xs font-medium",
-										isSelected
-											? "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
-											: "border-border bg-foreground/5 text-foreground/80 hover:bg-foreground/10",
-									)}
-								>
-									<LoaderIcon loader={loader.id} size={16} />
-									<span>{loader.label}</span>
-								</Button>
-							)
-						})}
-					</div>
-				</div>
-
-				<div className="mt-4 grid grid-cols-1 gap-4 @xl:grid-cols-2">
-					<div className="flex flex-col gap-1.5">
-						<div className="flex min-h-5 flex-wrap items-center justify-between gap-2">
-							<span className="text-xs font-medium text-foreground">
-								{t("instanceVersion.targetGameVersion")}
-							</span>
-							<label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
-								<Switch
-									checked={showSnapshots}
-									disabled={isRunning}
-									onCheckedChange={setShowSnapshots}
 								/>
-								<span>{t("instanceVersion.snapshots")}</span>
-							</label>
-						</div>
-						<SearchableSelect
-							value={targetGameVersion}
-							options={gameVersionOptions}
-							disabled={isRunning || gameVersionsQuery.isLoading}
-							placeholder={t("instanceVersion.selectGameVersion")}
-							searchPlaceholder={t("instanceVersion.searchGameVersion")}
-							emptyLabel={t("instanceVersion.noMatchingVersions")}
-							onValueChange={(value) => {
-								setGameVersionOverride(value)
-								setLoaderVersionOverride(null)
-								clearActivePlan()
-							}}
-						/>
-					</div>
-
-					<div className="flex flex-col gap-1.5">
-						<div className="flex min-h-5 items-center">
-							<span className="text-xs font-medium text-foreground">
-								{requiresLoaderVersion
-									? t("instanceVersion.targetLoaderVersion", {
-											loader: getLoaderLabel(targetLoader),
-										})
-									: t("instanceVersion.loaderVersionNotNeeded")}
-							</span>
-						</div>
-						{requiresLoaderVersion ? (
-							<SearchableSelect
-								value={targetLoaderVersion ?? AUTO_LOADER_VERSION}
-								options={loaderVersionOptions}
-								disabled={isRunning || loaderVersionsQuery.isLoading}
-								placeholder={
-									loaderVersionsQuery.isLoading
-										? t("common.loading")
-										: t("instanceVersion.latestRecommended")
-								}
-								searchPlaceholder={t("instanceVersion.searchLoaderVersion")}
-								emptyLabel={t("instanceVersion.noMatchingVersions")}
-								onValueChange={(value) => {
-									setLoaderVersionOverride(value === AUTO_LOADER_VERSION ? null : value)
-									clearActivePlan()
-								}}
-							/>
-						) : (
-							<div className="flex h-9 items-center rounded-xl border border-border bg-foreground/4 px-3 text-xs text-muted-foreground">
-								{t("instanceVersion.notRequiredForLoader", {
-									loader: getLoaderLabel(targetLoader),
-								})}
 							</div>
-						)}
-					</div>
-				</div>
 
-				<div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-4 @lg:flex-row @lg:items-center">
-					<label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-						<Switch checked={backupWorlds} disabled={isRunning} onCheckedChange={setBackupWorlds} />
-						<span>{t("instanceVersion.backupWorlds")}</span>
-					</label>
+							<div className="flex flex-col gap-1.5">
+								<div className="flex min-h-5 items-center">
+									<span className="text-xs font-medium text-foreground">
+										{requiresLoaderVersion
+											? t("instanceVersion.targetLoaderVersion", {
+													loader: getLoaderLabel(targetLoader),
+												})
+											: t("instanceVersion.loaderVersionNotNeeded")}
+									</span>
+								</div>
+								{requiresLoaderVersion ? (
+									<SearchableSelect
+										value={targetLoaderVersion ?? AUTO_LOADER_VERSION}
+										options={loaderVersionOptions}
+										disabled={isRunning || loaderVersionsQuery.isLoading}
+										placeholder={
+											loaderVersionsQuery.isLoading
+												? t("common.loading")
+												: t("instanceVersion.latestRecommended")
+										}
+										searchPlaceholder={t("instanceVersion.searchLoaderVersion")}
+										emptyLabel={t("instanceVersion.noMatchingVersions")}
+										onValueChange={(value) => {
+											setLoaderVersionOverride(value === AUTO_LOADER_VERSION ? null : value)
+											clearActivePlan()
+										}}
+									/>
+								) : (
+									<div className="flex h-9 items-center rounded-xl border border-border bg-foreground/4 px-3 text-xs text-muted-foreground">
+										{t("instanceVersion.notRequiredForLoader", {
+											loader: getLoaderLabel(targetLoader),
+										})}
+									</div>
+								)}
+							</div>
+						</div>
 
-					<Button
-						type="button"
-						disabled={isRunning || isTargetUnchanged || checkVersionMutation.isPending}
-						onClick={handleCheckPlan}
-						className="h-9 w-full rounded-xl text-xs @lg:h-8 @lg:w-auto"
-					>
-						{checkVersionMutation.isPending ? (
-							<Loader2 className="size-3.5 animate-spin" />
-						) : (
-							<GitBranch className="size-3.5" />
-						)}
-						<span>{t("instanceVersion.checkPlan")}</span>
-					</Button>
-				</div>
-			</section>
+						<div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-4 @lg:flex-row @lg:items-center">
+							<label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+								<Switch
+									checked={backupWorlds}
+									disabled={isRunning}
+									onCheckedChange={setBackupWorlds}
+								/>
+								<span>{t("instanceVersion.backupWorlds")}</span>
+							</label>
 
-			<VersionPlanCard
-				activePlan={planState.active}
-				displayedPlan={planState.snapshot}
-				backupWorlds={backupWorlds}
-				isRunning={isRunning}
-				onApplied={resetSelectionOverrides}
-			/>
+							<Button
+								type="button"
+								disabled={isRunning || isTargetUnchanged || checkVersionMutation.isPending}
+								onClick={handleCheckPlan}
+								className="h-9 w-full rounded-xl text-xs @lg:h-8 @lg:w-auto"
+							>
+								{checkVersionMutation.isPending ? (
+									<Loader2 className="size-3.5 animate-spin" />
+								) : (
+									<GitBranch className="size-3.5" />
+								)}
+								<span>{t("instanceVersion.checkPlan")}</span>
+							</Button>
+						</div>
+					</section>
+
+					<VersionPlanCard
+						activePlan={planState.active}
+						displayedPlan={planState.snapshot}
+						backupWorlds={backupWorlds}
+						isRunning={isRunning}
+						onApplied={resetSelectionOverrides}
+					/>
+				</>
+			)}
 		</div>
 	)
 }

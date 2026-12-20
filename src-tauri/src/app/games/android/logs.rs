@@ -15,6 +15,17 @@ pub(in crate::app::games) struct LogStreamState {
 }
 
 impl LogStreamState {
+    fn apply_read_error(&mut self, error: &std::io::Error) {
+        if error.kind() == std::io::ErrorKind::UnexpectedEof {
+            // File was truncated or replaced between metadata() and read_exact().
+            // Reset stream state so subsequent reads restart cleanly without stale partial data.
+            self.reset();
+        } else {
+            eprintln!("[Horizon Android] Could not read game logs: {error}");
+            self.read_failed = true;
+        }
+    }
+
     pub(super) async fn stream_available<R: Runtime>(
         &mut self,
         app: &AppHandle<R>,
@@ -39,15 +50,19 @@ impl LogStreamState {
                 Ok(0) => break,
                 Ok(_) => {}
                 Err(error) => {
-                    eprintln!("[Horizon Android] Could not read game logs: {error}");
-                    self.read_failed = true;
+                    self.apply_read_error(&error);
                     break;
                 }
             }
         }
     }
 
-    pub(super) async fn finish<R: Runtime>(
+    pub(in crate::app::games) fn reset(&mut self) {
+        self.offset = 0;
+        self.pending.clear();
+    }
+
+    pub(in crate::app::games) async fn finish<R: Runtime>(
         &mut self,
         app: &AppHandle<R>,
         process_manager: &ProcessManager,
@@ -105,7 +120,13 @@ async fn stream_new_log_lines<R: Runtime>(
     file.seek(std::io::SeekFrom::Start(*log_offset)).await?;
     let bytes_to_read = (file_length - *log_offset).min(LOG_READ_LIMIT as u64) as usize;
     let mut bytes = vec![0; bytes_to_read];
-    file.read_exact(&mut bytes).await?;
+    if let Err(error) = file.read_exact(&mut bytes).await {
+        if error.kind() == std::io::ErrorKind::UnexpectedEof {
+            *log_offset = 0;
+            pending.clear();
+        }
+        return Err(error);
+    }
     *log_offset += bytes_to_read as u64;
 
     let chunk = String::from_utf8_lossy(&bytes);
@@ -157,5 +178,49 @@ fn flush_log_lines<R: Runtime>(
                 lines,
             },
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unexpected_eof_resets_offset_and_clears_pending_partial_line() {
+        let mut state = LogStreamState {
+            offset: 4096,
+            pending: vec!["stale partial".to_owned()],
+            read_failed: false,
+        };
+        let error = std::io::Error::from(std::io::ErrorKind::UnexpectedEof);
+        state.apply_read_error(&error);
+
+        assert_eq!(state.offset, 0);
+        assert!(state.pending.is_empty());
+        assert!(!state.read_failed);
+    }
+
+    #[tokio::test]
+    async fn finish_after_unexpected_eof_does_not_flush_stale_partial_line() {
+        let dir = tempfile::tempdir().unwrap();
+        let log_path = dir.path().join("session.log");
+        std::fs::write(&log_path, b"first line\npartial").unwrap();
+
+        let pm = ProcessManager::new();
+        let app = tauri::test::mock_builder()
+            .build(tauri::test::mock_context(tauri::test::noop_assets()))
+            .unwrap();
+        let mut state = LogStreamState::default();
+        state
+            .stream_available(app.handle(), &pm, "inst", &log_path)
+            .await;
+        assert_eq!(state.pending, vec!["partial".to_owned()]);
+
+        std::fs::write(&log_path, b"after").unwrap();
+        state.finish(app.handle(), &pm, "inst", &log_path).await;
+
+        let lines = pm.get_instance_logs("inst");
+        let messages: Vec<&str> = lines.iter().map(|line| line.message.as_str()).collect();
+        assert_eq!(messages, vec!["first line", "after"]);
     }
 }

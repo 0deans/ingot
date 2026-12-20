@@ -130,6 +130,13 @@ impl InstancesApi for InstancesApiImpl {
         loader: ModLoaderType,
         loader_version: Option<String>,
     ) -> Result<InstanceConfig, ApiError> {
+        #[cfg(target_os = "android")]
+        if loader != ModLoaderType::Horizon {
+            return Err(ApiError::invalid_input(
+                "Android currently supports Horizon instances only.",
+            ));
+        }
+
         crate::app::instances::create_instance(
             &app_handle,
             name,

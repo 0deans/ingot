@@ -9,6 +9,7 @@ export const router = createRouter({
 	context: { queryClient },
 	scrollRestoration: false,
 	defaultPreload: "intent",
+	defaultPreloadDelay: 250,
 	defaultPreloadStaleTime: 30_000,
 	notFoundMode: "root",
 	defaultNotFoundComponent: NotFoundView,

@@ -85,10 +85,14 @@ pub(crate) async fn create_instance<R: Runtime>(
     loader_version: Option<String>,
 ) -> Result<InstanceConfig, InstanceError> {
     let data = app.path().app_data_dir().map_err(std::io::Error::other)?;
-    let repository = std::sync::Arc::clone(&super::state(app).instances);
+    let app_handle = app.clone();
     tokio::task::spawn_blocking(move || {
+        let state = super::state(&app_handle);
+        #[cfg(target_os = "android")]
+        let _horizon_guard =
+            (loader == ModLoaderType::Horizon).then(|| state.horizon_assets_lock.blocking_read());
         instance::create_instance(
-            &repository,
+            &state.instances,
             &data.join("instances"),
             name,
             game_version,
@@ -113,6 +117,8 @@ pub(crate) fn duplicate_instance<R: Runtime>(
     name: String,
     include_worlds: bool,
 ) -> Result<InstanceConfig, InstanceError> {
+    #[cfg(target_os = "android")]
+    let _horizon_guard = super::state(app).horizon_assets_lock.blocking_read();
     let parent = ensure_instances_dir(app)?;
     instance::duplicate_instance(
         &super::state(app).instances,
@@ -127,8 +133,55 @@ pub(crate) fn delete_instance<R: Runtime>(
     app: &AppHandle<R>,
     id: &str,
 ) -> Result<(), InstanceError> {
+    #[cfg(target_os = "android")]
+    let _horizon_guard = super::state(app).horizon_assets_lock.blocking_write();
     let parent = ensure_instances_dir(app)?;
-    instance::delete_instance(&super::state(app).instances, &parent, id)
+    let deleted = instance::delete_instance_returning(&super::state(app).instances, &parent, id)?;
+    #[cfg(target_os = "android")]
+    {
+        let deleted_horizon_version =
+            (deleted.loader == ModLoaderType::Horizon).then_some(deleted.game_version.as_str());
+        cleanup_android_instance_artifacts(app, id, deleted_horizon_version);
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = deleted;
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+fn cleanup_android_instance_artifacts<R: Runtime>(
+    app: &AppHandle<R>,
+    id: &str,
+    deleted_horizon_version: Option<&str>,
+) {
+    let data_dir = match app.path().app_data_dir() {
+        Ok(dir) => dir,
+        Err(error) => {
+            eprintln!("[Horizon Android] Could not resolve app data dir for cleanup: {error}");
+            return;
+        }
+    };
+    let cache_dir = match app.path().app_cache_dir() {
+        Ok(dir) => Some(dir),
+        Err(error) => {
+            eprintln!("[Horizon Android] Could not resolve app cache dir for cleanup: {error}");
+            None
+        }
+    };
+    let remaining_instances = match load_instances(app) {
+        Ok(instances) => Some(instances),
+        Err(error) => {
+            eprintln!("[Horizon Android] Could not reload instances for shared cleanup: {error}");
+            None
+        }
+    };
+    android_cleanup::cleanup_deleted_instance(
+        &data_dir,
+        cache_dir.as_deref(),
+        id,
+        deleted_horizon_version,
+        remaining_instances.as_deref(),
+    );
 }
 
 pub(crate) fn update_instance<R: Runtime>(
@@ -177,70 +230,88 @@ pub(crate) async fn create_instance_shortcut<R: Runtime>(
 ) -> Result<instance::ShortcutResult, InstanceError> {
     let handle = app.clone();
     tokio::task::spawn_blocking(move || {
-        let ResolvedInstance {
-            config: instance,
-            dir: instance_dir,
-        } = resolve_registered_instance(&handle, &instance_id)?;
-        let target_exe = std::env::current_exe().map_err(instance::ShortcutError::Executable)?;
+        #[cfg(target_os = "android")]
+        {
+            let _ = (&handle, &instance_id, &location);
+            Err(InstanceError::Shortcut(
+                instance::ShortcutError::UnsupportedPlatform(std::env::consts::OS.to_string()),
+            ))
+        }
 
-        let path = match location {
-            instance::ShortcutLocation::Steam => {
-                instance::shortcut::create_steam_shortcut(&instance_dir, &target_exe, &instance)?
-            }
-            instance::ShortcutLocation::Desktop | instance::ShortcutLocation::ApplicationsMenu => {
-                let destination_dir = resolve_shortcut_directory(&handle, location)?;
-                #[cfg(windows)]
-                let destination_dir = if location == instance::ShortcutLocation::ApplicationsMenu {
-                    if let Some(group) = &instance.group {
-                        let trimmed = group.trim();
-                        if trimmed.is_empty() {
-                            destination_dir
-                        } else {
-                            let safe_group =
-                                instance::shortcut::sanitize_shortcut_filename(trimmed);
-                            destination_dir.join(safe_group)
-                        }
-                    } else {
-                        destination_dir
-                    }
-                } else {
-                    destination_dir
-                };
-                let icon_path = instance::shortcut::resolve_instance_icon(&instance_dir, &instance);
-                instance::shortcut::create_platform_shortcut(
-                    &destination_dir,
+        #[cfg(not(target_os = "android"))]
+        {
+            let ResolvedInstance {
+                config: instance,
+                dir: instance_dir,
+            } = resolve_registered_instance(&handle, &instance_id)?;
+            let target_exe =
+                std::env::current_exe().map_err(instance::ShortcutError::Executable)?;
+
+            let path = match location {
+                instance::ShortcutLocation::Steam => instance::shortcut::create_steam_shortcut(
+                    &instance_dir,
                     &target_exe,
-                    &instance.id,
-                    &instance.name,
-                    icon_path.as_deref(),
-                )?
-            }
-        };
+                    &instance,
+                )?,
+                instance::ShortcutLocation::Desktop
+                | instance::ShortcutLocation::ApplicationsMenu => {
+                    let destination_dir = resolve_shortcut_directory(&handle, location)?;
+                    #[cfg(windows)]
+                    let destination_dir =
+                        if location == instance::ShortcutLocation::ApplicationsMenu {
+                            if let Some(group) = &instance.group {
+                                let trimmed = group.trim();
+                                if trimmed.is_empty() {
+                                    destination_dir
+                                } else {
+                                    let safe_group =
+                                        instance::shortcut::sanitize_shortcut_filename(trimmed);
+                                    destination_dir.join(safe_group)
+                                }
+                            } else {
+                                destination_dir
+                            }
+                        } else {
+                            destination_dir
+                        };
+                    let icon_path =
+                        instance::shortcut::resolve_instance_icon(&instance_dir, &instance);
+                    instance::shortcut::create_platform_shortcut(
+                        &destination_dir,
+                        &target_exe,
+                        &instance.id,
+                        &instance.name,
+                        icon_path.as_deref(),
+                    )?
+                }
+            };
 
-        Ok(instance::ShortcutResult {
-            path: path.to_string_lossy().into_owned(),
-        })
+            Ok(instance::ShortcutResult {
+                path: path.to_string_lossy().into_owned(),
+            })
+        }
     })
     .await?
 }
 
+#[cfg(any(not(target_os = "android"), test))]
 pub(crate) fn resolve_shortcut_directory<R: Runtime>(
     app: &AppHandle<R>,
     location: instance::ShortcutLocation,
 ) -> Result<PathBuf, instance::ShortcutError> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, location);
+        Err(instance::ShortcutError::UnsupportedPlatform(
+            std::env::consts::OS.to_string(),
+        ))
+    }
+    #[cfg(not(target_os = "android"))]
     match location {
-        #[cfg(not(target_os = "android"))]
         instance::ShortcutLocation::Desktop => app
             .path()
             .desktop_dir()
             .map_err(|e| instance::ShortcutError::DirectoryNotFound(e.to_string())),
-        #[cfg(target_os = "android")]
-        instance::ShortcutLocation::Desktop => {
-            let _ = app;
-            Err(instance::ShortcutError::UnsupportedPlatform(
-                std::env::consts::OS.to_string(),
-            ))
-        }
         instance::ShortcutLocation::ApplicationsMenu => {
             #[cfg(target_os = "macos")]
             {
@@ -265,5 +336,7 @@ pub(crate) fn resolve_shortcut_directory<R: Runtime>(
     }
 }
 
+#[cfg(any(target_os = "android", test))]
+mod android_cleanup;
 #[cfg(test)]
 mod tests;

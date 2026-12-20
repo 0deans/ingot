@@ -1,10 +1,13 @@
 import { useEffect } from "react"
+import { installAndroidExternalLinkInterceptor } from "@/shared/lib/openExternalUrl"
+import { isAndroidApp } from "@/shared/lib/platform"
 import {
 	isTauriRuntime,
 	shouldShowWindowOnStartup,
 	showAndFocusMainWindow,
 } from "@/shared/lib/tauriCommands"
 import { subscribeDeepLinkUrls } from "@/shared/lib/tauriEvents"
+import { useAppUpdateStore } from "@/shared/stores/useAppUpdateStore"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 
 interface UseTauriDeepLinksOptions {
@@ -43,6 +46,7 @@ export const useTauriDeepLinks = ({
 		}
 
 		document.addEventListener("contextmenu", handleContextMenu)
+		const removeExternalLinkInterceptor = installAndroidExternalLinkInterceptor()
 
 		const initDesktopRuntime = async () => {
 			try {
@@ -54,6 +58,13 @@ export const useTauriDeepLinks = ({
 			if (cancelled) {
 				return
 			}
+
+			// Desktop-only updater check, window reveal, and deep-link plugin (not registered on Android).
+			if (isAndroidApp()) {
+				return
+			}
+
+			void useAppUpdateStore.getState().checkForUpdates({ silent: true })
 
 			const shouldShow = await shouldShowWindowOnStartup()
 			if (shouldShow && !cancelled) {
@@ -93,6 +104,7 @@ export const useTauriDeepLinks = ({
 		return () => {
 			cancelled = true
 			document.removeEventListener("contextmenu", handleContextMenu)
+			removeExternalLinkInterceptor()
 			if (revealFrameId !== null) {
 				window.cancelAnimationFrame(revealFrameId)
 			}

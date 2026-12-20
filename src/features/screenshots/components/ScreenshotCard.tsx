@@ -1,18 +1,12 @@
 import { convertFileSrc } from "@tauri-apps/api/core"
 import { Copy, FolderOpen, HardDrive, ImageOff, MoreHorizontal, Trash2 } from "lucide-react"
-import { motion, type Transition } from "motion/react"
-import { memo, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ScreenshotInfo } from "@/bindings"
 import { formatRelativeTimestamp } from "@/features/play/instanceModel"
-import {
-	useRevealScreenshotFile,
-	useScreenshotThumbnail,
-} from "@/features/screenshots/api/screenshotsApi"
-import { useCopyScreenshotImage } from "@/features/screenshots/hooks/useCopyScreenshotImage"
-import { getApiErrorMessage } from "@/shared/api/apiError"
-import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { useScreenshotThumbnail } from "@/features/screenshots/api/screenshotsApi"
 import { formatBytes } from "@/shared/lib/formatBytes"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
 	DropdownMenu,
@@ -20,51 +14,100 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
-import { toast } from "@/shared/ui/sonner"
-
-const CARD_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
 
 interface ScreenshotCardProps {
 	screenshot: ScreenshotInfo
+	isCopying: boolean
 	onOpenLightbox: (screenshot: ScreenshotInfo) => void
+	onCopyImage: (filePath: string) => void
+	onRevealFile: (filePath: string) => void
 	onRequestDelete: (screenshot: ScreenshotInfo) => void
 }
 
-const ScreenshotCard = ({ screenshot, onOpenLightbox, onRequestDelete }: ScreenshotCardProps) => {
-	const { t } = useTranslation()
-	const revealMutation = useRevealScreenshotFile()
-	const copyMutation = useCopyScreenshotImage()
-	const thumbnailRequest = {
-		instanceId: screenshot.instanceId,
-		fileName: screenshot.fileName,
-		filePath: screenshot.thumbnailPath ? "" : screenshot.filePath,
-		modifiedAt: screenshot.modifiedAt,
-	}
-	const { data: generatedThumbnail } = useScreenshotThumbnail(thumbnailRequest)
+const supportsIntersectionObserver = typeof IntersectionObserver !== "undefined"
 
+const ScreenshotCard = ({
+	screenshot,
+	isCopying,
+	onOpenLightbox,
+	onCopyImage,
+	onRevealFile,
+	onRequestDelete,
+}: ScreenshotCardProps) => {
+	const { t } = useTranslation()
+	const isAndroid = isAndroidApp()
+	const needsThumbnail = !screenshot.thumbnailPath
+
+	const cardRef = useRef<HTMLElement | null>(null)
+
+	const [isNearViewport, setIsNearViewport] = useState(!supportsIntersectionObserver)
 	const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
-	const resolvedPath = screenshot.thumbnailPath ?? generatedThumbnail ?? screenshot.filePath
-	const imageUrl = convertFileSrc(resolvedPath)
-	const hasError = failedUrl === imageUrl
+	const { data: generatedThumbnail } = useScreenshotThumbnail(
+		screenshot.instanceId,
+		screenshot.fileName,
+		needsThumbnail ? screenshot.filePath : "",
+		screenshot.modifiedAt,
+		needsThumbnail && isNearViewport,
+	)
+
+	useEffect(() => {
+		if (!needsThumbnail || isNearViewport || !supportsIntersectionObserver) {
+			return
+		}
+		const element = cardRef.current
+		if (!element) {
+			return
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const isVisible = entries.some((entry) => {
+					return entry.isIntersecting
+				})
+				if (isVisible) {
+					setIsNearViewport(true)
+					observer.disconnect()
+				}
+			},
+			{ rootMargin: "300px" },
+		)
+		observer.observe(element)
+		return () => {
+			observer.disconnect()
+		}
+	}, [isNearViewport, needsThumbnail])
+
+	const resolvedPath = screenshot.thumbnailPath ?? generatedThumbnail ?? null
+	const imageUrl = resolvedPath ? convertFileSrc(resolvedPath) : ""
+	const hasError = imageUrl.length > 0 && failedUrl === imageUrl
 	const timestampSecs = Math.floor((screenshot.modifiedAt || screenshot.createdAt) / 1000)
 	const capturedLabel = formatRelativeTimestamp(timestampSecs)
 
-	const handleReveal = () => {
-		revealMutation.mutate(screenshot.filePath, {
-			onError: (err) => {
-				toast.error(t("screenshots.actions.revealError"), {
-					description: getApiErrorMessage(err, t("screenshots.actions.revealError")),
-				})
-			},
-		})
+	let previewContent = (
+		<img
+			src={imageUrl}
+			alt={screenshot.fileName}
+			loading="lazy"
+			decoding="async"
+			onError={() => {
+				setFailedUrl(imageUrl)
+			}}
+			className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+		/>
+	)
+	if (hasError) {
+		previewContent = (
+			<div className="flex size-full items-center justify-center text-muted-foreground/40">
+				<ImageOff className="size-8" />
+			</div>
+		)
+	} else if (imageUrl.length === 0) {
+		previewContent = <div className="size-full bg-foreground/6" />
 	}
 
 	return (
-		<motion.article
-			initial={{ opacity: 0, y: 6 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={CARD_TRANSITION}
+		<article
+			ref={cardRef}
 			className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card/65 transition-colors hover:border-foreground/20 hover:bg-card"
 		>
 			<button
@@ -75,21 +118,7 @@ const ScreenshotCard = ({ screenshot, onOpenLightbox, onRequestDelete }: Screens
 				}}
 				className="relative aspect-video w-full cursor-pointer overflow-hidden border-b border-border bg-foreground/4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
-				{hasError ? (
-					<div className="flex size-full items-center justify-center text-muted-foreground/40">
-						<ImageOff className="size-8" />
-					</div>
-				) : (
-					<img
-						src={imageUrl}
-						alt={screenshot.fileName}
-						loading="lazy"
-						onError={() => {
-							setFailedUrl(imageUrl)
-						}}
-						className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-					/>
-				)}
+				{previewContent}
 			</button>
 
 			<div className="flex flex-col gap-1.5 p-3">
@@ -116,19 +145,27 @@ const ScreenshotCard = ({ screenshot, onOpenLightbox, onRequestDelete }: Screens
 							<MoreHorizontal className="size-3.5" />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end" className="w-44">
-							<DropdownMenuItem
-								disabled={copyMutation.isPending}
-								onClick={() => {
-									copyMutation.mutate(screenshot.filePath)
-								}}
-							>
-								<Copy className="size-3.5" />
-								<span>{t("screenshots.actions.copyImage")}</span>
-							</DropdownMenuItem>
-							<DropdownMenuItem onClick={handleReveal}>
-								<FolderOpen className="size-3.5" />
-								<span>{t("screenshots.actions.revealInFolder")}</span>
-							</DropdownMenuItem>
+							{!isAndroid ? (
+								<DropdownMenuItem
+									disabled={isCopying}
+									onClick={() => {
+										onCopyImage(screenshot.filePath)
+									}}
+								>
+									<Copy className="size-3.5" />
+									<span>{t("screenshots.actions.copyImage")}</span>
+								</DropdownMenuItem>
+							) : null}
+							{!isAndroid ? (
+								<DropdownMenuItem
+									onClick={() => {
+										onRevealFile(screenshot.filePath)
+									}}
+								>
+									<FolderOpen className="size-3.5" />
+									<span>{t("screenshots.actions.revealInFolder")}</span>
+								</DropdownMenuItem>
+							) : null}
 							<DropdownMenuItem
 								variant="destructive"
 								onClick={() => {
@@ -155,7 +192,7 @@ const ScreenshotCard = ({ screenshot, onOpenLightbox, onRequestDelete }: Screens
 					</span>
 				</div>
 			</div>
-		</motion.article>
+		</article>
 	)
 }
 

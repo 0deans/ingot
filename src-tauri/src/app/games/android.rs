@@ -61,6 +61,7 @@ pub(super) async fn prepare_launch<R: Runtime>(
     quick_play: Option<&QuickPlayOptions>,
     report_progress: &ingot_minecraft::launcher::progress::ProgressCallback,
 ) -> Result<PreparedHorizonAndroidLaunch, LaunchError> {
+    let _horizon_guard = crate::app::state(app).horizon_assets_lock.read().await;
     if instance.game_version != GAME_VERSION {
         return Err(android_error(format!(
             "This Horizon Android build supports Minecraft {GAME_VERSION}; this instance uses {}.",
@@ -291,7 +292,23 @@ pub(super) async fn start_and_wait<R: Runtime>(
             .stream_available(app, process_manager, instance_id, files.log_path())
             .await;
 
-        match files.read_status()? {
+        let status = match files.read_status() {
+            Ok(status) => status,
+            Err(error) => {
+                let _ = files.write_stop_request();
+                return Err(finish_failed_start(
+                    app,
+                    process_manager,
+                    instance_id,
+                    &files,
+                    &mut log_stream,
+                    error.to_string(),
+                    false,
+                )
+                .await);
+            }
+        };
+        match status {
             Some(HorizonAndroidLaunchState::Preparing {
                 pid,
                 phase,
@@ -539,7 +556,14 @@ async fn wait_for_process_exit(
     entry: Option<&crate::running::Entry>,
 ) -> Result<bool, LaunchError> {
     let Some(entry) = entry else {
-        return Ok(true);
+        tokio::select! {
+            _ = process_manager.wait_for_starting_cancelled(instance_id, reservation_id) => {
+                return Err(LaunchError::ReservationCancelled);
+            }
+            _ = tokio::time::sleep(Duration::from_millis(500)) => {
+                return Ok(true);
+            }
+        }
     };
     let deadline = tokio::time::Instant::now() + RESTART_EXIT_TIMEOUT;
     loop {
@@ -587,7 +611,7 @@ pub(super) async fn fail_after_dead_running_process<R: Runtime>(
         files,
         log_stream,
         message,
-        true,
+        false,
     )
     .await
 }
@@ -661,6 +685,7 @@ pub(super) fn spawn_monitor<R: Runtime>(
                     .await
                 {
                     Ok(alive) => alive,
+                    Err(error) if error.is_cancelled() => return,
                     Err(error) => {
                         eprintln!("[Horizon Android] Process liveness check failed: {error}");
                         true
