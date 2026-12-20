@@ -475,9 +475,14 @@ async fn drive_session_stream<S, K, B>(
                         };
 
                         match coordinator.handle_session_message(&attempt_id, &peer_id, msg) {
-                            IncomingFrameReaction::Reject { code, clear_pending } => {
+                            IncomingFrameReaction::Reject {
+                                code,
+                                clear_pending,
+                                defer_terminal,
+                            } => {
                                 if clear_pending {
                                     let _ = coordinator.clear_pending_pairing_blocking().await;
+                                    coordinator.finalize_cleared_attempt(&attempt_id, defer_terminal);
                                 }
                                 let _ = write_pairing_message(
                                     &mut stream.send,
@@ -494,9 +499,11 @@ async fn drive_session_stream<S, K, B>(
                                 messages,
                                 complete_peer,
                                 clear_pending,
+                                defer_terminal,
                             } => {
                                 if clear_pending {
                                     let _ = coordinator.clear_pending_pairing_blocking().await;
+                                    coordinator.finalize_cleared_attempt(&attempt_id, defer_terminal);
                                 }
                                 for out_msg in messages {
                                     if write_pairing_message(&mut stream.send, &out_msg).await.is_err() {

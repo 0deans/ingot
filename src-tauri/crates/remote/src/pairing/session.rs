@@ -292,15 +292,23 @@ pub(crate) enum HelloCheckOutcome {
     Reject(WirePairingErrorCode),
 }
 
+pub(crate) enum DeferredTerminalOutcome {
+    Expired,
+    Cancelled,
+    Failed(String),
+}
+
 pub(crate) enum IncomingFrameReaction {
     SendAndComplete {
         messages: Vec<PairingWireMessage>,
         complete_peer: Option<(PeerId, u64)>,
         clear_pending: bool,
+        defer_terminal: Option<DeferredTerminalOutcome>,
     },
     Reject {
         code: WirePairingErrorCode,
         clear_pending: bool,
+        defer_terminal: Option<DeferredTerminalOutcome>,
     },
 }
 
@@ -773,6 +781,7 @@ where
                 return IncomingFrameReaction::Reject {
                     code: WirePairingErrorCode::InvalidState,
                     clear_pending: false,
+                    defer_terminal: None,
                 }
             }
         };
@@ -783,6 +792,7 @@ where
             return IncomingFrameReaction::Reject {
                 code: WirePairingErrorCode::InvalidState,
                 clear_pending: false,
+                defer_terminal: None,
             };
         };
 
@@ -795,30 +805,29 @@ where
             PairingRole::Joiner => PairingRole::Inviter,
         };
 
+        // Defer terminal state transition until `clear_pending_pairing_blocking` finishes so
+        // callers polling `pairing_attempt` or subscribing to updates never see stale pending state.
         if now_mono >= expires_mono {
-            mark_entry_expired(entry);
-            let snap = snapshot_from_entry(entry);
             drop(guard);
-            let _ = self.updates_tx.send(Some(snap));
             return IncomingFrameReaction::Reject {
                 code: WirePairingErrorCode::Expired,
                 clear_pending: true,
+                defer_terminal: Some(DeferredTerminalOutcome::Expired),
             };
         }
 
         if let PairingWireMessage::Error { code, .. } = message {
-            match code {
-                WirePairingErrorCode::Expired => mark_entry_expired(entry),
-                WirePairingErrorCode::Cancelled => mark_entry_cancelled(entry),
-                other => mark_entry_failed(entry, format!("peer rejected pairing: {other}")),
-            }
-            let snap = snapshot_from_entry(entry);
+            let defer_terminal = match code {
+                WirePairingErrorCode::Expired => DeferredTerminalOutcome::Expired,
+                WirePairingErrorCode::Cancelled => DeferredTerminalOutcome::Cancelled,
+                other => DeferredTerminalOutcome::Failed(format!("peer rejected pairing: {other}")),
+            };
             drop(guard);
-            let _ = self.updates_tx.send(Some(snap));
             return IncomingFrameReaction::SendAndComplete {
                 messages: Vec::new(),
                 complete_peer: None,
                 clear_pending: true,
+                defer_terminal: Some(defer_terminal),
             };
         }
 
@@ -835,6 +844,12 @@ where
             reaction,
             IncomingFrameReaction::SendAndComplete {
                 complete_peer: Some(_),
+                ..
+            } | IncomingFrameReaction::SendAndComplete {
+                clear_pending: true,
+                ..
+            } | IncomingFrameReaction::Reject {
+                clear_pending: true,
                 ..
             }
         );
@@ -1394,6 +1409,32 @@ where
         Ok(())
     }
 
+    pub(crate) fn finalize_cleared_attempt(
+        &self,
+        attempt_id: &str,
+        defer_terminal: Option<DeferredTerminalOutcome>,
+    ) {
+        let snap = {
+            let Ok(mut guard) = self.state.lock() else {
+                return;
+            };
+            let Some(entry) = guard.attempts.get_mut(attempt_id) else {
+                return;
+            };
+            if let Some(outcome) = defer_terminal {
+                match outcome {
+                    DeferredTerminalOutcome::Expired => mark_entry_expired(entry),
+                    DeferredTerminalOutcome::Cancelled => mark_entry_cancelled(entry),
+                    DeferredTerminalOutcome::Failed(reason) => mark_entry_failed(entry, reason),
+                }
+            }
+            Some(snapshot_from_entry(entry))
+        };
+        if let Some(snap) = snap {
+            let _ = self.updates_tx.send(Some(snap));
+        }
+    }
+
     pub(crate) async fn clear_pending_pairing_blocking(&self) -> Result<(), PairingError> {
         let coord = self.trust_coordinator.clone();
         tokio::task::spawn_blocking(move || coord.trust_store().clear_pending_pairing()).await??;
@@ -1517,6 +1558,7 @@ fn process_session_message(
                     IncomingFrameReaction::Reject {
                         code: WirePairingErrorCode::AuthenticationFailed,
                         clear_pending: true,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1528,6 +1570,7 @@ fn process_session_message(
                     IncomingFrameReaction::Reject {
                         code: WirePairingErrorCode::InvalidState,
                         clear_pending: true,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1543,6 +1586,7 @@ fn process_session_message(
                     IncomingFrameReaction::Reject {
                         code: WirePairingErrorCode::AuthenticationFailed,
                         clear_pending: true,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1565,6 +1609,7 @@ fn process_session_message(
                         messages,
                         complete_peer: None,
                         clear_pending: false,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1575,6 +1620,7 @@ fn process_session_message(
                     messages,
                     complete_peer: None,
                     clear_pending: false,
+                    defer_terminal: None,
                 },
             )
         }
@@ -1587,6 +1633,7 @@ fn process_session_message(
                     IncomingFrameReaction::Reject {
                         code: WirePairingErrorCode::AuthenticationFailed,
                         clear_pending: true,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1598,6 +1645,7 @@ fn process_session_message(
                     IncomingFrameReaction::Reject {
                         code: WirePairingErrorCode::InvalidState,
                         clear_pending: true,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1613,6 +1661,7 @@ fn process_session_message(
                     IncomingFrameReaction::Reject {
                         code: WirePairingErrorCode::AuthenticationFailed,
                         clear_pending: true,
+                        defer_terminal: None,
                     },
                 );
             }
@@ -1627,6 +1676,7 @@ fn process_session_message(
                     messages: Vec::new(),
                     complete_peer: Some((peer, now_unix)),
                     clear_pending: false,
+                    defer_terminal: None,
                 },
             )
         }
@@ -1635,6 +1685,7 @@ fn process_session_message(
             IncomingFrameReaction::Reject {
                 code: WirePairingErrorCode::InvalidState,
                 clear_pending: false,
+                defer_terminal: None,
             },
         ),
     }
