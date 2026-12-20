@@ -8,6 +8,10 @@ use serde::Deserialize;
 use std::time::Duration;
 
 const SCOPE: &str = "XboxLive.signin offline_access";
+// Android frequently suspends background sockets or drops idle HTTP/2 connections
+// while the user completes sign-in in the external browser.
+const MAX_CONSECUTIVE_TRANSPORT_FAILURES: u32 = 6;
+const MAX_TRANSPORT_BACKOFF: Duration = Duration::from_secs(30);
 #[derive(Deserialize)]
 pub(super) struct MsToken {
     pub access_token: String,
@@ -58,6 +62,8 @@ impl MicrosoftSession {
             .elapsed()
             .saturating_add(Duration::from_secs(code.expires_in.into()));
         let mut interval = Duration::from_secs(code.interval.max(1).into());
+        let mut retry_delay: Option<Duration> = None;
+        let mut consecutive_transport_failures: u32 = 0;
         loop {
             if cancelled() {
                 return Err(MicrosoftError::Cancelled);
@@ -66,7 +72,8 @@ impl MicrosoftSession {
             if remaining.is_zero() {
                 return Err(MicrosoftError::CodeExpired);
             }
-            self.clock.sleep(interval.min(remaining)).await;
+            let wait = retry_delay.take().unwrap_or(interval);
+            self.clock.sleep(wait.min(remaining)).await;
             if cancelled() {
                 return Err(MicrosoftError::Cancelled);
             }
@@ -78,7 +85,29 @@ impl MicrosoftSession {
                 ("client_id", client_id),
                 ("device_code", code.device_code.as_str()),
             ]);
-            let response = self.send(request, Stage::DeviceToken).await?;
+            let response = match self.send(request, Stage::DeviceToken).await {
+                Ok(response) => {
+                    consecutive_transport_failures = 0;
+                    response
+                }
+                Err(error @ MicrosoftError::Transport { .. }) => {
+                    if cancelled() {
+                        return Err(MicrosoftError::Cancelled);
+                    }
+                    consecutive_transport_failures += 1;
+                    if consecutive_transport_failures >= MAX_CONSECUTIVE_TRANSPORT_FAILURES {
+                        return Err(error);
+                    }
+                    let shift = (consecutive_transport_failures - 1).min(4);
+                    retry_delay = Some(
+                        interval
+                            .saturating_mul(1u32 << shift)
+                            .min(MAX_TRANSPORT_BACKOFF),
+                    );
+                    continue;
+                }
+                Err(error) => return Err(error),
+            };
             if cancelled() {
                 return Err(MicrosoftError::Cancelled);
             }

@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import {
+	useCancelLaunch,
 	useInstances,
 	useKillInstanceProcess,
 	useRunningInstances,
 } from "@/features/play/api/instancesApi"
+import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import {
 	formatPlaytimeSeconds,
 	getColorTagDefinition,
@@ -21,6 +23,88 @@ import { type RunningProcess, useProcessStore } from "@/shared/stores/useProcess
 
 const buildInstanceProcessKey = (instanceId: string, pid: number): string => {
 	return `instance:${instanceId}:${pid}`
+}
+
+const buildLaunchProcessKey = (instanceId: string): string => {
+	return `launch:${instanceId}`
+}
+
+const INSTALLING_PROGRESS_PREFIX = "installing:"
+const INSTANCE_ROW_ID_REGEX = /^instance:([^:]+):/
+
+const PENDING_SLOT_TTL_MS = 5_000
+
+interface SlotEntry {
+	slot: number
+	lastSeenMs: number
+}
+
+let nextProcessSlot = 1
+const processSlots = new Map<string, SlotEntry>()
+
+const buildStartingServerKey = (serverId: string): string => {
+	return `server-starting:${serverId}`
+}
+
+const isPendingSlotKey = (key: string): boolean => {
+	return key.startsWith("launch:") || key.startsWith("server-starting:")
+}
+
+const getStableProcessOrder = (rows: RunningProcess[]): RunningProcess[] => {
+	const now = Date.now()
+	const currentIds = new Set(
+		rows.map((row) => {
+			return row.id
+		}),
+	)
+
+	// Inherit the slot from a pending launch/starting row so items stay in place once running.
+	for (const row of rows) {
+		const existing = processSlots.get(row.id)
+		if (existing) {
+			existing.lastSeenMs = now
+			continue
+		}
+		if (row.kind === "instance" && !row.launchInstanceId && !row.isPendingInstall) {
+			const match = INSTANCE_ROW_ID_REGEX.exec(row.id)
+			const launchKey = match?.[1] ? buildLaunchProcessKey(match[1]) : null
+			const inherited = launchKey ? processSlots.get(launchKey) : undefined
+			if (launchKey && inherited && !currentIds.has(launchKey)) {
+				processSlots.set(row.id, { slot: inherited.slot, lastSeenMs: now })
+				processSlots.delete(launchKey)
+				continue
+			}
+		}
+		if (row.kind === "server" && row.serverId && row.serverStatus !== "starting") {
+			const startingKey = buildStartingServerKey(row.serverId)
+			const inherited = processSlots.get(startingKey)
+			if (inherited && !currentIds.has(startingKey)) {
+				processSlots.set(row.id, { slot: inherited.slot, lastSeenMs: now })
+				processSlots.delete(startingKey)
+				continue
+			}
+		}
+		processSlots.set(row.id, { slot: nextProcessSlot, lastSeenMs: now })
+		nextProcessSlot += 1
+	}
+
+	for (const [key, entry] of processSlots.entries()) {
+		if (currentIds.has(key)) {
+			continue
+		}
+		if (isPendingSlotKey(key) && now - entry.lastSeenMs < PENDING_SLOT_TTL_MS) {
+			continue
+		}
+		processSlots.delete(key)
+	}
+
+	const ordered = [...rows]
+	ordered.sort((left, right) => {
+		const leftSlot = processSlots.get(left.id)?.slot ?? 0
+		const rightSlot = processSlots.get(right.id)?.slot ?? 0
+		return leftSlot - rightSlot
+	})
+	return ordered
 }
 
 export const useShellRunningProcesses = () => {
@@ -37,8 +121,18 @@ export const useShellRunningProcesses = () => {
 			return mutation.state.variables
 		},
 	})
+	const startingServers = useMutationState({
+		filters: { mutationKey: [...serverKeys.lifecycle(), "start"], status: "pending" },
+		select: (mutation) => {
+			return mutation.state.variables
+		},
+	})
 	const { activeAccount } = useActiveAccount()
 	const killProcessMutation = useKillInstanceProcess()
+	const cancelLaunchMutation = useCancelLaunch()
+	const progressByInstance = useInstanceRuntimeStore((s) => {
+		return s.progressByInstance
+	})
 	const { storeProcesses, stopStoreProcess, stopAllStoreProcesses, spawnMockProcess } =
 		useProcessStore(
 			useShallow((s) => {
@@ -89,7 +183,10 @@ export const useShellRunningProcesses = () => {
 		const seenByInstanceId = new Map<string, number>()
 		const username = activeAccount?.username ?? "Player"
 
-		return runningList.map((running) => {
+		const sortedRunning = [...runningList].sort((left, right) => {
+			return left.startedAt - right.startedAt
+		})
+		return sortedRunning.map((running) => {
 			const instance = instancesById.get(running.instanceId)
 			const loaderLabel = instance ? getLoaderLabel(instance.loader) : "Vanilla"
 			const ramGb = ((instance?.memoryMaxMb ?? 4096) / 1024).toFixed(1)
@@ -109,9 +206,11 @@ export const useShellRunningProcesses = () => {
 				pid: running.pid,
 				ram: `${ramGb} GB`,
 				cpu: "—",
-				uptime: `PID ${running.pid}`,
+				uptime: "",
 				colorDot: colorDef.dotClass,
 				logs: [],
+				icon: instance?.icon ?? null,
+				loader: instance?.loader ?? "vanilla",
 			}
 		})
 	}, [activeAccount?.username, instances, runningList])
@@ -147,6 +246,8 @@ export const useShellRunningProcesses = () => {
 					colorDot: "bg-sky-500",
 					logs: [],
 					serverStatus: running.status,
+					serverId: running.serverId,
+					serverCore: config?.core,
 				},
 			})
 		}
@@ -176,18 +277,151 @@ export const useShellRunningProcesses = () => {
 					colorDot: "bg-sky-500",
 					logs: [],
 					serverStatus: "sleeping",
+					serverId: server.serverId,
+					serverCore: config?.core,
 				},
 			})
 		}
 		return processes
 	}, [blockers.data, runningServersQuery.data, serversQuery.data, t])
 
+	const launchingProcesses = useMemo<RunningProcess[]>(() => {
+		const entries = Object.entries(progressByInstance)
+		if (entries.length === 0) {
+			return []
+		}
+		const instancesById = new Map(
+			instances.map((item) => {
+				return [item.id, item] as const
+			}),
+		)
+		const rows: RunningProcess[] = []
+		for (const [key, event] of entries) {
+			const isInstall = key.startsWith(INSTALLING_PROGRESS_PREFIX)
+			const progress = {
+				phase: event.phase,
+				detail: event.detail,
+				percentage: event.percentage,
+			}
+			if (isInstall) {
+				const packName = key.slice(INSTALLING_PROGRESS_PREFIX.length).trim()
+				rows.push({
+					id: key,
+					name: packName || t("shell.processes.installingPack", { defaultValue: "Modpack" }),
+					kind: "instance",
+					engine: t("modpacks.installing", { defaultValue: "Installing…" }),
+					account: "",
+					pid: 0,
+					ram: "—",
+					cpu: "—",
+					uptime: "",
+					colorDot: "bg-emerald-500",
+					logs: [],
+					progress,
+					isPendingInstall: true,
+				})
+				continue
+			}
+			const instance = instancesById.get(key)
+			const loaderLabel = instance ? getLoaderLabel(instance.loader) : "Vanilla"
+			const colorDef = getColorTagDefinition(instance?.colorTag)
+			rows.push({
+				id: buildLaunchProcessKey(key),
+				name: instance?.name ?? key,
+				kind: "instance",
+				engine: loaderLabel,
+				account: activeAccount?.username ?? "Player",
+				pid: 0,
+				ram: "—",
+				cpu: "—",
+				uptime: "",
+				colorDot: colorDef.dotClass,
+				logs: [],
+				icon: instance?.icon ?? null,
+				loader: instance?.loader ?? "vanilla",
+				progress,
+				launchInstanceId: key,
+			})
+		}
+		return rows
+	}, [activeAccount?.username, instances, progressByInstance, t])
+
+	const startingServerProcesses = useMemo<RunningProcess[]>(() => {
+		if (startingServers.length === 0) {
+			return []
+		}
+		const activeServerIds = new Set(
+			Array.from(serverProcesses.values(), ({ serverId }) => {
+				return serverId
+			}),
+		)
+		const configs = new Map(
+			serversQuery.data?.map((server) => {
+				return [server.id, server] as const
+			}),
+		)
+		const rows: RunningProcess[] = []
+		const seen = new Set<string>()
+		for (const serverId of startingServers) {
+			if (typeof serverId !== "string" || activeServerIds.has(serverId) || seen.has(serverId)) {
+				continue
+			}
+			seen.add(serverId)
+			const config = configs.get(serverId)
+			rows.push({
+				id: buildStartingServerKey(serverId),
+				name: config?.name ?? serverId,
+				kind: "server",
+				engine: config ? SERVER_CORE_LABELS[config.core] : t("shell.processes.serverBadge"),
+				account: "",
+				pid: 0,
+				ram: "—",
+				cpu: "—",
+				uptime: "",
+				colorDot: "bg-sky-500",
+				logs: [],
+				serverStatus: "starting",
+				serverId,
+				serverCore: config?.core,
+				progress: {
+					phase: "starting",
+					detail: t("servers.status.starting", { defaultValue: "Starting…" }),
+					percentage: null,
+				},
+			})
+		}
+		return rows
+	}, [serverProcesses, serversQuery.data, startingServers, t])
+
+	const launchingLookup = useMemo(() => {
+		const map = new Map<string, string>()
+		for (const row of launchingProcesses) {
+			if (row.launchInstanceId) {
+				map.set(row.id, row.launchInstanceId)
+			}
+		}
+		return map
+	}, [launchingProcesses])
+
 	const runningProcesses = useMemo<RunningProcess[]>(() => {
 		const serverRows = Array.from(serverProcesses.values(), ({ row }) => {
 			return row
 		})
-		return [...instanceProcesses, ...serverRows, ...storeProcesses]
-	}, [instanceProcesses, serverProcesses, storeProcesses])
+		const combined = [
+			...instanceProcesses,
+			...serverRows,
+			...launchingProcesses,
+			...startingServerProcesses,
+			...storeProcesses,
+		]
+		return getStableProcessOrder(combined)
+	}, [
+		instanceProcesses,
+		launchingProcesses,
+		serverProcesses,
+		startingServerProcesses,
+		storeProcesses,
+	])
 
 	const stopServer = useCallback(
 		(serverId: string) => {
@@ -226,12 +460,44 @@ export const useShellRunningProcesses = () => {
 				})
 				return
 			}
+			const launchInstanceId = launchingLookup.get(id)
+			if (launchInstanceId) {
+				setStoppingIds((prev) => {
+					const next = new Set(prev)
+					next.add(id)
+					return next
+				})
+				cancelLaunchMutation.mutate(launchInstanceId, {
+					onSettled: () => {
+						useInstanceRuntimeStore.getState().clearLaunchProgress(launchInstanceId)
+						setStoppingIds((prev) => {
+							const next = new Set(prev)
+							next.delete(id)
+							return next
+						})
+					},
+				})
+				return
+			}
+			const isPendingInstall = launchingProcesses.some((row) => {
+				return row.id === id && row.isPendingInstall
+			})
+			const isStartingServer = startingServerProcesses.some((row) => {
+				return row.id === id
+			})
+			if (isPendingInstall || isStartingServer) {
+				return
+			}
 			stopStoreProcess(id)
 		},
 		[
+			cancelLaunchMutation,
 			killProcessMutation,
+			launchingLookup,
+			launchingProcesses,
 			runningLookup,
 			serverProcesses,
+			startingServerProcesses,
 			stopServer,
 			stopStoreProcess,
 			stoppingIds,
@@ -262,14 +528,21 @@ export const useShellRunningProcesses = () => {
 					? [stopServer(serverId)]
 					: []
 			})
-			await Promise.allSettled([...killPromises, ...stopPromises])
+			const cancelPromises = Array.from(launchingLookup.values()).map((instanceId) => {
+				return cancelLaunchMutation.mutateAsync(instanceId).finally(() => {
+					useInstanceRuntimeStore.getState().clearLaunchProgress(instanceId)
+				})
+			})
+			await Promise.allSettled([...killPromises, ...stopPromises, ...cancelPromises])
 			stopAllStoreProcesses()
 		} finally {
 			setIsStoppingAll(false)
 			setStoppingIds(new Set())
 		}
 	}, [
+		cancelLaunchMutation,
 		killProcessMutation,
+		launchingLookup,
 		runningList,
 		runningProcesses,
 		serverProcesses,

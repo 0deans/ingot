@@ -72,7 +72,17 @@ impl MicrosoftSession {
             .timeout(Duration::from_secs(30))
             .send()
             .await
-            .map_err(|source| MicrosoftError::Transport { stage, source })
+            .map_err(|source| {
+                eprintln!(
+                    "[Auth] {stage} transport error (timeout={}, connect={}, request={}, body={}, decode={})",
+                    source.is_timeout(),
+                    source.is_connect(),
+                    source.is_request(),
+                    source.is_body(),
+                    source.is_decode(),
+                );
+                MicrosoftError::Transport { stage, source }
+            })
     }
     pub(super) async fn decode<T: serde::de::DeserializeOwned>(
         response: Response,

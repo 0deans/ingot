@@ -1,8 +1,12 @@
 import type { TFunction } from "i18next"
-import { Activity, Loader2, Square, X } from "lucide-react"
+import { Activity, Gamepad2, Loader2, Server, Square, X } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
+import type { ServerCoreType } from "@/bindings"
+import InstanceIcon from "@/features/play/components/InstanceIcon"
+import { useServerIcon } from "@/features/servers/api/serversApi"
+import ServerIcon from "@/features/servers/components/ServerIcon"
 import {
 	resolveCenteredTitlebarPopoverStyle,
 	type PopoverAnchorRect,
@@ -14,7 +18,6 @@ import { type RunningProcess } from "@/shared/stores/useProcessStore"
 const PORT_PLAYERS_REGEX = /^Port :(\d+) \((\d+)\/(\d+) Players\)$/
 const PORT_STATUS_REGEX = /^Port :(\d+) \((\d+)\/(\d+)\)$/
 const ITEM_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
-const FOOTER_TRANSITION: Transition = { duration: 0.15, ease: "easeOut" }
 
 const formatProcessAccountLabel = (account: string, t: TFunction): string => {
 	const playersMatch = PORT_PLAYERS_REGEX.exec(account)
@@ -47,11 +50,16 @@ interface ActiveProcessesPopoverProps {
 	onStopAll: () => void
 }
 
-const KIND_BADGE_CLASS: Record<RunningProcess["kind"], string> = {
+const KIND_TILE_CLASS: Record<RunningProcess["kind"], string> = {
 	instance:
 		"border-emerald-600/25 bg-emerald-500/12 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300",
 	server:
 		"border-sky-600/25 bg-sky-500/12 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300",
+}
+
+const KIND_ICON: Record<RunningProcess["kind"], typeof Gamepad2> = {
+	instance: Gamepad2,
+	server: Server,
 }
 
 const KIND_LABEL_KEY: Record<
@@ -60,6 +68,66 @@ const KIND_LABEL_KEY: Record<
 > = {
 	instance: "shell.processes.instanceBadge",
 	server: "shell.processes.serverBadge",
+}
+
+interface ServerProcessIconProps {
+	serverId: string
+	core: ServerCoreType
+	kindLabel: string
+}
+
+const ServerProcessIcon = ({ serverId, core, kindLabel }: ServerProcessIconProps) => {
+	const icon = useServerIcon(serverId)
+	return (
+		<span
+			title={kindLabel}
+			className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-foreground/6"
+		>
+			<ServerIcon core={core} src={icon.data} fallbackSize={18} />
+			<span className="sr-only">{kindLabel}</span>
+		</span>
+	)
+}
+
+interface ProcessRowIconProps {
+	process: RunningProcess
+	kindLabel: string
+}
+
+const ProcessRowIcon = ({ process, kindLabel }: ProcessRowIconProps) => {
+	if (process.kind === "server" && process.serverId && process.serverCore) {
+		return (
+			<ServerProcessIcon
+				serverId={process.serverId}
+				core={process.serverCore}
+				kindLabel={kindLabel}
+			/>
+		)
+	}
+	if (process.kind === "instance" && process.loader) {
+		return (
+			<span
+				title={kindLabel}
+				className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-foreground/6"
+			>
+				<InstanceIcon icon={process.icon} loader={process.loader} size={18} />
+				<span className="sr-only">{kindLabel}</span>
+			</span>
+		)
+	}
+	const KindIcon = KIND_ICON[process.kind]
+	return (
+		<span
+			title={kindLabel}
+			className={cn(
+				"flex size-8 shrink-0 items-center justify-center rounded-lg border",
+				KIND_TILE_CLASS[process.kind],
+			)}
+		>
+			<KindIcon className="size-4" aria-hidden="true" />
+			<span className="sr-only">{kindLabel}</span>
+		</span>
+	)
 }
 
 const ActiveProcessesPopover = ({
@@ -89,6 +157,9 @@ const ActiveProcessesPopover = ({
 		}
 	}, [open, onClose])
 
+	const stoppableCount = processes.filter((proc) => {
+		return !proc.isPendingInstall && !(proc.progress && proc.serverStatus === "starting")
+	}).length
 	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 384)
 	const fallbackClass = anchoredStyle ? "" : "top-11 right-4"
 
@@ -129,17 +200,36 @@ const ActiveProcessesPopover = ({
 									{processes.length}
 								</span>
 							</div>
-							<button
-								type="button"
-								onClick={onClose}
-								aria-label={t("shell.processes.dismissAria")}
-								className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
-							>
-								<X className="size-3.5" />
-							</button>
+							<div className="flex shrink-0 items-center gap-1.5">
+								{stoppableCount > 1 ? (
+									<button
+										type="button"
+										disabled={isStoppingAll || (stoppingIds !== undefined && stoppingIds.size > 0)}
+										onClick={onStopAll}
+										className="flex cursor-pointer items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-rose-600 transition-colors hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300"
+									>
+										{isStoppingAll ? (
+											<>
+												<Loader2 className="size-3 animate-spin" />
+												<span>{t("shell.processes.stopping")}</span>
+											</>
+										) : (
+											t("shell.processes.stopAll")
+										)}
+									</button>
+								) : null}
+								<button
+									type="button"
+									onClick={onClose}
+									aria-label={t("shell.processes.dismissAria")}
+									className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+								>
+									<X className="size-3.5" />
+								</button>
+							</div>
 						</div>
 
-						<div className="custom-scrollbar max-h-72 overflow-y-auto p-2">
+						<div className="custom-scrollbar flex max-h-72 flex-col gap-1.5 overflow-y-auto p-2">
 							<AnimatePresence initial={false}>
 								{processes.length === 0 ? (
 									<motion.div
@@ -166,6 +256,34 @@ const ActiveProcessesPopover = ({
 										isStoppingAll ||
 										proc.serverStatus === "stopping" ||
 										Boolean(stoppingIds?.has(proc.id))
+									const subtitleParts = [proc.engine]
+									if (proc.serverStatus) {
+										subtitleParts.push(t(`servers.status.${proc.serverStatus}`))
+										if (proc.serverStatus === "running" && proc.uptime.length > 0) {
+											subtitleParts.push(proc.uptime)
+										}
+									}
+									const accountLabel = proc.account
+										? formatProcessAccountLabel(proc.account, t)
+										: ""
+									const kindLabel = t(KIND_LABEL_KEY[proc.kind])
+									const progress = proc.progress
+									const progressPct =
+										progress?.percentage !== null && progress?.percentage !== undefined
+											? Math.min(100, Math.max(0, Math.round(progress.percentage)))
+											: null
+									const isLaunchRow = Boolean(proc.launchInstanceId)
+									const isInstallRow = Boolean(proc.isPendingInstall)
+									const isIndeterminateServerStart =
+										Boolean(progress) && proc.serverStatus === "starting"
+									const hideActionButton = isInstallRow || isIndeterminateServerStart
+									const actionLabel = isLaunchRow
+										? t("common.cancel", { defaultValue: "Cancel" })
+										: t("shell.processes.stop")
+									const stoppingLabel = isLaunchRow
+										? t("common.cancelling", { defaultValue: "Cancelling…" })
+										: t("shell.processes.stopping")
+									const progressDetail = progress?.detail || progress?.phase || ""
 									return (
 										<motion.div
 											key={proc.id}
@@ -175,109 +293,83 @@ const ActiveProcessesPopover = ({
 											transition={ITEM_TRANSITION}
 											className="overflow-hidden"
 										>
-											<div className="mb-1.5 flex items-center justify-between gap-2.5 rounded-xl border border-border bg-foreground/4 px-3 py-2 transition-colors hover:bg-foreground/6">
+											<div className="flex items-center gap-2.5 rounded-xl border border-border bg-foreground/4 p-2.5 transition-colors hover:bg-foreground/6">
+												<ProcessRowIcon process={proc} kindLabel={kindLabel} />
 												<div className="min-w-0 flex-1">
-													<div className="flex items-center gap-1.5">
-														<span className="truncate text-[12.5px] font-medium text-popover-foreground">
-															{proc.name}
-														</span>
-														<span
-															className={cn(
-																"shrink-0 rounded-full border px-1.5 py-0.5 text-[9.5px] font-medium",
-																KIND_BADGE_CLASS[proc.kind],
-															)}
+													<div className="flex items-center justify-between gap-2">
+														<p
+															title={proc.name}
+															className="min-w-0 truncate text-[12.5px] font-medium text-popover-foreground"
 														>
-															{t(KIND_LABEL_KEY[proc.kind])}
-														</span>
-													</div>
-													<p className="mt-0.5 truncate text-[11px] text-foreground/70">
-														{proc.engine} ·{" "}
-														{proc.serverStatus
-															? t(`servers.status.${proc.serverStatus}`)
-															: proc.uptime}
-														{proc.serverStatus === "running" && ` · ${proc.uptime}`}
-													</p>
-													<div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] font-medium text-foreground/75">
-														{proc.serverStatus ? (
-															proc.pid > 0 && (
-																<span className="whitespace-nowrap">PID {proc.pid}</span>
-															)
-														) : (
-															<>
-																<span className="whitespace-nowrap">
-																	{t("shell.processes.ram", { ram: proc.ram })}
-																</span>
-																<span className="whitespace-nowrap">
-																	{t("shell.processes.cpu", { cpu: proc.cpu })}
-																</span>
-															</>
-														)}
-														{proc.account ? (
-															<span className="truncate">
-																{formatProcessAccountLabel(proc.account, t)}
+															{proc.name}
+														</p>
+														{progressPct !== null ? (
+															<span className="shrink-0 font-mono text-[10.5px] font-medium text-foreground/75 tabular-nums">
+																{progressPct}%
 															</span>
 														) : null}
 													</div>
-												</div>
-												<button
-													type="button"
-													disabled={isStopping || proc.serverStatus === "starting"}
-													onClick={() => {
-														onStopProcess(proc.id)
-													}}
-													className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-rose-600/25 bg-rose-500/12 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-rose-700 transition-colors hover:bg-rose-500/22 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/25 dark:text-rose-300"
-												>
-													{isStopping ? (
-														<>
-															<Loader2 className="size-2.5 animate-spin" />
-															<span>{t("shell.processes.stopping")}</span>
-														</>
+													{progress ? (
+														<div className="mt-1 space-y-1.5">
+															<p className="truncate text-[11px] text-foreground/70">
+																{progressDetail}
+															</p>
+															<div className="h-1 w-full overflow-hidden rounded-full bg-foreground/10">
+																{progressPct !== null ? (
+																	<div
+																		className="h-full rounded-full bg-primary transition-[width] duration-200 ease-out"
+																		style={{ width: `${progressPct}%` }}
+																	/>
+																) : (
+																	<div className="h-full w-2/5 animate-pulse rounded-full bg-primary/70 motion-reduce:animate-none" />
+																)}
+															</div>
+														</div>
 													) : (
-														<>
-															<Square className="size-2.5 fill-current" />
-															<span>{t("shell.processes.stop")}</span>
-														</>
+														<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-foreground/70">
+															<span className="truncate">{subtitleParts.join(" · ")}</span>
+															{accountLabel.length > 0 ? (
+																<>
+																	<span aria-hidden="true">·</span>
+																	<span className="truncate">{accountLabel}</span>
+																</>
+															) : null}
+														</div>
 													)}
-												</button>
+												</div>
+												{hideActionButton ? (
+													<Loader2
+														aria-label={progressDetail}
+														className="size-4 shrink-0 animate-spin text-primary"
+													/>
+												) : (
+													<button
+														type="button"
+														disabled={isStopping || proc.serverStatus === "starting"}
+														onClick={() => {
+															onStopProcess(proc.id)
+														}}
+														className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-rose-600/25 bg-rose-500/12 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-rose-700 transition-colors hover:bg-rose-500/22 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/25 dark:text-rose-300"
+													>
+														{isStopping ? (
+															<>
+																<Loader2 className="size-2.5 animate-spin" />
+																<span>{stoppingLabel}</span>
+															</>
+														) : (
+															<>
+																<Square className="size-2.5 fill-current" />
+																<span>{actionLabel}</span>
+															</>
+														)}
+													</button>
+												)}
 											</div>
 										</motion.div>
 									)
 								})}
 							</AnimatePresence>
 						</div>
-
-						<AnimatePresence initial={false}>
-							{processes.length > 1 ? (
-								<motion.div
-									key="stop-all-footer"
-									initial={{ opacity: 0, height: 0 }}
-									animate={{ opacity: 1, height: "auto" }}
-									exit={{ opacity: 0, height: 0 }}
-									transition={FOOTER_TRANSITION}
-									className="overflow-hidden border-t border-border bg-foreground/2"
-								>
-									<div className="flex items-center justify-end gap-2 px-3 py-2.5">
-										<button
-											type="button"
-											disabled={
-												isStoppingAll || (stoppingIds !== undefined && stoppingIds.size > 0)
-											}
-											onClick={onStopAll}
-											className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1 text-[11.5px] font-medium text-rose-600 transition-colors hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300"
-										>
-											{isStoppingAll ? (
-												<>
-													<Loader2 className="size-3 animate-spin" />
-													<span>{t("shell.processes.stopping")}</span>
-												</>
-											) : (
-												t("shell.processes.stopAll")
-											)}
-										</button>
-									</div>
-								</motion.div>
-							) : null}
-						</AnimatePresence>
 					</motion.div>
 				</div>
 			) : null}

@@ -69,8 +69,13 @@ const AppShell = () => {
 		if (!el) {
 			return
 		}
+		let lastHeight = -1
 		const updateTitlebarHeight = () => {
 			const nextHeight = Math.max(0, Math.round(el.getBoundingClientRect().height))
+			if (nextHeight === lastHeight) {
+				return
+			}
+			lastHeight = nextHeight
 			document.documentElement.style.setProperty("--ingot-titlebar-height", `${nextHeight}px`)
 		}
 		updateTitlebarHeight()

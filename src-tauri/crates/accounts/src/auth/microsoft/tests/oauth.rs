@@ -233,3 +233,57 @@ async fn device_redemption_returns_a_grant_before_any_exchange_request() {
     assert_eq!(grant.refresh_token(), "fixture-rotated-refresh");
     assert_eq!(server.requests().await.len(), 1);
 }
+
+#[tokio::test]
+async fn device_poll_retries_transient_transport_failures_with_backoff_and_resets() {
+    let server = Server::new(vec![
+        reply("/token", 0, ""),
+        reply("/token", 0, ""),
+        reply("/token", 400, r#"{"error":"authorization_pending"}"#),
+        reply("/token", 0, ""),
+        reply("/token", 200, TOKEN),
+    ])
+    .await;
+    let clock = Arc::new(Clock::default());
+    let session = server.session(clock.clone(), Some("fixture-client".to_owned()));
+    let grant = session.redeem(&code(), &|| false).await.unwrap();
+    assert_eq!(grant.refresh_token(), "fixture-rotated-refresh");
+    assert_eq!(
+        clock.waits(),
+        [
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+            Duration::from_secs(4),
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+        ]
+    );
+    assert_eq!(server.requests().await.len(), 5);
+}
+
+#[tokio::test]
+async fn device_poll_fails_after_max_consecutive_transport_failures() {
+    let server = Server::new((0..6).map(|_| reply("/token", 0, "")).collect()).await;
+    let clock = Arc::new(Clock::default());
+    let session = server.session(clock.clone(), Some("fixture-client".to_owned()));
+    let error = session.redeem(&code(), &|| false).await.unwrap_err();
+    assert!(matches!(
+        error,
+        MicrosoftError::Transport {
+            stage: Stage::DeviceToken,
+            ..
+        }
+    ));
+    assert_eq!(
+        clock.waits(),
+        [
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+            Duration::from_secs(4),
+            Duration::from_secs(8),
+            Duration::from_secs(16),
+            Duration::from_secs(30),
+        ]
+    );
+    assert_eq!(server.requests().await.len(), 6);
+}

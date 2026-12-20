@@ -1,6 +1,10 @@
 import { isTauri } from "@tauri-apps/api/core"
+import { getCurrentWebview } from "@tauri-apps/api/webview"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { createTauRPCProxy } from "@/bindings"
+import { isAndroidApp } from "@/shared/lib/platform"
+
+let lastAppliedWindowBackground: string | null = null
 
 export const isTauriRuntime = (): boolean => {
 	return isTauri()
@@ -53,4 +57,24 @@ export const queryMainWindowMaximized = async (): Promise<boolean> => {
 		return false
 	}
 	return await getCurrentWindow().isMaximized()
+}
+
+export const setMainWindowBackgroundColor = async (color: string): Promise<void> => {
+	if (!isTauri() || isAndroidApp()) {
+		return
+	}
+	const normalized = color.trim()
+	if (normalized.length === 0 || normalized === lastAppliedWindowBackground) {
+		return
+	}
+	lastAppliedWindowBackground = normalized
+	const results = await Promise.allSettled([
+		getCurrentWindow().setBackgroundColor(normalized),
+		getCurrentWebview().setBackgroundColor(normalized),
+	])
+	for (const result of results) {
+		if (result.status === "rejected") {
+			console.error("[Ingot] Failed to sync window background color:", result.reason)
+		}
+	}
 }

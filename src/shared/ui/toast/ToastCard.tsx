@@ -160,37 +160,42 @@ const ToastCardBody = ({
 					<div className={cn("min-w-0 flex-1", hasExpandedBody && "pt-0.5")}>
 						<div className="flex items-center justify-between gap-2">
 							{titleNode !== undefined && titleNode !== null ? (
-								<p className="truncate text-[12.5px] leading-snug font-semibold tracking-tight text-popover-foreground">
+								<p
+									title={typeof titleNode === "string" ? titleNode : undefined}
+									className="min-w-0 flex-1 truncate text-[12.5px] leading-snug font-semibold tracking-tight text-popover-foreground"
+								>
 									{titleNode}
 								</p>
-							) : null}
+							) : (
+								<span className="flex-1" />
+							)}
+
+							<div
+								className="flex shrink-0 items-center gap-1.5"
+								onPointerDown={(event) => {
+									event.stopPropagation()
+								}}
+							>
+								{!useFooterActions ? (
+									<ToastActionButton
+										value={toastItem.action}
+										variant="action"
+										actionClass={toneStyle.actionClass}
+										dismissible={dismissible}
+										onTriggered={onManualDismiss}
+									/>
+								) : null}
+
+								{dismissible ? (
+									<ToastDismissButton visible={closeButtonVisible} onClick={handleDismissClick} />
+								) : null}
+							</div>
 						</div>
 
 						{hasDescription ? (
-							<p className="mt-0.5 text-[11.5px] leading-snug text-muted-foreground">
+							<p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug wrap-anywhere text-muted-foreground">
 								{descriptionNode}
 							</p>
-						) : null}
-					</div>
-
-					<div
-						className={cn("flex shrink-0 items-center gap-1.5", hasExpandedBody && "pt-0.5")}
-						onPointerDown={(event) => {
-							event.stopPropagation()
-						}}
-					>
-						{!useFooterActions ? (
-							<ToastActionButton
-								value={toastItem.action}
-								variant="action"
-								actionClass={toneStyle.actionClass}
-								dismissible={dismissible}
-								onTriggered={onManualDismiss}
-							/>
-						) : null}
-
-						{dismissible ? (
-							<ToastDismissButton visible={closeButtonVisible} onClick={handleDismissClick} />
 						) : null}
 					</div>
 				</div>

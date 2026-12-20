@@ -44,6 +44,7 @@ const WindowControlButtons = ({ className }: WindowControlButtonsProps) => {
 
 		let active = true
 		let unlisten: (() => void) | undefined
+		let resizeTimer: number | null = null
 
 		const syncMaximized = async () => {
 			try {
@@ -56,11 +57,19 @@ const WindowControlButtons = ({ className }: WindowControlButtonsProps) => {
 			}
 		}
 
+		const scheduleSyncMaximized = () => {
+			if (resizeTimer !== null) {
+				window.clearTimeout(resizeTimer)
+			}
+			resizeTimer = window.setTimeout(() => {
+				resizeTimer = null
+				void syncMaximized()
+			}, 100)
+		}
+
 		void syncMaximized()
 
-		void subscribeWindowResized(() => {
-			void syncMaximized()
-		})
+		void subscribeWindowResized(scheduleSyncMaximized)
 			.then((dispose) => {
 				if (active) {
 					unlisten = dispose
@@ -74,6 +83,10 @@ const WindowControlButtons = ({ className }: WindowControlButtonsProps) => {
 
 		return () => {
 			active = false
+			if (resizeTimer !== null) {
+				window.clearTimeout(resizeTimer)
+				resizeTimer = null
+			}
 			if (unlisten) {
 				unlisten()
 			}

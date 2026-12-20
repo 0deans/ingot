@@ -1,9 +1,15 @@
 import { create } from "zustand"
-import type { ServerStatus } from "@/bindings"
+import type { ModLoaderType, ServerCoreType, ServerStatus } from "@/bindings"
 import { i18n } from "@/shared/i18n/i18n"
 import { COLOR_TAGS, type GameInstance } from "@/shared/stores/useInstancesStore"
 
 export type ProcessKind = "instance" | "server"
+
+export interface ProcessProgress {
+	phase: string
+	detail: string
+	percentage: number | null
+}
 
 export interface RunningProcess {
 	id: string
@@ -18,6 +24,13 @@ export interface RunningProcess {
 	colorDot: string
 	logs: string[]
 	serverStatus?: ServerStatus
+	icon?: string | null
+	loader?: ModLoaderType
+	serverId?: string
+	serverCore?: ServerCoreType
+	progress?: ProcessProgress
+	launchInstanceId?: string
+	isPendingInstall?: boolean
 }
 
 const INITIAL_RUNNING_PROCESSES: RunningProcess[] = []

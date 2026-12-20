@@ -5,6 +5,11 @@ import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef 
 const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, [role='button'], [data-no-drag]"
 const DRAG_THRESHOLD_PX = 6
 
+interface Position {
+	x: number
+	y: number
+}
+
 interface TouchDragSession {
 	pointerId: number
 	startClientX: number
@@ -14,7 +19,10 @@ interface TouchDragSession {
 	scaleFactor: number
 	dragging: boolean
 	ready: boolean
-	inFlight: boolean
+	ipcInFlight: boolean
+	frameActive: boolean
+	appliedTarget: Position | null
+	pendingTarget: Position | null
 	targetElement: HTMLElement
 }
 
@@ -32,15 +40,77 @@ const releaseCaptureSafely = (target: Element, pointerId: number) => {
 	}
 }
 
+interface DragLoopRefs {
+	sessionRef: { current: TouchDragSession | null }
+	frameIdRef: { current: number | null }
+}
+
+const cancelDragFrame = (refs: DragLoopRefs) => {
+	if (refs.frameIdRef.current !== null) {
+		cancelAnimationFrame(refs.frameIdRef.current)
+		refs.frameIdRef.current = null
+	}
+}
+
+const startMoveCycle = (session: TouchDragSession, target: Position, refs: DragLoopRefs) => {
+	if (target.x === session.windowX && target.y === session.windowY) {
+		return
+	}
+
+	session.ipcInFlight = true
+	session.frameActive = true
+	session.appliedTarget = null
+
+	const completeCycleIfReady = () => {
+		if (refs.sessionRef.current !== session || session.ipcInFlight || session.frameActive) {
+			return
+		}
+		if (session.appliedTarget) {
+			session.windowX = session.appliedTarget.x
+			session.windowY = session.appliedTarget.y
+			session.appliedTarget = null
+		}
+		const nextTarget = session.pendingTarget
+		session.pendingTarget = null
+		if (nextTarget) {
+			startMoveCycle(session, nextTarget, refs)
+		}
+	}
+
+	cancelDragFrame(refs)
+	refs.frameIdRef.current = requestAnimationFrame(() => {
+		refs.frameIdRef.current = null
+		session.frameActive = false
+		completeCycleIfReady()
+	})
+
+	const appWindow = getCurrentWindow()
+	void appWindow
+		.setPosition(new PhysicalPosition(target.x, target.y))
+		.then(() => {
+			if (refs.sessionRef.current !== session) {
+				return
+			}
+			session.appliedTarget = target
+		})
+		.catch(() => {
+			// Ignore transient platform window move errors during drag.
+		})
+		.finally(() => {
+			if (refs.sessionRef.current !== session) {
+				return
+			}
+			session.ipcInFlight = false
+			completeCycleIfReady()
+		})
+}
+
 export const useTouchWindowDrag = () => {
 	const sessionRef = useRef<TouchDragSession | null>(null)
 	const frameIdRef = useRef<number | null>(null)
 
 	const cancelPendingFrame = useCallback(() => {
-		if (frameIdRef.current !== null) {
-			cancelAnimationFrame(frameIdRef.current)
-			frameIdRef.current = null
-		}
+		cancelDragFrame({ sessionRef, frameIdRef })
 	}, [])
 
 	const finishDrag = useCallback(
@@ -74,7 +144,10 @@ export const useTouchWindowDrag = () => {
 			scaleFactor: window.devicePixelRatio || 1,
 			dragging: false,
 			ready: false,
-			inFlight: false,
+			ipcInFlight: false,
+			frameActive: false,
+			appliedTarget: null,
+			pendingTarget: null,
 			targetElement,
 		}
 		sessionRef.current = session
@@ -110,67 +183,41 @@ export const useTouchWindowDrag = () => {
 			})
 	}, [])
 
-	const onPointerMove = useCallback(
-		(event: ReactPointerEvent<HTMLElement>) => {
-			const session = sessionRef.current
-			if (!session || session.pointerId !== event.pointerId || !session.ready) {
+	const onPointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+		const session = sessionRef.current
+		if (!session || session.pointerId !== event.pointerId || !session.ready) {
+			return
+		}
+
+		// Use window-relative client coordinates rather than screenX/screenY because
+		// WebView2 recomputes screenX asynchronously during SetWindowPos, which causes
+		// oscillation feedback loops on Windows touchscreens.
+		const deltaX = event.clientX - session.startClientX
+		const deltaY = event.clientY - session.startClientY
+
+		if (!session.dragging) {
+			if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) {
 				return
 			}
-			if (session.inFlight) {
-				return
-			}
+			session.dragging = true
+		}
 
-			// Use window-relative client coordinates rather than screenX/screenY because
-			// WebView2 recomputes screenX asynchronously during SetWindowPos, which causes
-			// oscillation feedback loops on Windows touchscreens.
-			const deltaX = event.clientX - session.startClientX
-			const deltaY = event.clientY - session.startClientY
+		const currentScale = window.devicePixelRatio || session.scaleFactor
+		session.scaleFactor = currentScale
+		const target: Position = {
+			x: Math.round(session.windowX + deltaX * currentScale),
+			y: Math.round(session.windowY + deltaY * currentScale),
+		}
 
-			if (!session.dragging) {
-				if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) {
-					return
-				}
-				session.dragging = true
-			}
+		// Keep session.windowX/Y anchored until both IPC and the display frame finish so
+		// coalesced moves computed against uncommitted clientX never double-count deltas.
+		if (session.ipcInFlight || session.frameActive) {
+			session.pendingTarget = target
+			return
+		}
 
-			const currentScale = window.devicePixelRatio || session.scaleFactor
-			session.scaleFactor = currentScale
-			const targetX = Math.round(session.windowX + deltaX * currentScale)
-			const targetY = Math.round(session.windowY + deltaY * currentScale)
-			if (targetX === session.windowX && targetY === session.windowY) {
-				return
-			}
-
-			session.inFlight = true
-			const appWindow = getCurrentWindow()
-			void appWindow
-				.setPosition(new PhysicalPosition(targetX, targetY))
-				.then(() => {
-					if (sessionRef.current !== session) {
-						return
-					}
-					session.windowX = targetX
-					session.windowY = targetY
-				})
-				.catch(() => {
-					// Ignore transient platform window move errors during drag.
-				})
-				.finally(() => {
-					if (sessionRef.current !== session) {
-						return
-					}
-					cancelPendingFrame()
-					frameIdRef.current = requestAnimationFrame(() => {
-						frameIdRef.current = null
-						if (sessionRef.current !== session) {
-							return
-						}
-						session.inFlight = false
-					})
-				})
-		},
-		[cancelPendingFrame],
-	)
+		startMoveCycle(session, target, { sessionRef, frameIdRef })
+	}, [])
 
 	useEffect(() => {
 		return () => {

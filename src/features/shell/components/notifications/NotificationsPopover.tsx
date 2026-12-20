@@ -121,7 +121,7 @@ const NotificationsPopover = ({
 						/>
 
 						<AnimatedHeight>
-							<div className="custom-scrollbar max-h-80 overflow-y-auto p-2">
+							<div className="custom-scrollbar max-h-80 overflow-x-hidden overflow-y-auto p-2">
 								<AnimatePresence initial={false} mode="wait">
 									{filteredItems.length === 0 ? (
 										<motion.div

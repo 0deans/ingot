@@ -13,8 +13,9 @@ import { initI18n, syncI18nLanguage } from "@/shared/i18n/i18n"
 import { detectSystemLocale, resolveEffectiveLocale } from "@/shared/i18n/languages"
 import { registerNotificationNavigator } from "@/shared/lib/notify"
 import { isAndroidApp } from "@/shared/lib/platform"
+import { setMainWindowBackgroundColor } from "@/shared/lib/tauriCommands"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
-import { applyAppTheme } from "@/shared/theme/applyCustomTheme"
+import { applyAppTheme, resolveAppBackgroundHex } from "@/shared/theme/applyCustomTheme"
 import { Toaster } from "@/shared/ui/sonner"
 import { router } from "./router"
 import "./styles/globals.css"
@@ -48,6 +49,7 @@ const IngotApp = () => {
 
 	useEffect(() => {
 		applyAppTheme(theme, customTheme)
+		void setMainWindowBackgroundColor(resolveAppBackgroundHex(theme, customTheme))
 	}, [customTheme, theme])
 
 	useEffect(() => {

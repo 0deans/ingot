@@ -117,11 +117,13 @@ const NotificationFeedItem = ({
 					</span>
 				</div>
 
-				<p className="mt-1 text-[12px] leading-snug font-semibold text-popover-foreground">
+				<p className="mt-1 text-[12px] leading-snug font-semibold wrap-anywhere text-popover-foreground">
 					{item.title}
 				</p>
 				{item.message ? (
-					<p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{item.message}</p>
+					<p className="mt-0.5 line-clamp-3 text-[11px] leading-snug wrap-anywhere text-muted-foreground">
+						{item.message}
+					</p>
 				) : null}
 
 				{item.action ? (

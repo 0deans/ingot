@@ -109,6 +109,22 @@ export const clearCustomThemeVariables = (target?: HTMLElement): void => {
 	element.style.removeProperty("color-scheme")
 }
 
+const APP_THEME_BACKGROUND_HEX: Record<Exclude<AppThemeId, "custom">, string> = {
+	light: "#edf0f3",
+	dark: "#080a0d",
+	purple: "#0c0817",
+}
+
+export const resolveAppBackgroundHex = (
+	theme: AppThemeId,
+	customTheme: CustomThemeConfig,
+): string => {
+	if (theme === "custom") {
+		return customTheme.colors.background
+	}
+	return APP_THEME_BACKGROUND_HEX[theme]
+}
+
 export const applyAppTheme = (
 	theme: AppThemeId,
 	customTheme: CustomThemeConfig,
