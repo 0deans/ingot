@@ -155,9 +155,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       }
     }
 
-    override fun onInputDeviceChanged(deviceId: Int) {
-      setDesktopInputMode(hasExternalMouseOrKeyboard())
-    }
+    override fun onInputDeviceChanged(deviceId: Int) {}
   }
 
   private val stopCheck = object : Runnable {
@@ -453,7 +451,9 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     if (pointerIndex < 0) {
       return super.dispatchGenericMotionEvent(event)
     }
-    setDesktopInputMode(true)
+    if (isRealMouseEvent(event)) {
+      setDesktopInputMode(true)
+    }
     if (!bridgeInitialized) {
       return true
     }
@@ -1071,9 +1071,15 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   private fun syncMinecraftWindowOptions(instanceDir: File, width: Int, height: Int) {
     val optionsFile = File(instanceDir, "options.txt")
     if (!optionsFile.isFile) {
+      try {
+        optionsFile.writeText("preferredGraphicsBackend:\"opengl\"\n")
+      } catch (error: Exception) {
+        Log.w(TAG, "Could not create options.txt", error)
+      }
       return
     }
     val updates = mapOf(
+      "preferredGraphicsBackend" to "\"opengl\"",
       "fullscreen" to "false",
       "overrideWidth" to width.toString(),
       "overrideHeight" to height.toString(),
@@ -1219,10 +1225,20 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     }
   }
 
+  private fun isRealMouseEvent(event: MotionEvent): Boolean {
+    for (i in 0 until event.pointerCount) {
+      if (event.getToolType(i) == MotionEvent.TOOL_TYPE_MOUSE) {
+        return true
+      }
+    }
+    return false
+  }
+
   private fun isExternalMouseOrKeyboard(device: InputDevice): Boolean {
     if (device.isVirtual) return false
+    if (device.supportsSource(InputDevice.SOURCE_TOUCHSCREEN)) return false
     if (device.supportsSource(InputDevice.SOURCE_MOUSE)) {
-      return true
+      return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) device.isExternal else true
     }
     val hasAlphaKeyboard = device.supportsSource(InputDevice.SOURCE_KEYBOARD) &&
       device.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
@@ -1418,7 +1434,9 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   }
 
   private fun handleUncapturedMouseEvent(view: View, event: MotionEvent): Boolean {
-    setDesktopInputMode(true)
+    if (isRealMouseEvent(event)) {
+      setDesktopInputMode(true)
+    }
     if (!bridgeInitialized) return true
     val pointerIndex = findMouseOrStylusPointerIndex(event).coerceAtLeast(0)
     val ex = event.getX(pointerIndex)

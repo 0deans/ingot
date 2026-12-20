@@ -171,8 +171,21 @@ class JavaControlOverlay(
         isEditing = false
       }
     }
-    if (sprites.isReady) {
+    if (!sprites.isReady) return
+    if (controlViews.isEmpty()) {
       rebuildViews()
+      return
+    }
+    applyVisibility()
+  }
+
+  private fun applyVisibility() {
+    val target = if (touchControlsVisible) View.VISIBLE else View.GONE
+    for (view in controlViews) {
+      view.visibility = target
+    }
+    for (view in editorViews) {
+      view.visibility = target
     }
   }
 
@@ -241,7 +254,7 @@ class JavaControlOverlay(
 
   private fun rebuildViews() {
     removeAllOverlayViews()
-    if (!sprites.isReady || !touchControlsVisible) return
+    if (!sprites.isReady) return
     val w = root.width
     val h = root.height
     if (w <= 0 || h <= 0) return
@@ -315,6 +328,7 @@ class JavaControlOverlay(
     if (isEditing) {
       rebuildEditorChrome()
     }
+    applyVisibility()
   }
 
   private fun effectiveOpacity(raw: Float): Float {
