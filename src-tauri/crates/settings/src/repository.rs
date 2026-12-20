@@ -191,9 +191,13 @@ mod tests {
 
         let mut external = repository.load().unwrap();
         external.window.width = 1920;
+        // Change byte length (480 -> 1080) so coarse filesystem mtime ticks still invalidate FileStamp.
+        external.window.height = 1080;
         let bytes = serde_json::to_vec_pretty(&external).unwrap();
         fs::write(&path, bytes).unwrap();
 
-        assert_eq!(repository.load().unwrap().window.width, 1920);
+        let reloaded = repository.load().unwrap();
+        assert_eq!(reloaded.window.width, 1920);
+        assert_eq!(reloaded.window.height, 1080);
     }
 }
