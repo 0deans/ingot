@@ -3,12 +3,14 @@ import {
 	CheckCircle2,
 	Download,
 	ExternalLink,
+	Info,
 	RefreshCw,
 	Sparkles,
 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
+import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import {
 	formatUpdateInstallLabel,
@@ -48,6 +50,36 @@ const UpdatesVersionCard = () => {
 	)
 
 	const currentVersion = getCurrentAppVersion()
+	const isAndroid = isAndroidApp()
+
+	if (isAndroid) {
+		return (
+			<section className="@container flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5 backdrop-blur-md sm:p-4">
+				<div className="flex items-start gap-2.5">
+					<div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-foreground/5 text-primary">
+						<Info className="size-4" />
+					</div>
+					<div className="min-w-0">
+						<h2 className="text-[13.5px] font-semibold text-foreground">
+							{t("settings.general.updates.versionOnlyTitle")}
+						</h2>
+						<p className="text-[11.5px] leading-relaxed text-muted-foreground">
+							{t("settings.general.updates.versionOnlyDescription")}
+						</p>
+					</div>
+				</div>
+
+				<div className="flex items-center gap-3 rounded-xl border border-border bg-foreground/3 p-3.5">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/12 text-primary">
+						<Sparkles className="size-5" />
+					</div>
+					<p className="min-w-0 text-[13.5px] font-semibold text-foreground tabular-nums">
+						{t("settings.general.updates.appName", { version: currentVersion })}
+					</p>
+				</div>
+			</section>
+		)
+	}
 
 	const handleCheckForUpdates = () => {
 		void checkForUpdates()

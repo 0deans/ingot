@@ -32,10 +32,10 @@ pub const MAX_CONNECTED_PEERS: usize = 4;
 pub const MAX_PENDING_HANDSHAKES: usize = 16;
 
 /// Default timeout for completing an incoming TLS/QUIC handshake.
-pub const DEFAULT_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
+pub const DEFAULT_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Default timeout for establishing an outbound peer connection.
-pub const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+pub const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Default bounded timeout for closing endpoints and retiring active sessions.
 pub const DEFAULT_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);

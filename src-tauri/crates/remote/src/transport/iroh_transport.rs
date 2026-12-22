@@ -16,7 +16,7 @@ use crate::identity::{endpoint_id_to_peer_id, DeviceSeed};
 use crate::ids::PeerId;
 use crate::lan::{
     enumerate_local_lan_interfaces, enumerate_local_lan_ips, filter_addrs_for_scope,
-    is_addr_allowed_for_scope, is_addr_on_active_lan,
+    is_addr_allowed_for_scope, is_addr_on_active_lan, is_lan_or_loopback_ip,
 };
 use crate::relay::{CustomRelayUrl, RelayPolicy, DEFAULT_RELAY_URL};
 use crate::transport::{
@@ -29,15 +29,31 @@ use crate::transport::{
 #[derive(Debug, Clone)]
 pub struct IrohTransport {
     policy: ConnectivityPolicy,
+    default_relay_override: Option<RelayUrl>,
 }
 
 impl IrohTransport {
     pub fn new(policy: ConnectivityPolicy) -> Self {
-        Self { policy }
+        Self {
+            policy,
+            default_relay_override: None,
+        }
     }
 
     pub fn loopback() -> Self {
         Self::new(ConnectivityPolicy::loopback_only())
+    }
+
+    pub fn with_default_relay_url(mut self, relay_url: CustomRelayUrl) -> Self {
+        self.default_relay_override = Some(relay_url.to_iroh_relay_url());
+        self
+    }
+
+    fn resolve_default_relay_url(&self) -> Result<RelayUrl, TransportError> {
+        if let Some(ref override_url) = self.default_relay_override {
+            return Ok(override_url.clone());
+        }
+        default_relay_url()
     }
 
     fn build_endpoint_builder(
@@ -93,7 +109,7 @@ impl IrohTransport {
                 }
             }
             (ConnectivityMode::Internet, RelayPolicy::PublicInternet) => {
-                let default_url = default_relay_url()?;
+                let default_url = self.resolve_default_relay_url()?;
                 // Default Internet mode uses Ingot's self-hosted HTTPS relay without contacting
                 // public n0 relays or public n0 address lookup.
                 builder = builder
@@ -134,9 +150,14 @@ impl IrohTransport {
             .await
             .map_err(|err| TransportError::BindFailed(err.to_string()))?;
 
-        if let Err(err) =
-            verify_endpoint_isolation(&endpoint, mode, relay_policy, self.policy.lan_scope)
-        {
+        let expected_default_relay = self.resolve_default_relay_url()?;
+        if let Err(err) = verify_endpoint_isolation(
+            &endpoint,
+            mode,
+            relay_policy,
+            self.policy.lan_scope,
+            &expected_default_relay,
+        ) {
             endpoint.close().await;
             return Err(err);
         }
@@ -172,9 +193,14 @@ impl IrohTransport {
             .await
             .map_err(|err| TransportError::BindFailed(err.to_string()))?;
 
-        if let Err(err) =
-            verify_endpoint_isolation(&endpoint, mode, relay_policy, self.policy.lan_scope)
-        {
+        let expected_default_relay = self.resolve_default_relay_url()?;
+        if let Err(err) = verify_endpoint_isolation(
+            &endpoint,
+            mode,
+            relay_policy,
+            self.policy.lan_scope,
+            &expected_default_relay,
+        ) {
             endpoint.close().await;
             return Err(err);
         }
@@ -188,6 +214,7 @@ impl IrohTransport {
             mode,
             lan_scope: self.policy.lan_scope,
             relay_policy: relay_policy.clone(),
+            default_relay_url: expected_default_relay,
         })
     }
 }
@@ -274,6 +301,7 @@ fn verify_endpoint_isolation(
     mode: ConnectivityMode,
     relay_policy: &RelayPolicy,
     lan_scope: LanBindScope,
+    expected_default_relay: &RelayUrl,
 ) -> Result<(), TransportError> {
     let relay_urls: Vec<RelayUrl> = endpoint.addr().relay_urls().cloned().collect();
     match (mode, relay_policy) {
@@ -315,11 +343,10 @@ fn verify_endpoint_isolation(
             )?;
         }
         (ConnectivityMode::Internet, RelayPolicy::PublicInternet) => {
-            let expected = default_relay_url()?;
             verify_single_relay_isolation(
                 endpoint,
                 &relay_urls,
-                &expected,
+                expected_default_relay,
                 "unexpected relay URL configured in default relay mode",
                 "unexpected home relay status URL in default relay mode",
             )?;
@@ -536,6 +563,7 @@ pub struct IrohClientEndpoint {
     mode: ConnectivityMode,
     lan_scope: LanBindScope,
     relay_policy: RelayPolicy,
+    default_relay_url: RelayUrl,
 }
 
 impl IrohClientEndpoint {
@@ -587,9 +615,7 @@ impl RemoteClientEndpoint for IrohClientEndpoint {
             };
 
             let deadline = tokio::time::Instant::now() + timeout;
-            if self.mode == ConnectivityMode::Internet
-                && self.relay_policy == RelayPolicy::PublicInternet
-            {
+            if self.mode == ConnectivityMode::Internet {
                 let online_budget = (timeout / 2).min(Duration::from_secs(4));
                 let _ = tokio::time::timeout(online_budget, self.endpoint.online()).await;
             }
@@ -605,11 +631,14 @@ impl RemoteClientEndpoint for IrohClientEndpoint {
                     transport_addrs.push(TransportAddr::Relay(custom_url.to_iroh_relay_url()));
                 }
                 RelayPolicy::PublicInternet => {
-                    transport_addrs.push(TransportAddr::Relay(default_relay_url()?));
+                    transport_addrs.push(TransportAddr::Relay(self.default_relay_url.clone()));
                 }
                 RelayPolicy::Disabled => {}
             }
             let addr = EndpointAddr::from_parts(expected_id, transport_addrs);
+            // `MemoryLookup::add_endpoint_info` merges addresses instead of replacing them,
+            // so clear any previous entry to avoid keeping stale IPs across reconnects.
+            let _ = self.lookup.remove_endpoint_info(expected_id);
             self.lookup.add_endpoint_info(addr.clone());
 
             let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
@@ -899,27 +928,44 @@ fn bind_local_lan_interfaces(
     Ok(builder)
 }
 
+fn is_link_local_ipv6(ip: IpAddr) -> bool {
+    matches!(ip, IpAddr::V6(v6) if (v6.segments()[0] & 0xffc0) == 0xfe80)
+}
+
 fn collect_internet_direct_addrs(endpoint: &Endpoint) -> Vec<SocketAddr> {
     let mut addrs: Vec<SocketAddr> = endpoint
         .addr()
         .ip_addrs()
         .copied()
-        .filter(|addr| addr.port() != 0 && !addr.ip().is_unspecified() && !addr.ip().is_multicast())
+        .filter(|addr| {
+            addr.port() != 0
+                && !addr.ip().is_unspecified()
+                && !addr.ip().is_multicast()
+                && !addr.ip().is_loopback()
+                && !is_link_local_ipv6(addr.ip())
+        })
         .collect();
     let lan_ips = enumerate_local_lan_ips();
-    for bound in endpoint.bound_sockets() {
+    let bound_sockets = endpoint.bound_sockets();
+    for &bound in &bound_sockets {
         if bound.port() == 0 {
             continue;
         }
         if !bound.ip().is_unspecified() && !bound.ip().is_multicast() {
-            if !addrs.contains(&bound) {
+            if !bound.ip().is_loopback()
+                && !is_link_local_ipv6(bound.ip())
+                && !addrs.contains(&bound)
+            {
                 addrs.push(bound);
             }
             continue;
         }
-        // Wildcard bind (`0.0.0.0:port` or `[::]:port`): expand to concrete local IPs so callers
-        // never emit or dial unroutable unspecified addresses while `net_report` is still cold.
+        // Wildcard bind (`0.0.0.0:port` or `[::]:port`): expand to routable local IPs so callers
+        // never emit unroutable unspecified or scope-stripped link-local IPv6 addresses.
         for &ip in &lan_ips {
+            if is_link_local_ipv6(ip) {
+                continue;
+            }
             let matches_family = matches!(
                 (bound, ip),
                 (SocketAddr::V4(_), IpAddr::V4(_)) | (SocketAddr::V6(_), IpAddr::V6(_))
@@ -931,13 +977,22 @@ fn collect_internet_direct_addrs(endpoint: &Endpoint) -> Vec<SocketAddr> {
                 }
             }
         }
-        let loopback = match bound {
-            SocketAddr::V4(_) => SocketAddr::from((Ipv4Addr::LOCALHOST, bound.port())),
-            SocketAddr::V6(_) => SocketAddr::from((Ipv6Addr::LOCALHOST, bound.port())),
-        };
-        if !addrs.contains(&loopback) {
-            addrs.push(loopback);
+    }
+    if addrs.is_empty() {
+        for &bound in &bound_sockets {
+            if bound.port() == 0 {
+                continue;
+            }
+            let loopback = match bound {
+                SocketAddr::V4(_) => SocketAddr::from((Ipv4Addr::LOCALHOST, bound.port())),
+                SocketAddr::V6(_) => SocketAddr::from((Ipv6Addr::LOCALHOST, bound.port())),
+            };
+            if !addrs.contains(&loopback) {
+                addrs.push(loopback);
+            }
         }
     }
+    // Prefer globally routable addresses (e.g. QAD observed IP) ahead of private LAN hints.
+    addrs.sort_by_key(|addr| is_lan_or_loopback_ip(addr.ip()));
     addrs
 }

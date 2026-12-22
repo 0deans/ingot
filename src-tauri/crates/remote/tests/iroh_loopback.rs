@@ -1076,7 +1076,8 @@ mod e2_custom_relay {
             lan_scope: ingot_remote::LanBindScope::LoopbackOnly,
             ..ConnectivityPolicy::default()
         };
-        let transport = IrohTransport::new(policy);
+        let loopback_relay = CustomRelayUrl::parse("https://127.0.0.1:4443/").unwrap();
+        let transport = IrohTransport::new(policy).with_default_relay_url(loopback_relay.clone());
         let host_seed = IrohIdentityKeyProvider.generate_seed().unwrap();
         let client_seed = IrohIdentityKeyProvider.generate_seed().unwrap();
 
@@ -1100,11 +1101,11 @@ mod e2_custom_relay {
         assert!(host
             .relay_urls()
             .iter()
-            .all(|url| url.as_str() == ingot_remote::DEFAULT_RELAY_URL));
+            .all(|url| url.as_str() == loopback_relay.as_str()));
         assert!(client
             .relay_urls()
             .iter()
-            .all(|url| url.as_str() == ingot_remote::DEFAULT_RELAY_URL));
+            .all(|url| url.as_str() == loopback_relay.as_str()));
 
         let deadline = Duration::from_secs(5);
         let target = PeerDialTarget::new(host.local_peer_id().clone(), direct_addrs);

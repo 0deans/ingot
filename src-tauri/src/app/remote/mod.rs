@@ -896,16 +896,62 @@ impl<R: Runtime> RemoteEventSink for AppControlEventSink<R> {
     }
 }
 
+/// Restores persisted remote connectivity preferences, failing closed to `LanOnly` when
+/// `settings.json` is unreadable/corrupt or a saved custom relay URL fails validation.
+fn load_initial_connectivity(
+    settings: &ingot_settings::SettingsRepository,
+) -> (ConnectivityMode, Option<CustomRelayUrl>) {
+    let Ok(loaded) = settings.load() else {
+        return (ConnectivityMode::LanOnly, None);
+    };
+    let saved_relay = match loaded.remote.custom_relay_url {
+        Some(raw) => match CustomRelayUrl::parse(&raw) {
+            Ok(parsed) => Some(parsed),
+            Err(_) => {
+                // Never fall back from a malformed saved custom relay to the default relay.
+                return (ConnectivityMode::LanOnly, None);
+            }
+        },
+        None => None,
+    };
+    let mode = match loaded.remote.connectivity_mode {
+        ingot_settings::RemoteConnectivityPreference::LanOnly => ConnectivityMode::LanOnly,
+        ingot_settings::RemoteConnectivityPreference::Internet => ConnectivityMode::Internet,
+    };
+    (mode, saved_relay)
+}
+
+pub(crate) fn persist_remote_preferences(
+    settings: &ingot_settings::SettingsRepository,
+    snapshot: &RemoteRuntimeSnapshot,
+) -> Result<(), ingot_settings::SettingsError> {
+    let connectivity_mode = match snapshot.requested_mode {
+        ConnectivityMode::LanOnly => ingot_settings::RemoteConnectivityPreference::LanOnly,
+        ConnectivityMode::Internet => ingot_settings::RemoteConnectivityPreference::Internet,
+    };
+    let custom_relay_url = snapshot
+        .custom_relay_url
+        .as_ref()
+        .map(|url| url.as_str().to_owned());
+    settings.update(|current| {
+        current.remote.connectivity_mode = connectivity_mode;
+        current.remote.custom_relay_url = custom_relay_url;
+        Ok(())
+    })
+}
+
 /// Builds the application's remote manager without performing any network,
-/// filesystem, or OS credential vault I/O.
+/// write, or OS credential vault I/O.
 pub(crate) fn build_remote_manager(
     paths: &AppPaths,
+    settings: &ingot_settings::SettingsRepository,
     server_configs: Arc<MetadataRepository<ServerConfig>>,
     servers: ServerProcessManager,
     supervisor: ServerSupervisorManager,
     server_lifecycle: Arc<ServerLifecycleService>,
     stream_hub: Arc<HostStreamHub>,
 ) -> AppRemoteManager {
+    let (initial_mode, initial_custom_relay) = load_initial_connectivity(settings);
     let trust_paths =
         RemoteTrustPaths::new(paths.remote_trust_file(), paths.remote_deny_journal_file());
     let trust_store = TrustStore::new(trust_paths);
@@ -941,7 +987,8 @@ pub(crate) fn build_remote_manager(
         })
     };
 
-    let base_manager = RemoteManager::new(coordinator, transport, policy);
+    let base_manager = RemoteManager::new(coordinator, transport, policy)
+        .with_initial_connectivity(initial_mode, initial_custom_relay);
     let operation_coordinator = Arc::new(OperationCoordinator::new(
         operation_store,
         Arc::clone(&audit_log),

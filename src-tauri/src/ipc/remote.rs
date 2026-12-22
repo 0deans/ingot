@@ -648,12 +648,15 @@ impl RemoteApi for RemoteApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         mode: RemoteConnectivityMode,
     ) -> Result<RemoteSettings, ApiError> {
-        let remote = &crate::app::state(&app_handle).remote;
-        remote
+        let state = crate::app::state(&app_handle);
+        let updated = state
+            .remote
             .set_connectivity_mode(mode.into())
             .await
             .map_err(ApiError::from)?;
-        build_remote_settings(remote).await
+        crate::app::remote::persist_remote_preferences(&state.settings, &updated)
+            .map_err(ApiError::from)?;
+        build_remote_settings(&state.remote).await
     }
 
     async fn set_custom_relay(
@@ -662,21 +665,30 @@ impl RemoteApi for RemoteApiImpl {
         url: String,
     ) -> Result<RemoteSettings, ApiError> {
         let validated_url = CustomRelayUrl::parse(&url).map_err(ApiError::from)?;
-        let remote = &crate::app::state(&app_handle).remote;
-        remote
+        let state = crate::app::state(&app_handle);
+        let updated = state
+            .remote
             .set_custom_relay(validated_url)
             .await
             .map_err(ApiError::from)?;
-        build_remote_settings(remote).await
+        crate::app::remote::persist_remote_preferences(&state.settings, &updated)
+            .map_err(ApiError::from)?;
+        build_remote_settings(&state.remote).await
     }
 
     async fn clear_custom_relay(
         self,
         app_handle: tauri::AppHandle<impl Runtime>,
     ) -> Result<RemoteSettings, ApiError> {
-        let remote = &crate::app::state(&app_handle).remote;
-        remote.clear_custom_relay().await.map_err(ApiError::from)?;
-        build_remote_settings(remote).await
+        let state = crate::app::state(&app_handle);
+        let updated = state
+            .remote
+            .clear_custom_relay()
+            .await
+            .map_err(ApiError::from)?;
+        crate::app::remote::persist_remote_preferences(&state.settings, &updated)
+            .map_err(ApiError::from)?;
+        build_remote_settings(&state.remote).await
     }
 
     async fn begin_pairing(

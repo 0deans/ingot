@@ -1,14 +1,20 @@
 import { Link } from "@tanstack/react-router"
+import { AlertCircle, Download, Loader2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { UnifiedContentItem, UnifiedContentVersion } from "@/bindings"
 import { useContentDetails } from "@/features/modpacks/api/contentApi"
 import { getReleaseCompatibility } from "@/features/modpacks/compatibility"
+import InstallProgressCard from "@/features/modpacks/components/InstallProgressCard"
 import InstallSurface from "@/features/modpacks/components/InstallSurface"
 import useContentInstall from "@/features/modpacks/hooks/useContentInstall"
 import { useInstances } from "@/features/play/api/instancesApi"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
+import {
+	buildContentProjectKey,
+	resolveInstallProgressPct,
+} from "@/shared/stores/useContentInstallStore"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import SearchableSelect, { type SearchableSelectOption } from "@/shared/ui/searchable-select"
@@ -39,6 +45,7 @@ const VersionInstallDrawer = ({
 	const [conflict, setConflict] = useState<{ instanceId: string; filename: string } | null>(null)
 
 	const isPack = item.projectType === "modpack"
+	const projectKey = buildContentProjectKey(item.source, item.id)
 	const selectedInstance = instances.data?.find((instance) => {
 		return instance.id === instanceId
 	})
@@ -101,11 +108,15 @@ const VersionInstallDrawer = ({
 		})
 	}, [compatibleReleases, t])
 
-	const { pending, progress, installPack, installFile } = useContentInstall(
+	const { pending, activeInstall, progress, installPack, installFile } = useContentInstall({
+		projectKey,
+		projectType: item.projectType,
+		title: item.title,
 		name,
 		instanceId,
-		chosen?.filename ?? "",
-	)
+		instanceName: selectedInstance?.name,
+		filename: chosen?.filename ?? "",
+	})
 
 	const duplicateName =
 		instances.data?.some((instance) => {
@@ -122,6 +133,22 @@ const VersionInstallDrawer = ({
 	const showCreateInstance = !isPack && instances.isSuccess && instances.data.length === 0
 	const noCompatibleReleases =
 		!isPack && Boolean(selectedInstance) && releases.length > 0 && compatibleReleases.length === 0
+
+	const progressDetail =
+		progress?.detail ||
+		progress?.phase ||
+		activeInstall?.subtitle ||
+		t("modpacks.preparingDownload", { defaultValue: "Preparing download…" })
+	const progressPct = resolveInstallProgressPct(progress?.percentage)
+	let installButtonLabel = t("common.install")
+	if (pending && progressPct !== null) {
+		installButtonLabel = t("modpacks.installingPercent", {
+			defaultValue: "Installing… {{percent}}%",
+			percent: progressPct,
+		})
+	} else if (pending) {
+		installButtonLabel = t("modpacks.installing", { defaultValue: "Installing…" })
+	}
 
 	const handleInstall = (mode: "create" | "replace") => {
 		if (!chosen || !chosen.downloadUrl || !chosen.filename || pending) {
@@ -156,39 +183,51 @@ const VersionInstallDrawer = ({
 		})
 	}
 
+	const installDisabled =
+		!chosen?.downloadUrl ||
+		!chosen.filename ||
+		(isPack && (!name.trim() || duplicateName)) ||
+		(!isPack && (!selectedInstance || showReplacement)) ||
+		!instances.isSuccess ||
+		pending
+
 	return (
 		<InstallSurface
 			title={t("modpacks.installTitle", { name: item.title })}
 			description={item.source}
-			pending={pending}
 			onClose={onClose}
 		>
-			<div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4 text-sm">
+			<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 text-sm sm:p-5">
 				<AnimatedCollapse show={details.isError || instances.isError}>
-					<p role="alert">
-						{t("modpacks.loadError", { defaultValue: "Could not load projects." })}
-					</p>
+					<div
+						role="alert"
+						className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
+					>
+						<AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+						<p>{t("modpacks.loadError", { defaultValue: "Could not load projects." })}</p>
+					</div>
 				</AnimatedCollapse>
 
 				{isPack ? (
-					<label className="flex min-w-0 flex-col gap-1.5">
-						{t("modpacks.instanceName", { defaultValue: "Instance name" })}
+					<label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-foreground">
+						<span>{t("modpacks.instanceName", { defaultValue: "Instance name" })}</span>
 						<Input
 							disabled={pending}
 							value={name}
 							onChange={(event) => {
 								setName(event.target.value)
 							}}
+							className="h-9 rounded-xl"
 						/>
 					</label>
 				) : (
-					<div className="flex min-w-0 flex-col gap-1.5">
-						{t("modpacks.targetInstance", { defaultValue: "Target instance" })}
+					<div className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-foreground">
+						<span>{t("modpacks.targetInstance", { defaultValue: "Target instance" })}</span>
 						{instances.isPending ? (
 							<div
 								role="status"
 								aria-label={t("common.loading", { defaultValue: "Loading…" })}
-								className="h-8 w-full animate-pulse rounded-lg border border-input bg-foreground/8 motion-reduce:animate-none"
+								className="h-9 w-full animate-pulse rounded-xl border border-input bg-foreground/8 motion-reduce:animate-none"
 							/>
 						) : (
 							<ContentStateTransition stateKey="instances-loaded">
@@ -204,7 +243,7 @@ const VersionInstallDrawer = ({
 								>
 									<SelectTrigger
 										aria-label={t("modpacks.targetInstance", { defaultValue: "Target instance" })}
-										className="w-full"
+										className="h-9 w-full rounded-xl"
 									>
 										<SelectValue>
 											{selectedInstance?.name ??
@@ -227,7 +266,10 @@ const VersionInstallDrawer = ({
 				)}
 
 				<AnimatedCollapse show={duplicateName && isPack}>
-					<p role="alert">
+					<p
+						role="alert"
+						className="rounded-xl border border-destructive/30 bg-destructive/8 px-3 py-2 text-xs text-destructive"
+					>
 						{t("modpacks.nameExists", {
 							defaultValue: "An instance with this name already exists. Choose another name.",
 						})}
@@ -237,19 +279,19 @@ const VersionInstallDrawer = ({
 					<Link
 						to="/instances/new"
 						tabIndex={showCreateInstance ? undefined : -1}
-						className="text-primary"
+						className="inline-flex w-fit text-xs font-medium text-primary hover:underline"
 					>
 						{t("modpacks.createInstance", { defaultValue: "Create an instance" })}
 					</Link>
 				</AnimatedCollapse>
 
-				<div className="flex min-w-0 flex-col gap-1.5">
+				<div className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-foreground">
 					<span id="install-release-label">{t("modpacks.chooseVersion")}</span>
 					{details.isPending ? (
 						<div
 							role="status"
 							aria-label={t("common.loading", { defaultValue: "Loading…" })}
-							className="h-8 w-full animate-pulse rounded-lg border border-input bg-foreground/8 motion-reduce:animate-none"
+							className="h-9 w-full animate-pulse rounded-xl border border-input bg-foreground/8 motion-reduce:animate-none"
 						/>
 					) : (
 						<ContentStateTransition stateKey="releases-loaded">
@@ -281,17 +323,22 @@ const VersionInstallDrawer = ({
 						})}
 					</p>
 				</AnimatedCollapse>
-				<AnimatedCollapse show={pending && Boolean(progress)}>
-					<p role="status" className="text-xs text-muted-foreground">
-						{progress?.detail}
-						{progress?.percentage != null ? ` · ${progress.percentage}%` : ""}
-					</p>
+
+				<AnimatedCollapse show={pending}>
+					<InstallProgressCard
+						detail={progressDetail}
+						percentage={progress?.percentage}
+						hint={t("modpacks.continuesInBackground", {
+							defaultValue:
+								"You can close this dialog — progress continues in Background & Game Processes.",
+						})}
+					/>
 				</AnimatedCollapse>
 
 				<AnimatedCollapse show={showReplacement}>
-					<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-foreground/4 p-3">
-						<div className="min-w-0">
-							<p id="install-replace-label" className="text-xs font-medium">
+					<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/8 p-3.5">
+						<div className="min-w-0 flex-1">
+							<p id="install-replace-label" className="text-xs font-semibold text-foreground">
 								{t("modpacks.replaceExisting", { defaultValue: "File already exists" })}
 							</p>
 							<p className="mt-0.5 text-xs text-muted-foreground">
@@ -308,30 +355,40 @@ const VersionInstallDrawer = ({
 							onClick={() => {
 								handleInstall("replace")
 							}}
+							className="shrink-0 cursor-pointer rounded-xl text-xs"
 						>
 							{t("modpacks.replaceFile", { defaultValue: "Replace" })}
 						</Button>
 					</div>
 				</AnimatedCollapse>
 
-				<Button
-					type="button"
-					disabled={
-						!chosen?.downloadUrl ||
-						!chosen.filename ||
-						(isPack && (!name.trim() || duplicateName)) ||
-						(!isPack && (!selectedInstance || showReplacement)) ||
-						!instances.isSuccess ||
-						pending
-					}
-					onClick={() => {
-						handleInstall("create")
-					}}
-				>
-					{pending
-						? t("modpacks.installing", { defaultValue: "Installing…" })
-						: t("common.install")}
-				</Button>
+				<div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+					{pending ? (
+						<Button
+							type="button"
+							variant="outline"
+							onClick={onClose}
+							className="h-9 cursor-pointer rounded-xl text-xs font-medium"
+						>
+							{t("modpacks.continueInBackground", { defaultValue: "Hide" })}
+						</Button>
+					) : null}
+					<Button
+						type="button"
+						disabled={installDisabled}
+						onClick={() => {
+							handleInstall("create")
+						}}
+						className="h-9 cursor-pointer rounded-xl px-4 text-xs font-semibold"
+					>
+						{pending ? (
+							<Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin" />
+						) : (
+							<Download aria-hidden="true" className="size-3.5 shrink-0" />
+						)}
+						<span>{installButtonLabel}</span>
+					</Button>
+				</div>
 			</div>
 		</InstallSurface>
 	)

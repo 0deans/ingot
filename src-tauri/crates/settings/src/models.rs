@@ -166,6 +166,27 @@ impl IntegrationSettings {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RemoteConnectivityPreference {
+    #[default]
+    LanOnly,
+    Internet,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct RemoteSettings {
+    pub connectivity_mode: RemoteConnectivityPreference,
+    pub custom_relay_url: Option<String>,
+}
+
+impl RemoteSettings {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LauncherSettings {
@@ -178,6 +199,8 @@ pub struct LauncherSettings {
     pub sync: SyncSettings,
     #[serde(default, skip_serializing_if = "IntegrationSettings::is_default")]
     pub integrations: IntegrationSettings,
+    #[serde(default, skip_serializing_if = "RemoteSettings::is_default")]
+    pub remote: RemoteSettings,
 }
 
 impl LauncherSettings {

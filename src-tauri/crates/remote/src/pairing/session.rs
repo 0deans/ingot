@@ -10,7 +10,7 @@ use super::crypto::{
 };
 use super::invitation::{
     encode_lower_hex, InvitationSecret, PairingInvitation, INVITATION_ID_BYTES,
-    INVITATION_SECRET_GENERATED_BYTES,
+    INVITATION_SECRET_GENERATED_BYTES, MAX_INVITATION_ADDRS,
 };
 use super::wire::{HexBytes32, PairingWireMessage, WirePairingErrorCode};
 use super::{
@@ -379,11 +379,17 @@ where
         self.rng.fill_bytes(&mut secret_bytes)?;
         let secret = InvitationSecret::new(secret_bytes)?;
 
+        let mut bounded_addrs = direct_addrs;
+        bounded_addrs.retain(|addr| {
+            addr.port() != 0 && !addr.ip().is_unspecified() && !addr.ip().is_multicast()
+        });
+        bounded_addrs.truncate(MAX_INVITATION_ADDRS);
+
         let invitation = PairingInvitation {
             invitation_id,
             secret: secret.clone(),
             inviter_peer_id: local_peer_id.clone(),
-            direct_addrs,
+            direct_addrs: bounded_addrs,
         };
         let qr_payload = invitation.to_qr_string();
         let attempt_id = encode_lower_hex(&invitation_id);

@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { UnifiedContentItem } from "@/bindings"
 import type * as ContentApi from "@/features/modpacks/api/contentApi"
 import VersionInstallDrawer from "@/features/modpacks/components/VersionInstallDrawer"
+import { useContentInstallStore } from "@/shared/stores/useContentInstallStore"
 
 const mutations = vi.hoisted(() => ({
 	installFile: vi.fn().mockResolvedValue("installed"),
@@ -104,12 +105,21 @@ const renderDrawer = () => {
 }
 
 describe("content install drawer", () => {
-	it("locks the target, release, and dismissal until the submitted install settles", async () => {
+	beforeEach(() => {
+		useContentInstallStore.setState({ activeInstalls: {} })
+	})
+
+	it("keeps target and release locked while allowing dismissal and remembering active install across reopen", async () => {
 		const operation = Promise.withResolvers<string>()
 		mutations.installFile.mockImplementationOnce(() => {
 			return operation.promise
 		})
-		renderDrawer()
+		const client = new QueryClient()
+		const view = render(
+			<QueryClientProvider client={client}>
+				<VersionInstallDrawer item={item} targetInstanceId="quilt" onClose={vi.fn()} />
+			</QueryClientProvider>,
+		)
 		const user = userEvent.setup()
 		await user.click(screen.getByRole("button", { name: /^install$/i }))
 
@@ -118,14 +128,36 @@ describe("content install drawer", () => {
 		const close = screen.getByRole("button", { name: /^close$/i })
 		expect(target.hasAttribute("disabled")).toBe(true)
 		expect(release.hasAttribute("disabled")).toBe(true)
-		expect(close.hasAttribute("disabled")).toBe(true)
+		expect(close.hasAttribute("disabled")).toBe(false)
+		expect(Object.keys(useContentInstallStore.getState().activeInstalls)).toHaveLength(1)
+		expect(screen.getByText(/continues in background & game processes/i)).toBeTruthy()
+
+		// Simulate closing and reopening the drawer while the download is still running.
+		view.unmount()
+		render(
+			<QueryClientProvider client={client}>
+				<VersionInstallDrawer item={item} targetInstanceId="quilt" onClose={vi.fn()} />
+			</QueryClientProvider>,
+		)
+		expect(
+			screen.getByRole("combobox", { name: /target instance/i }).hasAttribute("disabled"),
+		).toBe(true)
+		expect(screen.getByRole("button", { name: /choose version/i }).hasAttribute("disabled")).toBe(
+			true,
+		)
+		expect(screen.getByText(/continues in background & game processes/i)).toBeTruthy()
+
 		await act(async () => {
 			operation.resolve("installed")
 			await operation.promise
 		})
-		expect(target.hasAttribute("disabled")).toBe(false)
-		expect(release.hasAttribute("disabled")).toBe(false)
-		expect(close.hasAttribute("disabled")).toBe(false)
+		expect(Object.keys(useContentInstallStore.getState().activeInstalls)).toHaveLength(0)
+		expect(
+			screen.getByRole("combobox", { name: /target instance/i }).hasAttribute("disabled"),
+		).toBe(false)
+		expect(screen.getByRole("button", { name: /choose version/i }).hasAttribute("disabled")).toBe(
+			false,
+		)
 	})
 
 	it("shows loading placeholders only for fields awaiting data", () => {

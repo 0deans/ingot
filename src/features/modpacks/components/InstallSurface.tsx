@@ -1,5 +1,5 @@
 import { X } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { type ReactNode, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
 import { Button } from "@/shared/ui/button"
@@ -21,25 +21,18 @@ import {
 interface InstallSurfaceProps {
 	title: string
 	description: string
-	pending: boolean
 	onClose: () => void
 	children: ReactNode
 }
 
-const InstallSurface = ({
-	title,
-	description,
-	pending,
-	onClose,
-	children,
-}: InstallSurfaceProps) => {
+const InstallSurface = ({ title, description, onClose, children }: InstallSurfaceProps) => {
 	const { t } = useTranslation()
 	const breakpoint = useBreakpoint()
 
 	const [open, setOpen] = useState(true)
 
-	const handleOpenChange = (open: boolean) => {
-		if (!open && !pending) {
+	const handleOpenChange = (nextOpen: boolean) => {
+		if (!nextOpen) {
 			setOpen(false)
 		}
 	}
@@ -55,11 +48,11 @@ const InstallSurface = ({
 			type="button"
 			variant="ghost"
 			size="icon-sm"
-			disabled={pending}
 			aria-label={t("common.close")}
 			onClick={() => {
 				handleOpenChange(false)
 			}}
+			className="shrink-0 cursor-pointer rounded-xl"
 		>
 			<X className="size-4" />
 		</Button>
@@ -73,11 +66,11 @@ const InstallSurface = ({
 				onOpenChangeComplete={handleOpenChangeComplete}
 				showSwipeHandle
 			>
-				<DrawerContent className="mx-auto max-h-[85dvh] w-full max-w-lg rounded-t-2xl border-border bg-popover">
-					<DrawerHeader className="flex-row items-start justify-between gap-3 text-left">
+				<DrawerContent className="mx-auto max-h-[88dvh] w-full max-w-lg rounded-t-2xl border-border bg-popover">
+					<DrawerHeader className="flex-row items-start justify-between gap-3 border-b border-border/70 px-4 pt-2 pb-3 text-left">
 						<div className="min-w-0">
 							<DrawerTitle className="wrap-break-word">{title}</DrawerTitle>
-							<DrawerDescription>{description}</DrawerDescription>
+							<DrawerDescription className="mt-0.5 capitalize">{description}</DrawerDescription>
 						</div>
 						{closeButton}
 					</DrawerHeader>
@@ -100,7 +93,7 @@ const InstallSurface = ({
 				<DialogHeader className="flex-row items-start justify-between gap-3 border-b border-border px-5 py-4 text-left">
 					<div className="min-w-0">
 						<DialogTitle className="wrap-break-word">{title}</DialogTitle>
-						<DialogDescription>{description}</DialogDescription>
+						<DialogDescription className="mt-0.5 capitalize">{description}</DialogDescription>
 					</div>
 					{closeButton}
 				</DialogHeader>

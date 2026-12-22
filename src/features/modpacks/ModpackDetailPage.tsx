@@ -1,11 +1,12 @@
 import { getRouteApi, Link } from "@tanstack/react-router"
-import { ArrowLeft, Package } from "lucide-react"
+import { ArrowLeft, Loader2, Package } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { UnifiedContentDetails } from "@/bindings"
 import { useContentDetails } from "@/features/modpacks/api/contentApi"
 import DownloadCount from "@/features/modpacks/components/DownloadCount"
+import InstallProgressCard from "@/features/modpacks/components/InstallProgressCard"
 import ModpackGallery from "@/features/modpacks/components/ModpackGallery"
 import ModpacksLoading from "@/features/modpacks/components/ModpacksLoading"
 import ModpacksPageLayout from "@/features/modpacks/components/ModpacksPageLayout"
@@ -16,9 +17,16 @@ import ProjectVersions from "@/features/modpacks/components/ProjectVersions"
 import VersionInstallDrawer from "@/features/modpacks/components/VersionInstallDrawer"
 import { resolveLegacyContentId } from "@/features/modpacks/contentIdentity"
 import { contentSourceSchema } from "@/features/modpacks/search"
+import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import DetailHeader from "@/shared/components/DetailHeader"
 import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import {
+	buildContentProjectKey,
+	findActiveInstallForProject,
+	resolveInstallProgressPct,
+	useContentInstallStore,
+} from "@/shared/stores/useContentInstallStore"
 import { Button } from "@/shared/ui/button"
 
 interface ModpackDetailPageProps {
@@ -57,6 +65,19 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 
 	const [drawerVersion, setDrawerVersion] = useState<string | null>(null)
 	const [section, setSection] = useState<DetailSection>("overview")
+
+	const detailProjectKey = details.data
+		? buildContentProjectKey(details.data.source, details.data.id)
+		: ""
+	const activeInstall = useContentInstallStore((state) => {
+		return detailProjectKey
+			? findActiveInstallForProject(state.activeInstalls, detailProjectKey)
+			: undefined
+	})
+	const trackingId = activeInstall?.trackingId
+	const installProgress = useInstanceRuntimeStore((state) => {
+		return trackingId ? state.progressByInstance[trackingId] : undefined
+	})
 
 	const supportedGameVersions = useMemo(() => {
 		if (!details.data) {
@@ -107,6 +128,22 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 	}
 
 	const project = details.data
+	const isInstalling = activeInstall !== undefined
+	const installProgressPct = resolveInstallProgressPct(installProgress?.percentage)
+	const installProgressDetail =
+		installProgress?.detail ||
+		installProgress?.phase ||
+		activeInstall?.subtitle ||
+		t("modpacks.preparingDownload", { defaultValue: "Preparing download…" })
+	let installHeaderLabel = t("common.install")
+	if (isInstalling && installProgressPct !== null) {
+		installHeaderLabel = t("modpacks.installingPercent", {
+			defaultValue: "Installing… {{percent}}%",
+			percent: installProgressPct,
+		})
+	} else if (isInstalling) {
+		installHeaderLabel = t("modpacks.installing", { defaultValue: "Installing…" })
+	}
 	const sectionOptions: SegmentedOption<DetailSection>[] = [
 		{ value: "overview", label: t("modpacks.overview", { defaultValue: "Overview" }) },
 		{ value: "versions", label: t("modpacks.versions", { defaultValue: "Versions" }) },
@@ -163,14 +200,29 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 				<div className="flex w-full shrink-0 items-center justify-end gap-2 @sm:w-auto">
 					<Button
 						type="button"
+						variant={isInstalling ? "secondary" : "default"}
 						onClick={() => {
 							setDrawerVersion("")
 						}}
+						className="cursor-pointer rounded-xl font-medium tabular-nums"
 					>
-						{t("common.install")}
+						{isInstalling ? (
+							<Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin text-primary" />
+						) : null}
+						<span>{installHeaderLabel}</span>
 					</Button>
 				</div>
 			</DetailHeader>
+
+			{isInstalling ? (
+				<InstallProgressCard
+					detail={installProgressDetail}
+					percentage={installProgress?.percentage}
+					hint={t("modpacks.trackInProcesses", {
+						defaultValue: "Tracking live progress in Background & Game Processes.",
+					})}
+				/>
+			) : null}
 
 			<SegmentedControl
 				value={section}

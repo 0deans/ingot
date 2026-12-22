@@ -646,7 +646,7 @@ const RemoteDevicesCard = () => {
 					description={t("settings.remote.devices.description")}
 				/>
 				{trustSummary ? (
-					<span className="rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+					<span className="w-fit shrink-0 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
 						{t("settings.remote.devices.grantRevision", {
 							revision: trustSummary.grantRevision,
 						})}

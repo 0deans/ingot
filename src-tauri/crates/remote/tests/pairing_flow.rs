@@ -11,7 +11,7 @@ use ingot_remote::identity::{
 };
 use ingot_remote::pairing::{
     compute_hello_transcript, export_pairing_channel_binding, HelloTranscriptInputs, HexBytes16,
-    HexBytes32,
+    HexBytes32, MAX_INVITATION_ADDRS,
 };
 use ingot_remote::transport::{
     BoxFuture, IncomingConnection, PeerDialTarget, PendingIncoming, RemoteBiStream,
@@ -1955,4 +1955,33 @@ async fn inviter_keeps_pairing_admission_open_during_completed_resume_and_joiner
 
     inviter_a.manager.shutdown().await.unwrap();
     joiner_b.manager.shutdown().await.unwrap();
+}
+
+#[test]
+fn open_invitation_filters_invalid_addrs_and_caps_at_max() {
+    let net = FakeNetwork::new();
+    let clock = FakePairingClock::new();
+    let node = build_node(net, 0x55, clock, 42);
+
+    let mut addrs: Vec<SocketAddr> = vec![
+        "0.0.0.0:5000".parse().unwrap(),
+        "224.0.0.1:5000".parse().unwrap(),
+        "192.168.1.10:0".parse().unwrap(),
+    ];
+    for octet in 1..=12u8 {
+        addrs.push(format!("192.168.1.{octet}:5000").parse().unwrap());
+    }
+
+    let started = node
+        .manager
+        .pairing()
+        .open_invitation(node.peer_id.clone(), addrs)
+        .expect("open_invitation should cap and sanitize direct addresses");
+    let parsed = PairingInvitation::parse(&started.qr_payload, None)
+        .expect("generated invitation must remain parseable");
+    assert_eq!(parsed.direct_addrs.len(), MAX_INVITATION_ADDRS);
+    assert_eq!(
+        parsed.direct_addrs[0],
+        "192.168.1.1:5000".parse::<SocketAddr>().unwrap()
+    );
 }

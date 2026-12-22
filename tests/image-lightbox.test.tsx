@@ -44,4 +44,29 @@ describe("image lightbox", () => {
 		expect(previous).not.toHaveBeenCalled()
 		expect(screen.queryByRole("button", { name: /previous/i })).toBeNull()
 	})
+
+	it("does not close on backdrop clicks and closes via the close button", () => {
+		const onClose = vi.fn()
+		render(
+			<ImageLightbox
+				url="https://example.com/image.png"
+				alt="Example"
+				index={0}
+				count={1}
+				onClose={onClose}
+				onPrevious={vi.fn()}
+				onNext={vi.fn()}
+			/>,
+		)
+		expect(screen.queryByRole("button", { name: /dismiss/i })).toBeNull()
+		const stage = screen.getByRole("img", { name: "Example" }).parentElement
+		if (!stage) {
+			throw new Error("Expected lightbox stage container")
+		}
+		fireEvent.pointerDown(stage)
+		fireEvent.click(stage)
+		expect(onClose).not.toHaveBeenCalled()
+		fireEvent.click(screen.getByRole("button", { name: /close/i }))
+		expect(onClose).toHaveBeenCalledOnce()
+	})
 })

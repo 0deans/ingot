@@ -3,7 +3,7 @@ import type { ModLoaderType, ServerCoreType, ServerStatus } from "@/bindings"
 import { i18n } from "@/shared/i18n/i18n"
 import { COLOR_TAGS, type GameInstance } from "@/shared/stores/useInstancesStore"
 
-export type ProcessKind = "instance" | "server"
+export type ProcessKind = "instance" | "server" | "download"
 
 export interface ProcessProgress {
 	phase: string

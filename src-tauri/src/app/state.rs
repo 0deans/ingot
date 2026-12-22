@@ -65,8 +65,10 @@ impl AppState {
                 sandbox_setup.clone(),
                 stream_hub.clone(),
             ));
+        let settings = SettingsRepository::new(paths.settings_file());
         let remote = crate::app::remote::build_remote_manager(
             &paths,
+            &settings,
             server_configs.clone(),
             servers.clone(),
             supervisor.clone(),
@@ -82,7 +84,7 @@ impl AppState {
                 ),
             ),
             server_configs,
-            settings: SettingsRepository::new(paths.settings_file()),
+            settings,
             games: ProcessManager::new(),
             servers,
             supervisor,

@@ -115,6 +115,34 @@ where
         self
     }
 
+    /// Applies persisted connectivity mode and optional custom relay preference without
+    /// enabling hosting, binding sockets, accessing the vault, or creating trust files.
+    pub fn with_initial_connectivity(
+        self,
+        mode: ConnectivityMode,
+        custom_relay: Option<CustomRelayUrl>,
+    ) -> Self {
+        if let Ok(mut guard) = self.state.lock() {
+            let allowed_relay = if self.policy.custom_relay_enabled {
+                custom_relay
+            } else {
+                None
+            };
+            let allowed_mode = if self
+                .policy
+                .validate_client_connectivity(mode, allowed_relay.as_ref())
+                .is_ok()
+            {
+                mode
+            } else {
+                ConnectivityMode::LanOnly
+            };
+            guard.custom_relay = allowed_relay;
+            guard.requested_mode = allowed_mode;
+        }
+        self
+    }
+
     pub fn lan_discovery_addr(&self) -> Result<Option<SocketAddr>, RemoteError> {
         let guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
         Ok(guard
@@ -239,12 +267,30 @@ where
             .await
             .map_err(map_remote_error_to_pairing)?;
 
-        let public_internet_listener = {
+        let in_flight_rx = {
             let guard = self
                 .state
                 .lock()
                 .map_err(|_| map_remote_error_to_pairing(RemoteError::LockPoisoned))?;
-            if guard.requested_mode == ConnectivityMode::Internet && guard.custom_relay.is_none() {
+            guard
+                .in_flight_start
+                .as_ref()
+                .map(|start| start.result_rx.clone())
+        };
+        let snap = if let Some(mut rx) = in_flight_rx {
+            wait_start_result(&mut rx)
+                .await
+                .map_err(map_remote_error_to_pairing)?
+        } else {
+            snap
+        };
+
+        let internet_listener = {
+            let guard = self
+                .state
+                .lock()
+                .map_err(|_| map_remote_error_to_pairing(RemoteError::LockPoisoned))?;
+            if guard.requested_mode == ConnectivityMode::Internet {
                 guard
                     .active_listener
                     .as_ref()
@@ -253,12 +299,15 @@ where
                 None
             }
         };
-        if let Some(endpoint) = public_internet_listener {
+        let direct_addrs = if let Some(endpoint) = internet_listener {
             endpoint.wait_online(Duration::from_secs(3)).await;
-        }
+            endpoint.direct_addrs()
+        } else {
+            snap.host_direct_addrs
+        };
 
         self.pairing
-            .open_invitation(identity.local_peer_id, snap.host_direct_addrs)
+            .open_invitation(identity.local_peer_id, direct_addrs)
     }
 
     /// Parses and validates `raw_invitation`, connects over `ingot/pair/1`, authenticates

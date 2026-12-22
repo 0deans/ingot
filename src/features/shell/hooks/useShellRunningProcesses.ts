@@ -19,6 +19,7 @@ import { serverKeys, useRunningServers, useServers } from "@/features/servers/ap
 import { useServerLifecycleActions } from "@/features/servers/hooks/useServerLifecycleActions"
 import { SERVER_CORE_LABELS } from "@/features/servers/serverModel"
 import { useQuitBlockers } from "@/features/shell/api/appApi"
+import { useContentInstallStore } from "@/shared/stores/useContentInstallStore"
 import { type RunningProcess, useProcessStore } from "@/shared/stores/useProcessStore"
 
 const buildInstanceProcessKey = (instanceId: string, pid: number): string => {
@@ -132,6 +133,9 @@ export const useShellRunningProcesses = () => {
 	const cancelLaunchMutation = useCancelLaunch()
 	const progressByInstance = useInstanceRuntimeStore((s) => {
 		return s.progressByInstance
+	})
+	const activeInstalls = useContentInstallStore((s) => {
+		return s.activeInstalls
 	})
 	const { storeProcesses, stopStoreProcess, stopAllStoreProcesses, spawnMockProcess } =
 		useProcessStore(
@@ -285,6 +289,52 @@ export const useShellRunningProcesses = () => {
 		return processes
 	}, [blockers.data, runningServersQuery.data, serversQuery.data, t])
 
+	const downloadProcesses = useMemo<RunningProcess[]>(() => {
+		const installs = Object.values(activeInstalls)
+		if (installs.length === 0) {
+			return []
+		}
+		installs.sort((left, right) => {
+			return left.startedAt - right.startedAt
+		})
+		return installs.map((install) => {
+			const event = install.trackingId ? progressByInstance[install.trackingId] : undefined
+			const detail = event?.detail || install.subtitle
+			return {
+				id: install.taskId,
+				name: install.title,
+				kind: "download",
+				engine:
+					install.kind === "modpack"
+						? t("modpacks.types.modpack", { defaultValue: "Modpack" })
+						: t("shell.processes.downloadBadge", { defaultValue: "Download" }),
+				account: "",
+				pid: 0,
+				ram: "—",
+				cpu: "—",
+				uptime: "",
+				colorDot: "bg-primary",
+				logs: [],
+				progress: {
+					phase: event?.phase ?? "installing",
+					detail,
+					percentage: event?.percentage ?? null,
+				},
+				isPendingInstall: true,
+			}
+		})
+	}, [activeInstalls, progressByInstance, t])
+
+	const trackedInstallKeys = useMemo(() => {
+		const keys = new Set<string>()
+		for (const install of Object.values(activeInstalls)) {
+			if (install.trackingId) {
+				keys.add(install.trackingId)
+			}
+		}
+		return keys
+	}, [activeInstalls])
+
 	const launchingProcesses = useMemo<RunningProcess[]>(() => {
 		const entries = Object.entries(progressByInstance)
 		if (entries.length === 0) {
@@ -297,6 +347,9 @@ export const useShellRunningProcesses = () => {
 		)
 		const rows: RunningProcess[] = []
 		for (const [key, event] of entries) {
+			if (trackedInstallKeys.has(key)) {
+				continue
+			}
 			const isInstall = key.startsWith(INSTALLING_PROGRESS_PREFIX)
 			const progress = {
 				phase: event.phase,
@@ -308,14 +361,14 @@ export const useShellRunningProcesses = () => {
 				rows.push({
 					id: key,
 					name: packName || t("shell.processes.installingPack", { defaultValue: "Modpack" }),
-					kind: "instance",
+					kind: "download",
 					engine: t("modpacks.installing", { defaultValue: "Installing…" }),
 					account: "",
 					pid: 0,
 					ram: "—",
 					cpu: "—",
 					uptime: "",
-					colorDot: "bg-emerald-500",
+					colorDot: "bg-primary",
 					logs: [],
 					progress,
 					isPendingInstall: true,
@@ -344,7 +397,7 @@ export const useShellRunningProcesses = () => {
 			})
 		}
 		return rows
-	}, [activeAccount?.username, instances, progressByInstance, t])
+	}, [activeAccount?.username, instances, progressByInstance, t, trackedInstallKeys])
 
 	const startingServerProcesses = useMemo<RunningProcess[]>(() => {
 		if (startingServers.length === 0) {
@@ -410,12 +463,14 @@ export const useShellRunningProcesses = () => {
 		const combined = [
 			...instanceProcesses,
 			...serverRows,
+			...downloadProcesses,
 			...launchingProcesses,
 			...startingServerProcesses,
 			...storeProcesses,
 		]
 		return getStableProcessOrder(combined)
 	}, [
+		downloadProcesses,
 		instanceProcesses,
 		launchingProcesses,
 		serverProcesses,
@@ -479,9 +534,13 @@ export const useShellRunningProcesses = () => {
 				})
 				return
 			}
-			const isPendingInstall = launchingProcesses.some((row) => {
-				return row.id === id && row.isPendingInstall
-			})
+			const isPendingInstall =
+				downloadProcesses.some((row) => {
+					return row.id === id
+				}) ||
+				launchingProcesses.some((row) => {
+					return row.id === id && row.isPendingInstall
+				})
 			const isStartingServer = startingServerProcesses.some((row) => {
 				return row.id === id
 			})
@@ -492,6 +551,7 @@ export const useShellRunningProcesses = () => {
 		},
 		[
 			cancelLaunchMutation,
+			downloadProcesses,
 			killProcessMutation,
 			launchingLookup,
 			launchingProcesses,

@@ -10,7 +10,7 @@ const GeneralSettingsPage = () => {
 	return (
 		<div className="flex flex-col gap-5">
 			{!isAndroid && <LauncherBehaviorCard />}
-			{!isAndroid && <UpdatesVersionCard />}
+			<UpdatesVersionCard />
 			<IntegrationsNetworkCard />
 			<DeveloperSettingsCard />
 		</div>

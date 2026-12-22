@@ -160,9 +160,9 @@ const RemoteAuditCard = () => {
 					title={t("settings.remote.audit.title")}
 					description={t("settings.remote.audit.description")}
 				/>
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex shrink-0 flex-wrap items-center gap-2 @xl:flex-nowrap">
 					{auditQuery.isSuccess ? (
-						<span className="rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+						<span className="shrink-0 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
 							{t("settings.remote.audit.totalRetained", { count: totalRetained })}
 						</span>
 					) : null}

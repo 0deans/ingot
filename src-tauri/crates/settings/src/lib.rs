@@ -7,7 +7,8 @@ pub mod service;
 
 pub use error::SettingsError;
 pub use models::{
-    LauncherBehavior, LauncherSettings, MemorySettings, SyncSettings, WindowSettings,
+    LauncherBehavior, LauncherSettings, MemorySettings, RemoteConnectivityPreference,
+    RemoteSettings, SyncSettings, WindowSettings,
 };
 pub use repository::SettingsRepository;
 

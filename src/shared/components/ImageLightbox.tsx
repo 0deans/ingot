@@ -64,6 +64,7 @@ const ImageLightbox = ({
 	return (
 		<Dialog
 			open={url !== null}
+			disablePointerDismissal
 			onOpenChange={(open) => {
 				if (!open && !disabledKeyboard) {
 					onClose()
@@ -102,13 +103,6 @@ const ImageLightbox = ({
 					</div>
 				</div>
 				<div className="relative flex min-h-0 flex-1 items-center justify-center px-12 py-4 sm:px-16 sm:py-8">
-					<button
-						type="button"
-						aria-label={t("screenshots.dismissPreviewAria")}
-						disabled={disabledKeyboard}
-						onClick={onClose}
-						className="absolute inset-0 cursor-default"
-					/>
 					{count > 1 ? (
 						<Button
 							type="button"

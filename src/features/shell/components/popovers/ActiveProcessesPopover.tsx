@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next"
-import { Activity, Gamepad2, Loader2, Server, Square, X } from "lucide-react"
+import { Activity, Download, Gamepad2, Loader2, Server, Square, X } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
@@ -55,19 +55,22 @@ const KIND_TILE_CLASS: Record<RunningProcess["kind"], string> = {
 		"border-emerald-600/25 bg-emerald-500/12 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300",
 	server:
 		"border-sky-600/25 bg-sky-500/12 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300",
+	download: "border-primary/25 bg-primary/12 text-primary",
 }
 
 const KIND_ICON: Record<RunningProcess["kind"], typeof Gamepad2> = {
 	instance: Gamepad2,
 	server: Server,
+	download: Download,
 }
 
 const KIND_LABEL_KEY: Record<
 	RunningProcess["kind"],
-	"shell.processes.instanceBadge" | "shell.processes.serverBadge"
+	"shell.processes.instanceBadge" | "shell.processes.serverBadge" | "shell.processes.downloadBadge"
 > = {
 	instance: "shell.processes.instanceBadge",
 	server: "shell.processes.serverBadge",
+	download: "shell.processes.downloadBadge",
 }
 
 interface ServerProcessIconProps {
@@ -186,11 +189,11 @@ const ActiveProcessesPopover = ({
 						exit={{ opacity: 0, y: -8, scale: 0.97 }}
 						transition={{ duration: 0.16, ease: "easeOut" }}
 						className={cn(
-							"ingot-glass-elevated fixed z-60 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl",
 							fallbackClass,
 						)}
 					>
-						<div className="flex items-center justify-between gap-3 border-b border-border px-3.5 py-2.5">
+						<div className="flex items-center justify-between gap-2.5 border-b border-border px-3 py-2.5 sm:px-3.5">
 							<div className="flex min-w-0 items-center gap-2">
 								<Activity className="size-3.5 shrink-0 text-primary" />
 								<span className="truncate text-[12.5px] font-semibold text-popover-foreground">
@@ -229,7 +232,7 @@ const ActiveProcessesPopover = ({
 							</div>
 						</div>
 
-						<div className="custom-scrollbar flex max-h-72 flex-col gap-1.5 overflow-y-auto p-2">
+						<div className="custom-scrollbar flex max-h-[min(60dvh,22rem)] flex-col gap-1.5 overflow-y-auto p-2">
 							<AnimatePresence initial={false}>
 								{processes.length === 0 ? (
 									<motion.div
