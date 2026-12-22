@@ -69,6 +69,7 @@ export type CompanionStatus = {
 	fileName: string | null,
 	enabled: boolean,
 	installedVersion: string | null,
+	/**  Target companion release version installed by this app build. */
 	bundledVersion: string,
 };
 

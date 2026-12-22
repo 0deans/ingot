@@ -218,6 +218,14 @@ impl From<ingot_server::companion::CompanionError> for ApiError {
         use ingot_server::companion::CompanionError;
         match error {
             CompanionError::UnsupportedPlatform => Self::invalid_input(error.to_string()),
+            CompanionError::Http(_)
+            | CompanionError::HttpStatus { .. }
+            | CompanionError::ResponseTooLarge { .. } => Self::internal(error.to_string()),
+            CompanionError::InvalidChecksums
+            | CompanionError::MissingChecksum { .. }
+            | CompanionError::ChecksumMismatch { .. }
+            | CompanionError::InvalidArchive { .. }
+            | CompanionError::TaskJoin(_) => Self::internal(error.to_string()),
             CompanionError::Plugin(error) => Self::from(error),
             CompanionError::Io(error) => Self::storage_failure(error.to_string()),
         }

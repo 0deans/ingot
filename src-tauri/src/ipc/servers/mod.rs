@@ -22,7 +22,7 @@ use crate::app::server_config::{create_server, get_server_dir, load_servers};
 use crate::app::server_lifecycle::{self, ServerLaunchError, ServerMaintenanceError};
 use crate::ipc::ApiError;
 use ingot_server::{RunningServerSummary, ServerConfig, ServerCoreType, ServerPingResponse};
-use tauri::Runtime;
+use tauri::{Manager, Runtime};
 
 fn map_launch_error(error: ServerLaunchError) -> ApiError {
     match error {
@@ -180,7 +180,7 @@ impl ServersApi for ServersApiImpl {
             memory_min_mb,
             memory_max_mb,
         )?;
-        server_lifecycle::install_companion_if_supported(&app_handle, &created);
+        server_lifecycle::install_companion_if_supported(&app_handle, &created).await;
         Ok(created)
     }
 
@@ -335,8 +335,20 @@ impl ServersApi for ServersApiImpl {
         server_id: String,
     ) -> Result<(), ApiError> {
         let (dir, config) = server_with_config(&app_handle, &server_id)?;
-        ingot_server::companion::install(&dir, &config.core, &config.game_version)
-            .map_err(ApiError::from)
+        let cache_dir = app_handle
+            .path()
+            .app_data_dir()
+            .map_err(|error| ApiError::storage_failure(error.to_string()))?
+            .join("cache");
+        ingot_server::companion::install(
+            get_http_client(&app_handle),
+            &cache_dir,
+            &dir,
+            &config.core,
+            &config.game_version,
+        )
+        .await
+        .map_err(ApiError::from)
     }
 
     async fn get_companion_status(

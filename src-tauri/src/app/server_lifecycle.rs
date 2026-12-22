@@ -21,7 +21,7 @@ use ingot_server::{
 use ingot_version_change::{detect_incomplete_transaction, TransactionPhase, VersionChangeError};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 use thiserror::Error;
 
 /// Tauri-independent event sink used by [`ServerLifecycleService`] to forward
@@ -798,24 +798,38 @@ pub(crate) fn core_has_tps(config: &ServerConfig) -> bool {
 }
 
 /// Best-effort installation of the Ingot companion plugin for newly created servers.
-pub(crate) fn install_companion_if_supported<R: Runtime>(
+pub(crate) async fn install_companion_if_supported<R: Runtime>(
     app: &AppHandle<R>,
     server: &ServerConfig,
 ) {
     if !ingot_server::companion::supported(&server.core, &server.game_version) {
         return;
     }
-    match get_server_dir(app, &server.id) {
-        Ok(dir) => {
-            if let Err(error) =
-                ingot_server::companion::install(&dir, &server.core, &server.game_version)
-            {
-                eprintln!("[Server] Couldn't install the Ingot plugin: {error}");
-            }
-        }
+    let dir = match get_server_dir(app, &server.id) {
+        Ok(dir) => dir,
         Err(error) => {
             eprintln!("[Server] Couldn't resolve server directory for Ingot plugin: {error}");
+            return;
         }
+    };
+    let cache_dir = match app.path().app_data_dir() {
+        Ok(data_dir) => data_dir.join("cache"),
+        Err(error) => {
+            eprintln!("[Server] Couldn't resolve cache directory for Ingot plugin: {error}");
+            return;
+        }
+    };
+    let client = crate::app::state(app).http.clone();
+    if let Err(error) = ingot_server::companion::install(
+        &client,
+        &cache_dir,
+        &dir,
+        &server.core,
+        &server.game_version,
+    )
+    .await
+    {
+        eprintln!("[Server] Couldn't install the Ingot plugin: {error}");
     }
 }
 
