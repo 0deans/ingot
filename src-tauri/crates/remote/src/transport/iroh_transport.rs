@@ -2,7 +2,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, SocketAddrV6};
 use std::sync::Arc;
 use std::time::Duration;
 
-use iroh::address_lookup::{DnsAddressLookup, MemoryLookup, PkarrPublisher, PkarrResolver};
+use iroh::address_lookup::MemoryLookup;
 use iroh::endpoint::{
     presets, BindOpts, Connection, Incoming, PortmapperConfig, RecvStream, SendStream,
 };
@@ -18,7 +18,7 @@ use crate::lan::{
     enumerate_local_lan_interfaces, enumerate_local_lan_ips, filter_addrs_for_scope,
     is_addr_allowed_for_scope, is_addr_on_active_lan,
 };
-use crate::relay::RelayPolicy;
+use crate::relay::{CustomRelayUrl, RelayPolicy, DEFAULT_RELAY_URL};
 use crate::transport::{
     BoxFuture, ConnectionPathKind, IncomingConnection, PeerDialTarget, PendingIncoming,
     RemoteBiStream, RemoteClientEndpoint, RemoteConnection, RemoteHostEndpoint, RemoteSendStream,
@@ -93,18 +93,16 @@ impl IrohTransport {
                 }
             }
             (ConnectivityMode::Internet, RelayPolicy::PublicInternet) => {
+                let default_url = default_relay_url()?;
+                // Default Internet mode uses Ingot's self-hosted HTTPS relay without contacting
+                // public n0 relays or public n0 address lookup.
                 builder = builder
                     .net_report_config(NetReportConfig::default())
-                    .relay_mode(RelayMode::Default)
+                    .relay_mode(RelayMode::Custom(RelayMap::from(default_url)))
                     .clear_address_lookup();
-                // The two endpoints share an ID. Only the listener may advertise its home relay.
-                builder = match memory_lookup {
-                    Some(lookup) => builder
-                        .address_lookup(lookup)
-                        .address_lookup(PkarrResolver::n0_dns())
-                        .address_lookup(DnsAddressLookup::n0_dns()),
-                    None => builder.address_lookup(PkarrPublisher::n0_dns()),
-                };
+                if let Some(lookup) = memory_lookup {
+                    builder = builder.address_lookup(lookup);
+                }
             }
             _ => {
                 return Err(TransportError::ModeGated(mode));
@@ -308,39 +306,59 @@ fn verify_endpoint_isolation(
             }
         }
         (ConnectivityMode::Internet, RelayPolicy::CustomOnly(custom_url)) => {
-            let expected = custom_url.to_iroh_relay_url();
-            // `Endpoint::addr().relay_urls()` is populated only once the endpoint connects to a
-            // home relay, so before online/on unreachable relays it is empty; any present URL or
-            // home-relay status entry must strictly match `custom_url` (never a public N0 relay).
-            if relay_urls.iter().any(|url| url != &expected) {
-                return Err(TransportError::OfflineIsolationFailed(
-                    "unexpected relay URL configured in custom-only mode",
-                ));
-            }
-            if endpoint
-                .home_relay_status()
-                .get()
-                .iter()
-                .any(|status| status.url() != &expected)
-            {
-                return Err(TransportError::OfflineIsolationFailed(
-                    "unexpected home relay status URL in custom-only mode",
-                ));
-            }
-            if endpoint.bound_sockets().is_empty() {
-                return Err(TransportError::OfflineIsolationFailed(
-                    "endpoint bound with no local sockets",
-                ));
-            }
+            verify_single_relay_isolation(
+                endpoint,
+                &relay_urls,
+                &custom_url.to_iroh_relay_url(),
+                "unexpected relay URL configured in custom-only mode",
+                "unexpected home relay status URL in custom-only mode",
+            )?;
         }
         (ConnectivityMode::Internet, RelayPolicy::PublicInternet) => {
-            if endpoint.bound_sockets().is_empty() {
-                return Err(TransportError::OfflineIsolationFailed(
-                    "endpoint bound with no local sockets",
-                ));
-            }
+            let expected = default_relay_url()?;
+            verify_single_relay_isolation(
+                endpoint,
+                &relay_urls,
+                &expected,
+                "unexpected relay URL configured in default relay mode",
+                "unexpected home relay status URL in default relay mode",
+            )?;
         }
         _ => return Err(TransportError::ModeGated(mode)),
+    }
+    Ok(())
+}
+
+fn default_relay_url() -> Result<RelayUrl, TransportError> {
+    CustomRelayUrl::parse(DEFAULT_RELAY_URL)
+        .map(|url| url.to_iroh_relay_url())
+        .map_err(|err| TransportError::InvalidBindAddr(err.to_string()))
+}
+
+fn verify_single_relay_isolation(
+    endpoint: &Endpoint,
+    relay_urls: &[RelayUrl],
+    expected: &RelayUrl,
+    relay_url_err: &'static str,
+    status_err: &'static str,
+) -> Result<(), TransportError> {
+    // `Endpoint::addr().relay_urls()` is populated only once the endpoint connects to a home
+    // relay; any present URL or home-relay status entry must match `expected` (never n0 relays).
+    if relay_urls.iter().any(|url| url != expected) {
+        return Err(TransportError::OfflineIsolationFailed(relay_url_err));
+    }
+    if endpoint
+        .home_relay_status()
+        .get()
+        .iter()
+        .any(|status| status.url() != expected)
+    {
+        return Err(TransportError::OfflineIsolationFailed(status_err));
+    }
+    if endpoint.bound_sockets().is_empty() {
+        return Err(TransportError::OfflineIsolationFailed(
+            "endpoint bound with no local sockets",
+        ));
     }
     Ok(())
 }
@@ -582,8 +600,14 @@ impl RemoteClientEndpoint for IrohClientEndpoint {
                 .copied()
                 .map(TransportAddr::Ip)
                 .collect();
-            if let RelayPolicy::CustomOnly(ref custom_url) = self.relay_policy {
-                transport_addrs.push(TransportAddr::Relay(custom_url.to_iroh_relay_url()));
+            match &self.relay_policy {
+                RelayPolicy::CustomOnly(custom_url) => {
+                    transport_addrs.push(TransportAddr::Relay(custom_url.to_iroh_relay_url()));
+                }
+                RelayPolicy::PublicInternet => {
+                    transport_addrs.push(TransportAddr::Relay(default_relay_url()?));
+                }
+                RelayPolicy::Disabled => {}
             }
             let addr = EndpointAddr::from_parts(expected_id, transport_addrs);
             self.lookup.add_endpoint_info(addr.clone());

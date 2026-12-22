@@ -101,7 +101,7 @@ pub use protocol::{
 pub use relay::{
     CustomRelayError, CustomRelayUrl, ReconnectBackoff, ReconnectBackoffConfig, RelayPolicy,
     DEFAULT_MAX_RECONNECT_ATTEMPTS, DEFAULT_RECONNECT_INITIAL_DELAY, DEFAULT_RECONNECT_JITTER_BPS,
-    DEFAULT_RECONNECT_MAX_DELAY, MAX_CUSTOM_RELAY_URL_LEN,
+    DEFAULT_RECONNECT_MAX_DELAY, DEFAULT_RELAY_URL, MAX_CUSTOM_RELAY_URL_LEN,
 };
 pub use transport::{
     BoxFuture, ConnectionPathKind, IncomingConnection, IrohTransport, PeerDialTarget,

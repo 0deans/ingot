@@ -10,6 +10,9 @@ use thiserror::Error;
 /// Maximum accepted byte length for a custom HTTPS relay URL.
 pub const MAX_CUSTOM_RELAY_URL_LEN: usize = 512;
 
+/// Default HTTPS relay server used in Internet mode when no custom relay override is configured.
+pub const DEFAULT_RELAY_URL: &str = "https://relay.0dean.me/";
+
 /// Default maximum bounded connection attempts before giving up.
 pub const DEFAULT_MAX_RECONNECT_ATTEMPTS: u32 = 5;
 
@@ -292,10 +295,10 @@ pub enum RelayPolicy {
     /// Strict offline isolation: relays, public discovery, and portmapper disabled.
     #[default]
     Disabled,
-    /// Uses only the user-provided HTTPS relay URL; never falls back to public N0 relays
+    /// Uses only the user-provided HTTPS relay URL; never falls back to the default relay
     /// or public address lookup.
     CustomOnly(CustomRelayUrl),
-    /// Public n0 relays, used only after selecting Internet mode without a custom URL.
+    /// Default Internet relay (`DEFAULT_RELAY_URL`), used when no custom URL is configured.
     PublicInternet,
 }
 
@@ -518,6 +521,12 @@ mod tests {
             assert!(!debug.contains("user"), "Debug leaked user: {debug}");
             assert!(!debug.contains("secret"), "Debug leaked secret: {debug}");
         }
+    }
+
+    #[test]
+    fn default_relay_url_is_valid_custom_relay_url() {
+        let parsed = CustomRelayUrl::parse(DEFAULT_RELAY_URL).expect("valid default relay URL");
+        assert_eq!(parsed.as_str(), DEFAULT_RELAY_URL);
     }
 
     #[test]

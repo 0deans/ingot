@@ -790,7 +790,9 @@ describe("RemoteAccessSettingsPage", () => {
 			expect(internet).toHaveProperty("disabled", false)
 		})
 		await user.click(internet)
-		expect(await screen.findByText(/public relays are rate-limited/i)).toBeTruthy()
+		expect(
+			await screen.findByText(/uses Ingot's default relay \(https:\/\/relay\.0dean\.me\)/i),
+		).toBeTruthy()
 		expect(remoteApi.set_connectivity).not.toHaveBeenCalled()
 		const internetButtons = screen.getAllByRole("button", { name: "Internet" })
 		const confirmInternet = internetButtons[internetButtons.length - 1]
@@ -805,7 +807,9 @@ describe("RemoteAccessSettingsPage", () => {
 		await user.click(confirmInternet)
 		expect(remoteApi.set_connectivity).toHaveBeenCalledWith("internet")
 		expect(remoteApi.set_custom_relay).not.toHaveBeenCalled()
-		expect(await screen.findByText(/public relays selected/i)).toBeTruthy()
+		expect(
+			await screen.findByText(/using Ingot's default relay \(https:\/\/relay\.0dean\.me\)/i),
+		).toBeTruthy()
 	})
 	it("configures a custom HTTPS relay, requires third-party metadata consent before Internet mode, clears to LAN only, and surfaces redacted validation errors", async () => {
 		const savedRelaySettings: RemoteSettings = {

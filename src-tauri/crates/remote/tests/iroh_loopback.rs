@@ -1097,6 +1097,14 @@ mod e2_custom_relay {
         assert!(!direct_addrs.is_empty());
         assert!(direct_addrs.iter().all(|addr| !addr.ip().is_unspecified()));
         assert!(!client.direct_addrs().is_empty());
+        assert!(host
+            .relay_urls()
+            .iter()
+            .all(|url| url.as_str() == ingot_remote::DEFAULT_RELAY_URL));
+        assert!(client
+            .relay_urls()
+            .iter()
+            .all(|url| url.as_str() == ingot_remote::DEFAULT_RELAY_URL));
 
         let deadline = Duration::from_secs(5);
         let target = PeerDialTarget::new(host.local_peer_id().clone(), direct_addrs);
