@@ -22,7 +22,11 @@ async fn failed_staging_removal_preserves_existing_file_and_io_cause() {
 
 #[tokio::test]
 async fn staging_preserves_download_failure_category_and_redacted_source() {
+    // `cdn.modrinth.com` triggers retryable-host handling even when resolved to loopback:
+    // 1 HEAD probe plus 3 streaming GET attempts (`MAX_SINGLE_ATTEMPTS`).
     let fixture = LoopbackServer::exact_script(vec![
+        ScriptedExchange::any_path(ResponseSpec::status(503)),
+        ScriptedExchange::any_path(ResponseSpec::status(503)),
         ScriptedExchange::any_path(ResponseSpec::status(503)),
         ScriptedExchange::any_path(ResponseSpec::status(503)),
     ])
