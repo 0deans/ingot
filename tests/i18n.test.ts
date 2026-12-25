@@ -7,6 +7,7 @@ import {
 	resolveTranslationLocale,
 	syncI18nLanguage,
 } from "@/shared/i18n/i18n"
+import { APP_LOCALES } from "@/shared/i18n/languages"
 
 const flattenLocaleEntries = (
 	obj: Record<string, unknown>,
@@ -78,6 +79,28 @@ const extractPlaceholderVars = (text: string): string[] => {
 	return Array.from(vars)
 }
 
+const readLocaleJson = (filePath: string): Record<string, unknown> => {
+	const rawLocale: unknown = JSON.parse(fs.readFileSync(filePath, "utf8"))
+	if (rawLocale === null || typeof rawLocale !== "object" || Array.isArray(rawLocale)) {
+		const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
+		throw new Error(`Expected object root in ${relPath}`)
+	}
+	return Object.fromEntries(Object.entries(rawLocale))
+}
+
+const findMissingLocaleKeys = (
+	referenceKeys: readonly string[],
+	targetLocale: Record<string, string>,
+): string[] => {
+	const missing: string[] = []
+	for (const key of referenceKeys) {
+		if (!Object.hasOwn(targetLocale, key)) {
+			missing.push(key)
+		}
+	}
+	return missing
+}
+
 afterEach(async () => {
 	await syncI18nLanguage("en")
 })
@@ -128,25 +151,61 @@ describe("i18n runtime & fallback configuration", () => {
 		)
 	})
 
-	it("falls back untranslated locales to en while syncing document lang attribute", async () => {
+	it("enables all app locales and syncs document lang attribute", async () => {
+		expect(AVAILABLE_TRANSLATION_LOCALES).toEqual(APP_LOCALES)
 		expect(resolveTranslationLocale("en")).toBe("en")
-		expect(resolveTranslationLocale("uk")).toBe("en")
+		expect(resolveTranslationLocale("uk")).toBe("uk")
 
 		await syncI18nLanguage("uk")
 
 		expect(document.documentElement.lang).toBe("uk")
-		expect(i18n.language).toBe("en")
-		expect(i18n.t("settings.tabs.language")).toBe("Language")
+		expect(i18n.language).toBe("uk")
+	})
+
+	it("reports nested keys missing from a target locale relative to en", () => {
+		const reference = flattenLocaleEntries({
+			common: { ok: "OK", cancel: "Cancel" },
+			settings: { title: "Settings" },
+		})
+		const target = flattenLocaleEntries({
+			common: { ok: "Добре" },
+		})
+		const missing = findMissingLocaleKeys(Object.keys(reference), target)
+
+		expect(missing).toEqual(["common.cancel", "settings.title"])
+	})
+
+	it("ensures all translation JSON files contain every key from en.json", () => {
+		const localesDir = path.resolve("public/locales")
+		const referencePath = path.join(localesDir, "en.json")
+		const referenceFlat = flattenLocaleEntries(readLocaleJson(referencePath))
+		const referenceKeys = Object.keys(referenceFlat)
+
+		const localeEntries = fs.readdirSync(localesDir, { withFileTypes: true })
+		const otherLocaleFiles = localeEntries
+			.filter((entry) => {
+				return entry.isFile() && entry.name.endsWith(".json") && entry.name !== "en.json"
+			})
+			.map((entry) => {
+				return entry.name
+			})
+			.sort()
+
+		const violations: string[] = []
+		for (const fileName of otherLocaleFiles) {
+			const localePath = path.join(localesDir, fileName)
+			const localeFlat = flattenLocaleEntries(readLocaleJson(localePath))
+			const missingKeys = findMissingLocaleKeys(referenceKeys, localeFlat)
+			for (const key of missingKeys) {
+				violations.push(`${fileName}: missing "${key}"`)
+			}
+		}
+
+		expect(violations).toEqual([])
 	})
 
 	it("supplies all required interpolation variables across src translation calls", () => {
-		const rawLocale: unknown = JSON.parse(
-			fs.readFileSync(path.resolve("public/locales/en.json"), "utf8"),
-		)
-		if (rawLocale === null || typeof rawLocale !== "object" || Array.isArray(rawLocale)) {
-			throw new Error("Expected object root in en.json")
-		}
-		const flatLocale = flattenLocaleEntries(Object.fromEntries(Object.entries(rawLocale)))
+		const flatLocale = flattenLocaleEntries(readLocaleJson(path.resolve("public/locales/en.json")))
 		const files = collectSourceFiles(path.resolve("src"))
 		const callRegex = /\b(?:i18n\.)?t\s*\(\s*(["'])([a-zA-Z0-9_.-]+)\1/g
 		const violations: string[] = []

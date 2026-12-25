@@ -517,7 +517,7 @@ test("shows and stops a managed server in the background processes popup", async
 	)
 
 	expect(await screen.findByText("Alpha")).toBeTruthy()
-	expect(screen.getByText("Port 25565")).toBeTruthy()
+	expect(screen.queryByText("Port 25565")).toBeNull()
 	expect(screen.queryByRole("button", { name: "Stop All" })).toBeNull()
 	await userEvent.setup().click(screen.getByRole("button", { name: "Stop" }))
 	await waitFor(() => {

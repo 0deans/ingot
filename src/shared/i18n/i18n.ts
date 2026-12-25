@@ -2,13 +2,14 @@ import i18next, { type i18n as I18nInstance } from "i18next"
 import HttpBackend, { type HttpBackendOptions } from "i18next-http-backend"
 import { initReactI18next } from "react-i18next"
 import {
+	APP_LOCALES,
 	detectSystemLocale,
 	resolveEffectiveLocale,
 	type AppLocaleCode,
 } from "@/shared/i18n/languages"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 
-export const AVAILABLE_TRANSLATION_LOCALES: readonly AppLocaleCode[] = ["en"]
+export const AVAILABLE_TRANSLATION_LOCALES: readonly AppLocaleCode[] = APP_LOCALES
 
 export const isAvailableTranslationLocale = (code: string): code is AppLocaleCode => {
 	return AVAILABLE_TRANSLATION_LOCALES.some((locale) => {

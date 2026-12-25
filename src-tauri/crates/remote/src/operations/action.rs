@@ -1,4 +1,5 @@
 use std::fmt;
+use std::str::FromStr;
 
 use ring::hmac;
 use serde::{Deserialize, Serialize};
@@ -77,6 +78,14 @@ impl TryFrom<&str> for ValidatedConsoleCommand {
     type Error = MutationValidationError;
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
+}
+
+impl FromStr for ValidatedConsoleCommand {
+    type Err = MutationValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::new(value)
     }
 }
@@ -171,6 +180,14 @@ impl TryFrom<&str> for ValidatedPlayerTarget {
     type Error = MutationValidationError;
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
+}
+
+impl FromStr for ValidatedPlayerTarget {
+    type Err = MutationValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::new(value)
     }
 }
