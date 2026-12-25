@@ -2535,6 +2535,8 @@ dependencies = [
  "ingot-settings",
  "ingot-tunnel",
  "ingot-version-change",
+ "jni 0.21.1",
+ "ndk-context",
  "reqwest 0.12.28",
  "rustls",
  "serde",

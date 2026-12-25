@@ -1870,6 +1870,13 @@ where
 
     if let ExistingListenerPromotion::Promoted(existing_endpoint) = plan {
         publish_promoted_listener(state, generation, mode)?;
+        if mode == ConnectivityMode::Internet {
+            tokio::select! {
+                biased;
+                _ = cancel.cancelled() => return Err(RemoteError::OperationCancelled),
+                _ = existing_endpoint.wait_online(Duration::from_secs(3)) => {}
+            }
+        }
         start_and_publish_discovery(
             state,
             &existing_endpoint,
@@ -1960,6 +1967,14 @@ where
     if !published {
         endpoint.close(policy.shutdown_timeout).await;
         return Err(RemoteError::OperationCancelled);
+    }
+
+    if mode == ConnectivityMode::Internet {
+        tokio::select! {
+            biased;
+            _ = cancel.cancelled() => return Err(RemoteError::OperationCancelled),
+            _ = endpoint.wait_online(Duration::from_secs(3)) => {}
+        }
     }
 
     start_and_publish_discovery(
@@ -2078,7 +2093,14 @@ fn merge_addr_sources(
         merged
             .into_iter()
             .filter(|addr| {
-                addr.port() != 0 && !addr.ip().is_unspecified() && !addr.ip().is_multicast()
+                addr.port() != 0
+                    && !addr.ip().is_unspecified()
+                    && !addr.ip().is_multicast()
+                    && !matches!(
+                        addr,
+                        SocketAddr::V6(v6)
+                            if (v6.ip().segments()[0] & 0xffc0) == 0xfe80 && v6.scope_id() == 0
+                    )
             })
             .collect()
     }

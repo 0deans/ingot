@@ -13,9 +13,9 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -44,6 +44,7 @@ class JavaControlOverlay(
   private val layoutStore: JavaControlLayoutStore,
   private val onKeyEvent: (androidKeyCode: Int, pressed: Boolean, charCode: Char) -> Unit,
   private val onMouseButton: (motionButton: Int, pressed: Boolean) -> Unit,
+  private val canDrop: () -> Boolean,
   private val onToggleKeyboard: () -> Unit,
   private val onReleaseAll: () -> Unit,
   private val onForceClose: () -> Unit,
@@ -66,7 +67,6 @@ class JavaControlOverlay(
       "F10" to KeyEvent.KEYCODE_F10,
       "F11 (Fullscreen)" to KeyEvent.KEYCODE_F11,
       "F12" to KeyEvent.KEYCODE_F12,
-      "Q (Drop)" to KeyEvent.KEYCODE_Q,
       "F (Swap hands)" to KeyEvent.KEYCODE_F,
       "T (Chat)" to KeyEvent.KEYCODE_T,
       "/ (Command)" to KeyEvent.KEYCODE_SLASH,
@@ -99,11 +99,6 @@ class JavaControlOverlay(
   private val editorViews = ArrayList<View>()
   private val touchSlopPx = ViewConfiguration.get(activity).scaledTouchSlop
 
-  private var safeLeft = 0
-  private var safeTop = 0
-  private var safeRight = 0
-  private var safeBottom = 0
-
   private var touchControlsVisible = true
   private var isEditing = false
   private var editorOriginal: HorizonTouchSettings? = null
@@ -125,25 +120,6 @@ class JavaControlOverlay(
   private val heldCustomIds = HashSet<String>()
 
   fun attach() {
-    root.setOnApplyWindowInsetsListener { _, insets ->
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        val cutout = insets.displayCutout
-        val nextLeft = cutout?.safeInsetLeft ?: 0
-        val nextTop = cutout?.safeInsetTop ?: 0
-        val nextRight = cutout?.safeInsetRight ?: 0
-        val nextBottom = cutout?.safeInsetBottom ?: 0
-        if (nextLeft != safeLeft || nextTop != safeTop || nextRight != safeRight || nextBottom != safeBottom) {
-          safeLeft = nextLeft
-          safeTop = nextTop
-          safeRight = nextRight
-          safeBottom = nextBottom
-          if (sprites.isReady) {
-            root.post { rebuildViews() }
-          }
-        }
-      }
-      insets
-    }
     root.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
       if (sprites.isReady && (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)) {
         root.post { rebuildViews() }
@@ -190,6 +166,7 @@ class JavaControlOverlay(
   }
 
   fun releaseAllActive() {
+    cancelDrop()
     setMovementState(up = false, down = false, left = false, right = false, autoSprint = false)
     if (sprintLatched) {
       sprintLatched = false
@@ -253,6 +230,7 @@ class JavaControlOverlay(
   }
 
   private fun rebuildViews() {
+    cancelDrop()
     removeAllOverlayViews()
     if (!sprites.isReady) return
     val w = root.width
@@ -289,6 +267,8 @@ class JavaControlOverlay(
 
       if (isEditing) {
         attachEditorDrag(view, control = control, customId = null)
+      } else if (control == HorizonControl.DROP) {
+        attachDropTouch(view)
       } else if (view is JoystickView) {
         attachJoystickTouch(view)
       } else if (view is DpadView) {
@@ -317,6 +297,8 @@ class JavaControlOverlay(
 
       if (isEditing) {
         attachEditorDrag(view, control = null, customId = customBtn.id)
+      } else if (customBtn.action == HorizonCustomAction.DROP) {
+        attachDropTouch(view)
       } else {
         attachCustomTouch(view, customBtn.id)
       }
@@ -479,6 +461,68 @@ class JavaControlOverlay(
     }
   }
 
+  private val dropHold = DropHold()
+  private var dropView: View? = null
+  private val dropReady = Runnable {
+    dropView?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+  }
+
+  fun cancelDrop() {
+    dropHold.cancel()
+    root.removeCallbacks(dropReady)
+    dropView?.scaleX = 1f
+    dropView?.scaleY = 1f
+    dropView = null
+  }
+
+  private fun attachDropTouch(view: View) {
+    view.contentDescription = "Hold to drop one item, then release"
+    view.setOnTouchListener { _, event ->
+      if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+        cancelDrop()
+        if (!canDrop()) return@setOnTouchListener true
+        dropView = view
+        dropHold.start(event.getPointerId(0), event.eventTime)
+        view.scaleX = 0.9f
+        view.scaleY = 0.9f
+        root.postDelayed(dropReady, DROP_HOLD_MS)
+        return@setOnTouchListener true
+      }
+      if (dropView !== view) return@setOnTouchListener true
+      val outside = event.x < 0 || event.y < 0 || event.x >= view.width || event.y >= view.height
+      if (outside || event.pointerCount != 1 || event.flags and MotionEvent.FLAG_CANCELED != 0) {
+        cancelDrop()
+        return@setOnTouchListener true
+      }
+      when (event.actionMasked) {
+        MotionEvent.ACTION_CANCEL -> cancelDrop()
+        MotionEvent.ACTION_UP -> {
+          val ready = dropHold.finish(event.getPointerId(0), event.eventTime)
+          cancelDrop()
+          if (canDrop()) finishDrop(ready, event)
+        }
+      }
+      true
+    }
+  }
+
+  private fun finishDrop(ready: Boolean, event: MotionEvent) {
+    if (!ready) {
+      Toast.makeText(activity, "Hold Drop for half a second, then release", Toast.LENGTH_SHORT).show()
+      return
+    }
+    // Minecraft interprets Ctrl+Q as dropping the entire stack.
+    val ctrlActive = dropWouldUseCtrl(
+      event.metaState, sprintLatched, autoSprintActive, heldControls, heldCustomIds, settings.customButtons,
+    )
+    if (ctrlActive) {
+      Toast.makeText(activity, "Release sprint or Ctrl to drop one item", Toast.LENGTH_SHORT).show()
+      return
+    }
+    onKeyEvent(KeyEvent.KEYCODE_Q, true, 0.toChar())
+    onKeyEvent(KeyEvent.KEYCODE_Q, false, 0.toChar())
+  }
+
   private fun attachPlayButtonTouch(view: View, control: HorizonControl) {
     view.setOnTouchListener { _, event ->
       when (event.actionMasked) {
@@ -563,7 +607,7 @@ class JavaControlOverlay(
         heldControls.add(control)
         onMouseButton(MotionEvent.BUTTON_SECONDARY, true)
       }
-      HorizonControl.MOVE -> {}
+      HorizonControl.MOVE, HorizonControl.DROP -> {}
     }
   }
 
@@ -724,6 +768,7 @@ class JavaControlOverlay(
     addSlider("Button scale", 0.5f, 2.0f, temp.buttonScale, { "${(it * 100).roundToInt()}%" }) {
       temp = temp.copy(buttonScale = it)
     }
+    addToggle("Tap vanilla hotbar to select items", temp.tapHotbar) { temp = temp.copy(tapHotbar = it) }
     addToggle("Invert Y look", temp.invertYLook) { temp = temp.copy(invertYLook = it) }
     addToggle("Left-handed layout", temp.leftHanded) { temp = temp.copy(leftHanded = it) }
     addToggle("Sprint button", temp.sprintButton) { temp = temp.copy(sprintButton = it) }
@@ -901,8 +946,8 @@ class JavaControlOverlay(
       ViewGroup.LayoutParams.WRAP_CONTENT,
     ).apply {
       gravity = Gravity.TOP or Gravity.START
-      leftMargin = safeLeft + dp(12f)
-      topMargin = safeTop + dp(12f)
+      leftMargin = dp(12f)
+      topMargin = dp(12f)
     }
     editorViews.add(toolbar)
     root.addView(toolbar, toolbarParams)
@@ -1042,7 +1087,7 @@ class JavaControlOverlay(
       ViewGroup.LayoutParams.WRAP_CONTENT,
     ).apply {
       gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-      bottomMargin = safeBottom + dp(14f)
+      bottomMargin = dp(14f)
     }
     editorViews.add(bottomPanel)
     root.addView(bottomPanel, bottomParams)
@@ -1365,14 +1410,18 @@ class JavaControlOverlay(
             drawRoundIconFallback(canvas, w, h, "•••", alpha, pressed)
           }
         }
-        HorizonControl.OFFHAND, HorizonControl.SHIELD -> {
+        HorizonControl.OFFHAND, HorizonControl.SHIELD, HorizonControl.DROP -> {
           val frame = sprites.menuFrame()
           if (frame != null) {
             drawFittedBitmap(canvas, frame, 0f, 0f, w, h, paint)
           } else {
             drawSquareFallback(canvas, w, h, alpha, pressed)
           }
-          val label = if (control == HorizonControl.OFFHAND) "Swap" else "Shield"
+          val label = when (control) {
+            HorizonControl.OFFHAND -> "Swap"
+            HorizonControl.SHIELD -> "Shield"
+            else -> "Drop"
+          }
           val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb((alpha * 255).roundToInt(), 255, 255, 255)
             textSize = (h * 0.26f).coerceAtLeast(dpF(9f))

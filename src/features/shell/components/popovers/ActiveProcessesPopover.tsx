@@ -1,4 +1,3 @@
-import type { TFunction } from "i18next"
 import { Activity, Download, Gamepad2, Loader2, Server, Square, X } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useEffect } from "react"
@@ -15,28 +14,15 @@ import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { cn } from "@/shared/lib/utils"
 import { type RunningProcess } from "@/shared/stores/useProcessStore"
 
-const PORT_PLAYERS_REGEX = /^Port :(\d+) \((\d+)\/(\d+) Players\)$/
-const PORT_STATUS_REGEX = /^Port :(\d+) \((\d+)\/(\d+)\)$/
 const ITEM_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
 
-const formatProcessAccountLabel = (account: string, t: TFunction): string => {
-	const playersMatch = PORT_PLAYERS_REGEX.exec(account)
-	if (playersMatch?.[1] && playersMatch[2] && playersMatch[3]) {
-		return t("shell.processes.serverPortPlayers", {
-			port: playersMatch[1],
-			online: playersMatch[2],
-			max: playersMatch[3],
-		})
+const formatProcessAccountLabel = (process: RunningProcess): string => {
+	if (process.kind !== "server") {
+		return process.account
 	}
-	const statusMatch = PORT_STATUS_REGEX.exec(account)
-	if (statusMatch?.[1] && statusMatch[2] && statusMatch[3]) {
-		return t("shell.processes.serverPortStatus", {
-			port: statusMatch[1],
-			online: statusMatch[2],
-			max: statusMatch[3],
-		})
-	}
-	return account
+
+	const players = /^Port :\d+ \((\d+\/\d+)(?: Players)?\)$/.exec(process.account)
+	return players?.[1] ?? process.account
 }
 
 interface ActiveProcessesPopoverProps {
@@ -266,9 +252,7 @@ const ActiveProcessesPopover = ({
 											subtitleParts.push(proc.uptime)
 										}
 									}
-									const accountLabel = proc.account
-										? formatProcessAccountLabel(proc.account, t)
-										: ""
+									const accountLabel = formatProcessAccountLabel(proc)
 									const kindLabel = t(KIND_LABEL_KEY[proc.kind])
 									const progress = proc.progress
 									const progressPct =

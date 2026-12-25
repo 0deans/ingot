@@ -117,6 +117,12 @@ pub fn run() {
             tauri::async_runtime::spawn(async move {
                 app::lifecycle::adopt_running_games(&handle).await;
                 app::cli::handle_cli_args(&handle, &startup_args);
+                if cfg!(any(desktop, target_os = "android")) {
+                    let state = app::state(&handle);
+                    if let Err(error) = state.remote.restore_host(&state.settings).await {
+                        eprintln!("[Remote] Failed to restore hosting: {error}");
+                    }
+                }
             });
             Ok(())
         })

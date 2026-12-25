@@ -42,3 +42,36 @@ describe("ActiveProcessesPopover downloads", () => {
 		expect(screen.queryByRole("button", { name: /^stop$/i })).toBeNull()
 	})
 })
+
+describe("ActiveProcessesPopover servers", () => {
+	it("keeps player counts visible without the server port", () => {
+		const server: RunningProcess = {
+			id: "server:local:42",
+			name: "Local",
+			kind: "server",
+			engine: "Paper",
+			account: "Port :25565 (2/10 Players)",
+			pid: 42,
+			ram: "—",
+			cpu: "—",
+			uptime: "1m",
+			colorDot: "bg-sky-500",
+			logs: [],
+			serverStatus: "running",
+		}
+
+		render(
+			<ActiveProcessesPopover
+				open
+				anchorRect={null}
+				processes={[server]}
+				onClose={vi.fn()}
+				onStopProcess={vi.fn()}
+				onStopAll={vi.fn()}
+			/>,
+		)
+
+		expect(screen.queryByText(/25565/)).toBeNull()
+		expect(screen.getByText("2/10")).toBeTruthy()
+	})
+})

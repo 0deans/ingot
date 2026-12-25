@@ -71,18 +71,14 @@ const ImageLightbox = ({
 				}
 			}}
 		>
-			<DialogContent
-				fullScreenBelowTitlebar
-				showCloseButton={false}
-				className="bg-black/90 text-white"
-			>
-				<div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+			<DialogContent fullScreenBelowTitlebar showCloseButton={false}>
+				<div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
 					<div className="flex min-w-0 items-center gap-2">
-						<DialogTitle className="min-w-0 truncate text-xs font-semibold text-white">
+						<DialogTitle className="min-w-0 truncate text-xs font-semibold">
 							{header ?? alt}
 						</DialogTitle>
 						{index >= 0 && count > 0 ? (
-							<span className="shrink-0 font-mono text-[11px] text-white/60 tabular-nums">
+							<span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
 								{index + 1} / {count}
 							</span>
 						) : null}
@@ -96,7 +92,7 @@ const ImageLightbox = ({
 							disabled={disabledKeyboard}
 							aria-label={t("screenshots.closeLightboxAria")}
 							onClick={onClose}
-							className="cursor-pointer rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
+							className="cursor-pointer rounded-xl"
 						>
 							<X className="size-4" />
 						</Button>
@@ -111,13 +107,13 @@ const ImageLightbox = ({
 							disabled={disabledKeyboard}
 							aria-label={t("screenshots.previousAria")}
 							onClick={onPrevious}
-							className="absolute top-1/2 left-3 z-20 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 text-white hover:bg-black/80 sm:left-5"
+							className="absolute top-1/2 left-3 z-20 -translate-y-1/2 rounded-full border border-border sm:left-5"
 						>
 							<ChevronLeft className="size-5" />
 						</Button>
 					) : null}
 					{loading ? (
-						<span role="status" className="absolute text-white/70">
+						<span role="status" className="absolute text-muted-foreground">
 							{t("common.loading", { defaultValue: "Loading…" })}
 						</span>
 					) : null}
@@ -158,13 +154,13 @@ const ImageLightbox = ({
 							disabled={disabledKeyboard}
 							aria-label={t("screenshots.nextAria")}
 							onClick={onNext}
-							className="absolute top-1/2 right-3 z-20 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 text-white hover:bg-black/80 sm:right-5"
+							className="absolute top-1/2 right-3 z-20 -translate-y-1/2 rounded-full border border-border sm:right-5"
 						>
 							<ChevronRight className="size-5" />
 						</Button>
 					) : null}
 				</div>
-				<div className="flex items-center justify-center border-t border-white/10 px-4 py-2.5 text-[11px] text-white/70 tabular-nums">
+				<div className="flex items-center justify-center border-t px-4 py-2.5 text-[11px] text-muted-foreground tabular-nums">
 					{footer}
 				</div>
 			</DialogContent>

@@ -239,10 +239,7 @@ export const useShellRunningProcesses = () => {
 					name: config?.name ?? running.serverId,
 					kind: "server",
 					engine: config ? SERVER_CORE_LABELS[config.core] : t("shell.processes.serverBadge"),
-					account: t("shell.processes.serverPort", {
-						defaultValue: "Port {{port}}",
-						port: running.port,
-					}),
+					account: "",
 					pid: running.pid,
 					ram: "—",
 					cpu: "—",

@@ -114,6 +114,10 @@ pub trait RemoteConnection: Send + Sync {
     fn accept_bi(&self) -> BoxFuture<'_, Result<RemoteBiStream, TransportError>>;
     fn close(&self, code: u32, reason: &[u8]);
     fn closed(&self) -> BoxFuture<'_, ()>;
+    /// Safe for display and logging. Never include arbitrary peer-provided text.
+    fn close_diagnostic(&self) -> Option<String> {
+        None
+    }
     fn is_closed(&self) -> bool;
 }
 

@@ -899,13 +899,10 @@ impl OutboundControlRegistry {
             };
 
             if let Some(active) = removed {
-                teardown_session(
-                    backend.as_ref(),
-                    &active,
-                    sink.as_ref(),
-                    "connection-closed",
-                )
-                .await;
+                let diagnostic = active.connection.close_diagnostic();
+                let reason = diagnostic.as_deref().unwrap_or("connection-closed");
+                eprintln!("[Remote] {} disconnected: {reason}", active.session_id);
+                teardown_session(backend.as_ref(), &active, sink.as_ref(), reason).await;
             }
         });
     }

@@ -1,6 +1,7 @@
 package me.odean.ingot
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -30,6 +31,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.WindowCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import git.artdeell.dnbootstrap.glfw.GLFW
@@ -63,7 +65,7 @@ import org.tukaani.xz.XZInputStream
  * Keeps JVM crashes, OOM kills, and the single-JNI_CreateJavaVM-per-process limit isolated
  * from Tauri's main WebView process and `ServerHostService`.
  */
-class JavaGameActivity : Activity(), SurfaceHolder.Callback {
+class JavaGameActivity : ComponentActivity(), SurfaceHolder.Callback {
   companion object {
     const val EXTRA_INGOT_TICKET = "me.odean.ingot.JAVA_TICKET"
     const val EXTRA_INGOT_HOME = "me.odean.ingot.JAVA_HOME"
@@ -132,6 +134,8 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   private var touchDownX = 0f
   private var touchDownY = 0f
   private var touchDragging = false
+  private var menuDragPressed = false
+  private val hotbarTap = HotbarTap()
   private var activeTouchPointerId = MotionEvent.INVALID_POINTER_ID
   private var inputManager: InputManager? = null
   private var lastMouseButtonState = 0
@@ -155,7 +159,9 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       }
     }
 
-    override fun onInputDeviceChanged(deviceId: Int) {}
+    override fun onInputDeviceChanged(deviceId: Int) {
+      if (!hasExternalMouseOrKeyboard()) setDesktopInputMode(false)
+    }
   }
 
   private val stopCheck = object : Runnable {
@@ -176,6 +182,12 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    onBackPressedDispatcher.addCallback(this) {
+      handleGameBack(bridgeInitialized) { keyCode ->
+        sendRawKeyToBackend(keyCode, GLFW_PRESS, 0.toChar())
+        sendRawKeyToBackend(keyCode, GLFW_RELEASE, 0.toChar())
+      }
+    }
     activeInstance = WeakReference(this)
     touchSlopPx = ViewConfiguration.get(this).scaledTouchSlop
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -252,6 +264,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
           sendMouseButtonToBackend(motionButton, if (pressed) GLFW_PRESS else GLFW_RELEASE)
         }
       },
+      canDrop = { bridgeInitialized && gameGrabbed && windowHasFocus },
       onToggleKeyboard = { toggleSoftKeyboard() },
       onReleaseAll = {
         if (bridgeInitialized) {
@@ -271,7 +284,19 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     )
     controlOverlay = overlay
     overlay.attach()
-    setContentView(root)
+    val viewport = FrameLayout(this).apply {
+      setBackgroundColor(Color.BLACK)
+      addView(root)
+    }
+    ViewCompat.setOnApplyWindowInsetsListener(viewport) { view, insets ->
+      val stable = insets.getInsetsIgnoringVisibility(
+        WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout(),
+      )
+      val gestures = insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())
+      view.setPadding(stable.left, stable.top, stable.right, maxOf(stable.bottom, gestures.bottom))
+      insets
+    }
+    setContentView(viewport)
 
     val manager = getSystemService(Context.INPUT_SERVICE) as? InputManager
     inputManager = manager
@@ -340,6 +365,8 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   }
 
   override fun surfaceDestroyed(holder: SurfaceHolder) {
+    cancelGameTouch()
+    controlOverlay?.releaseAllActive()
     pendingSurface = null
     if (bridgeInitialized) {
       destroySurfaceOnBackend(activeBackend)
@@ -368,6 +395,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
         BackendKind.NONE -> {}
       }
     }
+    cancelGameTouch()
     super.onPause()
   }
 
@@ -378,6 +406,8 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       hideSystemBars()
       syncPointerCapture()
     } else {
+      cancelGameTouch()
+      controlOverlay?.releaseAllActive()
       syncMouseButtonState(0)
     }
     if (bridgeInitialized) {
@@ -412,7 +442,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     // Some Android OEMs/mice (including Samsung) synthesize KEYCODE_BACK for right-click.
     val fromMouse = event.isFromSource(InputDevice.SOURCE_MOUSE) ||
       event.isFromSource(InputDevice.SOURCE_MOUSE_RELATIVE)
-    if (fromMouse && keyCode == KeyEvent.KEYCODE_BACK) {
+    if (fromMouse && !hasPenSource(event.source) && keyCode == KeyEvent.KEYCODE_BACK) {
       setDesktopInputMode(true)
       if (bridgeInitialized) {
         val state = if (event.action == KeyEvent.ACTION_DOWN) GLFW_PRESS else GLFW_RELEASE
@@ -421,6 +451,10 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       return true
     }
 
+    // Let Android track cancellation and dispatch button Back through the gesture callback.
+    if (keyCode == KeyEvent.KEYCODE_BACK) {
+      return super.dispatchKeyEvent(event)
+    }
     if (event.action == KeyEvent.ACTION_MULTIPLE) {
       return true
     }
@@ -447,7 +481,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   }
 
   override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
-    val pointerIndex = findMouseOrStylusPointerIndex(event)
+    val pointerIndex = findMousePointerIndex(event)
     if (pointerIndex < 0) {
       return super.dispatchGenericMotionEvent(event)
     }
@@ -498,6 +532,8 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
 
   override fun onDestroy() {
     handler.removeCallbacks(stopCheck)
+    guiScaleMonitor?.close()
+    guiScaleMonitor = null
     inputManager?.unregisterInputDeviceListener(inputDeviceListener)
     inputManager = null
     controlOverlay?.close()
@@ -613,6 +649,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       // (854x480 by default). Keep MC's launch size aligned with the real SurfaceView dimensions.
       val gameArgs = applyAndroidWindowSize(rawGameArgs, surfaceWidth, surfaceHeight)
       syncMinecraftWindowOptions(instanceDir, surfaceWidth, surfaceHeight)
+      watchGuiScale(instanceDir)
 
       val vmDir = libjvm.parentFile ?: runtimeDir
       val runtimeLibsDir = vmDir.parentFile ?: runtimeDir
@@ -687,8 +724,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       if (!grabbed) {
         resetCursorPosition()
       }
-      gameGrabbed = grabbed
-      runOnUiThread { syncPointerCapture() }
+      updateGrabState(grabbed)
     }
     GLFW.setPositionCallback { x, y ->
       cursorX = x
@@ -706,8 +742,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
         prevSdlX = cursorX
         prevSdlY = cursorY
       }
-      gameGrabbed = grabbed
-      runOnUiThread { syncPointerCapture() }
+      updateGrabState(grabbed)
     }
     SDLActivity.setCursorCallback {}
     SDLActivity.setCursorWarpCallback { x, y ->
@@ -1068,6 +1103,22 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     return result
   }
 
+  private var guiScale = 0
+  private var guiScaleMonitor: GuiScaleMonitor? = null
+
+  private fun watchGuiScale(instanceDir: File) {
+    runOnUiThread {
+      if (isDestroyed || isFinishing) return@runOnUiThread
+      guiScaleMonitor?.close()
+      val monitor = GuiScaleMonitor(instanceDir) { updated ->
+        hotbarTap.cancel()
+        guiScale = updated
+      }
+      guiScaleMonitor = monitor
+      monitor.start()
+    }
+  }
+
   private fun syncMinecraftWindowOptions(instanceDir: File, width: Int, height: Int) {
     val optionsFile = File(instanceDir, "options.txt")
     if (!optionsFile.isFile) {
@@ -1237,6 +1288,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   private fun isExternalMouseOrKeyboard(device: InputDevice): Boolean {
     if (device.isVirtual) return false
     if (device.supportsSource(InputDevice.SOURCE_TOUCHSCREEN)) return false
+    if (hasPenSource(device.sources)) return false
     if (device.supportsSource(InputDevice.SOURCE_MOUSE)) {
       return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) device.isExternal else true
     }
@@ -1274,6 +1326,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     }
     val device = event.device ?: return false
     if (device.isVirtual) return false
+    if (hasPenSource(device.sources)) return false
     if (device.keyboardType != InputDevice.KEYBOARD_TYPE_ALPHABETIC) return false
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       device.isExternal
@@ -1284,9 +1337,21 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
 
   private fun setDesktopInputMode(desktop: Boolean) {
     if (desktopInputMode == desktop) return
+    if (desktop) cancelGameTouch()
     desktopInputMode = desktop
     runOnUiThread {
       controlOverlay?.setTouchControlsVisible(!desktop)
+      syncPointerCapture()
+    }
+  }
+
+  private fun updateGrabState(grabbed: Boolean) {
+    if (gameGrabbed == grabbed) return
+    gameGrabbed = grabbed
+    runOnUiThread {
+      if (grabbed) guiScaleMonitor?.refresh()
+      cancelGameTouch()
+      controlOverlay?.cancelDrop()
       syncPointerCapture()
     }
   }
@@ -1335,15 +1400,12 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     lastMouseButtonState = newState
   }
 
-  private fun findMouseOrStylusPointerIndex(event: MotionEvent): Int {
+  private fun findMousePointerIndex(event: MotionEvent): Int {
+    if (hasPenSource(event.source)) return -1
     for (i in 0 until event.pointerCount) {
-      val toolType = event.getToolType(i)
-      if (toolType == MotionEvent.TOOL_TYPE_MOUSE || toolType == MotionEvent.TOOL_TYPE_STYLUS) {
+      if (isMouseTool(event.getToolType(i), event.isFromSource(InputDevice.SOURCE_MOUSE))) {
         return i
       }
-    }
-    if (event.isFromSource(InputDevice.SOURCE_MOUSE) && event.pointerCount > 0) {
-      return 0
     }
     return -1
   }
@@ -1368,6 +1430,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
   }
 
   private fun handleCapturedPointerEvent(event: MotionEvent): Boolean {
+    if (hasPenSource(event.source)) return false
     if (!bridgeInitialized) return true
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
@@ -1438,7 +1501,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
       setDesktopInputMode(true)
     }
     if (!bridgeInitialized) return true
-    val pointerIndex = findMouseOrStylusPointerIndex(event).coerceAtLeast(0)
+    val pointerIndex = findMousePointerIndex(event).coerceAtLeast(0)
     val ex = event.getX(pointerIndex)
     val ey = event.getY(pointerIndex)
     val (sx, sy) = mapTouchToSurface(view, ex, ey)
@@ -1562,15 +1625,48 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
     return mappedX.coerceIn(0.0, surfaceWidth.toDouble()) to mappedY.coerceIn(0.0, surfaceHeight.toDouble())
   }
 
+  private fun hotbarAt(view: View, event: MotionEvent, index: Int): Int? {
+    val (x, y) = mapTouchToSurface(view, event.getX(index), event.getY(index))
+    return hotbarSlot(surfaceWidth, surfaceHeight, guiScale, x.toInt(), y.toInt())
+  }
+
+  private fun handleHotbar(view: View, event: MotionEvent): Boolean {
+    val index = event.actionIndex
+    val pointer = event.getPointerId(index)
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+        val slot = hotbarAt(view, event, index) ?: return false
+        hotbarTap.start(pointer, slot)
+        return true
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+        if (!hotbarTap.owns(pointer)) return false
+        if (event.flags and MotionEvent.FLAG_CANCELED != 0) {
+          hotbarTap.cancel()
+          return true
+        }
+        val slot = hotbarTap.finish(pointer, hotbarAt(view, event, index)) ?: return true
+        val key = KeyEvent.KEYCODE_1 + slot
+        sendRawKeyToBackend(key, GLFW_PRESS, 0.toChar())
+        sendRawKeyToBackend(key, GLFW_RELEASE, 0.toChar())
+        return true
+      }
+    }
+    return false
+  }
+
   private fun handleGameTouch(view: View, event: MotionEvent): Boolean {
-    if (findMouseOrStylusPointerIndex(event) >= 0) {
+    if (findMousePointerIndex(event) >= 0) {
       return handleUncapturedMouseEvent(view, event)
     }
-    if (event.actionMasked == MotionEvent.ACTION_DOWN && event.isFromSource(InputDevice.SOURCE_TOUCHSCREEN) && desktopInputMode) {
+    if (event.actionMasked == MotionEvent.ACTION_DOWN && desktopInputMode) {
       setDesktopInputMode(false)
     }
     if (!bridgeInitialized) return true
     val isRelative = gameGrabbed
+    if (isRelative && controlOverlay?.settings?.tapHotbar == true && handleHotbar(view, event)) {
+      return true
+    }
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         activeTouchPointerId = event.getPointerId(0)
@@ -1589,11 +1685,8 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
         }
       }
       MotionEvent.ACTION_MOVE -> {
-        val index = if (activeTouchPointerId != MotionEvent.INVALID_POINTER_ID) {
-          event.findPointerIndex(activeTouchPointerId)
-        } else {
-          0
-        }
+        if (activeTouchPointerId == MotionEvent.INVALID_POINTER_ID) return true
+        val index = event.findPointerIndex(activeTouchPointerId)
         if (index < 0) return true
         val x = event.getX(index)
         val y = event.getY(index)
@@ -1611,6 +1704,7 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
             val totalDy = y - touchDownY
             if ((totalDx * totalDx + totalDy * totalDy) > (touchSlopPx * touchSlopPx)) {
               touchDragging = true
+              menuDragPressed = true
               sendMouseButtonToBackend(MotionEvent.BUTTON_PRIMARY, GLFW_PRESS)
             }
           }
@@ -1630,39 +1724,36 @@ class JavaGameActivity : Activity(), SurfaceHolder.Callback {
           sendMousePositionToBackend(cursorX, cursorY, true)
         }
       }
-      MotionEvent.ACTION_POINTER_UP -> {
-        val actionIndex = event.actionIndex
-        if (event.getPointerId(actionIndex) == activeTouchPointerId) {
-          val (sx, sy) = mapTouchToSurface(view, event.getX(actionIndex), event.getY(actionIndex))
-          finishGameTouch(sx, sy, isRelative)
-          activeTouchPointerId = MotionEvent.INVALID_POINTER_ID
+      MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> {
+        val index = event.actionIndex
+        if (event.getPointerId(index) != activeTouchPointerId) return true
+        if (event.flags and MotionEvent.FLAG_CANCELED != 0) {
+          cancelGameTouch()
+          return true
         }
-      }
-      MotionEvent.ACTION_UP -> {
-        val index = if (activeTouchPointerId != MotionEvent.INVALID_POINTER_ID) {
-          event.findPointerIndex(activeTouchPointerId)
-        } else {
-          0
-        }
-        val safeIndex = if (index >= 0) index else event.actionIndex
-        val (sx, sy) = mapTouchToSurface(view, event.getX(safeIndex), event.getY(safeIndex))
+        val (sx, sy) = mapTouchToSurface(view, event.getX(index), event.getY(index))
         finishGameTouch(sx, sy, isRelative)
         activeTouchPointerId = MotionEvent.INVALID_POINTER_ID
       }
-      MotionEvent.ACTION_CANCEL -> {
-        if (touchDragging && !isRelative) {
-          sendMouseButtonToBackend(MotionEvent.BUTTON_PRIMARY, GLFW_RELEASE)
-        }
-        touchDragging = false
-        activeTouchPointerId = MotionEvent.INVALID_POINTER_ID
-      }
+      MotionEvent.ACTION_CANCEL -> cancelGameTouch()
     }
     return true
+  }
+
+  private fun cancelGameTouch() {
+    hotbarTap.cancel()
+    if (menuDragPressed && bridgeInitialized) {
+      sendMouseButtonToBackend(MotionEvent.BUTTON_PRIMARY, GLFW_RELEASE)
+    }
+    menuDragPressed = false
+    touchDragging = false
+    activeTouchPointerId = MotionEvent.INVALID_POINTER_ID
   }
 
   private fun finishGameTouch(sx: Double, sy: Double, isRelative: Boolean) {
     if (!isRelative) {
       if (touchDragging) {
+        menuDragPressed = false
         sendMouseButtonToBackend(MotionEvent.BUTTON_PRIMARY, GLFW_RELEASE)
         touchDragging = false
       } else {

@@ -2,8 +2,10 @@
 //!
 //! Wires `ingot_remote::RemoteManager` into `AppState` lazily in a `Disabled`
 //! state without binding sockets, touching the OS keyring, or creating trust
-//! files during application startup.
+//! files during construction. Desktop and Android startup restore opted-in hosting.
 
+#[cfg(target_os = "android")]
+mod android_host;
 mod catalog;
 mod executor;
 mod sessions;
@@ -331,6 +333,7 @@ where
 
 /// Application-owned handle to the active remote manager and its pairing/stream bridges.
 pub(crate) struct AppRemoteManager {
+    host_transition: tokio::sync::Mutex<()>,
     backend: Arc<dyn RemoteControlBackend>,
     stream_hub: Arc<HostStreamHub>,
     audit_log: Option<Arc<AuditLog>>,
@@ -376,6 +379,7 @@ impl AppRemoteManager {
             .cloned()
             .unwrap_or_else(|| Arc::new(HostStreamHub::new()));
         Self {
+            host_transition: tokio::sync::Mutex::new(()),
             backend: Arc::new(manager),
             stream_hub,
             audit_log,
@@ -423,6 +427,60 @@ impl AppRemoteManager {
 
     pub(crate) async fn load_trust_state(&self) -> Result<TrustLoadOutcome, RemoteError> {
         self.backend.load_trust_state().await
+    }
+
+    pub(crate) async fn restore_host(
+        &self,
+        settings: &ingot_settings::SettingsRepository,
+    ) -> Result<(), HostPreferenceError> {
+        // Read under the same gate as UI changes so a late startup cannot undo a disable.
+        let _transition = self.host_transition.lock().await;
+        let preferences = load_initial_connectivity(settings);
+        if preferences.host_enabled {
+            self.start_persistent_host().await?;
+        }
+        Ok(())
+    }
+
+    pub(crate) async fn set_host_preference(
+        &self,
+        settings: &ingot_settings::SettingsRepository,
+        enabled: bool,
+    ) -> Result<(), HostPreferenceError> {
+        let _transition = self.host_transition.lock().await;
+        if enabled {
+            self.start_persistent_host().await?;
+        } else {
+            self.stop_persistent_host().await?;
+        }
+        let saved = settings.update(|current| {
+            current.remote.host_enabled = enabled;
+            Ok(())
+        });
+        if let Err(error) = saved {
+            if enabled {
+                self.stop_persistent_host().await?;
+            }
+            return Err(error.into());
+        }
+        Ok(())
+    }
+
+    async fn start_persistent_host(&self) -> Result<(), HostPreferenceError> {
+        self.enable_host().await?;
+        #[cfg(target_os = "android")]
+        if let Err(error) = android_host::set_demand(true) {
+            self.disable_host().await?;
+            return Err(error.into());
+        }
+        Ok(())
+    }
+
+    async fn stop_persistent_host(&self) -> Result<(), HostPreferenceError> {
+        self.disable_host().await?;
+        #[cfg(target_os = "android")]
+        android_host::set_demand(false)?;
+        Ok(())
     }
 
     pub(crate) async fn enable_host(&self) -> Result<RemoteRuntimeSnapshot, RemoteError> {
@@ -896,20 +954,40 @@ impl<R: Runtime> RemoteEventSink for AppControlEventSink<R> {
     }
 }
 
+#[derive(Debug, thiserror::Error)]
+pub(crate) enum HostPreferenceError {
+    #[cfg(target_os = "android")]
+    #[error("Android foreground hosting service unavailable")]
+    ForegroundService(#[from] jni::errors::Error),
+    #[error(transparent)]
+    Remote(#[from] RemoteError),
+    #[error(transparent)]
+    Settings(#[from] ingot_settings::SettingsError),
+}
+
+struct InitialConnectivity {
+    mode: ConnectivityMode,
+    relay: Option<CustomRelayUrl>,
+    host_enabled: bool,
+}
+
 /// Restores persisted remote connectivity preferences, failing closed to `LanOnly` when
 /// `settings.json` is unreadable/corrupt or a saved custom relay URL fails validation.
-fn load_initial_connectivity(
-    settings: &ingot_settings::SettingsRepository,
-) -> (ConnectivityMode, Option<CustomRelayUrl>) {
+fn load_initial_connectivity(settings: &ingot_settings::SettingsRepository) -> InitialConnectivity {
+    let disabled = InitialConnectivity {
+        mode: ConnectivityMode::LanOnly,
+        relay: None,
+        host_enabled: false,
+    };
     let Ok(loaded) = settings.load() else {
-        return (ConnectivityMode::LanOnly, None);
+        return disabled;
     };
     let saved_relay = match loaded.remote.custom_relay_url {
         Some(raw) => match CustomRelayUrl::parse(&raw) {
             Ok(parsed) => Some(parsed),
             Err(_) => {
                 // Never fall back from a malformed saved custom relay to the default relay.
-                return (ConnectivityMode::LanOnly, None);
+                return disabled;
             }
         },
         None => None,
@@ -918,7 +996,11 @@ fn load_initial_connectivity(
         ingot_settings::RemoteConnectivityPreference::LanOnly => ConnectivityMode::LanOnly,
         ingot_settings::RemoteConnectivityPreference::Internet => ConnectivityMode::Internet,
     };
-    (mode, saved_relay)
+    InitialConnectivity {
+        mode,
+        relay: saved_relay,
+        host_enabled: loaded.remote.host_enabled,
+    }
 }
 
 pub(crate) fn persist_remote_preferences(
@@ -951,7 +1033,7 @@ pub(crate) fn build_remote_manager(
     server_lifecycle: Arc<ServerLifecycleService>,
     stream_hub: Arc<HostStreamHub>,
 ) -> AppRemoteManager {
-    let (initial_mode, initial_custom_relay) = load_initial_connectivity(settings);
+    let initial = load_initial_connectivity(settings);
     let trust_paths =
         RemoteTrustPaths::new(paths.remote_trust_file(), paths.remote_deny_journal_file());
     let trust_store = TrustStore::new(trust_paths);
@@ -988,7 +1070,7 @@ pub(crate) fn build_remote_manager(
     };
 
     let base_manager = RemoteManager::new(coordinator, transport, policy)
-        .with_initial_connectivity(initial_mode, initial_custom_relay);
+        .with_initial_connectivity(initial.mode, initial.relay);
     let operation_coordinator = Arc::new(OperationCoordinator::new(
         operation_store,
         Arc::clone(&audit_log),

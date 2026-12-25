@@ -228,6 +228,8 @@ function main(rootDir = ROOT_DIR) {
 		"JavaControlLayout.kt",
 		"JavaControlOverlay.kt",
 		"JavaGameActivity.kt",
+		"JavaInput.kt",
+		"MinecraftGuiScale.kt",
 	]) {
 		const src = path.join(rootDir, "src-tauri", "android", kotlinFile)
 		const dest = path.join(javaPkgDir, kotlinFile)

@@ -177,6 +177,7 @@ pub enum RemoteConnectivityPreference {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct RemoteSettings {
+    pub host_enabled: bool,
     pub connectivity_mode: RemoteConnectivityPreference,
     pub custom_relay_url: Option<String>,
 }

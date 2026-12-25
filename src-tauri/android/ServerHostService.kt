@@ -12,14 +12,22 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 
-/**
- * Android Foreground Service to host Minecraft servers with guaranteed persistence.
- * Prevents OS and OEM background killers from stopping server processes.
- * Holds CPU PARTIAL_WAKE_LOCK and high-performance Wi-Fi lock during server uptime.
- */
+internal data class HostNotice(val title: String, val detail: String)
+
+internal data class HostDemand(val remote: Boolean = false, val local: HostNotice? = null) {
+    val required: Boolean get() = remote || local != null
+
+    fun notice(): HostNotice {
+        if (local == null) return HostNotice("Ingot remote host", "Listening for remote connections")
+        if (!remote) return local
+        return local.copy(detail = "${local.detail} · Remote hosting enabled")
+    }
+}
+
 class ServerHostService : Service() {
 
     fun interface ServiceStopListener {
@@ -36,8 +44,6 @@ class ServerHostService : Service() {
         const val ACTION_START = "me.odean.ingot.START"
         const val ACTION_STOP = "me.odean.ingot.STOP"
         const val ACTION_UPDATE_STATUS = "me.odean.ingot.UPDATE_STATUS"
-        const val EXTRA_TITLE = "title"
-        const val EXTRA_DETAIL = "detail"
         const val EXTRA_STOP_REASON = "stop_reason"
         const val STOP_REASON_NOTIFICATION = "notification"
         const val STOP_REASON_SYSTEM_RESTART = "system_restart"
@@ -48,7 +54,42 @@ class ServerHostService : Service() {
         private val listenerLock = Any()
         private var stopListener: ServiceStopListener? = null
 
+        @Volatile
+        private var demand = HostDemand()
+
         fun isRunning(): Boolean = running
+
+        @JvmStatic
+        @Synchronized
+        fun setRemoteHosting(context: Context, enabled: Boolean) {
+            reconcile(context, demand.copy(remote = enabled))
+        }
+
+        @Synchronized
+        fun start(context: Context, title: String, detail: String) {
+            reconcile(context, demand.copy(local = HostNotice(title, detail)))
+        }
+
+        @Synchronized
+        fun stop(context: Context) {
+            reconcile(context, demand.copy(local = null))
+        }
+
+        private fun reconcile(context: Context, next: HostDemand) {
+            if (next == demand && running == next.required) return
+            val previous = demand
+            demand = next
+            try {
+                if (next.required) {
+                    requestStart(context)
+                } else {
+                    context.stopService(Intent(context, ServerHostService::class.java))
+                }
+            } catch (error: RuntimeException) {
+                demand = previous
+                throw error
+            }
+        }
 
         fun setStopListener(listener: ServiceStopListener?) {
             synchronized(listenerLock) {
@@ -69,25 +110,15 @@ class ServerHostService : Service() {
             listener?.onServiceStopped(reason)
         }
 
-        /** Starts the service, or updates its notification if already running */
-        fun start(context: Context, title: String, detail: String) {
-            val effectiveTitle = title.trim().ifEmpty { "Ingot server host" }
-            val effectiveDetail = detail.trim().ifEmpty { "Running" }
+        private fun requestStart(context: Context) {
             val intent = Intent(context, ServerHostService::class.java).apply {
                 action = if (running) ACTION_UPDATE_STATUS else ACTION_START
-                putExtra(EXTRA_TITLE, effectiveTitle)
-                putExtra(EXTRA_DETAIL, effectiveDetail)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
                 context.startService(intent)
             }
-        }
-
-        fun stop(context: Context) {
-            val intent = Intent(context, ServerHostService::class.java)
-            context.stopService(intent)
         }
     }
 
@@ -97,7 +128,8 @@ class ServerHostService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent == null) {
+        val current = demand
+        if (intent == null && !current.required) {
             // Sticky restart after process death: in-process servers/tunnels are gone until UI reconciles.
             startForegroundCompat(buildNotification("Ingot server host", "Reconciling host state"))
             running = false
@@ -107,8 +139,7 @@ class ServerHostService : Service() {
             return START_NOT_STICKY
         }
 
-        val action = intent.action ?: ACTION_START
-        if (action == ACTION_STOP) {
+        if (intent?.action == ACTION_STOP && !current.remote) {
             val reason = intent.getStringExtra(EXTRA_STOP_REASON)
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
@@ -120,17 +151,13 @@ class ServerHostService : Service() {
             return START_NOT_STICKY
         }
 
-        val title = intent.getStringExtra(EXTRA_TITLE)
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: "Ingot server host"
-        val detail = intent.getStringExtra(EXTRA_DETAIL)
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: "Running"
-
-        val notification = buildNotification(title, detail)
+        val notice = current.notice()
+        val notification = buildNotification(notice.title, notice.detail, current.remote)
         startForegroundCompat(notification)
+        if (!current.required) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         try {
             acquireLocks()
         } catch (error: Exception) {
@@ -158,7 +185,6 @@ class ServerHostService : Service() {
 
     @Synchronized
     private fun acquireLocks() {
-        // 1. Acquire CPU PARTIAL_WAKE_LOCK to prevent CPU sleep when screen turns off
         if (wakeLock?.isHeld != true) {
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
             wakeLock = powerManager.newWakeLock(
@@ -170,28 +196,21 @@ class ServerHostService : Service() {
             }
         }
 
-        // 2. Acquire High-Performance Wi-Fi Lock to prevent radio throttling
-        if (wifiLock?.isHeld != true) {
-            val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            wifiLock = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                wifiManager.createWifiLock(
-                    WifiManager.WIFI_MODE_FULL_LOW_LATENCY,
-                    "Ingot::ServerWifiLock"
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                wifiManager.createWifiLock(
-                    WifiManager.WIFI_MODE_FULL_HIGH_PERF,
-                    "Ingot::ServerWifiLock"
-                )
-            }.apply {
+        // Wi-Fi is optional on devices hosting over Ethernet or cellular.
+        val wifiManager = applicationContext.getSystemService(WifiManager::class.java) ?: return
+        // Android 14 maps HIGH_PERF to LOW_LATENCY, which requires a lit screen.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && wifiLock?.isHeld != true) {
+            @Suppress("DEPRECATION")
+            wifiLock = wifiManager.createWifiLock(
+                WifiManager.WIFI_MODE_FULL_HIGH_PERF,
+                "Ingot::ServerWifiLock"
+            ).apply {
                 setReferenceCounted(false)
                 acquire()
             }
         }
 
         if (multicastLock?.isHeld != true) {
-            val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             multicastLock = wifiManager.createMulticastLock("Ingot::LanDiscoveryLock").apply {
                 setReferenceCounted(false)
                 acquire()
@@ -244,7 +263,7 @@ class ServerHostService : Service() {
         }
     }
 
-    private fun buildNotification(title: String, detail: String): Notification {
+    private fun buildNotification(title: String, detail: String, remote: Boolean = false): Notification {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         val contentPendingIntent = launchIntent?.let {
             PendingIntent.getActivity(
@@ -270,11 +289,17 @@ class ServerHostService : Service() {
             .setContentTitle(title)
             .setContentText(detail)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPendingIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
 
+        if (!remote) {
+            builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPendingIntent)
+        } else if (!getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) {
+            val settings = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            val review = PendingIntent.getActivity(this, 2, settings, PendingIntent.FLAG_IMMUTABLE)
+            builder.addAction(android.R.drawable.ic_menu_preferences, "Battery settings", review)
+        }
         if (contentPendingIntent != null) {
             builder.setContentIntent(contentPendingIntent)
         }

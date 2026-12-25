@@ -63,7 +63,7 @@ const LightboxModal = ({
 
 	const header = screenshot ? (
 		<span className="flex min-w-0 items-center gap-2">
-			<span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/8 px-2 py-0.5 text-[11px] font-medium text-white/90">
+			<span className="inline-flex shrink-0 items-center gap-1 rounded-md border bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
 				<HardDrive className="size-3 shrink-0" />
 				<span className="max-w-44 truncate">{screenshot.instanceName}</span>
 			</span>
@@ -83,7 +83,7 @@ const LightboxModal = ({
 					onClick={() => {
 						copy.mutate(screenshot.filePath)
 					}}
-					className="rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
+					className="rounded-xl"
 				>
 					<Copy className="size-4" />
 				</Button>
@@ -104,7 +104,7 @@ const LightboxModal = ({
 							},
 						})
 					}}
-					className="rounded-xl text-white/80 hover:bg-white/12 hover:text-white"
+					className="rounded-xl"
 				>
 					<FolderOpen className="size-4" />
 				</Button>
@@ -118,7 +118,7 @@ const LightboxModal = ({
 				onClick={() => {
 					onRequestDelete(screenshot)
 				}}
-				className="rounded-xl text-rose-400 hover:bg-rose-500/15 hover:text-rose-300"
+				className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
 			>
 				<Trash2 className="size-4" />
 			</Button>

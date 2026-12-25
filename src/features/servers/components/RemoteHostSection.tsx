@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router"
-import { ChevronDown, ChevronRight, Laptop, Plug, RefreshCw, Server, Unplug } from "lucide-react"
+import {
+	ChevronDown,
+	ChevronRight,
+	CircleAlert,
+	Laptop,
+	Plug,
+	RefreshCw,
+	Server,
+	Unplug,
+} from "lucide-react"
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
@@ -83,13 +92,15 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 	const renderBody = () => {
 		if (session.error !== null) {
 			return (
-				<div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
-					<p role="alert" className="min-w-0 flex-1 wrap-anywhere text-destructive">
+				<div className="flex flex-wrap items-center gap-2 rounded-xl bg-destructive/5 p-3 text-xs leading-5">
+					<CircleAlert aria-hidden="true" className="size-4 shrink-0 text-destructive" />
+					<p role="alert" className="min-w-0 flex-[1_1_10rem] wrap-anywhere text-foreground">
 						{getApiErrorMessage(session.error, t("servers.remote.connectFailed"))}
 					</p>
 					<Button
 						type="button"
 						variant="outline"
+						className="ml-auto h-9 @xl/host:h-8"
 						size="sm"
 						onClick={() => {
 							void connectPeer(peer.peerId)
@@ -134,8 +145,9 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 			const apiError = extractApiError(serversQuery.error)
 			const isDenied = apiError?.kind === "unauthorized"
 			return (
-				<div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
-					<p role="alert" className="min-w-0 flex-1 wrap-anywhere text-destructive">
+				<div className="flex flex-wrap items-center gap-2 rounded-xl bg-destructive/5 p-3 text-xs leading-5">
+					<CircleAlert aria-hidden="true" className="size-4 shrink-0 text-destructive" />
+					<p role="alert" className="min-w-0 flex-[1_1_10rem] wrap-anywhere text-foreground">
 						{isDenied
 							? t("servers.remote.denied")
 							: getApiErrorMessage(serversQuery.error, t("servers.remote.loadFailed"))}
@@ -143,6 +155,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 					<Button
 						type="button"
 						variant="outline"
+						className="ml-auto h-9 @xl/host:h-8"
 						size="sm"
 						disabled={serversQuery.isFetching}
 						onClick={() => {
@@ -214,9 +227,9 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 	return (
 		<section
 			aria-label={hostName}
-			className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5"
+			className="@container/host flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5"
 		>
-			<div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex flex-col gap-3 @xl/host:flex-row @xl/host:items-center">
 				<button
 					type="button"
 					aria-expanded={expanded}
@@ -224,50 +237,56 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 					onClick={() => {
 						togglePeerExpanded(peer.peerId)
 					}}
-					className="flex min-w-0 flex-1 items-start gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring sm:items-center"
+					className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring @xl/host:flex-1"
 				>
-					<span className="mt-0.5 shrink-0 text-muted-foreground sm:mt-0">
+					<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+						<Laptop aria-hidden="true" className="size-5" />
+					</span>
+					<span className="min-w-0 flex-1">
+						<span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+							<span className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">
+								{hostName}
+							</span>
+							<span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+								<span
+									className={cn(
+										"inline-flex items-center gap-1.5 font-medium wrap-anywhere",
+										session.state === "connected" && "text-primary",
+										session.state === "connecting" && "text-warning",
+									)}
+								>
+									<span className="size-1.5 shrink-0 rounded-full bg-current" />
+									{t(`servers.remote.connection.${session.state}`)}
+								</span>
+								{session.state !== "disconnected" && (
+									<span className="border-l border-border pl-1.5 wrap-anywhere">
+										{t(getPathLabelKey(session.pathKind))}
+									</span>
+								)}
+							</span>
+						</span>
+						{peer.displayName && (
+							<span
+								title={peer.peerId}
+								className="mt-1 block truncate font-mono text-[11px] text-muted-foreground"
+							>
+								{peer.peerId}
+							</span>
+						)}
+						<span className="mt-1 block text-xs wrap-anywhere text-muted-foreground">
+							{lastContactText}
+						</span>
+					</span>
+					<span className="shrink-0 text-muted-foreground @xl/host:order-first">
 						{expanded ? (
 							<ChevronDown aria-hidden="true" className="size-4" />
 						) : (
 							<ChevronRight aria-hidden="true" className="size-4" />
 						)}
 					</span>
-					<Laptop
-						aria-hidden="true"
-						className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0"
-					/>
-					<div className="min-w-0 flex-1">
-						<div className="flex min-w-0 items-center gap-2">
-							<span
-								title={hostName}
-								className="min-w-0 truncate text-sm font-semibold text-foreground"
-							>
-								{hostName}
-							</span>
-							<span
-								className={cn(
-									"inline-flex shrink-0 items-center rounded-full border border-border bg-foreground/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground",
-									session.state === "connected" && "border-primary/25 bg-primary/10 text-primary",
-									session.state === "connecting" && "border-warning/25 bg-warning/10 text-warning",
-								)}
-							>
-								{t(`servers.remote.connection.${session.state}`)}
-							</span>
-							{session.state !== "disconnected" && (
-								<span className="inline-flex shrink-0 items-center rounded-full border border-border bg-foreground/5 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-									{t(getPathLabelKey(session.pathKind))}
-								</span>
-							)}
-						</div>
-						<p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-							{peer.displayName ? `${peer.peerId} · ` : ""}
-							{lastContactText}
-						</p>
-					</div>
 				</button>
 
-				<div className="flex shrink-0 items-center gap-1.5 sm:justify-end">
+				<div className="flex shrink-0 items-center gap-2">
 					{isConnected && (
 						<>
 							<Button
@@ -278,6 +297,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 								onClick={() => {
 									void serversQuery.refetch()
 								}}
+								className="size-10 @xl/host:size-8"
 								aria-label={t("servers.remote.refreshHost", { host: hostName })}
 							>
 								<RefreshCw aria-hidden="true" />
@@ -286,7 +306,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 								type="button"
 								variant="outline"
 								size="sm"
-								className="flex-1 sm:flex-initial"
+								className="h-10 flex-1 @xl/host:h-8 @xl/host:flex-initial"
 								onClick={() => {
 									if (session.sessionId !== null) {
 										void disconnectPeer(peer.peerId, session.sessionId)
@@ -303,7 +323,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 							type="button"
 							variant="outline"
 							size="sm"
-							className="w-full sm:w-auto"
+							className="h-10 w-full @xl/host:h-8 @xl/host:w-auto"
 							disabled={session.state === "connecting"}
 							onClick={() => {
 								void connectPeer(peer.peerId)

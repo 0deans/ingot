@@ -634,13 +634,22 @@ impl RemoteApi for RemoteApiImpl {
         app_handle: tauri::AppHandle<impl Runtime>,
         enabled: bool,
     ) -> Result<RemoteSettings, ApiError> {
-        let remote = &crate::app::state(&app_handle).remote;
-        if enabled {
-            remote.enable_host().await.map_err(ApiError::from)?;
-        } else {
-            remote.disable_host().await.map_err(ApiError::from)?;
-        }
-        build_remote_settings(remote).await
+        use crate::app::remote::HostPreferenceError;
+
+        let state = crate::app::state(&app_handle);
+        state
+            .remote
+            .set_host_preference(&state.settings, enabled)
+            .await
+            .map_err(|error| match error {
+                HostPreferenceError::Remote(error) => ApiError::from(error),
+                HostPreferenceError::Settings(error) => ApiError::from(error),
+                #[cfg(target_os = "android")]
+                HostPreferenceError::ForegroundService(_) => {
+                    ApiError::provider_unavailable(error.to_string())
+                }
+            })?;
+        build_remote_settings(&state.remote).await
     }
 
     async fn set_connectivity(

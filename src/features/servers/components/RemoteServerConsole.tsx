@@ -293,7 +293,7 @@ const RemoteServerConsole = ({
 	return (
 		<section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 rounded-xl border border-border bg-card p-3">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<h2 className="text-sm font-medium">{t("servers.remote.console.liveTitle")}</h2>
+				<h2 className="text-sm font-medium">{t("servers.console.sessionOutput")}</h2>
 				<div className="flex min-w-0 flex-wrap gap-2">
 					{!followTail && snapshot.logs.length > 0 && (
 						<Button
@@ -352,7 +352,7 @@ const RemoteServerConsole = ({
 					<p className="text-sm text-muted-foreground">{t("servers.remote.console.waiting")}</p>
 				)}
 				{snapshot.logs.length > 0 && (
-					<div className="flex flex-col gap-0.5 font-mono text-xs">
+					<div className="flex flex-col font-mono text-xs">
 						{snapshot.logs.map((entry) => {
 							if (entry.kind === "gap") {
 								return (
@@ -385,14 +385,6 @@ const RemoteServerConsole = ({
 
 			{canSendCommands ? (
 				<div className="flex min-w-0 flex-col gap-2">
-					<p
-						role="note"
-						className="border-warning/30 bg-warning/10 text-warning flex items-start gap-2 rounded-lg border p-2.5 text-xs"
-					>
-						<AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-						<span>{t("servers.remote.console.pluginWarning")}</span>
-					</p>
-
 					<form
 						className="grid min-w-0 gap-2 @sm:grid-cols-[minmax(0,1fr)_auto]"
 						onSubmit={handleSubmit}
@@ -434,6 +426,10 @@ const RemoteServerConsole = ({
 					)}
 
 					{renderCommandOutcome()}
+					<p role="note" className="flex items-start gap-2 text-xs text-muted-foreground">
+						<AlertTriangle aria-hidden="true" className="text-warning mt-0.5 size-3.5 shrink-0" />
+						<span>{t("servers.remote.console.pluginWarning")}</span>
+					</p>
 				</div>
 			) : (
 				<p className="text-xs text-muted-foreground">

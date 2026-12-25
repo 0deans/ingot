@@ -6,7 +6,7 @@ import RemoteHostsList from "@/features/servers/components/RemoteHostsList"
 import RemoteServerWorkspace from "@/features/servers/components/RemoteServerWorkspace"
 import ServerList from "@/features/servers/components/ServerList"
 import ServerWorkspace from "@/features/servers/components/ServerWorkspace"
-import { useRemoteConnectionBridge } from "@/features/servers/hooks/useRemoteConnections"
+import { useRemotePeerPruning } from "@/features/servers/hooks/useRemoteConnections"
 import { useServerRuntime } from "@/features/servers/hooks/useServerRuntime"
 import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
 import { resolveServerSelection } from "@/features/servers/serversSearch"
@@ -21,7 +21,7 @@ const ServersPage = () => {
 	const search = serversRoute.useSearch()
 	const directory = useServers()
 	const runtime = useServerRuntime()
-	useRemoteConnectionBridge()
+	useRemotePeerPruning()
 
 	const servers = directory.data ?? []
 	const selection = resolveServerSelection(search)

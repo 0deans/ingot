@@ -5,6 +5,7 @@ import React, { useCallback, useEffect } from "react"
 import ReactDOM from "react-dom/client"
 import { useShallow } from "zustand/react/shallow"
 import AndroidHostRuntime from "@/features/servers/components/AndroidHostRuntime"
+import { useRemoteConnectionBridge } from "@/features/servers/hooks/useRemoteConnections"
 import { queryClient, useBackendEventBridge } from "@/shared/api"
 import ErrorBoundary from "@/shared/components/errors/ErrorBoundary"
 import RootErrorFallback from "@/shared/components/errors/RootErrorFallback"
@@ -60,6 +61,7 @@ const IngotApp = () => {
 	}, [language])
 
 	useBackendEventBridge()
+	useRemoteConnectionBridge()
 
 	useTauriDeepLinks({
 		onPreloadRoutes: handlePreloadRoutes,

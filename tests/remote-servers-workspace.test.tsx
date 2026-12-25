@@ -37,6 +37,7 @@ import {
 	remoteServerKeys,
 } from "@/features/servers/api/remoteServersApi"
 import { serverKeys } from "@/features/servers/api/serversApi"
+import { useRemoteConnectionBridge } from "@/features/servers/hooks/useRemoteConnections"
 import { useRemoteConnectionStore } from "@/features/servers/stores/remoteConnectionStore"
 import { Route as serverRoute } from "@/routes/servers"
 import { Route as creationRoute } from "@/routes/servers/new"
@@ -123,14 +124,14 @@ const { rpc, connectionListeners, streamListeners, emitConnectionChanged, emitSt
 						vi.fn<(sessionId: string, operationId: string) => Promise<RemoteOperationResult>>(),
 				},
 				events: {
-					on_remote_connection_changed: {
+					on_remote_connection_changed: Object.assign(vi.fn(), {
 						on: vi.fn((listener: (event: RemoteConnectionChangedEvent) => void) => {
 							connListeners.add(listener)
 							return Promise.resolve(() => {
 								connListeners.delete(listener)
 							})
 						}),
-					},
+					}),
 					on_remote_stream_event: {
 						on: vi.fn((listener: (event: RemoteStreamEvent) => void) => {
 							strListeners.add(listener)
@@ -212,6 +213,11 @@ const BETA_SUMMARY = makeRemoteSummary({
 	],
 })
 
+const ConnectionBridge = () => {
+	useRemoteConnectionBridge()
+	return null
+}
+
 const renderServersApp = (initialPath = "/servers") => {
 	const root = createRootRoute()
 	const servers = createRoute({
@@ -248,6 +254,7 @@ const renderServersApp = (initialPath = "/servers") => {
 
 	const view = render(
 		<QueryClientProvider client={queryClient}>
+			<ConnectionBridge />
 			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	)
@@ -443,6 +450,106 @@ afterEach(() => {
 })
 
 describe("remote servers workspace & isolation", () => {
+	it("handles a disconnect while the user is on another route", async () => {
+		const user = userEvent.setup()
+		const { router, queryClient } = renderServersApp(
+			`/servers?source=remote&peer=${PEER_BETA}&server=${SHARED_SERVER_ID}`,
+		)
+		await user.click(await screen.findByRole("button", { name: "Reconnect" }))
+		const key = remoteServerKeys.list(PEER_BETA, "sess-beta-1")
+		await waitFor(() => {
+			expect(queryClient.getQueryData(key)).toBeDefined()
+		})
+		await act(async () => {
+			await router.navigate({ to: "/settings/remote" })
+		})
+		await screen.findByText("Remote Settings")
+		act(() => {
+			emitConnectionChanged({
+				sessionId: "sess-beta-1",
+				peerId: PEER_BETA,
+				state: "disconnected",
+				pathKind: "relay",
+				reason: "Connection timed out",
+			})
+		})
+		expect(queryClient.getQueryData(key)).toBeUndefined()
+		await act(async () => {
+			router.history.back()
+		})
+		expect(await screen.findByText("Connection timed out")).toBeTruthy()
+	})
+
+	it("recovers after a network reset and cancels further retries on disconnect", async () => {
+		const user = userEvent.setup()
+		renderServersApp(`/servers?source=remote&peer=${PEER_BETA}&server=${SHARED_SERVER_ID}`)
+		await user.click(await screen.findByRole("button", { name: "Reconnect" }))
+		await waitFor(() => {
+			expect(rpc.remote.list_remote_servers).toHaveBeenCalled()
+		})
+		const resetConnection = (sessionId: string) => {
+			emitConnectionChanged({
+				peerId: PEER_BETA,
+				sessionId,
+				state: "disconnected",
+				pathKind: "direct",
+				reason: "Connection reset by peer",
+			})
+		}
+		rpc.remote.connect_peer.mockRejectedValueOnce({
+			kind: "providerUnavailable",
+			message: "Offline",
+		})
+		rpc.remote.connect_peer.mockResolvedValueOnce({
+			peerId: PEER_BETA,
+			sessionId: "recovered",
+			pathKind: "direct",
+			state: "connected",
+			negotiatedCapabilities: ["catalog"],
+		})
+		vi.useFakeTimers()
+		try {
+			await act(async () => {
+				resetConnection("sess-beta-1")
+				await vi.advanceTimersByTimeAsync(7_000)
+			})
+			const recovered = useRemoteConnectionStore.getState().sessionsByPeer[PEER_BETA]
+			expect(recovered?.sessionId).toBe("recovered")
+			await act(async () => {
+				resetConnection("recovered")
+				useRemoteConnectionStore.getState().setPeerDisconnected(PEER_BETA)
+				await vi.advanceTimersByTimeAsync(10_000)
+			})
+			expect(rpc.remote.connect_peer).toHaveBeenCalledTimes(3)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it("does not publish a session that closed before connect returned", async () => {
+		const user = userEvent.setup()
+		const pending = Promise.withResolvers<RemoteConnectResult>()
+		rpc.remote.connect_peer.mockReturnValueOnce(pending.promise)
+		renderServersApp(`/servers?source=remote&peer=${PEER_BETA}&server=${SHARED_SERVER_ID}`)
+		await user.click(await screen.findByRole("button", { name: "Reconnect" }))
+		await waitFor(() => {
+			expect(rpc.remote.connect_peer).toHaveBeenCalledWith(PEER_BETA)
+		})
+		const session = { peerId: PEER_BETA, sessionId: "early-close", pathKind: "direct" } as const
+		await act(async () => {
+			emitConnectionChanged({
+				...session,
+				state: "disconnected",
+				reason: "Connection reset by peer",
+			})
+			pending.resolve({ ...session, state: "connected", negotiatedCapabilities: ["catalog"] })
+			await pending.promise
+		})
+		expect(await screen.findByText("Connection reset by peer")).toBeTruthy()
+		expect(screen.getByRole("button", { name: "Reconnect" })).toBeTruthy()
+		expect(rpc.remote.list_remote_servers).not.toHaveBeenCalled()
+	})
+
 	it("isolates local and two remote servers sharing srv-1, shows distinct metrics (0 vs null), and switches cleanly", async () => {
 		const user = userEvent.setup()
 		renderServersApp("/servers")
@@ -483,9 +590,14 @@ describe("remote servers workspace & isolation", () => {
 		)
 		expect(await screen.findByRole("heading", { name: "Alpha Survival", level: 1 })).toBeTruthy()
 		expect(screen.getByText("View")).toBeTruthy()
+		const viewAccess = within(screen.getByRole("region", { name: "Server access" }))
+		expect(viewAccess.getByText("List, Status, Metrics")).toBeTruthy()
+		expect(viewAccess.queryByText("Server controls")).toBeNull()
 		expect(screen.getAllByText("12.5%").length).toBeGreaterThan(0)
 		expect(screen.getAllByText("512 MB").length).toBeGreaterThan(0)
-		expect(screen.getAllByText("0", { selector: "dd" }).length).toBeGreaterThan(0)
+		expect(screen.getByText("Players online").closest("figcaption")?.textContent).toBe(
+			"Players online0",
+		)
 		expect(screen.getByText("Unavailable", { selector: "dd" })).toBeTruthy()
 		expect(screen.queryByRole("tab", { name: "Console" })).toBeNull()
 		expect(screen.queryByRole("button", { name: "Start" })).toBeNull()
@@ -511,10 +623,20 @@ describe("remote servers workspace & isolation", () => {
 		)
 		expect(await screen.findByRole("heading", { name: "Beta Survival", level: 1 })).toBeTruthy()
 		expect(screen.getByText("Admin")).toBeTruthy()
+		const adminAccess = within(screen.getByRole("region", { name: "Server access" }))
+		expect(adminAccess.getByText("Start, Stop")).toBeTruthy()
+		expect(adminAccess.getByText("Console commands")).toBeTruthy()
+		expect(rpc.remote.subscribe_remote).not.toHaveBeenCalledWith(
+			"sess-beta-1",
+			SHARED_SERVER_ID,
+			"logs",
+		)
 		expect(screen.getAllByText("48%").length).toBeGreaterThan(0)
 		expect(screen.getAllByText("2,048 MB").length).toBeGreaterThan(0)
 		expect(screen.getAllByText("19.8").length).toBeGreaterThan(0)
-		expect(screen.getAllByText("7", { selector: "dd" }).length).toBeGreaterThan(0)
+		expect(screen.getByText("Players online").closest("figcaption")?.textContent).toBe(
+			"Players online7",
+		)
 		expect(screen.getByRole("tab", { name: "Console" })).toBeTruthy()
 
 		// Still zero local server calls for remote srv-1.
@@ -600,6 +722,7 @@ describe("remote servers workspace & isolation", () => {
 			})
 		})
 
+		expect(screen.getByRole("heading", { name: "Session output" })).toBeTruthy()
 		const region = screen.getByRole("region", { name: "Live console" })
 		expect(within(region).getByText("<script>alert('xss')</script> joined")).toBeTruthy()
 		expect(region.querySelector("script")).toBeNull()
@@ -1006,8 +1129,9 @@ describe("remote servers workspace & isolation", () => {
 		expect(screen.queryByRole("button", { name: "Sleep" })).toBeNull()
 		expect(screen.queryByRole("button", { name: "Restart" })).toBeNull()
 
-		// 2. Disconnect Alpha, reconnect as Operate (without sleep support) -> shows Start + Stop, hides Sleep.
-		await user.click(screen.getByRole("button", { name: "Disconnect" }))
+		// 2. Disconnect Alpha, reconnect as Operate (without sleep support) -> shows only Start.
+		await user.click(await screen.findByRole("button", { name: "More" }))
+		await user.click(await screen.findByRole("menuitem", { name: "Disconnect" }))
 		await user.click(screen.getByRole("link", { name: "Back to servers" }))
 		currentAlphaSummary = alphaOperateSummary
 		await user.click(
@@ -1021,7 +1145,7 @@ describe("remote servers workspace & isolation", () => {
 			}),
 		)
 		expect(await screen.findByRole("button", { name: "Start" })).toBeTruthy()
-		expect(screen.getByRole("button", { name: "Stop" })).toHaveProperty("disabled", true)
+		expect(screen.queryByRole("button", { name: "Stop" })).toBeNull()
 		expect(screen.queryByRole("button", { name: "Sleep" })).toBeNull()
 
 		// Trigger Start on Alpha srv-1 -> keep promise pending, verify per-(peer, server) isolation & local cache safety.
@@ -1052,9 +1176,12 @@ describe("remote servers workspace & isolation", () => {
 		await user.click(
 			await within(betaSection).findByRole("link", { name: "Beta Survival (Beta Host)" }),
 		)
-		expect(await screen.findByRole("button", { name: "Sleep" })).toHaveProperty("disabled", false)
-		expect(screen.getByRole("button", { name: "Stop" })).toHaveProperty("disabled", false)
-		expect(screen.getByRole("button", { name: "Restart" })).toHaveProperty("disabled", false)
+		expect(await screen.findByRole("button", { name: "Stop" })).toHaveProperty("disabled", false)
+		expect(screen.queryByRole("button", { name: "Start" })).toBeNull()
+		await user.click(await screen.findByRole("button", { name: "More" }))
+		expect(await screen.findByRole("menuitem", { name: "Sleep" })).toBeTruthy()
+		expect(screen.getByRole("menuitem", { name: "Restart" })).toBeTruthy()
+		await user.keyboard("{Escape}")
 		expect(screen.queryByText("Running Start…")).toBeNull()
 		expect(
 			screen.getByText("Typed player administration is not supported for this server core."),
@@ -1082,13 +1209,13 @@ describe("remote servers workspace & isolation", () => {
 				name: "Beta Survival (Beta Host)",
 			}),
 		)
-		expect(await screen.findByRole("button", { name: "Sleep" })).toBeTruthy()
+		await user.click(await screen.findByRole("button", { name: "More" }))
 
 		rpc.remote.run_remote_action.mockRejectedValueOnce({
 			kind: "providerUnavailable",
 			message: "Reply lost",
 		})
-		await user.click(screen.getByRole("button", { name: "Sleep" }))
+		await user.click(await screen.findByRole("menuitem", { name: "Sleep" }))
 		expect(
 			await screen.findByText("Outcome is uncertain. Check the operation status before retrying."),
 		).toBeTruthy()
@@ -1202,13 +1329,16 @@ describe("remote servers workspace & isolation", () => {
 
 		renderServersApp("/servers")
 
-		// Stopped server with Operate grant shows Restart disabled.
+		// Stopped server with Operate grant hides Restart.
 		const alphaSection = await screen.findByRole("region", { name: "Alpha Host" })
 		await user.click(within(alphaSection).getByRole("button", { name: "Connect" }))
 		await user.click(
 			await within(alphaSection).findByRole("link", { name: "Alpha Operate (Alpha Host)" }),
 		)
-		expect(await screen.findByRole("button", { name: "Restart" })).toHaveProperty("disabled", true)
+		await user.click(await screen.findByRole("button", { name: "More" }))
+		expect(await screen.findByRole("menuitem", { name: "Disconnect" })).toBeTruthy()
+		expect(screen.queryByRole("menuitem", { name: "Restart" })).toBeNull()
+		await user.keyboard("{Escape}")
 
 		// Running server with Operate grant enables Restart and handles Partial outcome distinctly.
 		await user.click(screen.getByRole("link", { name: "Back to servers" }))
@@ -1217,8 +1347,8 @@ describe("remote servers workspace & isolation", () => {
 		await user.click(
 			await within(betaSection).findByRole("link", { name: "Beta Operate (Beta Host)" }),
 		)
-		const restartButton = await screen.findByRole("button", { name: "Restart" })
-		expect(restartButton).toHaveProperty("disabled", false)
+		await user.click(await screen.findByRole("button", { name: "More" }))
+		const restartButton = await screen.findByRole("menuitem", { name: "Restart" })
 
 		rpc.remote.run_remote_action.mockImplementationOnce(
 			async (_sessionId, serverId, operationId) => {
@@ -1401,7 +1531,9 @@ describe("remote servers workspace & isolation", () => {
 		await user.click(
 			await within(alphaSection).findByRole("link", { name: "Alpha Operate (Alpha Host)" }),
 		)
-		expect(await screen.findByRole("button", { name: "Restart" })).toBeTruthy()
+		await user.click(await screen.findByRole("button", { name: "More" }))
+		expect(await screen.findByRole("menuitem", { name: "Restart" })).toBeTruthy()
+		await user.keyboard("{Escape}")
 		expect(screen.queryByRole("tab", { name: "Console" })).toBeNull()
 		expect(screen.queryByRole("heading", { name: "Player administration" })).toBeNull()
 

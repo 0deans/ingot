@@ -4,6 +4,7 @@ import type { RemoteServerMetrics, RemoteStreamErrorCode } from "@/bindings"
 import type { RemoteSubscriptionStatus } from "@/features/servers/api/remoteServersApi"
 import ServerMetricChart from "@/features/servers/components/ServerMetricChart"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { cn } from "@/shared/lib/utils"
 
 interface RemoteMetricsPanelProps {
 	status: RemoteSubscriptionStatus
@@ -46,19 +47,6 @@ const RemoteMetricsPanel = ({
 		return new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 0 })
 	}, [i18n.resolvedLanguage])
 
-	const formatMetricField = (
-		value: number | null,
-		formatter: (numericValue: number) => string,
-	): string => {
-		if (metrics === null) {
-			return "—"
-		}
-		if (value === null) {
-			return t("servers.remote.metrics.unavailable")
-		}
-		return formatter(value)
-	}
-
 	const cpuValues = history.map((sample) => {
 		return sample.cpuPercent
 	})
@@ -79,42 +67,42 @@ const RemoteMetricsPanel = ({
 		return value !== null
 	})
 
-	const hasAnyChart =
-		hasObservedValue(cpuValues) ||
-		hasObservedValue(memoryValues) ||
-		hasObservedValue(playerValues) ||
-		hasObservedValue(tpsValues)
-
-	const summaryCards = [
+	const charts = [
 		{
-			id: "cpu",
 			label: t("servers.overview.cpu", { defaultValue: "CPU" }),
-			value: formatMetricField(metrics?.cpuPercent ?? null, (value) => {
+			values: cpuValues,
+			max: 100,
+			format: (value: number) => {
 				return `${decimalFormat.format(value)}%`
-			}),
+			},
 		},
 		{
-			id: "memory",
 			label: t("servers.overview.memoryUsed", { defaultValue: "Memory used" }),
-			value: formatMetricField(metrics?.memoryMb ?? null, (value) => {
+			values: memoryValues,
+			max: Math.max(1, ...observedMemory),
+			format: (value: number) => {
 				return `${decimalFormat.format(value)} MB`
-			}),
+			},
 		},
 		{
-			id: "players",
 			label: t("servers.overview.playerHistory", { defaultValue: "Players online" }),
-			value: formatMetricField(metrics?.onlinePlayers ?? null, (value) => {
-				return integerFormat.format(value)
-			}),
+			values: playerValues,
+			max: Math.max(1, ...observedPlayers),
+			format: integerFormat.format,
 		},
 		{
-			id: "tps",
 			label: t("servers.overview.tps", { defaultValue: "TPS" }),
-			value: formatMetricField(metrics?.tps ?? null, (value) => {
-				return decimalFormat.format(value)
-			}),
+			values: tpsValues,
+			max: 20,
+			format: decimalFormat.format,
 		},
 	]
+	const visibleCharts = charts.filter((chart) => {
+		return hasObservedValue(chart.values)
+	})
+	const unavailable = charts.filter((chart) => {
+		return metrics !== null && chart.values.at(-1) == null
+	})
 
 	return (
 		<section className="@container flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
@@ -145,67 +133,35 @@ const RemoteMetricsPanel = ({
 				</p>
 			)}
 
-			<dl className="grid grid-cols-2 gap-2.5 @xl:grid-cols-4">
-				{summaryCards.map((card) => {
-					return (
-						<div
-							key={card.id}
-							className="rounded-xl border border-border bg-background/60 px-3 py-2.5"
-						>
-							<dt className="text-xs text-muted-foreground">{card.label}</dt>
-							<dd className="mt-1 text-sm font-semibold tabular-nums">{card.value}</dd>
-						</div>
-					)
-				})}
-			</dl>
-
 			{metrics === null && status === "active" && (
 				<p className="text-xs text-muted-foreground">{t("servers.remote.metrics.noSamples")}</p>
 			)}
 
-			{hasAnyChart && (
-				<div className="grid min-w-0 grid-cols-1 gap-3 @md:grid-cols-2 @4xl:grid-cols-4">
-					{hasObservedValue(cpuValues) && (
-						<ServerMetricChart
-							label={t("servers.overview.cpu", { defaultValue: "CPU" })}
-							values={cpuValues}
-							max={100}
-							format={(value) => {
-								return `${decimalFormat.format(value)}%`
-							}}
-						/>
+			{visibleCharts.length > 0 && (
+				<div
+					className={cn(
+						"grid min-w-0 grid-cols-1 gap-3",
+						visibleCharts.length > 1 && "@md:grid-cols-2",
+						visibleCharts.length === 3 && "@3xl:grid-cols-3",
+						visibleCharts.length === 4 && "@4xl:grid-cols-4",
 					)}
-					{hasObservedValue(memoryValues) && (
-						<ServerMetricChart
-							label={t("servers.overview.memoryUsed", { defaultValue: "Memory used" })}
-							values={memoryValues}
-							max={Math.max(1, ...observedMemory)}
-							format={(value) => {
-								return `${decimalFormat.format(value)} MB`
-							}}
-						/>
-					)}
-					{hasObservedValue(playerValues) && (
-						<ServerMetricChart
-							label={t("servers.overview.playerHistory", { defaultValue: "Players online" })}
-							values={playerValues}
-							max={Math.max(1, ...observedPlayers)}
-							format={(value) => {
-								return integerFormat.format(value)
-							}}
-						/>
-					)}
-					{hasObservedValue(tpsValues) && (
-						<ServerMetricChart
-							label={t("servers.overview.tps", { defaultValue: "TPS" })}
-							values={tpsValues}
-							max={20}
-							format={(value) => {
-								return decimalFormat.format(value)
-							}}
-						/>
-					)}
+				>
+					{visibleCharts.map((chart) => {
+						return <ServerMetricChart key={chart.label} {...chart} />
+					})}
 				</div>
+			)}
+			{unavailable.length > 0 && (
+				<dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+					{unavailable.map(({ label }) => {
+						return (
+							<div key={label} className="flex items-center gap-2">
+								<dt>{label}</dt>
+								<dd>{t("servers.remote.metrics.unavailable")}</dd>
+							</div>
+						)
+					})}
+				</dl>
 			)}
 		</section>
 	)

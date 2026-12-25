@@ -529,9 +529,14 @@ pub(super) fn filter_observed_peer_addrs(
     let mut out = Vec::with_capacity(addrs.len());
     let mut seen = HashSet::with_capacity(addrs.len());
     for &addr in addrs {
+        let is_unscoped_link_local = matches!(
+            addr,
+            SocketAddr::V6(v6) if (v6.ip().segments()[0] & 0xffc0) == 0xfe80 && v6.scope_id() == 0
+        );
         if addr.port() != 0
             && !addr.ip().is_unspecified()
             && !addr.ip().is_multicast()
+            && !is_unscoped_link_local
             && seen.insert(addr)
         {
             out.push(addr);

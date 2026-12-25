@@ -683,6 +683,81 @@ struct IrohConnection {
     alpn: Vec<u8>,
 }
 
+fn known_close_reason(bytes: &[u8]) -> &'static str {
+    const REASONS: &[&str] = &[
+        "capacity-exceeded",
+        "client-disconnected",
+        "client-generation-retired",
+        "custom-relay-changed",
+        "custom-relay-cleared",
+        "host-disabled",
+        "inbound-halted",
+        "invalid-framing",
+        "invalid-stream-control",
+        "lan-path-became-off-link",
+        "lan-peer-off-link",
+        "manager-shutdown",
+        "mode-changed",
+        "peer-id-mismatch",
+        "peer-retired",
+        "peer-revoked",
+        "reachability-persist-failed",
+        "session-retired",
+        "too-many-peers",
+        "trust-unavailable",
+        "unknown-peer",
+        "unsupported-alpn",
+    ];
+    REASONS
+        .iter()
+        .copied()
+        .find(|reason| reason.as_bytes() == bytes)
+        .unwrap_or("unspecified")
+}
+
+fn close_diagnostic(error: iroh::endpoint::ConnectionError) -> String {
+    use iroh::endpoint::ConnectionError;
+
+    match error {
+        ConnectionError::ApplicationClosed(close) => {
+            let reason = known_close_reason(&close.reason);
+            format!(
+                "Peer closed the connection (code {}, {reason})",
+                close.error_code
+            )
+        }
+        ConnectionError::ConnectionClosed(close) => {
+            format!("Peer QUIC error ({})", close.error_code)
+        }
+        ConnectionError::TransportError(error) => format!("Local QUIC error ({})", error.code),
+        ConnectionError::LocallyClosed => "Connection closed locally".to_owned(),
+        ConnectionError::TimedOut => "Connection timed out".to_owned(),
+        ConnectionError::Reset => "Connection reset by peer".to_owned(),
+        ConnectionError::VersionMismatch => "QUIC version mismatch".to_owned(),
+        ConnectionError::CidsExhausted => "QUIC connection IDs exhausted".to_owned(),
+    }
+}
+
+#[test]
+fn reports_close_code_without_echoing_untrusted_peer_text() {
+    use iroh::endpoint::{ApplicationClose, ConnectionError};
+
+    let diagnostic = |reason: &'static [u8]| {
+        close_diagnostic(ConnectionError::ApplicationClosed(ApplicationClose {
+            error_code: 42u32.into(),
+            reason: reason.into(),
+        }))
+    };
+    assert!(diagnostic(b"invalid-framing").contains("invalid-framing"));
+    let untrusted = diagnostic(b"secret\nforged entry");
+    assert!(untrusted.contains("42"));
+    assert!(!untrusted.contains("secret"));
+    assert_ne!(
+        close_diagnostic(ConnectionError::TimedOut),
+        close_diagnostic(ConnectionError::Reset)
+    );
+}
+
 impl RemoteConnection for IrohConnection {
     fn remote_peer_id(&self) -> &PeerId {
         &self.remote_peer_id
@@ -785,6 +860,10 @@ impl RemoteConnection for IrohConnection {
         Box::pin(async move {
             let _ = self.conn.closed().await;
         })
+    }
+
+    fn close_diagnostic(&self) -> Option<String> {
+        self.conn.close_reason().map(close_diagnostic)
     }
 
     fn is_closed(&self) -> bool {

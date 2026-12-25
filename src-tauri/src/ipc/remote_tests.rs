@@ -94,10 +94,14 @@ type TestIrohManager =
     RemoteManager<FakeVaultStore, IrohIdentityKeyProvider, LocalTrustStorage, IrohTransport>;
 
 fn build_test_iroh_manager(paths: &AppPaths) -> TestIrohManager {
+    build_manager_with_vault(paths, FakeVaultStore::default())
+}
+
+fn build_manager_with_vault(paths: &AppPaths, store: FakeVaultStore) -> TestIrohManager {
     let trust_paths =
         RemoteTrustPaths::new(paths.remote_trust_file(), paths.remote_deny_journal_file());
     let trust_store = TrustStore::new(trust_paths);
-    let vault = IdentityVaultAdapter::new_remote_default(FakeVaultStore::default());
+    let vault = IdentityVaultAdapter::new_remote_default(store);
     let coordinator = Arc::new(RemoteTrustCoordinator::new(
         vault,
         IrohIdentityKeyProvider,
@@ -129,6 +133,55 @@ where
         .build()
         .unwrap();
     (app, webview)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn remote_host_preference_survives_shutdown_and_can_be_disabled() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = AppPaths::new(dir.path().to_owned());
+    let vault = FakeVaultStore::default();
+    let launch =
+        || build_app_with_manager(dir.path(), build_manager_with_vault(&paths, vault.clone()));
+    let toggle = |webview: &tauri::WebviewWindow<MockRuntime>, enabled: bool| {
+        invoke(
+            webview,
+            "TauRPC__remote.set_host_enabled",
+            json!({ "enabled": enabled }),
+        )
+        .unwrap()
+    };
+    let (app, webview) = launch();
+    assert_eq!(toggle(&webview, true)["hostEnabled"], true);
+    let state = crate::app::state(app.handle());
+    state.remote.shutdown().await.unwrap();
+
+    let (app, webview) = launch();
+    let state = crate::app::state(app.handle());
+    state.remote.restore_host(&state.settings).await.unwrap();
+    assert!(state.remote.snapshot().unwrap().has_host_listener);
+    assert_eq!(toggle(&webview, false)["hostEnabled"], false);
+    state.remote.shutdown().await.unwrap();
+
+    let (app, _webview) = launch();
+    let state = crate::app::state(app.handle());
+    state.remote.restore_host(&state.settings).await.unwrap();
+    assert!(!state.remote.snapshot().unwrap().has_host_listener);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn remote_host_preference_save_failure_stops_listener() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = AppPaths::new(dir.path().to_owned());
+    let (app, webview) = build_app_with_manager(dir.path(), build_test_iroh_manager(&paths));
+    std::fs::write(dir.path().join("settings.json"), b"{").unwrap();
+    let result = invoke(
+        &webview,
+        "TauRPC__remote.set_host_enabled",
+        json!({ "enabled": true }),
+    );
+    assert!(result.is_err());
+    let state = crate::app::state(app.handle());
+    assert!(!state.remote.snapshot().unwrap().has_host_listener);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

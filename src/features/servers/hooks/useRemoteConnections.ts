@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useEffectEvent } from "react"
 import { useShallow } from "zustand/react/shallow"
 import type { RemoteConnectionChangedEvent } from "@/bindings"
 import {
@@ -13,46 +13,69 @@ import { useRemoteConnectionStore } from "@/features/servers/stores/remoteConnec
 import { useRemotePeers } from "@/features/settings/api/remoteApi"
 import { rpc } from "@/shared/api/rpc"
 
-const subscribeConnectionChanged = async (
-	listener: (event: RemoteConnectionChangedEvent) => void,
-): Promise<(() => void) | null> => {
-	const eventsApi: unknown = Reflect.get(rpc, "events")
-	if (typeof eventsApi !== "object" || eventsApi === null) {
-		return null
-	}
-	const changedApi: unknown = Reflect.get(eventsApi, "on_remote_connection_changed")
-	if (typeof changedApi !== "object" || changedApi === null) {
-		return null
-	}
-	const onFn: unknown = Reflect.get(changedApi, "on")
-	if (typeof onFn !== "function") {
-		return null
-	}
-	return rpc.events.on_remote_connection_changed.on(listener)
+const reconnectDelaysMs = [2_000, 5_000, 10_000, 20_000, 30_000]
+
+const isNetworkDisconnect = (reason: string | null) => {
+	return reason === "Connection timed out" || reason === "Connection reset by peer"
+}
+
+const isUnavailable = (error: unknown) => {
+	return (
+		typeof error === "object" &&
+		error !== null &&
+		"kind" in error &&
+		error.kind === "providerUnavailable"
+	)
 }
 
 export const useRemoteConnectionBridge = () => {
 	const queryClient = useQueryClient()
-	const peersQuery = useRemotePeers()
-
-	const { applyConnectionChanged, pruneRemovedPeers } = useRemoteConnectionStore(
-		useShallow((state) => {
-			return {
-				applyConnectionChanged: state.applyConnectionChanged,
-				pruneRemovedPeers: state.pruneRemovedPeers,
-			}
-		}),
-	)
+	const { connectPeer } = useRemotePeerActions()
+	const reconnect = useEffectEvent(connectPeer)
+	const applyConnectionChanged = useRemoteConnectionStore((state) => {
+		return state.applyConnectionChanged
+	})
 
 	useEffect(() => {
 		let cancelled = false
 		let unlisten: (() => void) | null = null
+		const retries = new Map<string, ReturnType<typeof setTimeout>>()
+
+		const scheduleRetry = (peerId: string, attempt: number) => {
+			const delay = reconnectDelaysMs[attempt]
+			const expected = useRemoteConnectionStore.getState().sessionsByPeer[peerId]
+			if (cancelled || delay === undefined || expected?.state !== "disconnected") {
+				return
+			}
+			clearTimeout(retries.get(peerId))
+			const timer = setTimeout(async () => {
+				retries.delete(peerId)
+				// Manual actions and peer removal replace the record, invalidating this retry.
+				if (useRemoteConnectionStore.getState().sessionsByPeer[peerId] !== expected) {
+					return
+				}
+				await reconnect(peerId)
+				const latest = useRemoteConnectionStore.getState().sessionsByPeer[peerId]
+				if (latest && (isUnavailable(latest.error) || isNetworkDisconnect(latest.reason))) {
+					scheduleRetry(peerId, attempt + 1)
+				}
+			}, delay)
+			retries.set(peerId, timer)
+		}
 
 		const handleEvent = (event: RemoteConnectionChangedEvent) => {
-			if (defaultRemoteSessionTracker.isSessionRetired(event.peerId, event.sessionId)) {
+			if (
+				cancelled ||
+				defaultRemoteSessionTracker.isSessionRetired(event.peerId, event.sessionId)
+			) {
 				return
 			}
 			const current = useRemoteConnectionStore.getState().sessionsByPeer[event.peerId]
+			if (current?.state === "connecting" && event.state === "disconnected") {
+				// TauRPC may deliver the close before the connect response identifies the session.
+				defaultRemoteSessionTracker.recordEarlyDisconnect(event.sessionId, event.reason)
+				return
+			}
 			if (!current || current.sessionId !== event.sessionId) {
 				return
 			}
@@ -68,21 +91,21 @@ export const useRemoteConnectionBridge = () => {
 			}
 
 			applyConnectionChanged(event)
+			if (event.state === "disconnected" && isNetworkDisconnect(event.reason)) {
+				scheduleRetry(event.peerId, 0)
+			}
 		}
 
 		const register = async () => {
 			try {
-				const fn = await subscribeConnectionChanged(handleEvent)
-				if (fn === null) {
-					return
-				}
+				const fn = await rpc.events.on_remote_connection_changed.on(handleEvent)
 				if (cancelled) {
 					fn()
 					return
 				}
 				unlisten = fn
 			} catch {
-				// Event subscription may be unavailable in non-Tauri environments.
+				console.error("[Remote] Failed to subscribe to connection changes")
 			}
 		}
 
@@ -90,12 +113,23 @@ export const useRemoteConnectionBridge = () => {
 
 		return () => {
 			cancelled = true
+			for (const timer of retries.values()) {
+				clearTimeout(timer)
+			}
 			if (unlisten !== null) {
 				unlisten()
 				unlisten = null
 			}
 		}
 	}, [applyConnectionChanged, queryClient])
+}
+
+export const useRemotePeerPruning = () => {
+	const queryClient = useQueryClient()
+	const peersQuery = useRemotePeers()
+	const pruneRemovedPeers = useRemoteConnectionStore((state) => {
+		return state.pruneRemovedPeers
+	})
 
 	useEffect(() => {
 		if (!peersQuery.isSuccess) {
@@ -160,6 +194,17 @@ export const useRemotePeerActions = () => {
 			try {
 				const result = await connectMutation.mutateAsync(peerId)
 				const currentRecord = useRemoteConnectionStore.getState().sessionsByPeer[peerId]
+				const reason = defaultRemoteSessionTracker.getRetiredReason(result.sessionId)
+				if (
+					reason !== undefined &&
+					defaultRemoteSessionTracker.getActiveSession(peerId) === result.sessionId
+				) {
+					defaultRemoteSessionTracker.retireSession(result.sessionId, peerId)
+					if (currentRecord?.state === "connecting") {
+						setPeerDisconnected(peerId, reason)
+					}
+					return
+				}
 				if (
 					defaultRemoteSessionTracker.isSessionRetired(result.peerId, result.sessionId) ||
 					currentRecord?.state !== "connecting"
@@ -189,6 +234,7 @@ export const useRemotePeerActions = () => {
 			setPeerConnectError,
 			setPeerConnected,
 			setPeerConnecting,
+			setPeerDisconnected,
 			setPeerExpanded,
 		],
 	)

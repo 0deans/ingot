@@ -47,6 +47,7 @@ enum class HorizonControl(val displayName: String) {
   PERSPECTIVE("Camera perspective (F5)"),
   OFFHAND("Swap hands"),
   SHIELD("Raise shield"),
+  DROP("Hold to drop (Q)"),
 }
 
 enum class HorizonCustomAction(
@@ -55,7 +56,7 @@ enum class HorizonCustomAction(
   val keyCode: Int = 0,
   val mouseButton: Int = 0,
 ) {
-  DROP("Drop item (Q)", "Drop", keyCode = KeyEvent.KEYCODE_Q),
+  DROP("Hold to drop (Q)", "Drop", keyCode = KeyEvent.KEYCODE_Q),
   SWAP_OFFHAND("Swap hands (F)", "Swap", keyCode = KeyEvent.KEYCODE_F),
   PICK_BLOCK("Pick block (Mid)", "Pick", mouseButton = MotionEvent.BUTTON_TERTIARY),
   HIDE_HUD("Hide HUD (F1)", "F1", keyCode = KeyEvent.KEYCODE_F1),
@@ -161,6 +162,7 @@ data class HorizonTouchSettings(
   val sensitivity: Float = 1.0f,
   val sensitivityHorizontal: Float = 1.0f,
   val sensitivityVertical: Float = 1.0f,
+  val tapHotbar: Boolean = true,
   val invertYLook: Boolean = false,
   val buttonScale: Float = 1.0f,
   val buttonVisibility: IntArray = IntArray(HorizonControl.entries.size),
@@ -177,6 +179,7 @@ data class HorizonTouchSettings(
       2 -> return false
     }
     return when (control) {
+      HorizonControl.DROP -> customButtons.none { it.action == HorizonCustomAction.DROP }
       HorizonControl.OFFHAND -> offhandButton
       HorizonControl.SHIELD -> shieldButton
       HorizonControl.ATTACK, HorizonControl.USE -> crosshair()
@@ -296,7 +299,7 @@ private fun Float.finiteOr(fallback: Float): Float {
 }
 
 /**
- * Exact factory coordinates from Horizon Android's `Settings::default()` in `touch/layout.rs`.
+ * Adapted from Horizon Android's `Settings::default()` in `touch/layout.rs`.
  */
 fun defaultHorizonLayouts(): List<List<HorizonPlacement>> {
   val base = listOf(
@@ -309,11 +312,12 @@ fun defaultHorizonLayouts(): List<List<HorizonPlacement>> {
     HorizonPlacement(0.46f, 0.055f, 0.075f), // CHAT
     HorizonPlacement(0.50f, 0.055f, 0.075f), // PAUSE
     HorizonPlacement(0.54f, 0.055f, 0.075f), // SETTINGS
-    HorizonPlacement(0.73f, 0.95f, 0.075f), // INVENTORY
+    HorizonPlacement(0.75f, 0.91f, 0.075f), // INVENTORY
     HorizonPlacement(0.42f, 0.055f, 0.075f), // DEBUG
     HorizonPlacement(0.58f, 0.055f, 0.075f), // PERSPECTIVE
     HorizonPlacement(0.68f, 0.80f, 0.09f),  // OFFHAND
     HorizonPlacement(0.92f, 0.36f, 0.12f),  // SHIELD
+    HorizonPlacement(0.80f, 0.45f, 0.115f), // DROP
   )
   val dpad = base.toMutableList()
   dpad[HorizonControl.SNEAK.ordinal] = HorizonPlacement(0.13f, 0.76f, 0.10f)
@@ -385,6 +389,7 @@ class JavaControlLayoutStore(context: Context) {
         sensitivity = json.optDouble("sensitivity", 1.0).toFloat(),
         sensitivityHorizontal = json.optDouble("sensitivityHorizontal", 1.0).toFloat(),
         sensitivityVertical = json.optDouble("sensitivityVertical", 1.0).toFloat(),
+        tapHotbar = json.optBoolean("tapHotbar", true),
         invertYLook = json.optBoolean("invertYLook", false),
         buttonScale = json.optDouble("buttonScale", 1.0).toFloat(),
         buttonVisibility = visibility,
@@ -441,6 +446,7 @@ class JavaControlLayoutStore(context: Context) {
       .put("sensitivity", clean.sensitivity.toDouble())
       .put("sensitivityHorizontal", clean.sensitivityHorizontal.toDouble())
       .put("sensitivityVertical", clean.sensitivityVertical.toDouble())
+      .put("tapHotbar", clean.tapHotbar)
       .put("invertYLook", clean.invertYLook)
       .put("buttonScale", clean.buttonScale.toDouble())
       .put("buttonVisibility", visibilityArray)

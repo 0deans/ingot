@@ -77,7 +77,7 @@ export class RemoteSessionTracker {
 	private readonly activeByPeer = new Map<string, string>()
 	private readonly connectGenerationByPeer = new Map<string, number>()
 	private readonly retiredOrder: string[] = []
-	private readonly retiredSet = new Set<string>()
+	private readonly retiredReasons = new Map<string, string | null>()
 
 	beginConnect = (peerId: string): number => {
 		const next = (this.connectGenerationByPeer.get(peerId) ?? 0) + 1
@@ -122,7 +122,7 @@ export class RemoteSessionTracker {
 	}
 
 	isSessionRetired = (peerId: string, sessionId: string): boolean => {
-		if (this.retiredSet.has(sessionId)) {
+		if (this.retiredReasons.has(sessionId)) {
 			return true
 		}
 		const active = this.activeByPeer.get(peerId)
@@ -137,19 +137,27 @@ export class RemoteSessionTracker {
 		this.activeByPeer.clear()
 		this.connectGenerationByPeer.clear()
 		this.retiredOrder.length = 0
-		this.retiredSet.clear()
+		this.retiredReasons.clear()
 	}
 
-	private markRetiredId = (sessionId: string): void => {
-		if (this.retiredSet.has(sessionId)) {
+	recordEarlyDisconnect = (sessionId: string, reason: string | null): void => {
+		this.markRetiredId(sessionId, reason)
+	}
+
+	getRetiredReason = (sessionId: string): string | null | undefined => {
+		return this.retiredReasons.get(sessionId)
+	}
+
+	private markRetiredId = (sessionId: string, reason: string | null = null): void => {
+		if (this.retiredReasons.has(sessionId)) {
 			return
 		}
-		this.retiredSet.add(sessionId)
+		this.retiredReasons.set(sessionId, reason)
 		this.retiredOrder.push(sessionId)
 		while (this.retiredOrder.length > MAX_RETIRED_SESSIONS) {
 			const oldest = this.retiredOrder.shift()
 			if (oldest !== undefined) {
-				this.retiredSet.delete(oldest)
+				this.retiredReasons.delete(oldest)
 			}
 		}
 	}

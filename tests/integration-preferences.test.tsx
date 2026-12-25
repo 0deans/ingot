@@ -99,3 +99,21 @@ it("loads saved settings and saves the worker preset and Discord opt-in", async 
 	expect(screen.queryByRole("group", { name: "Activity details" })).toBeNull()
 	expect(screen.getByText("Example activity").closest("[inert]")).toBeTruthy()
 })
+
+it("hides Discord on unsupported platforms while keeping worker settings available", async () => {
+	api.get_integration_preferences.mockResolvedValueOnce({
+		settings: { assetWorkers: "eight", discordPresence: true },
+		discordSupported: false,
+		discordConfigured: false,
+	})
+
+	render(
+		<QueryClientProvider client={new QueryClient()}>
+			<IntegrationsNetworkCard />
+		</QueryClientProvider>,
+	)
+
+	expect(await screen.findByRole("button", { name: "8", pressed: true })).toBeTruthy()
+	expect(screen.queryByText("Discord Rich Presence")).toBeNull()
+	expect(screen.queryByRole("switch")).toBeNull()
+})

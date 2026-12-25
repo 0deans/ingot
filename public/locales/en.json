@@ -804,7 +804,12 @@
 			"invalidSelection": "The requested remote server link is incomplete or invalid.",
 			"staleNotice": "Server status may be stale; the host has not confirmed current state.",
 			"unavailableNotice": "Server status is currently unavailable on the host.",
-			"capabilitiesTitle": "Supported actions",
+			"capabilitiesTitle": "Server access",
+			"accessGroups": {
+				"monitoring": "Monitoring",
+				"controls": "Server controls",
+				"administration": "Administration"
+			},
 			"mutationsUnavailableNotice": "Remote lifecycle and command actions are read-only until remote controls are enabled.",
 			"operation": {
 				"pending": "Running {{action}}…",

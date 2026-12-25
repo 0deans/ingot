@@ -2,6 +2,7 @@ import { getRouteApi, Link } from "@tanstack/react-router"
 import {
 	ArrowLeft,
 	ArrowUpRight,
+	Ellipsis,
 	Moon,
 	Play,
 	Plug,
@@ -15,7 +16,6 @@ import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import type {
-	RemoteActionCategory,
 	RemoteMutationAction,
 	RemoteOperationResult,
 	RemotePairedPeer,
@@ -30,7 +30,7 @@ import {
 	useRemoteSubscription,
 	useRunRemoteAction,
 } from "@/features/servers/api/remoteServersApi"
-import RemoteGrantBadge from "@/features/servers/components/RemoteGrantBadge"
+import RemoteAccessCard from "@/features/servers/components/RemoteAccessCard"
 import RemoteMetricsPanel from "@/features/servers/components/RemoteMetricsPanel"
 import RemotePlayerAdminCard from "@/features/servers/components/RemotePlayerAdminCard"
 import RemoteServerConsole from "@/features/servers/components/RemoteServerConsole"
@@ -49,6 +49,13 @@ import DetailHeader from "@/shared/components/DetailHeader"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu"
 
 interface RemoteServerWorkspaceProps {
 	peerId: string
@@ -74,15 +81,6 @@ interface TrackedRemoteActionState {
 	result: RemoteOperationResult | null
 	error: unknown
 }
-
-const ALL_MUTATION_ACTIONS = new Set<RemoteActionCategory>([
-	"start",
-	"stop",
-	"sleep",
-	"restart",
-	"consoleCommand",
-	"playerAdmin",
-])
 
 const serversRoute = getRouteApi("/servers")
 
@@ -385,29 +383,20 @@ const RemoteActiveSessionWorkspace = ({
 		!statusDenied &&
 		hasCapMutations &&
 		(activeSummary.effectiveGrant === "operate" || activeSummary.effectiveGrant === "admin")
-	const showStart = canOperate && activeSummary.supportedActions.includes("start")
-	const showStop = canOperate && activeSummary.supportedActions.includes("stop")
-	const showSleep = canOperate && activeSummary.supportedActions.includes("sleep")
-	const showRestart = canOperate && activeSummary.supportedActions.includes("restart")
-
-	const canClickStart =
-		!actionPending &&
-		(effectiveLifecycleState === "stopped" ||
-			effectiveLifecycleState === "sleeping" ||
-			effectiveLifecycleState === "unavailable" ||
-			effectiveLifecycleState === "stale")
-	const canClickStop =
-		!actionPending &&
+	const startable =
+		effectiveLifecycleState === "stopped" ||
+		effectiveLifecycleState === "sleeping" ||
+		effectiveLifecycleState === "unavailable" ||
+		effectiveLifecycleState === "stale"
+	const showStart = canOperate && startable && activeSummary.supportedActions.includes("start")
+	const showStop =
+		canOperate &&
 		effectiveLifecycleState !== "stopped" &&
-		effectiveLifecycleState !== "stopping"
-	const canClickSleep = !actionPending && effectiveLifecycleState === "running"
-	const canClickRestart = !actionPending && effectiveLifecycleState === "running"
+		activeSummary.supportedActions.includes("stop")
+	const running = canOperate && effectiveLifecycleState === "running"
+	const showSleep = running && activeSummary.supportedActions.includes("sleep")
+	const showRestart = running && activeSummary.supportedActions.includes("restart")
 
-	const hasUnavailableMutations =
-		!hasCapMutations &&
-		activeSummary.supportedActions.some((action) => {
-			return ALL_MUTATION_ACTIONS.has(action)
-		})
 	const showAdminSection = !statusDenied && activeSummary.effectiveGrant === "admin"
 	const canSendConsoleCommands =
 		isAdmin && hasCapMutations && activeSummary.supportedActions.includes("consoleCommand")
@@ -637,24 +626,19 @@ const RemoteActiveSessionWorkspace = ({
 					<div className="min-w-0 flex-1">
 						<h1 className="text-base font-semibold wrap-anywhere">{activeSummary.displayName}</h1>
 						<p className="text-xs wrap-anywhere text-muted-foreground">
-							{hostName} · {lastContactText}
+							{hostName} · <span>{t(getPathLabelKey(session.pathKind))}</span>
 						</p>
 					</div>
 				</div>
 				<div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-border pt-3 @xl:w-auto @xl:border-0 @xl:pt-0">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="inline-flex items-center rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-							{t(getPathLabelKey(session.pathKind))}
-						</span>
-						<RemoteGrantBadge grant={activeSummary.effectiveGrant} />
-						<RemoteStatusBadge status={effectiveLifecycleState} />
-					</div>
-					<div className="flex flex-wrap items-center gap-2">
+					<RemoteStatusBadge status={effectiveLifecycleState} />
+					<div className="ml-auto flex max-w-full flex-wrap items-center gap-2">
 						{showStart && (
 							<Button
 								type="button"
 								size="sm"
-								disabled={!canClickStart}
+								className="min-h-11 max-w-full min-w-11 whitespace-normal pointer-fine:min-h-0"
+								disabled={actionPending}
 								onClick={() => {
 									handleRunAction({ kind: "start" })
 								}}
@@ -668,7 +652,8 @@ const RemoteActiveSessionWorkspace = ({
 								type="button"
 								variant="outline"
 								size="sm"
-								disabled={!canClickStop}
+								className="min-h-11 max-w-full min-w-11 whitespace-normal pointer-fine:min-h-0"
+								disabled={actionPending || effectiveLifecycleState === "stopping"}
 								onClick={() => {
 									handleRunAction({ kind: "stop" })
 								}}
@@ -677,38 +662,49 @@ const RemoteActiveSessionWorkspace = ({
 								{t("servers.remote.actions.stop")}
 							</Button>
 						)}
-						{showSleep && (
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								disabled={!canClickSleep}
-								onClick={() => {
-									handleRunAction({ kind: "sleep" })
-								}}
+						<DropdownMenu>
+							<DropdownMenuTrigger
+								aria-label={t("common.more")}
+								title={t("common.more")}
+								className={cn(
+									buttonVariants({ variant: "outline", size: "icon" }),
+									"size-11 pointer-fine:size-8",
+								)}
 							>
-								<Moon aria-hidden="true" />
-								{t("servers.remote.actions.sleep")}
-							</Button>
-						)}
-						{showRestart && (
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								disabled={!canClickRestart}
-								onClick={() => {
-									handleRunAction({ kind: "restart" })
-								}}
-							>
-								<RotateCw aria-hidden="true" />
-								{t("servers.remote.actions.restart")}
-							</Button>
-						)}
-						<Button type="button" variant="outline" size="sm" onClick={onDisconnect}>
-							<Unplug aria-hidden="true" />
-							{t("servers.remote.disconnect")}
-						</Button>
+								<Ellipsis aria-hidden="true" />
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className="w-max min-w-40">
+								{showSleep && (
+									<DropdownMenuItem
+										className="pointer-coarse:min-h-11"
+										disabled={actionPending}
+										onClick={() => {
+											handleRunAction({ kind: "sleep" })
+										}}
+									>
+										<Moon aria-hidden="true" />
+										{t("servers.remote.actions.sleep")}
+									</DropdownMenuItem>
+								)}
+								{showRestart && (
+									<DropdownMenuItem
+										className="pointer-coarse:min-h-11"
+										disabled={actionPending}
+										onClick={() => {
+											handleRunAction({ kind: "restart" })
+										}}
+									>
+										<RotateCw aria-hidden="true" />
+										{t("servers.remote.actions.restart")}
+									</DropdownMenuItem>
+								)}
+								{(showSleep || showRestart) && <DropdownMenuSeparator />}
+								<DropdownMenuItem className="pointer-coarse:min-h-11" onClick={onDisconnect}>
+									<Unplug aria-hidden="true" />
+									{t("servers.remote.disconnect")}
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 				</div>
 			</DetailHeader>
@@ -789,26 +785,11 @@ const RemoteActiveSessionWorkspace = ({
 			{activeTab === "overview" && (
 				<div className="flex min-w-0 flex-col gap-3">
 					<div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
-						<section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
-							<h2 className="text-sm font-semibold">{t("servers.remote.capabilitiesTitle")}</h2>
-							<div className="flex flex-wrap gap-1.5">
-								{activeSummary.supportedActions.map((action) => {
-									return (
-										<span
-											key={action}
-											className="rounded-full border border-border bg-background/60 px-2.5 py-0.5 text-xs text-foreground"
-										>
-											{t(`servers.remote.actions.${action}`)}
-										</span>
-									)
-								})}
-							</div>
-							{hasUnavailableMutations && (
-								<p className="text-xs text-muted-foreground">
-									{t("servers.remote.mutationsUnavailableNotice")}
-								</p>
-							)}
-						</section>
+						<RemoteAccessCard
+							server={activeSummary}
+							lastContact={lastContactText}
+							mutationsSupported={hasCapMutations}
+						/>
 
 						<section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
 							<div className="flex flex-wrap items-center justify-between gap-2">
@@ -818,6 +799,7 @@ const RemoteActiveSessionWorkspace = ({
 										type="button"
 										size="sm"
 										variant="outline"
+										className="pointer-coarse:min-h-11"
 										onClick={() => {
 											onNavigateTab("console")
 										}}
@@ -827,13 +809,23 @@ const RemoteActiveSessionWorkspace = ({
 									</Button>
 								)}
 							</div>
-							<p className="text-xs text-muted-foreground">
+							<p className="flex-1 rounded-xl border border-border bg-background p-3 font-mono text-xs wrap-anywhere text-muted-foreground">
 								{isAdmin
 									? t("servers.remote.console.openPrompt")
 									: t("servers.remote.console.adminRequired")}
 							</p>
 						</section>
 					</div>
+
+					{canSubscribeMetrics && (
+						<RemoteMetricsPanel
+							status={metricsSnapshot.status}
+							metrics={metricsSnapshot.metrics}
+							history={metricsSnapshot.metricsHistory}
+							streamError={metricsSnapshot.streamError}
+							setupError={metricsSnapshot.setupError}
+						/>
+					)}
 
 					{showAdminSection && (
 						<RemotePlayerAdminCard
@@ -844,14 +836,6 @@ const RemoteActiveSessionWorkspace = ({
 							onRunAction={handleRunAction}
 						/>
 					)}
-
-					<RemoteMetricsPanel
-						status={metricsSnapshot.status}
-						metrics={metricsSnapshot.metrics}
-						history={metricsSnapshot.metricsHistory}
-						streamError={metricsSnapshot.streamError}
-						setupError={metricsSnapshot.setupError}
-					/>
 				</div>
 			)}
 		</section>

@@ -26,11 +26,7 @@ const IntegrationsNetworkCard = () => {
 	const busy = update.isPending
 	const error = update.error ?? preferences.error
 	let discordDescription = t("settings.network.discordDescription")
-	if (preferences.data && !preferences.data.discordSupported) {
-		discordDescription = t("settings.network.discordDesktopOnly", {
-			defaultValue: "Discord presence is available in the desktop launcher.",
-		})
-	} else if (preferences.data && !preferences.data.discordConfigured) {
+	if (preferences.data && !preferences.data.discordConfigured) {
 		discordDescription = t("settings.network.discordUnavailable", {
 			defaultValue: "Discord presence is unavailable in this build.",
 		})
@@ -42,40 +38,39 @@ const IntegrationsNetworkCard = () => {
 				<SettingsSectionCard.Heading icon={Sliders} title={t("settings.network.title")} />
 			</SettingsSectionCard.Header>
 			<SettingsSectionCard.Body className="grid gap-3">
-				<SettingsSectionCard.Row
-					title={t("settings.network.discordTitle")}
-					description={discordDescription}
-					footer={
-						settings &&
-						preferences.data?.discordConfigured && (
-							<AnimatedCollapse show={presenceEnabled} innerClassName="pt-3">
-								<DiscordPresenceAppearance
-									appearance={settings.discordAppearance}
-									disabled={busy}
-									onChange={(discordAppearance) => {
-										update.mutate({ ...settings, discordAppearance })
-									}}
-								/>
-							</AnimatedCollapse>
-						)
-					}
-				>
-					<Switch
-						checked={presenceEnabled}
-						disabled={
-							!settings ||
-							busy ||
-							!preferences.data?.discordSupported ||
-							(!preferences.data.discordConfigured && !presenceEnabled)
+				{preferences.data?.discordSupported && (
+					<SettingsSectionCard.Row
+						title={t("settings.network.discordTitle")}
+						description={discordDescription}
+						footer={
+							settings &&
+							preferences.data.discordConfigured && (
+								<AnimatedCollapse show={presenceEnabled} innerClassName="pt-3">
+									<DiscordPresenceAppearance
+										appearance={settings.discordAppearance}
+										disabled={busy}
+										onChange={(discordAppearance) => {
+											update.mutate({ ...settings, discordAppearance })
+										}}
+									/>
+								</AnimatedCollapse>
+							)
 						}
-						onCheckedChange={(discordPresence) => {
-							if (settings) {
-								update.mutate({ ...settings, discordPresence })
+					>
+						<Switch
+							checked={presenceEnabled}
+							disabled={
+								!settings || busy || (!preferences.data.discordConfigured && !presenceEnabled)
 							}
-						}}
-						aria-label={t("settings.network.discordTitle")}
-					/>
-				</SettingsSectionCard.Row>
+							onCheckedChange={(discordPresence) => {
+								if (settings) {
+									update.mutate({ ...settings, discordPresence })
+								}
+							}}
+							aria-label={t("settings.network.discordTitle")}
+						/>
+					</SettingsSectionCard.Row>
+				)}
 				<SettingsSectionCard.Row
 					title={t("settings.network.workersTitle")}
 					description={t("settings.network.workersDescription")}
