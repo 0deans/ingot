@@ -1,3 +1,5 @@
+use std::str::FromStr;
+
 use serde::{Deserialize, Serialize};
 
 use super::SettingsError;
@@ -21,16 +23,24 @@ impl LauncherBehavior {
     }
 }
 
-impl TryFrom<&str> for LauncherBehavior {
-    type Error = SettingsError;
+impl FromStr for LauncherBehavior {
+    type Err = SettingsError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "keepOpen" => Ok(Self::KeepOpen),
             "hideToTray" => Ok(Self::HideToTray),
             "close" => Ok(Self::Close),
             _ => Err(SettingsError::InvalidBehavior(value.to_owned())),
         }
+    }
+}
+
+impl TryFrom<&str> for LauncherBehavior {
+    type Error = SettingsError;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        value.parse()
     }
 }
 
