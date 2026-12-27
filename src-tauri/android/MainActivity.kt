@@ -35,6 +35,14 @@ import java.lang.ref.WeakReference
 import org.json.JSONObject
 
 class MainActivity : TauriActivity() {
+  companion object {
+    @Volatile
+    private var launcher = WeakReference<MainActivity>(null)
+
+    @JvmStatic
+    fun hasLauncher(): Boolean = launcher.get() != null
+  }
+
   private var hostBridge: HostBridge? = null
   private var activityVisible = false
   private var filePickerLauncher: ActivityResultLauncher<Array<String>>? = null
@@ -48,6 +56,8 @@ class MainActivity : TauriActivity() {
       hostBridge?.handlePickedDocument(uri)
     }
     super.onCreate(savedInstanceState)
+    // Tao registers the new activity during super.onCreate, before Rust can attach a window.
+    launcher = WeakReference(this)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
       window.attributes = window.attributes.apply {
         layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -123,6 +133,7 @@ class MainActivity : TauriActivity() {
   }
 
   override fun onDestroy() {
+    if (launcher.get() === this) launcher.clear()
     hostBridge?.release()
     hostBridge = null
     filePickerLauncher = null

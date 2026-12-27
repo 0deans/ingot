@@ -1401,7 +1401,9 @@ where
         let plan = {
             let mut guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
             let listener_matches = guard.active_listener.as_ref().is_some_and(|listener| {
-                listener.mode == mode && listener.relay_policy == relay_policy
+                listener.mode == mode
+                    && listener.relay_policy == relay_policy
+                    && listener.is_accepting()
             });
             if guard.host_enabled
                 && guard.host_state == HostState::Listening
@@ -1418,9 +1420,7 @@ where
                 }
             }
 
-            let listener_incompatible = guard.active_listener.as_ref().is_some_and(|listener| {
-                listener.mode != mode || listener.relay_policy != relay_policy
-            });
+            let listener_incompatible = guard.active_listener.is_some() && !listener_matches;
             if guard.requested_mode != mode
                 || guard.effective_mode.is_some_and(|m| m != mode)
                 || listener_incompatible

@@ -84,6 +84,9 @@ pub fn run() {
         }));
     }
 
+    #[cfg(target_os = "android")]
+    let mut launcher = app::remote::android_host::LauncherLifetime::default();
+
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -95,6 +98,8 @@ pub fn run() {
                 .server_lifecycle
                 .attach_tauri_event_sink(_app.handle());
             _app.manage(app_state);
+            #[cfg(target_os = "android")]
+            app::remote::android_host::supervise(_app.handle().clone());
             let startup_args: Vec<String> = std::env::args().collect();
             let is_direct_launch = app::cli::parse_cli_launch_instance(&startup_args).is_some();
             app::lifecycle::set_direct_launch_session(_app.handle(), is_direct_launch);
@@ -139,7 +144,9 @@ pub fn run() {
         .invoke_handler(router.into_handler())
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|_app, _event| {
+        .run(move |_app, _event| {
+            #[cfg(target_os = "android")]
+            launcher.handle_event(_app, &_event);
             // Any other way out (the tray, the launcher closing itself) goes through the same check
             #[cfg(desktop)]
             match _event {

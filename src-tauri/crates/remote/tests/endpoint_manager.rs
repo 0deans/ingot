@@ -979,6 +979,30 @@ async fn simultaneous_roles_and_independent_teardown_do_not_cross_contaminate() 
 }
 
 #[tokio::test]
+async fn ended_accept_loop_is_detected_and_replaced_once() {
+    let network = FakeNetwork::new();
+    let node = build_node(network.clone(), 0x51, ConnectivityPolicy::loopback_only());
+    let initial = node.manager.enable_host().await.unwrap();
+    network.hosts.lock().unwrap().clear();
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while node.manager.snapshot().unwrap().has_host_listener {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("closed transport must stop reporting a live listener");
+
+    let (first, second) = tokio::join!(node.manager.enable_host(), node.manager.enable_host());
+    let recovered = first.unwrap();
+    assert!(recovered.has_host_listener);
+    assert!(recovered.host_generation > initial.host_generation);
+    assert_eq!(recovered.host_generation, second.unwrap().host_generation);
+    assert_eq!(node.transport.bind_host_count.load(Ordering::SeqCst), 2);
+    assert_eq!(node.transport.close_host_count.load(Ordering::SeqCst), 1);
+    node.manager.shutdown().await.unwrap();
+}
+
+#[tokio::test]
 async fn double_enable_host_is_idempotent_sequentially_and_concurrently() {
     let net = FakeNetwork::new();
     let node = Arc::new(build_node(net, 0x51, ConnectivityPolicy::loopback_only()));

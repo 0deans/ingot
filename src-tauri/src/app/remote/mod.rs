@@ -5,9 +5,11 @@
 //! files during construction. Desktop and Android startup restore opted-in hosting.
 
 #[cfg(target_os = "android")]
-mod android_host;
+pub(crate) mod android_host;
 mod catalog;
 mod executor;
+#[cfg(any(target_os = "android", test))]
+mod host_lifetime;
 mod sessions;
 mod ticket_index;
 
@@ -333,6 +335,8 @@ where
 
 /// Application-owned handle to the active remote manager and its pairing/stream bridges.
 pub(crate) struct AppRemoteManager {
+    #[cfg(target_os = "android")]
+    persistent_host: watch::Sender<bool>,
     host_transition: tokio::sync::Mutex<()>,
     backend: Arc<dyn RemoteControlBackend>,
     stream_hub: Arc<HostStreamHub>,
@@ -379,6 +383,8 @@ impl AppRemoteManager {
             .cloned()
             .unwrap_or_else(|| Arc::new(HostStreamHub::new()));
         Self {
+            #[cfg(target_os = "android")]
+            persistent_host: watch::Sender::new(false),
             host_transition: tokio::sync::Mutex::new(()),
             backend: Arc::new(manager),
             stream_hub,
@@ -473,13 +479,18 @@ impl AppRemoteManager {
             self.disable_host().await?;
             return Err(error.into());
         }
+        #[cfg(target_os = "android")]
+        self.persistent_host.send_replace(true);
         Ok(())
     }
 
     async fn stop_persistent_host(&self) -> Result<(), HostPreferenceError> {
         self.disable_host().await?;
         #[cfg(target_os = "android")]
-        android_host::set_demand(false)?;
+        {
+            self.persistent_host.send_replace(false);
+            android_host::set_demand(false)?;
+        }
         Ok(())
     }
 
@@ -495,6 +506,8 @@ impl AppRemoteManager {
         &self,
         mode: ConnectivityMode,
     ) -> Result<RemoteRuntimeSnapshot, RemoteError> {
+        #[cfg(target_os = "android")]
+        let _transition = self.host_transition.lock().await;
         let before_gen = self
             .backend
             .snapshot()
@@ -513,6 +526,8 @@ impl AppRemoteManager {
         &self,
         url: CustomRelayUrl,
     ) -> Result<RemoteRuntimeSnapshot, RemoteError> {
+        #[cfg(target_os = "android")]
+        let _transition = self.host_transition.lock().await;
         let before_gen = self
             .backend
             .snapshot()
@@ -528,6 +543,8 @@ impl AppRemoteManager {
     }
 
     pub(crate) async fn clear_custom_relay(&self) -> Result<RemoteRuntimeSnapshot, RemoteError> {
+        #[cfg(target_os = "android")]
+        let _transition = self.host_transition.lock().await;
         let before_gen = self
             .backend
             .snapshot()

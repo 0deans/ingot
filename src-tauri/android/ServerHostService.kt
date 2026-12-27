@@ -18,13 +18,23 @@ import androidx.core.app.ServiceCompat
 
 internal data class HostNotice(val title: String, val detail: String)
 
-internal data class HostDemand(val remote: Boolean = false, val local: HostNotice? = null) {
-    val required: Boolean get() = remote || local != null
+internal enum class RemoteListener { OFF, LISTENING, UNAVAILABLE }
+
+internal data class HostDemand(
+    val remote: RemoteListener = RemoteListener.OFF,
+    val local: HostNotice? = null,
+) {
+    val remoteEnabled: Boolean get() = remote != RemoteListener.OFF
+    val required: Boolean get() = remoteEnabled || local != null
 
     fun notice(): HostNotice {
-        if (local == null) return HostNotice("Ingot remote host", "Listening for remote connections")
-        if (!remote) return local
-        return local.copy(detail = "${local.detail} · Remote hosting enabled")
+        val status = when (remote) {
+            RemoteListener.OFF -> return local ?: HostNotice("Ingot server host", "Stopping")
+            RemoteListener.LISTENING -> "Listening for remote connections"
+            RemoteListener.UNAVAILABLE -> "Remote listener unavailable"
+        }
+        if (local == null) return HostNotice("Ingot remote host", status)
+        return local.copy(detail = "${local.detail} · $status")
     }
 }
 
@@ -62,7 +72,16 @@ class ServerHostService : Service() {
         @JvmStatic
         @Synchronized
         fun setRemoteHosting(context: Context, enabled: Boolean) {
-            reconcile(context, demand.copy(remote = enabled))
+            val status = if (enabled) RemoteListener.LISTENING else RemoteListener.OFF
+            reconcile(context, demand.copy(remote = status))
+        }
+
+        @JvmStatic
+        @Synchronized
+        fun setRemoteHealth(context: Context, listening: Boolean) {
+            if (!demand.remoteEnabled) return
+            val status = if (listening) RemoteListener.LISTENING else RemoteListener.UNAVAILABLE
+            reconcile(context, demand.copy(remote = status))
         }
 
         @Synchronized
@@ -139,7 +158,7 @@ class ServerHostService : Service() {
             return START_NOT_STICKY
         }
 
-        if (intent?.action == ACTION_STOP && !current.remote) {
+        if (intent?.action == ACTION_STOP && !current.remoteEnabled) {
             val reason = intent.getStringExtra(EXTRA_STOP_REASON)
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
@@ -152,7 +171,7 @@ class ServerHostService : Service() {
         }
 
         val notice = current.notice()
-        val notification = buildNotification(notice.title, notice.detail, current.remote)
+        val notification = buildNotification(notice.title, notice.detail, current.remoteEnabled)
         startForegroundCompat(notification)
         if (!current.required) {
             stopSelf(startId)

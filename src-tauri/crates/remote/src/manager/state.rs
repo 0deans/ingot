@@ -157,6 +157,16 @@ pub(super) struct ActiveListener<H> {
     pub(super) accept_task: Option<JoinHandle<()>>,
 }
 
+impl<H> ActiveListener<H> {
+    pub(super) fn is_accepting(&self) -> bool {
+        !self.accept_cancel.is_cancelled()
+            && self
+                .accept_task
+                .as_ref()
+                .is_some_and(|task| !task.is_finished())
+    }
+}
+
 pub(super) struct ActiveClient<C> {
     pub(super) generation: u64,
     pub(super) mode: ConnectivityMode,
@@ -282,7 +292,10 @@ where
             host_generation: self.host_generation,
             client_generation: self.client_generation,
             pairing_active: self.pairing_active,
-            has_host_listener: self.active_listener.is_some(),
+            has_host_listener: self
+                .active_listener
+                .as_ref()
+                .is_some_and(ActiveListener::is_accepting),
             has_client_endpoint: self.active_client.is_some(),
             host_direct_addrs,
             client_direct_addrs,
