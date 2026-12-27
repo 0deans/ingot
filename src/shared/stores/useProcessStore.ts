@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import type { ModLoaderType, ServerCoreType, ServerStatus } from "@/bindings"
+import { formatGigabytes, formatPercent } from "@/shared/i18n/formatters"
 import { i18n } from "@/shared/i18n/i18n"
 import { COLOR_TAGS, type GameInstance } from "@/shared/stores/useInstancesStore"
 
@@ -19,6 +20,8 @@ export interface RunningProcess {
 	account: string
 	pid: number
 	ram: string
+	ramMb?: number
+	playersLabel?: string
 	cpu: string
 	uptime: string
 	colorDot: string
@@ -95,6 +98,7 @@ export const useProcessStore = create<ProcessState>((set, get) => {
 					}
 
 					const isHorizon = instance.engine === "Horizon"
+					const mockRamGb = isHorizon ? 0.9 : Math.min(ramGb, 6) + 0.2
 					const nextProc: RunningProcess = {
 						id: `proc-${crypto.randomUUID()}`,
 						name: instance.name,
@@ -102,8 +106,15 @@ export const useProcessStore = create<ProcessState>((set, get) => {
 						engine: instance.engine,
 						account: username,
 						pid: Math.floor(10000 + Math.random() * 40000),
-						ram: isHorizon ? "0.9 GB" : `${Math.min(ramGb, 6)}.2 GB`,
-						cpu: isHorizon ? "4.8%" : "16.4%",
+						ram: formatGigabytes(mockRamGb, undefined, {
+							minimumFractionDigits: 1,
+							maximumFractionDigits: 1,
+						}),
+						ramMb: Math.round(mockRamGb * 1024),
+						cpu: formatPercent(isHorizon ? 0.048 : 0.164, undefined, {
+							minimumFractionDigits: 1,
+							maximumFractionDigits: 1,
+						}),
 						uptime: "00:00:04",
 						colorDot: COLOR_TAGS[instance.colorTag].dot,
 						logs: [
@@ -162,8 +173,19 @@ export const useProcessStore = create<ProcessState>((set, get) => {
 								})
 							: username,
 					pid,
-					ram: kind === "server" ? "2.0 GB" : "1.4 GB",
-					cpu: "5.2%",
+					ram: formatGigabytes(kind === "server" ? 2.0 : 1.4, undefined, {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1,
+					}),
+					ramMb: kind === "server" ? 2048 : 1434,
+					playersLabel:
+						kind === "server"
+							? i18n.t("shell.processes.playersRatio", { online: 1, max: 20 })
+							: undefined,
+					cpu: formatPercent(0.052, undefined, {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1,
+					}),
 					uptime: "00:00:01",
 					colorDot: kind === "server" ? "bg-cyan-400" : "bg-emerald-400",
 					logs: [
@@ -181,6 +203,9 @@ export const useProcessStore = create<ProcessState>((set, get) => {
 
 export const calculateTotalProcessRamMb = (processes: readonly RunningProcess[]): number => {
 	return processes.reduce((sum, proc) => {
+		if (typeof proc.ramMb === "number" && Number.isFinite(proc.ramMb)) {
+			return sum + Math.round(proc.ramMb)
+		}
 		const match = /^([\d.]+)\s*(GB|MB)/i.exec(proc.ram)
 		if (!match) {
 			return sum

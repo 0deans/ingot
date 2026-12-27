@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import ColorPicker from "@/shared/components/ColorPicker"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatPixels } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { Switch } from "@/shared/ui/switch"
 
@@ -44,6 +46,7 @@ const ServerIconEditor = ({
 	onSave,
 }: ServerIconEditorProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const fieldId = useId()
 	const contextRef = useRef<CanvasRenderingContext2D | null>(null)
 
@@ -61,12 +64,7 @@ const ServerIconEditor = ({
 		contain !== savedOptions.contain ||
 		solidBackground !== savedOptions.solidBackground ||
 		(solidBackground && color !== savedOptions.color)
-	const previewError =
-		canvasAvailable === false
-			? t("servers.settings.iconPreviewFailed", {
-					defaultValue: "Could not render the icon preview.",
-				})
-			: error
+	const previewError = canvasAvailable === false ? t("servers.settings.iconPreviewFailed") : error
 
 	const attachCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
 		if (canvas) {
@@ -96,14 +94,7 @@ const ServerIconEditor = ({
 				setBitmap(decoded)
 			} catch (failure: unknown) {
 				if (!controller.signal.aborted) {
-					setError(
-						getApiErrorMessage(
-							failure,
-							t("servers.settings.iconDecodeFailed", {
-								defaultValue: "Could not open this image.",
-							}),
-						),
-					)
+					setError(getApiErrorMessage(failure, t("servers.settings.iconDecodeFailed")))
 				}
 			}
 		}
@@ -157,20 +148,11 @@ const ServerIconEditor = ({
 		try {
 			const dataUrl = contextRef.current?.canvas.toDataURL("image/png")
 			if (!dataUrl?.startsWith(PNG_DATA_URL)) {
-				throw new Error(
-					t("servers.settings.iconEncodeFailed", {
-						defaultValue: "Could not convert the icon to PNG.",
-					}),
-				)
+				throw new Error(t("servers.settings.iconEncodeFailed"))
 			}
 			await onSave(dataUrl, { padding, contain, solidBackground, color })
 		} catch (failure: unknown) {
-			setError(
-				getApiErrorMessage(
-					failure,
-					t("servers.settings.iconSaveFailed", { defaultValue: "Could not save the server icon." }),
-				),
-			)
+			setError(getApiErrorMessage(failure, t("servers.settings.iconSaveFailed")))
 		}
 	}
 
@@ -183,10 +165,10 @@ const ServerIconEditor = ({
 						width={iconSize}
 						height={iconSize}
 						role="img"
-						aria-label={t("servers.settings.iconPreview", { defaultValue: "Server icon preview" })}
+						aria-label={t("servers.settings.iconPreview")}
 						className="size-20 rounded-lg border border-border bg-background [image-rendering:pixelated]"
 					/>
-					<span className="text-xs text-muted-foreground">64 × 64 PNG</span>
+					<span className="text-xs text-muted-foreground">{t("servers.settings.iconSpecs")}</span>
 				</div>
 				<fieldset
 					disabled={saving || !editable || !previewReady}
@@ -197,8 +179,8 @@ const ServerIconEditor = ({
 							htmlFor={`${fieldId}-padding`}
 							className="flex justify-between gap-2 text-xs font-medium"
 						>
-							{t("servers.settings.iconPadding", { defaultValue: "Padding" })}
-							<span className="tabular-nums">{padding} px</span>
+							{t("servers.settings.iconPadding")}
+							<span className="tabular-nums">{formatPixels(padding, locale, t)}</span>
 						</label>
 						<input
 							id={`${fieldId}-padding`}
@@ -215,13 +197,9 @@ const ServerIconEditor = ({
 					{bitmap && bitmap.width !== bitmap.height && (
 						<div className="flex min-w-0 items-center justify-between gap-3 border-t border-border px-3 py-2 text-xs font-medium">
 							<div>
-								<label htmlFor={`${fieldId}-fit`}>
-									{t("servers.settings.iconFit", { defaultValue: "Fit whole image" })}
-								</label>
+								<label htmlFor={`${fieldId}-fit`}>{t("servers.settings.iconFit")}</label>
 								<p id={`${fieldId}-fit-help`} className="font-normal text-muted-foreground">
-									{t("servers.settings.iconFitHelp", {
-										defaultValue: "Keep the edges of a rectangular image.",
-									})}
+									{t("servers.settings.iconFitHelp")}
 								</p>
 							</div>
 							<Switch
@@ -234,7 +212,7 @@ const ServerIconEditor = ({
 					)}
 					<div className="flex min-w-0 items-center justify-between gap-3 border-t border-border px-3 py-2 text-xs font-medium">
 						<label htmlFor={`${fieldId}-background`}>
-							{t("servers.settings.iconSolidBackground", { defaultValue: "Solid background" })}
+							{t("servers.settings.iconSolidBackground")}
 						</label>
 						<Switch
 							id={`${fieldId}-background`}
@@ -247,9 +225,7 @@ const ServerIconEditor = ({
 						innerClassName="border-t border-border px-3 py-2"
 					>
 						<ColorPicker
-							label={t("servers.settings.iconBackgroundColor", {
-								defaultValue: "Background color",
-							})}
+							label={t("servers.settings.iconBackgroundColor")}
 							value={color}
 							onChange={setColor}
 						/>

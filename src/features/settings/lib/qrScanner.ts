@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n/i18n"
 import { isPairingQrScannerAvailable } from "@/shared/lib/platform"
 
 export const PAIRING_INVITATION_SCHEME = "ingot-pair:"
@@ -78,7 +79,7 @@ const mapNativeQrScanPayload = (raw: Record<string, unknown>): QrScanResult => {
 		if (typeof raw.payload === "string" && raw.payload.length > 0) {
 			return { kind: "scanned", payload: raw.payload }
 		}
-		return { kind: "failed", reason: "Scanned QR code did not contain text." }
+		return { kind: "failed", reason: i18n.t("errors.qrScanner.emptyCode") }
 	}
 	if (kind === "cancelled") {
 		return { kind: "cancelled" }
@@ -86,16 +87,16 @@ const mapNativeQrScanPayload = (raw: Record<string, unknown>): QrScanResult => {
 	if (kind === "unavailable") {
 		return {
 			kind: "unavailable",
-			reason: readReason(raw.reason, "QR scanner is unavailable on this device."),
+			reason: readReason(raw.reason, i18n.t("errors.qrScanner.unavailable")),
 		}
 	}
 	if (kind === "failed") {
 		return {
 			kind: "failed",
-			reason: readReason(raw.reason, "QR code scan failed."),
+			reason: readReason(raw.reason, i18n.t("errors.qrScanner.failed")),
 		}
 	}
-	return { kind: "failed", reason: "Received an unrecognized QR scan response." }
+	return { kind: "failed", reason: i18n.t("errors.qrScanner.unrecognized") }
 }
 
 const cleanupGlobalHandlerIfIdle = (): void => {
@@ -149,14 +150,14 @@ export const scanPairingQrCode = (options?: ScanPairingQrCodeOptions): Promise<Q
 	if (!isPairingQrScannerAvailable()) {
 		return Promise.resolve({
 			kind: "unavailable",
-			reason: "QR scanner is unavailable on this device.",
+			reason: i18n.t("errors.qrScanner.unavailable"),
 		})
 	}
 	const scanBridge = window.IngotHost?.scanPairingQrCode
 	if (typeof scanBridge !== "function") {
 		return Promise.resolve({
 			kind: "unavailable",
-			reason: "QR scanner is unavailable on this device.",
+			reason: i18n.t("errors.qrScanner.unavailable"),
 		})
 	}
 
@@ -203,7 +204,7 @@ export const scanPairingQrCode = (options?: ScanPairingQrCodeOptions): Promise<Q
 			const reason =
 				error instanceof Error && error.message.trim().length > 0
 					? error.message.trim()
-					: "Could not start the QR scanner."
+					: i18n.t("errors.qrScanner.startFailed")
 			settle({ kind: "failed", reason })
 		}
 	})

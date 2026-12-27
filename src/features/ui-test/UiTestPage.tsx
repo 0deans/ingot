@@ -141,7 +141,11 @@ const UiTestPage = () => {
 						<button
 							type="button"
 							onClick={() => {
-								spawnMockProcess(t("uiLab.debugHorizonProcess"), "instance", "Horizon")
+								spawnMockProcess(
+									t("uiLab.debugHorizonProcess"),
+									"instance",
+									t("play.engines.horizon"),
+								)
 							}}
 							className="cursor-pointer rounded-xl bg-primary px-3 py-1.5 text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
 						>
@@ -150,7 +154,11 @@ const UiTestPage = () => {
 						<button
 							type="button"
 							onClick={() => {
-								spawnMockProcess(t("uiLab.modrinthSyncServerProcess"), "server", "Java")
+								spawnMockProcess(
+									t("uiLab.modrinthSyncServerProcess"),
+									"server",
+									t("play.engines.java"),
+								)
 							}}
 							className="cursor-pointer rounded-xl border border-border bg-foreground/6 px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-foreground/12"
 						>

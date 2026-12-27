@@ -27,22 +27,13 @@ import {
 } from "@/features/servers/stores/remoteConnectionStore"
 import { getRemotePeerDisplayName } from "@/features/settings/api/remoteApi"
 import { extractApiError, getApiErrorMessage } from "@/shared/api/apiError"
+import { formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 
 interface RemoteHostSectionProps {
 	peer: RemotePairedPeer
-}
-
-const formatLastContact = (unixMs: number, language: string | undefined): string => {
-	try {
-		return new Intl.DateTimeFormat(language, {
-			dateStyle: "medium",
-			timeStyle: "short",
-		}).format(new Date(unixMs))
-	} catch {
-		return new Date(unixMs).toISOString()
-	}
 }
 
 const getPathLabelKey = (
@@ -62,7 +53,8 @@ const getPathLabelKey = (
 }
 
 const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const panelId = useId()
 	const { connectPeer, disconnectPeer, togglePeerExpanded } = useRemotePeerActions()
 
@@ -85,7 +77,7 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 	const lastContactText =
 		peer.lastContactUnixMs !== null
 			? t("settings.remote.devices.lastContact", {
-					time: formatLastContact(peer.lastContactUnixMs, i18n.resolvedLanguage),
+					time: formatDateTime(peer.lastContactUnixMs, locale),
 				})
 			: t("settings.remote.devices.lastContactNever")
 

@@ -1,5 +1,7 @@
+import type { TFunction } from "i18next"
 import type { ElySkinItem } from "@/bindings"
 import type { UiAccountProfile } from "@/features/accounts/accountModel"
+import { i18n } from "@/shared/i18n/i18n"
 
 export type SkinsTab = "catalog" | "my-skins" | "upload"
 export type SkinSortOption = "wearers" | "latest" | "views" | "cubes"
@@ -42,9 +44,9 @@ export const mapModelFilterToBackendParam = (model: SkinModelFilter): string | n
 	return null
 }
 
-export const mapElyItemToDisplay = (item: ElySkinItem): SkinDisplayItem => {
+export const mapElyItemToDisplay = (item: ElySkinItem, t: TFunction = i18n.t): SkinDisplayItem => {
 	const primaryTag = item.tags[0]
-	const title = primaryTag ? primaryTag : `Skin #${item.id}`
+	const title = primaryTag ? primaryTag : t("skins.fallbackTitle", { id: item.id })
 	return {
 		key: `ely-${item.id}`,
 		elySkinId: item.id,

@@ -5,6 +5,7 @@ import type { NewsArticle } from "@/bindings"
 import { useArticleDetails } from "@/features/news/api/newsApi"
 import { formatNewsDate } from "@/features/news/newsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { sanitizeHtml } from "@/shared/lib/sanitizeHtml"
 import { Button } from "@/shared/ui/button"
 
@@ -107,6 +108,7 @@ const NewsArticleDetailView = ({
 	onBack,
 }: NewsArticleDetailViewProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const { data: details, isLoading, isError, error, refetch } = useArticleDetails(articleId)
 
 	const rawBodyHtml = details?.bodyHtml ?? null
@@ -174,7 +176,7 @@ const NewsArticleDetailView = ({
 						{date ? (
 							<span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
 								<Calendar className="size-3.5 shrink-0" />
-								<span>{formatNewsDate(date)}</span>
+								<span>{formatNewsDate(date, locale)}</span>
 							</span>
 						) : null}
 					</div>

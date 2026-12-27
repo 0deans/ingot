@@ -8,7 +8,9 @@ import {
 } from "@/features/instance-detail/api/instanceContentApi"
 import { useInstanceContentContext } from "@/features/instance-detail/components/content/InstanceContentContext"
 import { useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatOriginKind } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -106,7 +108,7 @@ const ContentItemRowBase = ({ prepared }: ContentItemRowProps) => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.content.toggleError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.content.toggleError")),
 					})
 				},
 			},
@@ -130,7 +132,7 @@ const ContentItemRowBase = ({ prepared }: ContentItemRowProps) => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.content.deleteError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.content.deleteError")),
 					})
 				},
 			},
@@ -182,11 +184,11 @@ const ContentItemRowBase = ({ prepared }: ContentItemRowProps) => {
 							{sourceBadgeClass ? (
 								<span
 									className={cn(
-										"rounded-md border px-1.5 py-0.5 text-[10px] font-medium capitalize",
+										"rounded-md border px-1.5 py-0.5 text-[10px] font-medium",
 										sourceBadgeClass,
 									)}
 								>
-									{item.origin.kind}
+									{formatOriginKind(item.origin.kind, t)}
 								</span>
 							) : null}
 							{updateCandidate ? (
@@ -220,7 +222,7 @@ const ContentItemRowBase = ({ prepared }: ContentItemRowProps) => {
 									<span aria-hidden="true" className="shrink-0">
 										•
 									</span>
-									<span className="shrink-0 capitalize">{item.origin.kind}</span>
+									<span className="shrink-0">{formatOriginKind(item.origin.kind, t)}</span>
 								</>
 							) : null}
 						</div>

@@ -6,6 +6,8 @@ import type { ServerConfig } from "@/bindings"
 import ServerIcon from "@/features/servers/components/ServerIcon"
 import ServerMotd from "@/features/servers/components/ServerMotd"
 import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 interface ServerListPreviewProps {
@@ -59,21 +61,17 @@ const ServerListPreview = ({
 	players,
 	pingMs,
 }: ServerListPreviewProps) => {
-	const { t, i18n } = useTranslation()
-	const number = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 0 })
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const litBars =
 		signalHeights.length -
 		[150, 300, 600, 1000].filter((threshold) => {
 			return pingMs !== undefined && pingMs >= threshold
 		}).length
 	const names = Array.from(new Set(players?.names)).filter(Boolean).slice(0, 8)
-	let connectionMessage: string = t("servers.overview.cannotConnect", {
-		defaultValue: "Can't connect to server",
-	})
+	let connectionMessage: string = t("servers.overview.cannotConnect")
 	if (status === "starting" || status === "running") {
-		connectionMessage = t("servers.overview.waitingForReply", {
-			defaultValue: "Waiting for server response…",
-		})
+		connectionMessage = t("servers.overview.waitingForReply")
 	} else if (status === "stopping") {
 		connectionMessage = t("servers.status.stopping")
 	} else if (status === "unknown") {
@@ -82,20 +80,15 @@ const ServerListPreview = ({
 	let connectionDetails = connectionMessage
 	if (pingMs !== undefined) {
 		connectionDetails = t("servers.overview.previewLatency", {
-			defaultValue: "{{latency}} ms latency",
-			latency: number.format(pingMs),
+			latency: formatNumber(pingMs, locale, { maximumFractionDigits: 0 }),
 		})
 	} else if (status === "sleeping") {
 		connectionDetails = t("servers.status.sleeping")
 	} else if (reachable) {
-		connectionDetails = t("servers.overview.latencyUnavailable", {
-			defaultValue: "Latency unavailable",
-		})
+		connectionDetails = t("servers.overview.latencyUnavailable")
 	}
 
-	let playerDetails: ReactNode = t("servers.overview.noPlayerSample", {
-		defaultValue: "The server did not share player names.",
-	})
+	let playerDetails: ReactNode = t("servers.overview.noPlayerSample")
 	if (names.length > 0) {
 		playerDetails = names.map((player) => {
 			return (
@@ -105,7 +98,7 @@ const ServerListPreview = ({
 			)
 		})
 	} else if (players?.online === 0) {
-		playerDetails = t("servers.overview.noPlayersOnline", { defaultValue: "No players online" })
+		playerDetails = t("servers.overview.noPlayersOnline")
 	}
 
 	return (
@@ -120,17 +113,19 @@ const ServerListPreview = ({
 						{players && (
 							<PreviewHint
 								label={t("servers.overview.previewPlayers", {
-									defaultValue: "{{online}} of {{max}} players online",
-									online: players.online,
-									max: players.max,
+									online: formatNumber(players.online, locale, { maximumFractionDigits: 0 }),
+									max: formatNumber(players.max, locale, { maximumFractionDigits: 0 }),
 								})}
 								details={playerDetails}
 							>
-								{players.online}/{players.max}
+								{t("units.ratio", {
+									current: formatNumber(players.online, locale, { maximumFractionDigits: 0 }),
+									total: formatNumber(players.max, locale, { maximumFractionDigits: 0 }),
+								})}
 							</PreviewHint>
 						)}
 						<PreviewHint
-							label={t("servers.overview.previewConnection", { defaultValue: "Server connection" })}
+							label={t("servers.overview.previewConnection")}
 							details={connectionDetails}
 						>
 							<span className="relative flex h-3 items-end gap-px" aria-hidden="true">

@@ -50,7 +50,29 @@
 		"saveChanges": "Wijzigingen opslaan",
 		"none": "Geen",
 		"showLess": "Minder tonen",
-		"browse": "Bladeren"
+		"browse": "Bladeren",
+		"previous": "Vorige",
+		"next": "Volgende",
+		"hide": "Verbergen",
+		"show": "Tonen",
+		"cancelling": "Annuleren…",
+		"justNow": "Zojuist",
+		"never": "Nooit",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Fout"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Inactief",
-		"statusActive": "{{count}} actief",
 		"collapseSidebar": "Zijbalk samenvouwen",
 		"expandSidebar": "Zijbalk uitvouwen",
 		"collapseSidebarAria": "Zijbalk samenvouwen",
@@ -119,7 +140,7 @@
 		"dismissNavigationSheet": "Navigatiepaneel sluiten",
 		"closeNavigationSheet": "Navigatiepaneel sluiten",
 		"toggleActiveProcesses": "Actieve processen tonen of verbergen",
-		"switchAccountAria": "Account {{username}}",
+		"switchAccountAria": "Account wisselen ({{username}})",
 		"update": {
 			"pillAria": "Update beschikbaar: Ingot v{{version}}",
 			"popoverTitle": "Ingot v{{version}} beschikbaar",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Actieve processen sluiten",
-			"dismissAria": "Processenvenster sluiten"
+			"dismissAria": "Processenvenster sluiten",
+			"waitingForPlayers": "Wachten op spelers",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Voorbereiden...",
+				"installing": "Installeren...",
+				"starting": "Starten...",
+				"downloading": "Downloaden...",
+				"verifying": "Verifiëren...",
+				"stopping": "Stoppen..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Meldingen",
 			"centerAria": "Meldingencentrum",
 			"dismissToastAria": "Melding sluiten",
-			"unreadAria": "Meldingen ({{count}} ongelezen)",
 			"newCount": "{{count}} nieuw",
 			"readAll": "Alles gelezen",
 			"clearAllAriaLabel": "Alle meldingen wissen",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "{{title}} sluiten",
 			"timeAgo": {
 				"justNow": "Zojuist",
-				"minutesAgo": "{{count}}m geleden",
-				"hoursAgo": "{{count}}u geleden",
-				"daysAgo": "{{count}}d geleden"
+				"minutesAgo_one": "{{count}} min geleden",
+				"minutesAgo_other": "{{count}} min geleden",
+				"hoursAgo_one": "{{count}} u geleden",
+				"hoursAgo_other": "{{count}} u geleden",
+				"daysAgo_one": "{{count}} d geleden",
+				"daysAgo_other": "{{count}} d geleden"
 			},
 			"categories": {
 				"instance": "Instantie",
@@ -198,8 +235,17 @@
 				"download": "Download",
 				"auth": "Account",
 				"system": "Systeem"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Meldingen ({{count}} ongelezen)",
+			"unreadAria_other": "Meldingen ({{count}} ongelezen)"
+		},
+		"recoveryStatus": "Herstel",
+		"titlebarFallback": "Terugval-titelbalk",
+		"sidebarRecoveryAria": "Zijbalkherstel",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} actief",
+		"statusActive_other": "{{count}} actief"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Er is een onverwachte fout opgetreden tijdens de communicatie met de launcher-backend.",
 				"renderDescription": "Deze pagina heeft een weergavefout ondervonden. De titelbalk en navigatie blijven actief zodat je opnieuw kunt proberen of van weergave kunt wisselen."
 			}
+		},
+		"unexpected": "Er is een onverwachte fout opgetreden.",
+		"openExternalLinkFailed": "Kon externe koppeling niet openen",
+		"unsupportedExternalUrl": "Niet-ondersteunde externe URL",
+		"browserBlockedExternalLink": "De browser heeft het openen van de externe koppeling geblokkeerd",
+		"androidFilePickerUnavailable": "De Android-bestandskiezer is niet beschikbaar.",
+		"androidFilePickerFailed": "Kon bestand niet selecteren.",
+		"deviceMemoryUnavailable": "De geheugencapaciteit van het apparaat is niet beschikbaar.",
+		"remoteSessionMismatch": "Metagegevens van reactie op extern abonnement komen niet overeen",
+		"remoteCatalogMismatch": "Reactie van externe catalogus kwam niet overeen met actieve peer/sessie",
+		"remoteSessionRetired": "Externe sessie {{sessionId}} voor peer {{peerId}} is beëindigd",
+		"passwordInput": {
+			"show": "Wachtwoord tonen",
+			"hide": "Wachtwoord verbergen"
+		},
+		"icon": {
+			"readDataUrlFailed": "Kon pictogrambestand niet lezen als data-URL",
+			"readFailed": "Kon pictogrambestand niet lezen",
+			"canvasUnavailable": "Kon geen 2D-canvascontext aanmaken",
+			"invalidImage": "Ongeldig afbeeldingsbestand",
+			"mustBeImage": "Pictogrambestand moet een afbeelding zijn",
+			"tooLarge": "Pictogrambestand moet 4 MB of kleiner zijn"
+		},
+		"archive": {
+			"readChunkFailed": "Kon archiefblok niet lezen.",
+			"invalidChunk": "Ongeldig archiefblok.",
+			"invalidEncoding": "Ongeldige archiefcodering."
+		},
+		"imageCopy": {
+			"readFailed": "Kon afbeelding niet lezen (HTTP {{status}})",
+			"canvasUnavailable": "Canvas 2D-context is niet beschikbaar",
+			"encodeFailed": "Kon afbeelding niet coderen als PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Kon skinbestand niet lezen"
+		},
+		"updater": {
+			"checkFailed": "Kon niet controleren op updates.",
+			"invalidMetadata": "Ongeldige updatemetagegevens ontvangen van updater.",
+			"defaultNotes": "Er staat een nieuwe versie van Ingot klaar om te installeren.",
+			"previewInstallBlocked": "Deze voorbeeld-update kan niet worden geïnstalleerd. Controleer eerst op updates.",
+			"restartRequired": "Update geïnstalleerd. Start Ingot opnieuw om het bijwerken te voltooien.",
+			"mockNotes": "Verbeterde schilanimaties, uniforme UI-besturingselementen en algemene stabiliteitsverbeteringen."
+		},
+		"qrScanner": {
+			"emptyCode": "De gescande QR-code bevatte geen tekst.",
+			"unavailable": "QR-scanner is niet beschikbaar op dit apparaat.",
+			"failed": "Scannen van QR-code mislukt.",
+			"unrecognized": "Onbekende QR-scanreactie ontvangen.",
+			"startFailed": "Kon de QR-scanner niet starten."
+		},
+		"androidHost": {
+			"bridgeFailed": "Aanroep naar Android-voorgrondservicebridge is mislukt.",
+			"disposed": "Coördinator voor Android-hostservice is vrijgegeven.",
+			"multicastSyncFailed": "Android-vergrendeling voor multicast-detectie kon niet worden gesynchroniseerd.",
+			"multicastUnavailable": "Android-bridge voor multicast-detectie is niet beschikbaar.",
+			"notificationTitleServer": "Ingot-serverhost",
+			"notificationTitleTunnel": "Ingot-tunnel actief",
+			"notificationTitleRemote": "Ingot externe host",
+			"notificationRemoteActive": "Externe hosting actief",
+			"notificationServersAndTunnels": "{{servers}} en {{tunnels}} actief",
+			"notificationServersRunning_one": "{{count}} server actief",
+			"notificationServersRunning_other": "{{count}} servers actief",
+			"notificationTunnelsActive_one": "{{count}} tunnel actief",
+			"notificationTunnelsActive_other": "{{count}} tunnels actief",
+			"serverCount_one": "{{count}} server",
+			"serverCount_other": "{{count}} servers",
+			"tunnelCount_one": "{{count}} tunnel",
+			"tunnelCount_other": "{{count}} tunnels"
+		},
+		"customTheme": {
+			"invalidHex": "Gebruik een geldige hex-kleur (#RGB, #RGBA, #RRGGBB of #RRGGBBAA).",
+			"unsupportedColor": "Gebruik hex (#rrggbb) of geldige rgb()-, hsl()-, oklch()- of oklab()-kleursyntaxis.",
+			"invalidFunctionSyntax": "Ongeldige {{fnName}}()-syntaxis. Controleer de kanalen en optionele alfa.",
+			"invalidAlpha": "Ongeldige alfawaarde \"{{alpha}}\" in {{fnName}}(). Gebruik 0–1 of 0%–100%.",
+			"invalidChannels": "Ongeldige {{fnName}}()-kanaalwaarden of componenten buiten bereik.",
+			"colorRequired": "Kleurwaarde is vereist.",
+			"colorTooLong": "Kleurwaarde mag maximaal 64 tekens bevatten.",
+			"invalidColor": "Ongeldige CSS-kleurwaarde.",
+			"emptyJson": "Thema-JSON mag niet leeg zijn.",
+			"invalidJsonSyntax": "Ongeldige JSON-syntaxis.",
+			"invalidJson": "Ongeldige JSON: {{message}}",
+			"rootPath": "hoofdniveau",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Vandaag",
 			"yesterday": "Gisteren",
 			"lastWeek": "Vorige week",
-			"hoursAgoShort": "{{count}}u geleden",
-			"daysAgoShort": "{{count}}d geleden",
-			"weeksAgoShort": "{{count}}w geleden",
-			"hoursAgoLong": "{{count}} uur geleden",
-			"daysAgoLong": "{{count}} dagen geleden",
-			"weeksAgoLong": "{{count}} weken geleden",
-			"weekAgoLong": "{{count}} week geleden"
+			"justNow": "Zojuist",
+			"minutesAgoShort_one": "{{formattedCount}} min geleden",
+			"minutesAgoShort_other": "{{formattedCount}} min geleden",
+			"hoursAgoShort_one": "{{count}} u geleden",
+			"hoursAgoShort_other": "{{count}} u geleden",
+			"daysAgoShort_one": "{{count}} d geleden",
+			"daysAgoShort_other": "{{count}} d geleden",
+			"weeksAgoShort_one": "{{count}} w geleden",
+			"weeksAgoShort_other": "{{count}} w geleden",
+			"hoursAgoLong_one": "{{count}} uur geleden",
+			"hoursAgoLong_other": "{{count}} uur geleden",
+			"daysAgoLong_one": "{{count}} dag geleden",
+			"daysAgoLong_other": "{{count}} dagen geleden",
+			"weeksAgoLong_one": "{{count}} week geleden",
+			"weeksAgoLong_other": "{{count}} weken geleden"
 		},
 		"allInstancesHeading": "Alle instanties",
 		"noMatchesTitle": "Geen instanties komen overeen met je filters",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Klik om van kleurlabel te wisselen",
 			"cycleTagAria": "Kleurlabel wisselen voor {{name}}",
 			"played": "{{playtime}} gespeeld",
-			"neverPlayed": "Nooit gespeeld"
+			"neverPlayed": "Nooit gespeeld",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Spelen als",
@@ -312,7 +454,10 @@
 			"launchAnother": "Nog een starten",
 			"stopAll": "Alles stoppen ({{count}})",
 			"manageProcessesAria": "Selecteer actief proces om te stoppen",
-			"runningProcessesTitle": "Actieve processen ({{count}})"
+			"runningProcessesTitle": "Actieve processen ({{count}})",
+			"playingAsNamed": "Speelt als {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Contextmenu van instantie sluiten",
@@ -378,7 +523,40 @@
 			"deleting": "Verwijderen...",
 			"confirmAction": "Instantie verwijderen"
 		},
-		"ungroupedHeading": "Ongegroepeerd"
+		"ungroupedHeading": "Ongegroepeerd",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Pre-release",
+			"snapshot": "Snapshot",
+			"beta": "Bèta",
+			"alpha": "Alfa",
+			"release": "Uitgave"
+		},
+		"create": {
+			"loaderVersionRequired": "Loader-versie is vereist",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Kon pictogram niet verwerken",
+			"submitError": "Kon instantie niet aanmaken"
+		},
+		"import": {
+			"submitError": "Kon instantie niet importeren"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Terug naar Spelen",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Ga naar nieuwste",
 			"copied": "Logboek gekopieerd naar klembord",
 			"copyError": "Kon logboek niet kopiëren",
-			"shareError": "Kon logboek niet delen"
+			"shareError": "Kon logboek niet delen",
+			"uploaded": "Logboek geüpload:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Alles",
 				"enabled": "Ingeschakeld",
-				"disabled": "Uitgeschakeld"
+				"disabled": "Uitgeschakeld",
+				"modJar": "Mod-JAR",
+				"packZip": "Pakket-ZIP"
 			},
 			"loading": "Inhoud laden...",
 			"loadError": "Kon inhoud niet laden: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Controleren op updates",
 			"openFolder": "Map openen",
 			"updatesAvailable": "Updates beschikbaar",
-			"updatesDescription": "Voor {{count}} item(s) zijn updates beschikbaar.",
 			"updateCurrentLabel": "Huidig",
 			"updateLatestLabel": "Nieuw",
 			"applyingUpdates": "Updates toepassen...",
@@ -516,7 +701,32 @@
 			"openFolderError": "Kon inhoudsmap niet openen",
 			"selectAllFiltered": "Alle zichtbare selecteren",
 			"clearSelection": "Selectie wissen",
-			"confirmDeleteItem": "{{name}} van schijf verwijderen?"
+			"confirmDeleteItem": "{{name}} van schijf verwijderen?",
+			"importLocalSuccess": "{{name}} geïmporteerd",
+			"importLocalError": "Kon bestand niet importeren",
+			"importLocalFile": "Bestand importeren...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Gevolgd",
+				"identified": "Geïdentificeerd",
+				"local": "Lokaal",
+				"manual": "Handmatig",
+				"unknown": "Onbekend"
+			},
+			"channels": {
+				"release": "Uitgave",
+				"beta": "Bèta",
+				"alpha": "Alfa",
+				"snapshot": "Snapshot",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Er zijn nog geen {{category}} geïnstalleerd.",
+			"updatesDescription_one": "Voor {{count}} item is een update beschikbaar.",
+			"updatesDescription_other": "Voor {{count}} items zijn updates beschikbaar."
 		},
 		"worlds": {
 			"loadingBackups": "Back-ups laden...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Snel spelen",
 			"resetDimension": "Dimensie resetten",
 			"openFolder": "Map openen",
-			"resetDimensionLabel": "{{dimension}} resetten",
+			"resetDimensionLabel": "Dimensie resetten:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Dimensiegegevens van {{dimension}} verwijderen? Dit kan niet ongedaan worden gemaakt.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Release",
 			"Beta": "Bèta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Uitgave",
+			"beta": "Bèta",
+			"alpha": "Alfa",
+			"snapshot": "Snapshot",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Prestaties",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Projecten zoeken...",
 		"byAuthor": "door {{author}}",
-		"downloadsCount": "{{downloads}} downloads",
 		"backToModpacksAria": "Terug naar Modpacks",
 		"chooseVersion": "Kies versie",
 		"installTitle": "{{name}} installeren",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Shader-panorama",
 			"worldSpawn": "Wereldspawn-showcase",
 			"telemetry": "Prestatietelemetrie"
-		}
+		},
+		"openOriginal": "Origineel openen",
+		"loadError": "Kon projecten niet laden.",
+		"noResults": "Geen overeenkomende projecten.",
+		"clearFilters": "Filters wissen",
+		"allVersions": "Alle versies",
+		"importLocalSuccess": "Modpack {{name}} geïmporteerd",
+		"importLocalError": "Kon modpack-archief niet importeren",
+		"importLocal": "Pakket importeren",
+		"targetInstance": "Doelinstantie",
+		"source": "Bron",
+		"version": "Minecraft-versie",
+		"loader": "Loader",
+		"allLoaders": "Alle loaders",
+		"sort": "Sorteren",
+		"aggregateLimit": "Alle bronnen combineert Modrinth en CurseForge. Resultaten worden gemengd volgens de gekozen volgorde van elke aanbieder, waardoor de sortering tussen aanbieders bij benadering is.",
+		"noVersions": "Geen uitgaven beschikbaar.",
+		"versions": "Versies",
+		"releaseUnavailable": "Download niet beschikbaar",
+		"instanceName": "Naam van instantie",
+		"selectInstance": "Selecteer een instantie",
+		"nameExists": "Er bestaat al een instantie met deze naam. Kies een andere naam.",
+		"createInstance": "Instantie aanmaken",
+		"selectVersion": "Selecteer een uitgave",
+		"searchVersions": "Zoek uitgaven, spelversies of loaders",
+		"noMatchingVersions": "Geen overeenkomende uitgaven",
+		"noCompatibleVersions": "Geen uitgaven komen overeen met de Minecraft-versie en loader van deze instantie.",
+		"replaceExisting": "Bestand bestaat al",
+		"replaceExistingDescription": "Er is al een bestand met deze naam geïnstalleerd. Wil je het vervangen?",
+		"replaceFile": "Vervangen",
+		"replaceConflict": "Er bestaat al een bestand met deze naam.",
+		"installFailed": "Installatie mislukt.",
+		"overview": "Overzicht",
+		"galleryTitle": "Galerij",
+		"providerPage": "Pagina van aanbieder openen",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Modpack-archief"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Terug naar bladeren",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} download",
+		"downloadsCount_other": "{{downloads}} downloads"
 	},
 	"news": {
 		"title": "Nieuws & evenementen",
@@ -686,7 +953,8 @@
 			"createInstance": "Instantie aanmaken",
 			"viewOnMinecraftNet": "Bekijken op Minecraft.net",
 			"retry": "Opnieuw proberen",
-			"showMore": "Meer tonen (nog {{count}})"
+			"showMore_one": "Meer tonen ({{count}} over)",
+			"showMore_other": "Meer tonen ({{count}} over)"
 		},
 		"detail": {
 			"loading": "Volledige inhoud laden...",
@@ -711,7 +979,9 @@
 			"all": "Alle werelden",
 			"survival": "Overleven",
 			"creative": "Creatief",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Avontuur",
+			"spectator": "Toeschouwer"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Recent gespeeld",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Bovenwereld"
 		},
 		"importDialog": {
 			"title": "Wereldarchief importeren",
@@ -759,7 +1030,9 @@
 			"submit": "Wereld importeren",
 			"success": "Wereld geïmporteerd",
 			"error": "Kon wereld niet importeren",
-			"noInstances": "Maak eerst een Java-instantie aan voordat je een wereld importeert."
+			"noInstances": "Maak eerst een Java-instantie aan voordat je een wereld importeert.",
+			"zipArchiveFilter": "ZIP-archief",
+			"chooseArchivePlaceholder": "Kies een .zip-wereldarchief"
 		},
 		"backupsDialog": {
 			"title": "Wereldback-ups",
@@ -876,7 +1149,7 @@
 				"noSamples": "Wachten op meetgegevens."
 			},
 			"console": {
-				"liveTitle": "Live console",
+				"liveTitle": "Live-console",
 				"closeConsole": "Console sluiten",
 				"openPrompt": "Open de live console om realtime serveruitvoer te streamen.",
 				"adminRequired": "Beheerderstoegang is vereist om de live console te bekijken.",
@@ -884,7 +1157,6 @@
 				"waiting": "Wachten op live console-uitvoer…",
 				"loadFailed": "Kon niet abonneren op externe console.",
 				"streamClosed": "Consolestroom gesloten.",
-				"logGap": "[{{count}} logregels overgeslagen]",
 				"truncated": "[afgekapt]",
 				"commandsReadOnlyNotice": "Externe opdrachten verzenden is niet beschikbaar totdat externe console-acties zijn ingeschakeld.",
 				"commandsUnsupported": "Externe console-opdrachten worden niet ondersteund voor deze server.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Console-opdracht overschrijdt de maximale lengte.",
 					"invalidChars": "Console-opdracht mag geen regeleinden of besturingstekens bevatten.",
 					"leadingSlash": "Verwijder de voorafgaande '/' uit serverconsole-opdrachten."
-				}
+				},
+				"logGap_one": "[{{count}} logboekregel weggelaten]",
+				"logGap_other": "[{{count}} logboekregels weggelaten]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Spelerbeheer",
@@ -1036,7 +1311,540 @@
 			"command": "Serveropdracht",
 			"sendCommand": "Opdracht verzenden",
 			"commandsUnavailable": "Start de server om opdrachten te verzenden.",
-			"commandFailed": "Kon de opdracht niet verzenden."
+			"commandFailed": "Kon de opdracht niet verzenden.",
+			"openConsole": "Console openen",
+			"previousOutput": "Uitvoer van vorige sessie"
+		},
+		"addons": {
+			"previous": "Vorige pagina",
+			"page": "Pagina {{page}}",
+			"next": "Volgende pagina",
+			"backToBrowse": "Terug naar bladeren",
+			"projectPage": "Pagina van aanbieder",
+			"installation": "Installatie",
+			"release": "Uitgave",
+			"chooseRelease": "Kies een uitgave",
+			"supportedGameVersions_one": "Minecraft-versie ({{count}})",
+			"supportedGameVersions_other": "Minecraft-versies ({{count}})",
+			"externalDownload": "Downloaden op de site van de aanbieder",
+			"stopToInstall": "Stop de server voordat je een add-on installeert.",
+			"installFailed": "De add-on kon niet worden geïnstalleerd.",
+			"loadFailed": "Kon add-ons niet laden.",
+			"search": "Add-ons zoeken",
+			"installedProject": "{{name}} geïnstalleerd.",
+			"noDownload": "Er is geen downloadbare uitgave. Controleer de pagina van de aanbieder voor beschikbaarheid.",
+			"restrictedPacks": "Sommige uitgaven kunnen alleen op de pagina van de aanbieder worden gedownload.",
+			"allPacks": "Alle pakketten",
+			"behaviorPacks": "Gedragspakketten",
+			"resourcePacks": "Resourcepacks",
+			"relevance": "Relevantie",
+			"downloads": "Downloads",
+			"updated": "Recent bijgewerkt",
+			"newest": "Nieuwste",
+			"category": "Pakkettype",
+			"sort": "Sorteren",
+			"installed": "Geïnstalleerd",
+			"openPackFolder": "Map voor {{label}} openen",
+			"actionFailed": "De add-on-actie is mislukt.",
+			"noneInstalled": "Er zijn geen add-ons geïnstalleerd.",
+			"browseCatalog": "Catalogus bekijken",
+			"activeInWorld": "Actief in wereld",
+			"inactiveInWorld": "Inactief in wereld",
+			"remove": "Verwijderen",
+			"installedAddons": "Geïnstalleerde add-ons",
+			"checkUpdates": "Controleren op updates",
+			"noUpdates": "Geen updates gevonden voor gevolgde add-ons.",
+			"noAdditionalAddons": "Geen extra add-ons geïnstalleerd.",
+			"unknownVersion": "Onbekende versie",
+			"enabled": "Ingeschakeld",
+			"disabled": "Uitgeschakeld",
+			"updateTo": "Bijwerken naar {{version}}",
+			"ingotIntegration": "Ingot-integratie",
+			"companion": "Ingot-companion",
+			"notInstalled": "Niet geïnstalleerd",
+			"update": "Bijwerken",
+			"clientRequired": "Spelers hebben deze mod ook nodig om deel te nemen.",
+			"noCompatibleReleases": "Er zijn geen compatibele uitgaven gevonden voor deze server.",
+			"stars": "Sterren",
+			"provider": "Aanbieder",
+			"compatibleOnly": "Alleen compatibel",
+			"removeTitle": "{{name}} verwijderen?",
+			"removeDescription": "Hiermee worden de geïnstalleerde bestanden van deze server verwijderd.",
+			"removeFailed": "De add-on kon niet worden verwijderd.",
+			"unsupported": "{{core}} ondersteunt geen beheerde add-ons.",
+			"title": "Server-add-ons",
+			"requiresStopped": "De server moet zijn gestopt voordat je add-ons kunt wijzigen.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Uitgave",
+				"beta": "Bèta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Map voor gedragspakketten openen",
+			"openResourcePacksFolder": "Map voor resourcepacks openen"
+		},
+		"players": {
+			"online": "Online",
+			"offline": "Offline",
+			"lastSeen": "Laatst gezien op {{date}}",
+			"all": "Alle spelers",
+			"access": "Toegang",
+			"search": "Spelers zoeken",
+			"listFailed": "Kon de spelerslijst niet laden.",
+			"onlineUnavailable": "Actieve spelers worden getoond zodra de server draait.",
+			"noneOnline": "Er zijn geen spelers online.",
+			"empty": "Er hebben nog geen spelers deelgenomen.",
+			"commandSent": "Opdracht verzonden naar de server.",
+			"commandFailed": "Kon de spelersopdracht niet verzenden.",
+			"ban": "Verbannen",
+			"kick": "Verwijderen",
+			"confirmBan": "{{name}} verbannen van deze server?",
+			"confirmKick": "Verbinding van {{name}} met deze server verbreken?",
+			"moderation": "Spelersacties",
+			"gameMode": "Spelmodus",
+			"heal": "Genezen",
+			"feed": "Voeden",
+			"emptyItems": "Geen voorwerpen vastgelegd.",
+			"durability": "Duurzaamheid {{remaining}} / {{max}}",
+			"health": "Gezondheid",
+			"hunger": "Honger",
+			"experience": "Ervaringsniveau",
+			"showOnMap": "Tonen op kaart",
+			"equipment": "Uitrusting",
+			"inventory": "Inventaris",
+			"enderChest": "Enderkist",
+			"effects": "Statuseffecten",
+			"live": "Actuele spelersgegevens",
+			"saved": "Laatst opgeslagen spelersgegevens",
+			"loadFailed": "Kon spelersdetails niet laden.",
+			"bedrockNote": "Bedrock biedt hier geen volledige spelersinventaris of statistieken.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Gebruikt geheugen",
+			"playerHistory": "Spelers online",
+			"tps": "TPS",
+			"performance": "Prestaties",
+			"cannotConnect": "Kan geen verbinding maken met de server",
+			"waitingForReply": "Wachten op reactie van de server…",
+			"previewLatency": "{{latency}} ms latentie",
+			"latencyUnavailable": "Latentie niet beschikbaar",
+			"noPlayerSample": "De server heeft geen spelersnamen gedeeld.",
+			"noPlayersOnline": "Geen spelers online",
+			"previewPlayers": "{{online}} van {{max}} spelers online",
+			"previewConnection": "Serververbinding",
+			"chartLowLabel": "Laag",
+			"chartAverageLabel": "Gem.",
+			"chartPeakLabel": "Piek",
+			"noSamples": "Wachten op metingen",
+			"preview": "Servervoorbeeld",
+			"sleepingPreview": "De server wordt wakker zodra een speler verbinding maakt.",
+			"connect": "Verbinden",
+			"previousRun": "Vorige sessie",
+			"statsFailed": "Kon serverstatistieken niet laden.",
+			"statsOffline": "Nog geen prestatiegeschiedenis.",
+			"storage": "Opslag",
+			"storageFailed": "Kon opslag niet meten."
+		},
+		"companion": {
+			"title": "Ingot-companion",
+			"failed": "Kon de companion niet laden of installeren.",
+			"update": "Companion bijwerken",
+			"stopFirst": "Stop de server om de companion te installeren of bij te werken."
+		},
+		"addresses": {
+			"refresh": "Netwerkadressen vernieuwen",
+			"thisDevice": "Dit apparaat",
+			"networks": "Netwerkadressen",
+			"failed": "Kon geen netwerkadressen vinden.",
+			"empty": "Er is geen netwerkadres beschikbaar.",
+			"choose": "Gebruik een adres op een netwerk dat beide apparaten kunnen bereiken. VPN- en virtuele adapters kunnen ook verschijnen.",
+			"action": "Adressen"
+		},
+		"import": {
+			"failed": "Kon het serverarchief niet importeren.",
+			"title": "Serverarchief importeren",
+			"archive": "Ingot-export (.zip)",
+			"changeArchive": "Bestand wijzigen",
+			"chooseArchive": "ZIP kiezen",
+			"installing": "Archief importeren…",
+			"reading": "Archief voorbereiden…",
+			"progress": "Importvoortgang",
+			"action": "Server importeren"
+		},
+		"join": {
+			"title": "Deelnemen aan {{name}}",
+			"choose": "Kies een overeenkomende Java-instantie om verbinding te maken met deze server.",
+			"loadFailed": "Kon je instanties niet laden.",
+			"accountFailed": "Kon je actieve account niet laden.",
+			"accountRequired": "Selecteer een actief account om een instantie te starten.",
+			"noMatch": "Geen enkele Java-instantie komt overeen met {{version}}.",
+			"createInstance": "Instantie aanmaken",
+			"instance": "Clientinstantie",
+			"failed": "Kon de instantie niet starten.",
+			"bedrockManual": "Open Minecraft Bedrock en voeg dit adres handmatig toe."
+		},
+		"map": {
+			"title": "Wereldkaart",
+			"dimension": "Dimensie",
+			"loadFailed": "Kon wereldterrein niet lezen.",
+			"noWorld": "Er is nog geen wereldterrein beschikbaar. Vernieuw de kaart zodra de server terrein heeft gegenereerd en opgeslagen.",
+			"tileError": "Kon terrein niet laden.",
+			"zoomOut": "Uitzoomen",
+			"zoomIn": "Inzoomen",
+			"recenter": "Kaart centreren",
+			"terrain": "Wereldterrein",
+			"unexplored": "Geen terrein in beeld. Verschuif de kaart of centreer opnieuw.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Bovenwereld",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "{{name}} verwijderen?",
+			"settingsTitle": "Server verwijderen",
+			"description": "Hiermee wordt de server uit Ingot verwijderd. De bestanden en werelden blijven behouden, tenzij je ervoor kiest ze te verwijderen.",
+			"deleteFiles": "Serverbestanden en werelden permanent verwijderen",
+			"stopFirst": "De server moet eerst worden gestopt voordat je deze kunt verwijderen.",
+			"failed": "Kon de server niet verwijderen.",
+			"action": "Server verwijderen",
+			"settingsDescription": "Controleer wat er wordt verwijderd voordat je doorgaat."
+		},
+		"openSettings": "Instellingen voor {{name}}",
+		"storage": {
+			"worldBreakdown": "Wereldgroottes",
+			"empty": "Er zijn nog geen serverbestanden gemeten.",
+			"deviceCapacity": "{{free}} vrij van {{total}} op apparaat",
+			"deviceFree": "{{size}} vrij op apparaat",
+			"worlds": "Werelden",
+			"plugins": "Plug-ins",
+			"logs": "Logboeken",
+			"backups": "Back-ups",
+			"server": "Server",
+			"other": "Overig",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "Kopie van {{name}}",
+			"configs": "Configuratie exporteren",
+			"configsDescription": "Instellingen, toegangslijsten en pictogram.",
+			"full": "Volledig archief exporteren",
+			"fullDescription": "Inclusief werelden en geïnstalleerde add-ons.",
+			"failed": "De overdracht is mislukt.",
+			"title": "Overdracht",
+			"exportTitle": "Exporteren",
+			"exporting": "Exporteren…",
+			"savedArchive": "Archief opgeslagen naar {{path}}",
+			"copyTitle": "Dupliceren",
+			"copyName": "Naam van kopie",
+			"duplicating": "Dupliceren…",
+			"duplicate": "Server dupliceren",
+			"stopFirst": "Stop de server om deze te dupliceren of de werelden te exporteren."
+		},
+		"tunnel": {
+			"title": "Openbaar delen",
+			"stop": "Tunnel stoppen",
+			"start": "Tunnel starten",
+			"publicAddress": "Openbaar Playit-adres",
+			"claim": "Koppel je Playit-account",
+			"create": "De Playit-agent is online, maar heeft geen tunnel. Maak er een aan voor lokale poort {{port}} met een toewijsbare agent.",
+			"target": "Controleer of de Playit-tunnel naar de lokale poort van deze server ({{port}}) verwijst.",
+			"createLink": "Tunnel aanmaken",
+			"manage": "Tunnels beheren",
+			"description": "Gebruik Playit om de server buiten je lokale netwerk te delen.",
+			"connecting": "Tunnelstatus controleren…",
+			"failed": "Kon de Playit-tunnel niet bijwerken."
+		},
+		"versions": {
+			"title": "Core en versie",
+			"description": "Bekijk wijzigingen aan werelden en add-ons voordat je een gestopte server overschakelt.",
+			"stopFirst": "Stop de server om de core of versie te wijzigen.",
+			"failed": "De versiebewerking is mislukt.",
+			"backup": "Er is een versieback-up beschikbaar.",
+			"check": "Versiewijziging bekijken",
+			"backupWorlds": "Maak een back-up van werelden voordat de versie wordt gewijzigd",
+			"acceptDowngrade": "Ik begrijp dat werelden die in nieuwere versies zijn geopend onbruikbaar kunnen worden na een downgrade.",
+			"confirm": "Versieherstelactie bevestigen",
+			"confirmation": {
+				"recover": "De server herstellen vanuit de opgeslagen versieback-up? Huidige bestanden die na de back-up zijn gewijzigd kunnen worden vervangen.",
+				"undo": "De versiewijziging ongedaan maken en de server herstellen vanuit de opgeslagen back-up?",
+				"discard": "De versieback-up permanent verwijderen? Je kunt de versiewijziging dan niet meer ongedaan maken."
+			},
+			"actions": {
+				"keep": "Behouden",
+				"update": "Bijwerken",
+				"disable": "Uitschakelen",
+				"add": "Toevoegen",
+				"skip": "Overslaan"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Selecteer een configuratiebestand",
+			"fileChanged": "Dit bestand is elders gewijzigd. Verwerp je concept om de nieuwste versie te bekijken.",
+			"saved": "Serverinstellingen opgeslagen",
+			"fileSaveFailed": "Kon het configuratiebestand niet opslaan.",
+			"configFiles": "Configuratiebestanden",
+			"fileListFailed": "Kon de lijst met configuratiebestanden niet ophalen.",
+			"noFiles": "Geen extra configuratiebestanden.",
+			"fileLoadFailed": "Kon het configuratiebestand niet lezen.",
+			"fileDraft": "Sla dit concept op of verwerp het voordat je een ander bestand opent.",
+			"iconPreviewFailed": "Kon het pictogramvoorbeeld niet weergeven.",
+			"iconDecodeFailed": "Kon deze afbeelding niet openen.",
+			"iconEncodeFailed": "Kon het pictogram niet naar PNG converteren.",
+			"iconSaveFailed": "Kon het serverpictogram niet opslaan.",
+			"iconPreview": "Voorbeeld van serverpictogram",
+			"iconPadding": "Binnenmarge",
+			"iconFit": "Hele afbeelding passend maken",
+			"iconFitHelp": "Behoud de randen van een rechthoekige afbeelding.",
+			"iconSolidBackground": "Effen achtergrond",
+			"iconBackgroundColor": "Achtergrondkleur",
+			"changeIcon": "Afbeelding wijzigen",
+			"uploadIcon": "Afbeelding kiezen",
+			"iconFormat": "Kies een PNG, JPEG, WebP of GIF van maximaal 4 MB.",
+			"iconSaved": "Serverpictogram opgeslagen",
+			"serverIcon": "Serverpictogram",
+			"defaultIcon": "Standaardpictogram",
+			"iconLoadFailed": "Kon het serverpictogram niet lezen.",
+			"name": "Servernaam",
+			"port": "Serverpoort",
+			"minimumMemory": "Minimaal geheugen (MB)",
+			"maximumMemory": "Maximaal geheugen (MB)",
+			"nameRequired": "Voer een servernaam in.",
+			"invalidPort": "Voer een poort in tussen 1024 en 65534.",
+			"wholeMemory": "Voer een positief geheel getal in MB in.",
+			"memoryOrder": "Maximaal geheugen moet minstens gelijk zijn aan het minimum.",
+			"serverMissing": "Deze server is niet langer geregistreerd.",
+			"concurrentChange": "Deze instellingen zijn elders gewijzigd. Verwerp je concept en bekijk de huidige instellingen voordat je opnieuw bewerkt.",
+			"saveFailed": "Kon serverinstellingen niet opslaan.",
+			"identity": "Identiteit en runtime",
+			"otherProperties": "Overige eigenschappen",
+			"propertyInvalidCharacter": "Verwijder null-tekens uit deze waarde.",
+			"propertyBoolean": "Voer true of false in.",
+			"propertySha1": "Voer een hexadecimale SHA-1-hash van 40 tekens in.",
+			"propertyUuid": "Voer een UUID in 8-4-4-4-12-formaat in.",
+			"propertyJson": "Voer een geldig JSON-object in.",
+			"propertyDecimal": "Voer een decimaal getal in.",
+			"propertyWholeNumber": "Voer een geheel getal in.",
+			"propertyMinimum": "Voer {{min}} of meer in.",
+			"propertyMaximum": "Voer {{max}} of minder in.",
+			"propertiesLoadFailed": "Kon servereigenschappen niet lezen.",
+			"properties": "Servereigenschappen",
+			"propertiesDescription": "Wijzigingen worden van kracht wanneer je de server de volgende keer start.",
+			"searchProperties": "Eigenschap zoeken",
+			"propertyBooleanPlaceholder": "Kies waar of onwaar",
+			"propertyChoicePlaceholder": "Kies een waarde",
+			"invalidSavedChoice": "De opgeslagen waarde is ongeldig. Kies een beschikbare optie.",
+			"motdPreview": "MOTD-voorbeeld",
+			"motdEmpty": "Geen bericht",
+			"stopToEdit": "Stop de server voordat je de configuratie bewerkt.",
+			"sleepingToEdit": "Deze server kan nog steeds automatisch ontwaken. Gebruik Stop hierboven om configuratiebewerking te ontgrendelen.",
+			"waitToEdit": "Bewerken is beschikbaar zodra is bevestigd dat de server is gestopt. Als de status niet beschikbaar is, probeer de statuscontrole dan opnieuw.",
+			"leftoverToEdit": "Er draait nog een serverproces van de vorige sessie. Los dit op in de herstelmelding voordat je bewerkt.",
+			"advancedFiles": "Geavanceerde configuratiebestanden",
+			"unsavedTitle": "Niet-opgeslagen serverinstellingen",
+			"unsavedDescription": "Blijf om verder te bewerken of verwerp je wijzigingen en verlaat de pagina.",
+			"keepEditing": "Doorgaan met bewerken",
+			"discardAndLeave": "Verwerpen en verlaten",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Serverweergave",
+				"players": "Spelers en toegang",
+				"gameplay": "Gameplay",
+				"world": "Wereld",
+				"performance": "Prestaties",
+				"resourcePacks": "Resourcepacks",
+				"network": "Netwerk",
+				"remoteAccess": "Externe toegang",
+				"scripting": "Scripting en diagnostiek",
+				"advanced": "Geavanceerd"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Overdrachten accepteren",
+				"allow-flight": "Vliegen toestaan",
+				"allow-inbound-script-debugging": "Inkomende scriptfoutopsporing toestaan",
+				"allow-list": "Toegangslijst",
+				"allow-nether": "Nether toestaan",
+				"allow-outbound-script-debugging": "Uitgaande scriptfoutopsporing toestaan",
+				"block-network-ids-are-hashes": "Gehashte bloknetwerk-ID's gebruiken",
+				"broadcast-console-to-ops": "Console naar operators uitzenden",
+				"broadcast-rcon-to-ops": "RCON naar operators uitzenden",
+				"bug-report-link": "Link voor bugrapporten",
+				"chat-restriction": "Chatbeperking",
+				"chat-spam-threshold-seconds": "Chatspamdrempel (seconden)",
+				"client-side-chunk-generation-enabled": "Chunkgeneratie aan clientzijde",
+				"command-spam-threshold-seconds": "Opdrachtspamdrempel (seconden)",
+				"compression-algorithm": "Compressie-algoritme",
+				"compression-threshold": "Compressiedrempel",
+				"content-log-file-enabled": "Inhoudslogboekbestand inschakelen",
+				"default-player-permission-level": "Standaard toestemmingsniveau voor spelers",
+				"diagnostics-capture-auto-start": "Vastleggen van diagnostiek automatisch starten",
+				"diagnostics-capture-max-file-size": "Max. bestandsgrootte voor diagnostiek",
+				"diagnostics-capture-max-files": "Max. aantal diagnostiekbestanden",
+				"difficulty": "Moeilijkheidsgraad",
+				"disable-client-vibrant-visuals": "Levendige visuals van client uitschakelen",
+				"disable-custom-skins": "Aangepaste skins uitschakelen",
+				"disable-player-interaction": "Spelerinteractie uitschakelen",
+				"enable-code-of-conduct": "Gedragscode inschakelen",
+				"enable-command-block": "Opdrachtblokken inschakelen",
+				"enable-jmx-monitoring": "JMX-monitoring inschakelen",
+				"enable-lan-visibility": "LAN-zichtbaarheid inschakelen",
+				"enable-query": "Query inschakelen",
+				"enable-rcon": "RCON inschakelen",
+				"enable-status": "Serverstatus tonen",
+				"enforce-secure-profile": "Beveiligd profiel afdwingen",
+				"enforce-whitelist": "Toegangslijst afdwingen",
+				"entity-broadcast-range-percentage": "Uitzendbereik van entiteiten (%)",
+				"force-gamemode": "Spelmodus afdwingen",
+				"force-inbound-debug-port": "Inkomende foutopsporingspoort afdwingen",
+				"function-permission-level": "Functietoestemmingsniveau",
+				"gamemode": "Spelmodus",
+				"generate-structures": "Structuren genereren",
+				"generator-settings": "Generatorinstellingen",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Online spelers verbergen",
+				"initial-disabled-packs": "Initieel uitgeschakelde pakketten",
+				"initial-enabled-packs": "Initieel ingeschakelde pakketten",
+				"level-name": "Wereldnaam",
+				"level-seed": "Wereldseed",
+				"level-type": "Wereldtype",
+				"log-ips": "IP-adressen van spelers loggen",
+				"management-server-allowed-origins": "Toegestane oorsprongen van beheerserver",
+				"management-server-enabled": "Beheerserver inschakelen",
+				"management-server-host": "Host van beheerserver",
+				"management-server-port": "Poort van beheerserver",
+				"management-server-secret": "Geheim van beheerserver",
+				"management-server-tls-enabled": "TLS van beheerserver inschakelen",
+				"management-server-tls-keystore": "TLS-sleutelopslag van beheerserver",
+				"management-server-tls-keystore-password": "Wachtwoord voor TLS-sleutelopslag van beheerserver",
+				"max-chained-neighbor-updates": "Max. geketende buurupdates",
+				"max-players": "Max. aantal spelers",
+				"max-threads": "Max. aantal threads",
+				"max-tick-time": "Max. ticktijd",
+				"max-world-size": "Max. wereldgrootte",
+				"motd": "MOTD",
+				"network-compression-threshold": "Netwerkcompressiedrempel",
+				"online-mode": "Onlinemodus",
+				"op-permission-level": "Toestemmingsniveau van operator",
+				"pause-when-empty-seconds": "Pauzeren indien leeg (seconden)",
+				"player-idle-timeout": "Time-out bij inactiviteit van speler",
+				"player-movement-action-direction-threshold": "Drempel voor bewegingsrichting",
+				"player-position-acceptance-threshold": "Acceptatiedrempel voor positie",
+				"prevent-proxy-connections": "Proxyverbindingen voorkomen",
+				"previews-chat": "Chatvoorbeelden",
+				"pvp": "PvP",
+				"rate-limit": "Snelheidslimiet",
+				"region-file-compression": "Compressie van regiobestanden",
+				"require-resource-pack": "Resourcepack vereisen",
+				"resource-pack": "Resourcepack-URL",
+				"resource-pack-id": "Resourcepack-ID",
+				"resource-pack-prompt": "Resourcepack-melding",
+				"resource-pack-sha1": "Resourcepack SHA-1",
+				"script-debugger-auto-attach": "Scriptfoutopspoorder automatisch koppelen",
+				"script-debugger-auto-attach-connect-address": "Verbindingsadres van scriptfoutopspoorder",
+				"script-debugger-auto-attach-timeout": "Koppeltime-out van scriptfoutopspoorder",
+				"script-debugger-passcode": "Toegangscode van scriptfoutopspoorder",
+				"script-watchdog-enable": "Script-watchdog inschakelen",
+				"script-watchdog-enable-exception-handling": "Uitzonderingsafhandeling van script-watchdog",
+				"script-watchdog-enable-shutdown": "Afsluiten door script-watchdog",
+				"script-watchdog-hang-exception": "Vastloopuitzondering van script-watchdog",
+				"script-watchdog-hang-threshold": "Vastloopdrempel van script-watchdog",
+				"script-watchdog-memory-limit": "Geheugenlimiet van script-watchdog",
+				"script-watchdog-memory-warning": "Geheugenwaarschuwing van script-watchdog",
+				"script-watchdog-slow-threshold": "Vertragingsdrempel van script-watchdog",
+				"script-watchdog-spike-threshold": "Piekdrempel van script-watchdog",
+				"server-authoritative-block-breaking": "Servergestuurd blokken breken",
+				"server-authoritative-dismount-strict": "Strikt servergestuurd afstappen",
+				"server-authoritative-entity-interactions-strict": "Strikte servergestuurde entiteitsinteracties",
+				"server-authoritative-movement-strict": "Strikte servergestuurde beweging",
+				"server-name": "Servernaam",
+				"server-port": "Serverpoort",
+				"server-portv6": "Server-IPv6-poort",
+				"simulation-distance": "Simulatieafstand",
+				"spawn-animals": "Dieren laten spawnen",
+				"spawn-monsters": "Monsters laten spawnen",
+				"spawn-npcs": "NPC's laten spawnen",
+				"spawn-protection": "Spawnbescherming",
+				"status-heartbeat-interval": "Interval voor statusheartbeat",
+				"sync-chunk-writes": "Chunkschrijfbeurten synchroniseren",
+				"text-filtering-config": "Configuratie voor tekstfiltering",
+				"text-filtering-version": "Versie van tekstfiltering",
+				"texturepack-required": "Textuurpakket vereisen",
+				"tick-distance": "Tickafstand",
+				"use-native-transport": "Eigen transport gebruiken",
+				"view-distance": "Zichtafstand",
+				"white-list": "Toegangslijst",
+				"query_port": "Query-poort",
+				"rcon_password": "RCON-wachtwoord",
+				"rcon_port": "RCON-poort"
+			},
+			"propertyOptions": {
+				"true": "Waar",
+				"false": "Onwaar",
+				"none": "Geen",
+				"dropped": "Verworpen",
+				"disabled": "Uitgeschakeld",
+				"adventure": "Avontuur",
+				"creative": "Creatief",
+				"spectator": "Toeschouwer",
+				"survival": "Overleven",
+				"peaceful": "Vredig",
+				"easy": "Makkelijk",
+				"normal": "Normaal",
+				"hard": "Moeilijk",
+				"visitor": "Bezoeker",
+				"member": "Lid",
+				"operator": "Operator",
+				"connect": "Verbinden",
+				"listen": "Luisteren",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Standaard",
+				"minecraft_flat": "Superplat",
+				"minecraft_large_biomes": "Grote biomen",
+				"minecraft_amplified": "Versterkt"
+			}
+		},
+		"access": {
+			"updateFailed": "Kon de toegangslijst niet bijwerken.",
+			"invalidName": "Voer een Minecraft-gebruikersnaam in met alleen letters, cijfers of onderstrepingstekens.",
+			"confirmAdd": "{{name}} toevoegen aan deze lijst?",
+			"confirmRemove": "{{name}} verwijderen uit deze lijst?",
+			"loadFailed": "Kon de toegangslijst niet laden.",
+			"playerName": "Spelersnaam",
+			"addPlayer": "Speler toevoegen",
+			"empty": "Deze lijst is leeg.",
+			"noMatchingPlayers": "Geen overeenkomende spelers in deze lijst.",
+			"operatorLevel": "Toestemmingsniveau {{level}}",
+			"removeNamed": "{{name}} uit de lijst verwijderen",
+			"remove": "Verwijderen",
+			"whitelist": "Toegangslijst",
+			"operators": "Operators",
+			"bans": "Banlijst",
+			"lists": "Toegangslijsten",
+			"listType": "Type toegangslijst",
+			"bedrockReadOnly": "Toegangslijsten voor Bedrock zijn hier alleen-lezen.",
+			"waitToEdit": "Toegangslijsten kunnen worden bewerkt zodra de serverstatus is bevestigd en de statuswijziging is voltooid."
+		},
+		"create": {
+			"tabs": {
+				"create": "Nieuwe aanmaken",
+				"import": "Bestaande importeren"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Geen skins gevonden",
 		"emptyCatalogDescription": "Probeer je zoekopdracht of modelfilter aan te passen.",
 		"emptyMySkinsTitle": "Nog geen opgeslagen skins",
-		"emptyMySkinsDescription": "Je actieve accountskin en Ely.by-uploads verschijnen hier."
+		"emptyMySkinsDescription": "Je actieve accountskin en Ely.by-uploads verschijnen hier.",
+		"fallbackTitle": "Skin #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Schermafbeeldingen",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Afbeelding gekopieerd naar klembord",
 			"copyError": "Kon afbeelding niet kopiëren",
 			"delete": "Verwijderen",
-			"showMore": "Meer tonen (nog {{count}})",
 			"openFolderError": "Kon map met schermafbeeldingen niet openen",
 			"revealError": "Kon schermafbeeldingbestand niet tonen",
 			"deleteSuccess": "Schermafbeelding verwijderd",
-			"deleteError": "Kon schermafbeelding niet verwijderen"
+			"deleteError": "Kon schermafbeelding niet verwijderen",
+			"showMore_one": "Meer tonen ({{count}} over)",
+			"showMore_other": "Meer tonen ({{count}} over)"
 		},
 		"deleteDialog": {
 			"title": "Schermafbeelding verwijderen?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Gedempte tekst",
 				"border": "Randkleur",
 				"destructive": "Gevaar / destructief"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Opslag voor extern vertrouwen is beschadigd of onleesbaar.",
 					"inboundAccessHalted": "Inkomende externe toegang is stopgezet omdat een intrekking niet kon worden opgeslagen. Herstart Ingot en controleer de opslag voordat je opnieuw inschakelt.",
 					"endpointBindFailed": "Kon het externe transporteindpunt niet binden."
+				},
+				"advancedToggle": "Netwerkgegevens, aangepaste relay & apparaat-ID",
+				"gatedReasons": {
+					"unsupportedTarget": "Internetmodus is op dit doelwit beperkt.",
+					"publicRelaysGated": "Openbare relays blijven beperkt totdat ze zijn geverifieerd; configureer een aangepaste HTTPS-relay-URL om internetmodus in te schakelen."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Wissen",
 				"invalidAddressesClientError": "Voer een of meer geldige host:port-vermeldingen in gescheiden door komma's of nieuwe regels (geen witruimte in een adres), of klik op Wissen om opgeslagen adressen te verwijderen.",
 				"addressesSaved": "Hersteladressen bijgewerkt.",
-				"addressesUpdateError": "Kon hersteladressen niet bijwerken."
+				"addressesUpdateError": "Kon hersteladressen niet bijwerken.",
+				"displayNamePlaceholder": "Apparaatnaam (bijv. Game-pc)",
+				"renameButton": "Hernoemen",
+				"recoveryAddressesLabel": "Terugval- en bekende adressen"
 			},
 			"reconciliation": {
 				"title": "Afstemming van bewerkingen",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Geannuleerd",
 					"uncertain": "Onzeker"
 				}
+			},
+			"defaultDeviceName": "Apparaat {{id}}",
+			"disconnectReasons": {
+				"timeout": "Time-out van verbinding",
+				"resetByPeer": "Verbinding hersteld door peer"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Standaard geheugentoewijzing ({{ramGb}} GB)",
-			"sliderAriaLabel": "Toegewezen RAM in GB"
+			"sliderAriaLabel": "Toegewezen RAM in GB",
+			"memoryUnavailable": "Kon apparaatgeheugen niet detecteren. Geheugeninstellingen zijn niet beschikbaar.",
+			"memorySaveError": "Kon geheugeninstellingen niet opslaan.",
+			"deviceRamLabel": "Gedetecteerd apparaat-RAM",
+			"androidManagedDescription": "Horizon Android beheert het spelgeheugen automatisch.",
+			"deviceRamSummary": "{{deviceGb}} GB apparaat-RAM gedetecteerd. Er kan maximaal {{maxGb}} GB aan Java worden toegewezen.",
+			"androidJavaDescription": "Geldt voor Java Edition-instanties op Android. Extra RAM wordt gereserveerd voor het besturingssysteem en de GPU. Horizon beheert het geheugen automatisch."
 		},
 		"accounts": {
 			"title": "Gekoppelde profielen",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Gebruik een HTTPS-afbeeldingslink van maximaal 256 tekens zonder inloggegevens, query of fragment.",
 			"discordDescription": "Toon je actieve instantie, Minecraft-versie en verstreken speeltijd op Discord.",
 			"workersTitle": "Gelijktijdige asset-workers",
-			"workersDescription": "Maximaal aantal gelijktijdige downloads van Minecraft-assets per start. Geldt vanaf de volgende start."
+			"workersDescription": "Maximaal aantal gelijktijdige downloads van Minecraft-assets per start. Geldt vanaf de volgende start.",
+			"instanceName": "Naam van instantie",
+			"gameVersion": "Minecraft-versie",
+			"elapsedTime": "Verstreken tijd",
+			"activityDetails": "Activiteitsdetails",
+			"discordPreview": "Voorbeeldactiviteit",
+			"discordPlaying": "Speelt",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Discord-activiteit is niet beschikbaar in deze build.",
+			"preferencesFailed": "Kon integratie-instellingen niet bijwerken.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Standaard vensterhoogte",
 				"resetAriaLabel": "Vensterresolutie herstellen naar standaard",
 				"presetsLabel": "Presets:",
-				"presetDefault": "Standaard"
+				"presetDefault": "Standaard",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "B",
+				"heightShort": "H",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Spelgegevens synchroniseren",
@@ -1713,7 +2565,7 @@
 		}
 	},
 	"uiLab": {
-		"title": "UI Design Lab",
+		"title": "UI-ontwerplab",
 		"devOnlyBadge": "ALLEEN DEV",
 		"subtitle": "Interactieve sandbox voor thema's, shell-navigatievarianten, spring pills en live procesbadges.",
 		"liveShellControls": "Live shell-bediening",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Packs openen",
 				"bellAuthTitle": "Microsoft-sessie verlopen",
 				"bellAuthMessage": "Vernieuw de inloggegevens van Alex_Craft voordat je online start.",
-				"bellAuthAction": "Accounts"
+				"bellAuthAction": "Accounts",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} s"
+		},
+		"controlsHeading": "Besturingselementen en formuliervelden",
+		"buttonDefault": "Standaard",
+		"buttonSecondary": "Secundair",
+		"buttonOutline": "Omlijnd",
+		"buttonGhost": "Transparant",
+		"buttonDestructive": "Destructief",
+		"buttonLink": "Koppeling",
+		"disabled": "Uitgeschakeld",
+		"surfacesHeading": "Menu's, overlays en animaties",
+		"tokensHeading": "Thema en typografie",
+		"controls": {
+			"iconButtonAria": "Pictogramknop",
+			"sizeXs": "XS",
+			"sizeSmall": "Klein",
+			"sizeDefault": "Standaard",
+			"sizeLarge": "Groot",
+			"inputLabel": "Invoer",
+			"inputPlaceholder": "Voer een waarde in",
+			"disabledInputLabel": "Uitgeschakelde invoer",
+			"disabledInputValue": "Niet beschikbaar",
+			"passwordLabel": "Wachtwoord",
+			"passwordPlaceholder": "Voer een wachtwoord in",
+			"invalidInputLabel": "Ongeldige invoer",
+			"invalidInputValue": "Ongeldige waarde",
+			"inputGroupLabel": "Invoergroep",
+			"searchPlaceholder": "Zoeken",
+			"searchInputLabel": "Zoekinvoer",
+			"selectLabel": "Selecteren",
+			"searchableSelectLabel": "Doorzoekbare selectie",
+			"textareaLabel": "Tekstvak",
+			"textareaPlaceholder": "Schrijf een bericht",
+			"switchLabel": "Schakelaar",
+			"switchEnabled": "Ingeschakeld",
+			"switchDisabled": "Uitgeschakeld"
+		},
+		"surfaces": {
+			"dropdownLabel": "Keuzemenu",
+			"actionsButton": "Acties",
+			"openItem": "Openen",
+			"unavailableItem": "Niet beschikbaar",
+			"removeItem": "Verwijderen",
+			"popoverLabel": "Pop-over",
+			"popoverTitle": "Inhoud van pop-over",
+			"popoverDescription": "Een klein verankerd paneel.",
+			"dialogLabel": "Dialoogvenster",
+			"dialogTitle": "Voorbeeld van dialoogvenster",
+			"dialogDescription": "Een dialoogvenster met een titel, beschrijving en actie.",
+			"continueButton": "Doorgaan",
+			"drawerLabel": "Schuifpaneel",
+			"drawerTitle": "Voorbeeld van schuifpaneel",
+			"drawerDescription": "Een responsief onderpaneel.",
+			"toggleAnimation": "Animatie wisselen",
+			"animatedContent": "Geanimeerde inhoud",
+			"commandLabel": "Opdracht",
+			"commandPlaceholder": "Opdrachten zoeken",
+			"commandEmpty": "Geen resultaten",
+			"commandGroup": "Voorbeelden",
+			"commandSettings": "Instellingen",
+			"scrollAreaLabel": "Scrolgebied",
+			"scrollItems": {
+				"one": "Een",
+				"two": "Twee",
+				"three": "Drie",
+				"four": "Vier",
+				"five": "Vijf",
+				"six": "Zes",
+				"seven": "Zeven",
+				"eight": "Acht"
 			}
+		},
+		"tokens": {
+			"background": "Achtergrond",
+			"card": "Kaart",
+			"popover": "Pop-over",
+			"primary": "Primair",
+			"secondary": "Secundair",
+			"muted": "Gedempt",
+			"accent": "Accent",
+			"destructive": "Destructief",
+			"headingSample": "Koptekst",
+			"bodySample": "Broodtekst",
+			"supportingSample": "Ondersteunende tekst"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Aan de slag",
 			"pillFast": "Snel native starten",
 			"pillModpacks": "Modpacks & werelden",
-			"pillThemes": "Aangepaste thema's & indelingen"
+			"pillThemes": "Aangepaste thema's & indelingen",
+			"title": "Welkom bij {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Standaard spelinstellingen",
 			"subtitle": "Stel de standaard geheugentoewijzing in voor nieuwe Minecraft-instanties.",
-			"ramLabel": "Standaard RAM-toewijzing"
+			"ramLabel": "Standaard RAM-toewijzing",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Openstaande Microsoft-aanmelding gevonden",
 				"pendingDescription": "Een eerdere aanmeldpoging is onderbroken. Ga verder waar je gebleven was of verwerp deze om opnieuw te beginnen.",
 				"resume": "Aanmelden hervatten",
-				"discard": "Verwerpen"
+				"discard": "Verwerpen",
+				"copyCodeAria": "Apparaatcode {{code}} kopiëren"
 			},
 			"ely": {
 				"title": "Ely.by-account",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Plak het volledige mappad van de instantie in het veld en klik op Scannen.",
 			"launchersLabel": "Gedetecteerde launchers",
-			"launcherCount": "{{count}} instanties",
 			"notDetected": "Niet gedetecteerd",
 			"customPathLabel": "Of importeren uit aangepaste map",
 			"customPathPlaceholder": "Pad naar instantiemap (bijv. .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Instantienaam",
 			"moreOptions": "Extra bestanden om te kopiëren",
 			"submit": "Instantie importeren",
-			"successToast": "Instantie geïmporteerd"
+			"successToast": "Instantie geïmporteerd",
+			"copyMods": "Mods kopiëren",
+			"copyConfigs": "Configuraties kopiëren",
+			"copySaves": "Werelden kopiëren",
+			"copyResourcePacks": "Resourcepacks kopiëren",
+			"copyOptions": "options.txt kopiëren",
+			"copyServers": "Serverlijst kopiëren",
+			"copyScreenshots": "Schermafbeeldingen kopiëren",
+			"copyExtraData": "Extra pakketgegevens kopiëren",
+			"launcherCount_one": "{{count}} instantie",
+			"launcherCount_other": "{{count}} instanties"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Geen overeenkomende versies",
 		"loaderVersionNotNeeded": "Loaderversie",
 		"searchLoaderVersion": "Loaderversies zoeken...",
-		"notRequiredForLoader": "Niet vereist voor {{loader}}"
+		"notRequiredForLoader": "Niet vereist voor {{loader}}",
+		"groups": {
+			"snapshots": "Snapshots",
+			"older": "Oudere versies",
+			"releases": "Uitgaven",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Snapshot",
+			"old_beta": "Oude bèta",
+			"old_alpha": "Oude alfa",
+			"pre_release": "Pre-release",
+			"release": "Uitgave"
+		},
+		"pinnedHorizonNotice": "Horizon-instanties zijn vastgezet op hun uitgave. Maak een nieuwe Horizon-instantie aan om een andere uitgave te gebruiken.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "nieuwste",
+			"recommended": "aanbevolen",
+			"auto": "automatisch"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Instantie succesvol geëxporteerd.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "Korte beschrijving van dit pack",
 		"includedContent": "Opgenomen inhoud",
 		"includedContentDesc": "Schakel hele categorieën in of uit of verfijn afzonderlijke bestanden hieronder.",
-		"selectedSummary": "{{count}} bestanden · {{size}}",
 		"partial": "gedeeltelijk",
 		"sections": {
 			"mods": "Mods",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Export voltooid",
 		"completeStats": "Totaal aantal bestanden: {{total}} · Opgelost: {{resolved}} · Ingesloten: {{embedded}}",
-		"stickySummary": "Klaar om {{count}} bestanden te exporteren ({{size}})",
 		"exporting": "Exporteren...",
-		"exportButton": "Instantie exporteren"
+		"exportButton": "Instantie exporteren",
+		"selectedSummary_one": "{{count}} bestand · {{size}}",
+		"selectedSummary_other": "{{count}} bestanden · {{size}}",
+		"stickySummary_one": "Klaar om {{count}} bestand te exporteren ({{size}})",
+		"stickySummary_other": "Klaar om {{count}} bestanden te exporteren ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "Configureer RAM-limieten van de instantie, Java-uitvoerbestand en JVM-argumenten.",
 			"overrideLabel": "Globaal geheugen overschrijven",
 			"minRam": "Minimaal RAM",
-			"maxRam": "Maximaal RAM"
+			"maxRam": "Maximaal RAM",
+			"androidRenderer": "Android-renderer",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — Oudere MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Ongeldig pictogrambestand",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}} geëxporteerd naar gedeeld",
 			"exportError": "Exporteren mislukt",
 			"inheritedSummary": "Gebruikt globale standaard ({{count}} van 5 categorieën ingeschakeld)",
-			"overrideLabel": "Globale synchronisatie-instellingen overschrijven"
+			"overrideLabel": "Globale synchronisatie-instellingen overschrijven",
+			"categories": {
+				"options": "Opties",
+				"servers": "Servers",
+				"resourcePacks": "Resourcepacks",
+				"commandHistory": "Opdrachtgeschiedenis",
+				"creativeHotbars": "Creatieve snelbalken"
+			}
 		},
 		"unsavedChanges": "Je hebt niet-opgeslagen wijzigingen",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Globale vensterinstellingen overschrijven"
 		},
 		"runningReadOnly": "Deze instantie draait momenteel. Stop deze om instellingen te wijzigen."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} kB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} min",
+			"hours": "{{value}} u",
+			"hoursMinutes": "{{hours}} u {{minutes}} min"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

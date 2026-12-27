@@ -8,12 +8,9 @@ import {
 	useLoaderVersions,
 } from "@/features/play/api/versionsApi"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
-import {
-	MOD_LOADERS,
-	formatHorizonReleaseLabel,
-	getLoaderLabel,
-} from "@/features/play/instanceModel"
+import { MOD_LOADERS, formatHorizonReleaseLabel } from "@/features/play/instanceModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatLoaderLabel, formatMinecraftVersionType } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -26,22 +23,6 @@ interface CreateVersionItem {
 	id: string
 	label: string
 	type: string
-}
-
-const formatVersionTypeLabel = (type: string): string => {
-	if (type === "isPrerelease") {
-		return "Pre-release"
-	}
-	if (type === "snapshot") {
-		return "Snapshot"
-	}
-	if (type === "old_beta") {
-		return "Beta"
-	}
-	if (type === "old_alpha") {
-		return "Alpha"
-	}
-	return type
 }
 
 const resolveDefaultVersion = (
@@ -122,7 +103,7 @@ const CreateInstanceVersionSection = ({
 				return {
 					id: release.tag,
 					label: formatHorizonReleaseLabel(release),
-					type: release.channel !== "stable" ? "isPrerelease" : "release",
+					type: release.channel !== "stable" ? "pre-release" : "release",
 				}
 			})
 			return mapped.filter((item) => {
@@ -231,10 +212,12 @@ const CreateInstanceVersionSection = ({
 								<LoaderIcon loader={item.id} size={20} />
 								<div className="min-w-0 flex-1">
 									<div className="flex items-center gap-1.5">
-										<span className="truncate text-sm font-medium">{item.label}</span>
-										{item.badge ? (
+										<span className="truncate text-sm font-medium">
+											{formatLoaderLabel(item.id, t)}
+										</span>
+										{item.badgeKey ? (
 											<span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-												{item.badge}
+												{t(item.badgeKey)}
 											</span>
 										) : null}
 									</div>
@@ -348,7 +331,7 @@ const CreateInstanceVersionSection = ({
 														isSelected ? "text-primary-foreground/80" : "text-muted-foreground",
 													)}
 												>
-													{formatVersionTypeLabel(item.type)}
+													{formatMinecraftVersionType(item.type, t)}
 												</span>
 											) : null}
 										</button>
@@ -387,7 +370,7 @@ const CreateInstanceVersionSection = ({
 				<div className="flex flex-col gap-1.5">
 					<span className="text-xs font-medium text-foreground">
 						{t("instances.create.loaderVersionLabel", {
-							loader: getLoaderLabel(loader),
+							loader: formatLoaderLabel(loader, t),
 						})}
 					</span>
 					{isLoadingLoaderVersions ? (

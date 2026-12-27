@@ -29,7 +29,7 @@ const SafeTitlebar = ({ statusLabel, onReload }: SafeTitlebarProps) => {
 				</span>
 				{appVersion ? (
 					<span className="pointer-events-none rounded-full border border-border bg-foreground/5 px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
-						v{appVersion}
+						{t("common.versionPrefixed", { version: appVersion })}
 					</span>
 				) : null}
 				{statusLabel ? (

@@ -99,7 +99,7 @@ const ImportWorldDialog = ({ open, defaultInstanceId, onOpenChange }: ImportWorl
 				options: {
 					multiple: false,
 					directory: false,
-					filters: [{ name: "ZIP Archive", extensions: ["zip"] }],
+					filters: [{ name: t("worlds.importDialog.zipArchiveFilter"), extensions: ["zip"] }],
 				},
 			})
 			if (typeof picked === "string") {
@@ -196,9 +196,7 @@ const ImportWorldDialog = ({ open, defaultInstanceId, onOpenChange }: ImportWorl
 									}}
 									placeholder={
 										isAndroid
-											? t("worlds.importDialog.browse", {
-													defaultValue: "Choose a .zip world archive",
-												})
+											? t("worlds.importDialog.chooseArchivePlaceholder")
 											: t("worlds.importDialog.filePlaceholder")
 									}
 									className="h-9 min-w-0 flex-1 rounded-xl font-mono text-xs"

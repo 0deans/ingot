@@ -10,7 +10,7 @@ interface AddonSearchControlsProps {
 const AddonSearchControls = ({ onSearch, children }: AddonSearchControlsProps) => {
 	const { t } = useTranslation()
 	const [draft, setDraft] = useState("")
-	const searchLabel = t("servers.addons.search", { defaultValue: "Search add-ons" })
+	const searchLabel = t("servers.addons.search")
 	const query = draft.trim()
 
 	useEffect(() => {

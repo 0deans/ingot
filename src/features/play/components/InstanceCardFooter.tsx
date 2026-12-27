@@ -2,6 +2,9 @@ import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useTranslation } from "react-i18next"
 import type { LaunchProgressEvent } from "@/bindings"
 import { formatPlaytimeSeconds, formatRelativeTimestamp } from "@/features/play/instanceModel"
+import { formatProcessPhase } from "@/shared/i18n/domainLabels"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 
 interface InstanceCardFooterProps {
 	progress: LaunchProgressEvent | null
@@ -18,6 +21,7 @@ const InstanceCardFooter = ({
 	lastPlayed,
 }: InstanceCardFooterProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const progressPct =
 		progress?.percentage !== null && progress?.percentage !== undefined
@@ -36,8 +40,14 @@ const InstanceCardFooter = ({
 					className="w-full space-y-1.5"
 				>
 					<div className="flex items-center justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground">
-						<span className="truncate">{progress.detail || progress.phase}</span>
-						{progressPct !== null ? <span className="shrink-0">{progressPct}%</span> : null}
+						<span className="truncate">
+							{progress.detail || formatProcessPhase(progress.phase, t)}
+						</span>
+						{progressPct !== null ? (
+							<span className="shrink-0">
+								{formatPercent(progressPct / 100, locale, { maximumFractionDigits: 0 })}
+							</span>
+						) : null}
 					</div>
 					<div className="h-1 w-full overflow-hidden rounded-full bg-foreground/10">
 						<motion.div
@@ -59,11 +69,11 @@ const InstanceCardFooter = ({
 				>
 					<span className="truncate">
 						{t("play.card.played", {
-							playtime: formatPlaytimeSeconds(totalPlayTimeSeconds),
+							playtime: formatPlaytimeSeconds(totalPlayTimeSeconds, t, locale),
 						})}
 					</span>
 					<span className="shrink-0 truncate">
-						{formatRelativeTimestamp(lastPlayed, t("play.card.neverPlayed"))}
+						{formatRelativeTimestamp(lastPlayed, t("play.card.neverPlayed"), t, locale)}
 					</span>
 				</motion.div>
 			)}

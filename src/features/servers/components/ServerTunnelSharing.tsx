@@ -57,7 +57,7 @@ const ServerTunnelSharing = ({ server }: ServerTunnelSharingProps) => {
 			<div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
 				<h3 className="flex items-center gap-2 text-xs font-medium">
 					<Globe aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-					{t("servers.tunnel.title", { defaultValue: "Public sharing" })}
+					{t("servers.tunnel.title")}
 				</h3>
 				<Button
 					type="button"
@@ -67,18 +67,13 @@ const ServerTunnelSharing = ({ server }: ServerTunnelSharingProps) => {
 					onClick={toggle}
 				>
 					{loading && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
-					{running
-						? t("servers.tunnel.stop", { defaultValue: "Stop tunnel" })
-						: t("servers.tunnel.start", { defaultValue: "Start tunnel" })}
+					{running ? t("servers.tunnel.stop") : t("servers.tunnel.start")}
 				</Button>
 			</div>
 			<ContentStateTransition stateKey={contentState} className="grid min-w-0 gap-2">
 				{address ? (
 					<div className="rounded-lg bg-muted/40">
-						<ServerAddress
-							name={t("servers.tunnel.publicAddress", { defaultValue: "Playit public address" })}
-							address={address}
-						/>
+						<ServerAddress name={t("servers.tunnel.publicAddress")} address={address} />
 					</div>
 				) : null}
 				{claimUrl && (
@@ -88,7 +83,7 @@ const ServerTunnelSharing = ({ server }: ServerTunnelSharingProps) => {
 						rel="noreferrer"
 						className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-muted/40 px-2.5 py-2 text-xs font-medium text-primary hover:underline"
 					>
-						{t("servers.tunnel.claim", { defaultValue: "Link your Playit account" })}
+						{t("servers.tunnel.claim")}
 						<ArrowUpRight aria-hidden="true" className="size-3.5" />
 					</a>
 				)}
@@ -96,13 +91,9 @@ const ServerTunnelSharing = ({ server }: ServerTunnelSharingProps) => {
 					<p className="text-xs text-muted-foreground">
 						{needsTunnel
 							? t("servers.tunnel.create", {
-									defaultValue:
-										"The Playit agent is online, but it has no tunnel. Create one for local port {{port}} using an assignable agent.",
 									port: server.port,
 								})
 							: t("servers.tunnel.target", {
-									defaultValue:
-										"Check that the Playit tunnel points to this server’s local port ({{port}}).",
 									port: server.port,
 								})}{" "}
 						<a
@@ -115,35 +106,25 @@ const ServerTunnelSharing = ({ server }: ServerTunnelSharingProps) => {
 							rel="noreferrer"
 							className="text-primary hover:underline"
 						>
-							{needsTunnel
-								? t("servers.tunnel.createLink", { defaultValue: "Create tunnel" })
-								: t("servers.tunnel.manage", { defaultValue: "Manage tunnels" })}
+							{needsTunnel ? t("servers.tunnel.createLink") : t("servers.tunnel.manage")}
 						</a>
 					</p>
 				)}
 				{!running && !pending && !error && !status.isPending && (
-					<p className="text-xs text-muted-foreground">
-						{t("servers.tunnel.description", {
-							defaultValue: "Use Playit to share the server outside your local network.",
-						})}
-					</p>
+					<p className="text-xs text-muted-foreground">{t("servers.tunnel.description")}</p>
 				)}
 				{!error &&
 					((pending && !address && !claimUrl && !needsTunnel) ||
 						status.isPending ||
 						(running && !address && !claimUrl && !needsTunnel && tunnel?.status !== "error")) && (
 						<p role="status" className="text-xs text-muted-foreground">
-							{tunnel?.message ??
-								t("servers.tunnel.connecting", { defaultValue: "Checking tunnel status…" })}
+							{tunnel?.message ?? t("servers.tunnel.connecting")}
 						</p>
 					)}
 				{(error || tunnel?.status === "error") && (
 					<div className="flex flex-wrap items-center gap-2">
 						<p role="alert" className="text-xs wrap-anywhere text-destructive">
-							{getApiErrorMessage(
-								error ?? tunnel?.message,
-								t("servers.tunnel.failed", { defaultValue: "Could not update the Playit tunnel." }),
-							)}
+							{getApiErrorMessage(error ?? tunnel?.message, t("servers.tunnel.failed"))}
 						</p>
 						{status.isError && (
 							<Button

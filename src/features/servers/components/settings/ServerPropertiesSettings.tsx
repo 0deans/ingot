@@ -8,6 +8,10 @@ import {
 } from "@/features/servers/api/serverConfigApi"
 import ServerPropertyField from "@/features/servers/components/settings/ServerPropertyField"
 import {
+	resolvePropertyGroupTitle,
+	resolvePropertyLabel,
+} from "@/features/servers/components/settings/serverPropertyLabels"
+import {
 	getAdditionalServerPropertyControl,
 	SERVER_PROPERTY_CATEGORIES,
 	SERVER_PROPERTY_GROUPS,
@@ -44,7 +48,7 @@ const isJsonObject = (value: string) => {
 }
 
 const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettingsProps) => {
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
 	const properties = useServerPropertiesAll(server.id)
 	const saveProperties = useSetServerPropertiesAll()
 
@@ -93,7 +97,7 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 	if (!values.has("motd") && !bedrock) {
 		available.set("motd", { key: "motd", defaultValue: "", control: { type: "text" } })
 	}
-	const groups = SERVER_PROPERTY_CATEGORIES.map(({ id, title, keys }) => {
+	const groups = SERVER_PROPERTY_CATEGORIES.map(({ id, keys }) => {
 		const fields: ServerPropertyDefinition[] = []
 		for (const key of keys) {
 			const field = available.get(key)
@@ -104,21 +108,23 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 		}
 		return {
 			id,
-			title: t(`servers.settings.propertyGroups.${id}`, { defaultValue: title }),
+			title: resolvePropertyGroupTitle(id, t),
 			properties: fields,
 		}
 	})
 	groups.push({
 		id: "other",
-		title: t("servers.settings.otherProperties", { defaultValue: "Other properties" }),
+		title: t("servers.settings.otherProperties"),
 		properties: [...available.values()],
 	})
 	const visibleGroups = groups
 		.map((group) => {
 			const matching = group.properties.filter(({ key }) => {
+				const localizedLabel = resolvePropertyLabel(key, i18n)
 				return (
 					key.toLowerCase().includes(query) ||
-					key.toLowerCase().replaceAll("-", " ").includes(query)
+					key.toLowerCase().replaceAll("-", " ").includes(query) ||
+					localizedLabel.toLowerCase().includes(query)
 				)
 			})
 			return { ...group, properties: matching }
@@ -135,48 +141,25 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 				continue
 			}
 			if (edit.current.includes("\0")) {
-				fieldErrors.set(
-					key,
-					t("servers.settings.propertyInvalidCharacter", {
-						defaultValue: "Remove null characters from this value.",
-					}),
-				)
+				fieldErrors.set(key, t("servers.settings.propertyInvalidCharacter"))
 				continue
 			}
 			if (control.type === "boolean" && edit.current !== "true" && edit.current !== "false") {
-				fieldErrors.set(
-					key,
-					t("servers.settings.propertyBoolean", { defaultValue: "Enter true or false." }),
-				)
+				fieldErrors.set(key, t("servers.settings.propertyBoolean"))
 				continue
 			}
 			if (control.type === "text" && edit.current !== "") {
 				if (control.format === "sha1" && !/^[\da-f]{40}$/i.test(edit.current)) {
-					fieldErrors.set(
-						key,
-						t("servers.settings.propertySha1", {
-							defaultValue: "Enter a 40-character hexadecimal SHA-1 hash.",
-						}),
-					)
+					fieldErrors.set(key, t("servers.settings.propertySha1"))
 				}
 				if (
 					control.format === "uuid" &&
 					!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(edit.current)
 				) {
-					fieldErrors.set(
-						key,
-						t("servers.settings.propertyUuid", {
-							defaultValue: "Enter a UUID in 8-4-4-4-12 format.",
-						}),
-					)
+					fieldErrors.set(key, t("servers.settings.propertyUuid"))
 				}
 				if (control.format === "json-object" && !isJsonObject(edit.current)) {
-					fieldErrors.set(
-						key,
-						t("servers.settings.propertyJson", {
-							defaultValue: "Enter a valid JSON object.",
-						}),
-					)
+					fieldErrors.set(key, t("servers.settings.propertyJson"))
 				}
 			}
 			if (control.type !== "number") {
@@ -194,14 +177,13 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 				: /^-?\d+$/.test(input) && Number.isSafeInteger(value)
 			if (!validNumber) {
 				const message = control.decimal
-					? t("servers.settings.propertyDecimal", { defaultValue: "Enter a decimal number." })
-					: t("servers.settings.propertyWholeNumber", { defaultValue: "Enter a whole number." })
+					? t("servers.settings.propertyDecimal")
+					: t("servers.settings.propertyWholeNumber")
 				fieldErrors.set(key, message)
 			} else if (control.min !== undefined && value < control.min) {
 				fieldErrors.set(
 					key,
 					t("servers.settings.propertyMinimum", {
-						defaultValue: "Enter {{min}} or more.",
 						min: control.min,
 					}),
 				)
@@ -209,7 +191,6 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 				fieldErrors.set(
 					key,
 					t("servers.settings.propertyMaximum", {
-						defaultValue: "Enter {{max}} or less.",
 						max: control.max,
 					}),
 				)
@@ -262,11 +243,7 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 		try {
 			const latest = await properties.refetch({ throwOnError: true })
 			if (!latest.data) {
-				throw new Error(
-					t("servers.settings.propertiesLoadFailed", {
-						defaultValue: "Could not read server properties.",
-					}),
-				)
+				throw new Error(t("servers.settings.propertiesLoadFailed"))
 			}
 			const fresh = new Map(
 				latest.data.map((entry) => {
@@ -276,12 +253,7 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 			const updates = []
 			for (const [key, edit] of draft) {
 				if (fresh.get(key) !== edit.baseline) {
-					setError(
-						t("servers.settings.concurrentChange", {
-							defaultValue:
-								"These settings changed elsewhere. Discard your draft and review the current settings before editing again.",
-						}),
-					)
+					setError(t("servers.settings.concurrentChange"))
 					return
 				}
 				updates.push({ key, value: edit.current })
@@ -289,14 +261,9 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 			await saveProperties.mutateAsync({ serverId: server.id, entries: updates })
 			await properties.refetch()
 			setDraft(new Map())
-			toast.success(t("servers.settings.saved", { defaultValue: "Server settings saved" }))
+			toast.success(t("servers.settings.saved"))
 		} catch (failure: unknown) {
-			setError(
-				getApiErrorMessage(
-					failure,
-					t("servers.settings.saveFailed", { defaultValue: "Could not save server settings." }),
-				),
-			)
+			setError(getApiErrorMessage(failure, t("servers.settings.saveFailed")))
 		} finally {
 			inFlight.current = false
 			setSaving(false)
@@ -305,10 +272,8 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 
 	return (
 		<SettingsSection
-			title={t("servers.settings.properties", { defaultValue: "Server properties" })}
-			description={t("servers.settings.propertiesDescription", {
-				defaultValue: "Changes take effect the next time you start the server.",
-			})}
+			title={t("servers.settings.properties")}
+			description={t("servers.settings.propertiesDescription")}
 		>
 			{properties.isPending && (
 				<p role="status" className="text-xs text-muted-foreground">
@@ -318,12 +283,7 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 			{properties.isError && (
 				<div className="flex flex-wrap items-center gap-2">
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							properties.error,
-							t("servers.settings.propertiesLoadFailed", {
-								defaultValue: "Could not read server properties.",
-							}),
-						)}
+						{getApiErrorMessage(properties.error, t("servers.settings.propertiesLoadFailed"))}
 					</p>
 					<Button
 						type="button"
@@ -342,9 +302,7 @@ const ServerPropertiesSettings = ({ server, editable }: ServerPropertiesSettings
 						className="w-full"
 						value={search}
 						onChange={setSearch}
-						placeholder={t("servers.settings.searchProperties", {
-							defaultValue: "Find a property",
-						})}
+						placeholder={t("servers.settings.searchProperties")}
 					/>
 					<form
 						noValidate

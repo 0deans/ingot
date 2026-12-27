@@ -21,36 +21,22 @@ const ServerSettingsPanel = ({ server, status }: ServerSettingsPanelProps) => {
 	const [showFiles, setShowFiles] = useState(false)
 	const [filesOpened, setFilesOpened] = useState(false)
 	const editable = status === "stopped"
-	let editHint: string = t("servers.settings.stopToEdit", {
-		defaultValue: "Stop the server before editing its configuration.",
-	})
+	let editHint: string = t("servers.settings.stopToEdit")
 	if (status === "sleeping") {
-		editHint = t("servers.settings.sleepingToEdit", {
-			defaultValue:
-				"This server can still wake automatically. Use Stop above to unlock configuration editing.",
-		})
+		editHint = t("servers.settings.sleepingToEdit")
 	} else if (
 		status === "unknown" ||
 		status === "busy" ||
 		status === "starting" ||
 		status === "stopping"
 	) {
-		editHint = t("servers.settings.waitToEdit", {
-			defaultValue:
-				"Editing is available once the server is confirmed stopped. If status is unavailable, retry the status check.",
-		})
+		editHint = t("servers.settings.waitToEdit")
 	} else if (status === "leftover") {
-		editHint = t("servers.settings.leftoverToEdit", {
-			defaultValue:
-				"A server process from the previous session is still running. Resolve it in the recovery prompt before editing.",
-		})
+		editHint = t("servers.settings.leftoverToEdit")
 	}
 
 	return (
-		<section
-			className="flex min-w-0 flex-col gap-4"
-			aria-label={t("servers.tabs.settings", { defaultValue: "Settings" })}
-		>
+		<section className="flex min-w-0 flex-col gap-4" aria-label={t("servers.tabs.settings")}>
 			{!editable && (
 				<p
 					role="status"
@@ -87,7 +73,7 @@ const ServerSettingsPanel = ({ server, status }: ServerSettingsPanelProps) => {
 						setFilesOpened(true)
 					}}
 				>
-					{t("servers.settings.advancedFiles", { defaultValue: "Advanced configuration files" })}
+					{t("servers.settings.advancedFiles")}
 					<ChevronDown
 						aria-hidden="true"
 						className={

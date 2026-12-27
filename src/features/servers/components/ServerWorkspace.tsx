@@ -24,6 +24,7 @@ import { SERVER_CORE_LABELS, type ServerRuntimeStatus } from "@/features/servers
 import type { ServerTab } from "@/features/servers/serversSearch"
 import DetailHeader from "@/shared/components/DetailHeader"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
 
@@ -46,7 +47,7 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 	const removalOpen = search.delete === server.id
 	const tab = search.tab ?? (removalOpen ? "settings" : "overview")
 	const addonKind = getServerAddonKind(server.core)
-	let addonLabel = t("servers.tabs.addons", { defaultValue: "Add-ons" })
+	let addonLabel = t("servers.tabs.addons")
 	if (addonKind) {
 		addonLabel = t(`servers.tabs.${addonKind}`)
 	}
@@ -106,7 +107,10 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 					<div className="min-w-0 flex-1">
 						<h1 className="text-base font-semibold wrap-anywhere">{server.name}</h1>
 						<p className="text-xs wrap-anywhere text-muted-foreground">
-							{SERVER_CORE_LABELS[server.core]} · {server.gameVersion}
+							{t("common.metaPair", {
+								first: formatLoaderLabel(SERVER_CORE_LABELS[server.core], t),
+								second: server.gameVersion,
+							})}
 						</p>
 					</div>
 				</div>
@@ -136,7 +140,7 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 						options={[
 							{
 								value: "installed",
-								label: t("servers.addons.installed", { defaultValue: "Installed" }),
+								label: t("servers.addons.installed"),
 							},
 							{ value: "browse", label: t("common.browse") },
 						]}
@@ -192,13 +196,9 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 					/>
 					<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-card/65 p-4 @lg:p-5">
 						<div className="grid gap-1">
-							<h3 className="text-sm font-semibold">
-								{t("servers.removal.title", { defaultValue: "Server removal" })}
-							</h3>
+							<h3 className="text-sm font-semibold">{t("servers.removal.settingsTitle")}</h3>
 							<p className="text-xs text-muted-foreground">
-								{t("servers.removal.settingsDescription", {
-									defaultValue: "Review what will be removed before continuing.",
-								})}
+								{t("servers.removal.settingsDescription")}
 							</p>
 						</div>
 						<Button
@@ -213,7 +213,7 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 								})
 							}}
 						>
-							{t("servers.removal.action", { defaultValue: "Remove server" })}
+							{t("servers.removal.action")}
 						</Button>
 					</div>
 				</div>

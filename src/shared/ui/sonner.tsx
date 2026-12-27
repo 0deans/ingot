@@ -103,7 +103,13 @@ const Toaster = ({
 
 	return (
 		<section
-			aria-label={customAriaLabel ?? `${resolvedContainerAriaLabel} ${hotkeyLabel}`}
+			aria-label={
+				customAriaLabel ??
+				t("errors.sonner.hotkeyAria", {
+					label: resolvedContainerAriaLabel,
+					hotkey: hotkeyLabel,
+				})
+			}
 			aria-live="polite"
 			aria-relevant="additions text"
 			aria-atomic="false"

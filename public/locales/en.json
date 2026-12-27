@@ -50,7 +50,29 @@
 		"saveChanges": "Save Changes",
 		"none": "None",
 		"showLess": "Show less",
-		"browse": "Browse"
+		"browse": "Browse",
+		"previous": "Previous",
+		"next": "Next",
+		"hide": "Hide",
+		"show": "Show",
+		"cancelling": "Cancelling…",
+		"justNow": "Just now",
+		"never": "Never",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Error"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Idle",
-		"statusActive": "{{count}} Active",
 		"collapseSidebar": "Collapse sidebar",
 		"expandSidebar": "Expand sidebar",
 		"collapseSidebarAria": "Collapse sidebar rail",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Close active processes",
-			"dismissAria": "Dismiss processes popover"
+			"dismissAria": "Dismiss processes popover",
+			"waitingForPlayers": "Waiting for players",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Preparing...",
+				"installing": "Installing...",
+				"starting": "Starting...",
+				"downloading": "Downloading...",
+				"verifying": "Verifying...",
+				"stopping": "Stopping..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Notifications",
 			"centerAria": "Notification Center",
 			"dismissToastAria": "Dismiss notification",
-			"unreadAria": "Notifications ({{count}} unread)",
 			"newCount": "{{count}} new",
 			"readAll": "Read all",
 			"clearAllAriaLabel": "Clear all notifications",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "Dismiss {{title}}",
 			"timeAgo": {
 				"justNow": "Just now",
-				"minutesAgo": "{{count}}m ago",
-				"hoursAgo": "{{count}}h ago",
-				"daysAgo": "{{count}}d ago"
+				"minutesAgo_one": "{{count}}m ago",
+				"minutesAgo_other": "{{count}}m ago",
+				"hoursAgo_one": "{{count}}h ago",
+				"hoursAgo_other": "{{count}}h ago",
+				"daysAgo_one": "{{count}}d ago",
+				"daysAgo_other": "{{count}}d ago"
 			},
 			"categories": {
 				"instance": "Instance",
@@ -198,8 +235,17 @@
 				"download": "Download",
 				"auth": "Account",
 				"system": "System"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Notifications ({{count}} unread)",
+			"unreadAria_other": "Notifications ({{count}} unread)"
+		},
+		"recoveryStatus": "Recovery",
+		"titlebarFallback": "Titlebar Fallback",
+		"sidebarRecoveryAria": "Sidebar recovery",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} Active",
+		"statusActive_other": "{{count}} Active"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "An unexpected error occurred while communicating with the launcher backend.",
 				"renderDescription": "This page ran into a rendering error. The titlebar and navigation remain active so you can retry or switch views."
 			}
+		},
+		"unexpected": "An unexpected error occurred.",
+		"openExternalLinkFailed": "Could not open external link",
+		"unsupportedExternalUrl": "Unsupported external URL",
+		"browserBlockedExternalLink": "Browser blocked opening the external link",
+		"androidFilePickerUnavailable": "Android file picker is unavailable.",
+		"androidFilePickerFailed": "Could not select file.",
+		"deviceMemoryUnavailable": "Device memory capacity is unavailable.",
+		"remoteSessionMismatch": "Remote subscribe response metadata mismatch",
+		"remoteCatalogMismatch": "Remote catalog response did not match the active peer/session",
+		"remoteSessionRetired": "Remote session {{sessionId}} for peer {{peerId}} has been retired",
+		"passwordInput": {
+			"show": "Show password",
+			"hide": "Hide password"
+		},
+		"icon": {
+			"readDataUrlFailed": "Failed to read icon file as data URL",
+			"readFailed": "Failed to read icon file",
+			"canvasUnavailable": "Failed to create 2D canvas context",
+			"invalidImage": "Invalid image file",
+			"mustBeImage": "Icon file must be an image",
+			"tooLarge": "Icon file must be 4MB or smaller"
+		},
+		"archive": {
+			"readChunkFailed": "Could not read archive chunk.",
+			"invalidChunk": "Invalid archive chunk.",
+			"invalidEncoding": "Invalid archive encoding."
+		},
+		"imageCopy": {
+			"readFailed": "Failed to read image (HTTP {{status}})",
+			"canvasUnavailable": "Canvas 2D context is unavailable",
+			"encodeFailed": "Failed to encode image as PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Failed to read skin file"
+		},
+		"updater": {
+			"checkFailed": "Could not check for updates.",
+			"invalidMetadata": "Received invalid update metadata from updater.",
+			"defaultNotes": "A new version of Ingot is ready to install.",
+			"previewInstallBlocked": "This preview update cannot be installed. Check for updates first.",
+			"restartRequired": "Update installed. Please restart Ingot to finish updating.",
+			"mockNotes": "Improved shell animations, unified UI controls, and general stability fixes."
+		},
+		"qrScanner": {
+			"emptyCode": "Scanned QR code did not contain text.",
+			"unavailable": "QR scanner is unavailable on this device.",
+			"failed": "QR code scan failed.",
+			"unrecognized": "Received an unrecognized QR scan response.",
+			"startFailed": "Could not start the QR scanner."
+		},
+		"androidHost": {
+			"bridgeFailed": "Android foreground service bridge call failed.",
+			"disposed": "Android host service coordinator has been disposed.",
+			"multicastSyncFailed": "Android multicast discovery lock could not be synchronized.",
+			"multicastUnavailable": "Android multicast discovery bridge is unavailable.",
+			"notificationTitleServer": "Ingot server host",
+			"notificationTitleTunnel": "Ingot tunnel active",
+			"notificationTitleRemote": "Ingot remote host",
+			"notificationRemoteActive": "Remote hosting active",
+			"notificationServersAndTunnels": "{{servers}} and {{tunnels}} active",
+			"notificationServersRunning_one": "{{count}} server running",
+			"notificationServersRunning_other": "{{count}} servers running",
+			"notificationTunnelsActive_one": "{{count}} tunnel active",
+			"notificationTunnelsActive_other": "{{count}} tunnels active",
+			"serverCount_one": "{{count}} server",
+			"serverCount_other": "{{count}} servers",
+			"tunnelCount_one": "{{count}} tunnel",
+			"tunnelCount_other": "{{count}} tunnels"
+		},
+		"customTheme": {
+			"invalidHex": "Use a valid hex color (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).",
+			"unsupportedColor": "Use hex (#rrggbb) or valid rgb(), hsl(), oklch(), or oklab() color syntax.",
+			"invalidFunctionSyntax": "Invalid {{fnName}}() syntax. Check channels and optional alpha.",
+			"invalidAlpha": "Invalid alpha value \"{{alpha}}\" in {{fnName}}(). Use 0–1 or 0%–100%.",
+			"invalidChannels": "Invalid {{fnName}}() channel values or out-of-range components.",
+			"colorRequired": "Color value is required.",
+			"colorTooLong": "Color value must be 64 characters or fewer.",
+			"invalidColor": "Invalid CSS color value.",
+			"emptyJson": "Theme JSON cannot be empty.",
+			"invalidJsonSyntax": "Invalid JSON syntax.",
+			"invalidJson": "Invalid JSON: {{message}}",
+			"rootPath": "root",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Today",
 			"yesterday": "Yesterday",
 			"lastWeek": "Last week",
-			"hoursAgoShort": "{{count}}h ago",
-			"daysAgoShort": "{{count}}d ago",
-			"weeksAgoShort": "{{count}}w ago",
-			"hoursAgoLong": "{{count}} hours ago",
-			"daysAgoLong": "{{count}} days ago",
-			"weeksAgoLong": "{{count}} weeks ago",
-			"weekAgoLong": "{{count}} week ago"
+			"justNow": "Just now",
+			"minutesAgoShort_one": "{{formattedCount}}m ago",
+			"minutesAgoShort_other": "{{formattedCount}}m ago",
+			"hoursAgoShort_one": "{{count}}h ago",
+			"hoursAgoShort_other": "{{count}}h ago",
+			"daysAgoShort_one": "{{count}}d ago",
+			"daysAgoShort_other": "{{count}}d ago",
+			"weeksAgoShort_one": "{{count}}w ago",
+			"weeksAgoShort_other": "{{count}}w ago",
+			"hoursAgoLong_one": "{{count}} hour ago",
+			"hoursAgoLong_other": "{{count}} hours ago",
+			"daysAgoLong_one": "{{count}} day ago",
+			"daysAgoLong_other": "{{count}} days ago",
+			"weeksAgoLong_one": "{{count}} week ago",
+			"weeksAgoLong_other": "{{count}} weeks ago"
 		},
 		"allInstancesHeading": "All Instances",
 		"noMatchesTitle": "No instances match your filters",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Click to cycle color tag",
 			"cycleTagAria": "Cycle tag color for {{name}}",
 			"played": "{{playtime}} played",
-			"neverPlayed": "Never played"
+			"neverPlayed": "Never played",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Playing as",
@@ -312,7 +454,10 @@
 			"launchAnother": "Launch Another",
 			"stopAll": "Stop All ({{count}})",
 			"manageProcessesAria": "Select running process to stop",
-			"runningProcessesTitle": "Running Processes ({{count}})"
+			"runningProcessesTitle": "Running Processes ({{count}})",
+			"playingAsNamed": "Playing as {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Close instance context menu",
@@ -378,7 +523,40 @@
 			"deleting": "Deleting...",
 			"confirmAction": "Delete Instance"
 		},
-		"ungroupedHeading": "Ungrouped"
+		"ungroupedHeading": "Ungrouped",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Pre-release",
+			"snapshot": "Snapshot",
+			"beta": "Beta",
+			"alpha": "Alpha",
+			"release": "Release"
+		},
+		"create": {
+			"loaderVersionRequired": "Loader version is required",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Failed to process icon",
+			"submitError": "Failed to create instance"
+		},
+		"import": {
+			"submitError": "Failed to import instance"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Back to Play",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Jump to latest",
 			"copied": "Log copied to clipboard",
 			"copyError": "Failed to copy log",
-			"shareError": "Failed to share log"
+			"shareError": "Failed to share log",
+			"uploaded": "Log uploaded:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "All",
 				"enabled": "Enabled",
-				"disabled": "Disabled"
+				"disabled": "Disabled",
+				"modJar": "Mod JAR",
+				"packZip": "Pack ZIP"
 			},
 			"loading": "Loading content...",
 			"loadError": "Failed to load content: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Check Updates",
 			"openFolder": "Open Folder",
 			"updatesAvailable": "Updates available",
-			"updatesDescription": "{{count}} item(s) have updates available.",
 			"updateCurrentLabel": "Current",
 			"updateLatestLabel": "New",
 			"applyingUpdates": "Applying updates...",
@@ -516,7 +701,32 @@
 			"openFolderError": "Failed to open content folder",
 			"selectAllFiltered": "Select All Visible",
 			"clearSelection": "Clear Selection",
-			"confirmDeleteItem": "Delete {{name}} from disk?"
+			"confirmDeleteItem": "Delete {{name}} from disk?",
+			"importLocalSuccess": "Imported {{name}}",
+			"importLocalError": "Could not import file",
+			"importLocalFile": "Import file...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Tracked",
+				"identified": "Identified",
+				"local": "Local",
+				"manual": "Manual",
+				"unknown": "Unknown"
+			},
+			"channels": {
+				"release": "Release",
+				"beta": "Beta",
+				"alpha": "Alpha",
+				"snapshot": "Snapshot",
+				"lts": "LTS"
+			},
+			"emptyCategory": "No {{category}} installed yet.",
+			"updatesDescription_one": "{{count}} item has an update available.",
+			"updatesDescription_other": "{{count}} items have updates available."
 		},
 		"worlds": {
 			"loadingBackups": "Loading backups...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Quick Play",
 			"resetDimension": "Reset Dimension",
 			"openFolder": "Open Folder",
-			"resetDimensionLabel": "Reset {{dimension}}",
+			"resetDimensionLabel": "Reset dimension:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Delete {{dimension}} dimension data? This cannot be undone.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Release",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Release",
+			"beta": "Beta",
+			"alpha": "Alpha",
+			"snapshot": "Snapshot",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Performance",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Search projects...",
 		"byAuthor": "by {{author}}",
-		"downloadsCount": "{{downloads}} downloads",
 		"backToModpacksAria": "Back to Modpacks",
 		"chooseVersion": "Choose Version",
 		"installTitle": "Install {{name}}",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Shader Panorama",
 			"worldSpawn": "World Spawn Showcase",
 			"telemetry": "Performance Telemetry"
-		}
+		},
+		"openOriginal": "Open original",
+		"loadError": "Could not load projects.",
+		"noResults": "No matching projects.",
+		"clearFilters": "Clear filters",
+		"allVersions": "All versions",
+		"importLocalSuccess": "Imported modpack {{name}}",
+		"importLocalError": "Could not import modpack archive",
+		"importLocal": "Import pack",
+		"targetInstance": "Target instance",
+		"source": "Source",
+		"version": "Minecraft version",
+		"loader": "Loader",
+		"allLoaders": "All loaders",
+		"sort": "Sort",
+		"aggregateLimit": "All sources combines Modrinth and CurseForge. Results are mixed using each provider's selected order, so ordering across providers is approximate.",
+		"noVersions": "No releases available.",
+		"versions": "Versions",
+		"releaseUnavailable": "Download unavailable",
+		"instanceName": "Instance name",
+		"selectInstance": "Select an instance",
+		"nameExists": "An instance with this name already exists. Choose another name.",
+		"createInstance": "Create an instance",
+		"selectVersion": "Select a release",
+		"searchVersions": "Search releases, game versions, or loaders",
+		"noMatchingVersions": "No matching releases",
+		"noCompatibleVersions": "No releases match this instance's Minecraft version and loader.",
+		"replaceExisting": "File already exists",
+		"replaceExistingDescription": "A file with this name is already installed. Replace it?",
+		"replaceFile": "Replace",
+		"replaceConflict": "A file with this name already exists.",
+		"installFailed": "Installation failed.",
+		"overview": "Overview",
+		"galleryTitle": "Gallery",
+		"providerPage": "Open provider page",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Modpack Archive"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Back to browse",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} download",
+		"downloadsCount_other": "{{downloads}} downloads"
 	},
 	"news": {
 		"title": "News & Events",
@@ -686,7 +953,8 @@
 			"createInstance": "Create Instance",
 			"viewOnMinecraftNet": "View on Minecraft.net",
 			"retry": "Try Again",
-			"showMore": "Show More ({{count}} remaining)"
+			"showMore_one": "Show More ({{count}} remaining)",
+			"showMore_other": "Show More ({{count}} remaining)"
 		},
 		"detail": {
 			"loading": "Loading full content...",
@@ -711,7 +979,9 @@
 			"all": "All Worlds",
 			"survival": "Survival",
 			"creative": "Creative",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Adventure",
+			"spectator": "Spectator"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Recently Played",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Overworld"
 		},
 		"importDialog": {
 			"title": "Import World Archive",
@@ -759,7 +1030,9 @@
 			"submit": "Import World",
 			"success": "World imported",
 			"error": "Failed to import world",
-			"noInstances": "Create a Java instance before importing a world."
+			"noInstances": "Create a Java instance before importing a world.",
+			"zipArchiveFilter": "ZIP Archive",
+			"chooseArchivePlaceholder": "Choose a .zip world archive"
 		},
 		"backupsDialog": {
 			"title": "World Backups",
@@ -884,7 +1157,6 @@
 				"waiting": "Waiting for live console output…",
 				"loadFailed": "Could not subscribe to remote console.",
 				"streamClosed": "Console stream closed.",
-				"logGap": "[Dropped {{count}} log lines]",
 				"truncated": "[truncated]",
 				"commandsReadOnlyNotice": "Remote command submission is unavailable until remote console actions are enabled.",
 				"commandsUnsupported": "Remote console commands are not supported for this server.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Console command exceeds the maximum length.",
 					"invalidChars": "Console command cannot contain line breaks or control characters.",
 					"leadingSlash": "Remove the leading '/' from server console commands."
-				}
+				},
+				"logGap_one": "[Dropped {{count}} log line]",
+				"logGap_other": "[Dropped {{count}} log lines]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Player administration",
@@ -1036,7 +1311,540 @@
 			"command": "Server command",
 			"sendCommand": "Send command",
 			"commandsUnavailable": "Start the server to send commands.",
-			"commandFailed": "Could not send the command."
+			"commandFailed": "Could not send the command.",
+			"openConsole": "Open console",
+			"previousOutput": "Previous session output"
+		},
+		"addons": {
+			"previous": "Previous page",
+			"page": "Page {{page}}",
+			"next": "Next page",
+			"backToBrowse": "Back to browse",
+			"projectPage": "Provider page",
+			"installation": "Installation",
+			"release": "Release",
+			"chooseRelease": "Choose a release",
+			"supportedGameVersions_one": "Minecraft version ({{count}})",
+			"supportedGameVersions_other": "Minecraft versions ({{count}})",
+			"externalDownload": "Download on the provider site",
+			"stopToInstall": "Stop the server before installing an add-on.",
+			"installFailed": "The add-on could not be installed.",
+			"loadFailed": "Could not load add-ons.",
+			"search": "Search add-ons",
+			"installedProject": "Installed {{name}}.",
+			"noDownload": "There is no downloadable release. Check the provider page for availability.",
+			"restrictedPacks": "Some releases can only be downloaded on the provider page.",
+			"allPacks": "All packs",
+			"behaviorPacks": "Behavior packs",
+			"resourcePacks": "Resource packs",
+			"relevance": "Relevance",
+			"downloads": "Downloads",
+			"updated": "Recently updated",
+			"newest": "Newest",
+			"category": "Pack type",
+			"sort": "Sort",
+			"installed": "Installed",
+			"openPackFolder": "Open {{label}} folder",
+			"actionFailed": "The add-on action failed.",
+			"noneInstalled": "No add-ons are installed.",
+			"browseCatalog": "Browse catalog",
+			"activeInWorld": "Active in world",
+			"inactiveInWorld": "Inactive in world",
+			"remove": "Remove",
+			"installedAddons": "Installed add-ons",
+			"checkUpdates": "Check for updates",
+			"noUpdates": "No updates found for tracked add-ons.",
+			"noAdditionalAddons": "No additional add-ons installed.",
+			"unknownVersion": "Unknown version",
+			"enabled": "Enabled",
+			"disabled": "Disabled",
+			"updateTo": "Update to {{version}}",
+			"ingotIntegration": "Ingot integration",
+			"companion": "Ingot companion",
+			"notInstalled": "Not installed",
+			"update": "Update",
+			"clientRequired": "Players also need this mod to join.",
+			"noCompatibleReleases": "No compatible releases were found for this server.",
+			"stars": "Stars",
+			"provider": "Provider",
+			"compatibleOnly": "Compatible only",
+			"removeTitle": "Remove {{name}}?",
+			"removeDescription": "This removes the installed files from this server.",
+			"removeFailed": "The add-on could not be removed.",
+			"unsupported": "{{core}} does not support managed add-ons.",
+			"title": "Server add-ons",
+			"requiresStopped": "The server must be stopped before you can change add-ons.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Release",
+				"beta": "Beta",
+				"alpha": "Alpha"
+			},
+			"openBehaviorPacksFolder": "Open Behavior packs folder",
+			"openResourcePacksFolder": "Open Resource packs folder"
+		},
+		"players": {
+			"online": "Online",
+			"offline": "Offline",
+			"lastSeen": "Last seen {{date}}",
+			"all": "All players",
+			"access": "Access",
+			"search": "Search players",
+			"listFailed": "Could not load the player list.",
+			"onlineUnavailable": "Live players are shown when the server is running.",
+			"noneOnline": "No players are online.",
+			"empty": "No players have joined yet.",
+			"commandSent": "Command sent to the server.",
+			"commandFailed": "Could not send the player command.",
+			"ban": "Ban",
+			"kick": "Kick",
+			"confirmBan": "Ban {{name}} from this server?",
+			"confirmKick": "Disconnect {{name}} from this server?",
+			"moderation": "Player actions",
+			"gameMode": "Game mode",
+			"heal": "Heal",
+			"feed": "Feed",
+			"emptyItems": "No items recorded.",
+			"durability": "Durability {{remaining}} / {{max}}",
+			"health": "Health",
+			"hunger": "Hunger",
+			"experience": "Experience level",
+			"showOnMap": "Show on map",
+			"equipment": "Equipment",
+			"inventory": "Inventory",
+			"enderChest": "Ender chest",
+			"effects": "Status effects",
+			"live": "Live player data",
+			"saved": "Last saved player data",
+			"loadFailed": "Could not load player details.",
+			"bedrockNote": "Bedrock does not provide full player inventory or statistics here.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Memory used",
+			"playerHistory": "Players online",
+			"tps": "TPS",
+			"performance": "Performance",
+			"cannotConnect": "Can't connect to server",
+			"waitingForReply": "Waiting for server response…",
+			"previewLatency": "{{latency}} ms latency",
+			"latencyUnavailable": "Latency unavailable",
+			"noPlayerSample": "The server did not share player names.",
+			"noPlayersOnline": "No players online",
+			"previewPlayers": "{{online}} of {{max}} players online",
+			"previewConnection": "Server connection",
+			"chartLowLabel": "Low",
+			"chartAverageLabel": "Avg",
+			"chartPeakLabel": "Peak",
+			"noSamples": "Waiting for samples",
+			"preview": "Server preview",
+			"sleepingPreview": "The server wakes when a player connects.",
+			"connect": "Connect",
+			"previousRun": "Previous run",
+			"statsFailed": "Could not load server metrics.",
+			"statsOffline": "No performance history yet.",
+			"storage": "Storage",
+			"storageFailed": "Could not measure storage."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Could not load or install the companion.",
+			"update": "Update companion",
+			"stopFirst": "Stop the server to install or update the companion."
+		},
+		"addresses": {
+			"refresh": "Refresh network addresses",
+			"thisDevice": "This device",
+			"networks": "Network addresses",
+			"failed": "Could not discover network addresses.",
+			"empty": "No network address is available.",
+			"choose": "Use an address on a network both devices can reach. VPN and virtual adapters may also appear.",
+			"action": "Addresses"
+		},
+		"import": {
+			"failed": "Could not import the server archive.",
+			"title": "Import server archive",
+			"archive": "Ingot export (.zip)",
+			"changeArchive": "Change file",
+			"chooseArchive": "Choose ZIP",
+			"installing": "Importing archive…",
+			"reading": "Preparing archive…",
+			"progress": "Import progress",
+			"action": "Import server"
+		},
+		"join": {
+			"title": "Join {{name}}",
+			"choose": "Choose a matching Java instance to connect to this server.",
+			"loadFailed": "Could not load your instances.",
+			"accountFailed": "Could not load your active account.",
+			"accountRequired": "Select an active account to launch an instance.",
+			"noMatch": "No Java instance matches {{version}}.",
+			"createInstance": "Create instance",
+			"instance": "Client instance",
+			"failed": "Could not launch the instance.",
+			"bedrockManual": "Open Minecraft Bedrock and add this address manually."
+		},
+		"map": {
+			"title": "World map",
+			"dimension": "Dimension",
+			"loadFailed": "Could not read world terrain.",
+			"noWorld": "No world terrain is available yet. Once the server generates and saves terrain, refresh the map.",
+			"tileError": "Could not load terrain.",
+			"zoomOut": "Zoom out",
+			"zoomIn": "Zoom in",
+			"recenter": "Recenter map",
+			"terrain": "World terrain",
+			"unexplored": "No terrain in view. Move the map or recenter.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Overworld",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Remove {{name}}?",
+			"settingsTitle": "Server removal",
+			"description": "This removes the server from Ingot. Its files and worlds are kept unless you choose to delete them.",
+			"deleteFiles": "Permanently delete server files and worlds",
+			"stopFirst": "The server must be stopped before removal.",
+			"failed": "Could not remove the server.",
+			"action": "Remove server",
+			"settingsDescription": "Review what will be removed before continuing."
+		},
+		"openSettings": "Settings for {{name}}",
+		"storage": {
+			"worldBreakdown": "World sizes",
+			"empty": "No server files measured yet.",
+			"deviceCapacity": "{{free}} free of {{total}} on device",
+			"deviceFree": "{{size}} free on device",
+			"worlds": "Worlds",
+			"plugins": "Plugins",
+			"logs": "Logs",
+			"backups": "Backups",
+			"server": "Server",
+			"other": "Other",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} copy",
+			"configs": "Export configuration",
+			"configsDescription": "Settings, access lists, and icon.",
+			"full": "Export full archive",
+			"fullDescription": "Includes worlds and installed add-ons.",
+			"failed": "The transfer failed.",
+			"title": "Transfer",
+			"exportTitle": "Export",
+			"exporting": "Exporting…",
+			"savedArchive": "Archive saved to {{path}}",
+			"copyTitle": "Duplicate",
+			"copyName": "Copy name",
+			"duplicating": "Duplicating…",
+			"duplicate": "Duplicate server",
+			"stopFirst": "Stop the server to duplicate it or export its worlds."
+		},
+		"tunnel": {
+			"title": "Public sharing",
+			"stop": "Stop tunnel",
+			"start": "Start tunnel",
+			"publicAddress": "Playit public address",
+			"claim": "Link your Playit account",
+			"create": "The Playit agent is online, but it has no tunnel. Create one for local port {{port}} using an assignable agent.",
+			"target": "Check that the Playit tunnel points to this server’s local port ({{port}}).",
+			"createLink": "Create tunnel",
+			"manage": "Manage tunnels",
+			"description": "Use Playit to share the server outside your local network.",
+			"connecting": "Checking tunnel status…",
+			"failed": "Could not update the Playit tunnel."
+		},
+		"versions": {
+			"title": "Core and version",
+			"description": "Review changes to worlds and add-ons before switching a stopped server.",
+			"stopFirst": "Stop the server to change its core or version.",
+			"failed": "The version operation failed.",
+			"backup": "A version backup is available.",
+			"check": "Review version change",
+			"backupWorlds": "Back up worlds before changing version",
+			"acceptDowngrade": "I understand that worlds opened in newer versions may become unusable after downgrading.",
+			"confirm": "Confirm version recovery action",
+			"confirmation": {
+				"recover": "Recover the server from its saved version backup? Current files changed after the backup may be replaced.",
+				"undo": "Undo the version change and restore the server from its saved backup?",
+				"discard": "Discard the version backup permanently? You will not be able to undo the version change."
+			},
+			"actions": {
+				"keep": "Keep",
+				"update": "Update",
+				"disable": "Disable",
+				"add": "Add",
+				"skip": "Skip"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Select a configuration file",
+			"fileChanged": "This file changed elsewhere. Discard your draft to review the latest version.",
+			"saved": "Server settings saved",
+			"fileSaveFailed": "Could not save the configuration file.",
+			"configFiles": "Configuration files",
+			"fileListFailed": "Could not list configuration files.",
+			"noFiles": "No additional configuration files.",
+			"fileLoadFailed": "Could not read the configuration file.",
+			"fileDraft": "Save or discard this draft before opening another file.",
+			"iconPreviewFailed": "Could not render the icon preview.",
+			"iconDecodeFailed": "Could not open this image.",
+			"iconEncodeFailed": "Could not convert the icon to PNG.",
+			"iconSaveFailed": "Could not save the server icon.",
+			"iconPreview": "Server icon preview",
+			"iconPadding": "Padding",
+			"iconFit": "Fit whole image",
+			"iconFitHelp": "Keep the edges of a rectangular image.",
+			"iconSolidBackground": "Solid background",
+			"iconBackgroundColor": "Background color",
+			"changeIcon": "Change image",
+			"uploadIcon": "Choose an image",
+			"iconFormat": "Choose a PNG, JPEG, WebP, or GIF up to 4 MB.",
+			"iconSaved": "Server icon saved",
+			"serverIcon": "Server icon",
+			"defaultIcon": "Default icon",
+			"iconLoadFailed": "Could not read the server icon.",
+			"name": "Server name",
+			"port": "Server port",
+			"minimumMemory": "Minimum memory (MB)",
+			"maximumMemory": "Maximum memory (MB)",
+			"nameRequired": "Enter a server name.",
+			"invalidPort": "Enter a port between 1024 and 65534.",
+			"wholeMemory": "Enter a positive whole number in MB.",
+			"memoryOrder": "Maximum memory must be at least the minimum.",
+			"serverMissing": "This server is no longer registered.",
+			"concurrentChange": "These settings changed elsewhere. Discard your draft and review the current settings before editing again.",
+			"saveFailed": "Could not save server settings.",
+			"identity": "Identity and runtime",
+			"otherProperties": "Other properties",
+			"propertyInvalidCharacter": "Remove null characters from this value.",
+			"propertyBoolean": "Enter true or false.",
+			"propertySha1": "Enter a 40-character hexadecimal SHA-1 hash.",
+			"propertyUuid": "Enter a UUID in 8-4-4-4-12 format.",
+			"propertyJson": "Enter a valid JSON object.",
+			"propertyDecimal": "Enter a decimal number.",
+			"propertyWholeNumber": "Enter a whole number.",
+			"propertyMinimum": "Enter {{min}} or more.",
+			"propertyMaximum": "Enter {{max}} or less.",
+			"propertiesLoadFailed": "Could not read server properties.",
+			"properties": "Server properties",
+			"propertiesDescription": "Changes take effect the next time you start the server.",
+			"searchProperties": "Find a property",
+			"propertyBooleanPlaceholder": "Choose true or false",
+			"propertyChoicePlaceholder": "Choose a value",
+			"invalidSavedChoice": "The saved value is invalid. Choose an available option.",
+			"motdPreview": "MOTD preview",
+			"motdEmpty": "No message",
+			"stopToEdit": "Stop the server before editing its configuration.",
+			"sleepingToEdit": "This server can still wake automatically. Use Stop above to unlock configuration editing.",
+			"waitToEdit": "Editing is available once the server is confirmed stopped. If status is unavailable, retry the status check.",
+			"leftoverToEdit": "A server process from the previous session is still running. Resolve it in the recovery prompt before editing.",
+			"advancedFiles": "Advanced configuration files",
+			"unsavedTitle": "Unsaved server settings",
+			"unsavedDescription": "Stay to finish editing or discard your changes and leave.",
+			"keepEditing": "Keep editing",
+			"discardAndLeave": "Discard and leave",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Server listing",
+				"players": "Players and access",
+				"gameplay": "Gameplay",
+				"world": "World",
+				"performance": "Performance",
+				"resourcePacks": "Resource packs",
+				"network": "Network",
+				"remoteAccess": "Remote access",
+				"scripting": "Scripting and diagnostics",
+				"advanced": "Advanced"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Accept transfers",
+				"allow-flight": "Allow flight",
+				"allow-inbound-script-debugging": "Allow inbound script debugging",
+				"allow-list": "Allow list",
+				"allow-nether": "Allow Nether",
+				"allow-outbound-script-debugging": "Allow outbound script debugging",
+				"block-network-ids-are-hashes": "Use hashed block network IDs",
+				"broadcast-console-to-ops": "Broadcast console to operators",
+				"broadcast-rcon-to-ops": "Broadcast RCON to operators",
+				"bug-report-link": "Bug report link",
+				"chat-restriction": "Chat restriction",
+				"chat-spam-threshold-seconds": "Chat spam threshold (seconds)",
+				"client-side-chunk-generation-enabled": "Client-side chunk generation",
+				"command-spam-threshold-seconds": "Command spam threshold (seconds)",
+				"compression-algorithm": "Compression algorithm",
+				"compression-threshold": "Compression threshold",
+				"content-log-file-enabled": "Enable content log file",
+				"default-player-permission-level": "Default player permission level",
+				"diagnostics-capture-auto-start": "Auto-start diagnostics capture",
+				"diagnostics-capture-max-file-size": "Max diagnostics file size",
+				"diagnostics-capture-max-files": "Max diagnostics files",
+				"difficulty": "Difficulty",
+				"disable-client-vibrant-visuals": "Disable client vibrant visuals",
+				"disable-custom-skins": "Disable custom skins",
+				"disable-player-interaction": "Disable player interaction",
+				"enable-code-of-conduct": "Enable code of conduct",
+				"enable-command-block": "Enable command blocks",
+				"enable-jmx-monitoring": "Enable JMX monitoring",
+				"enable-lan-visibility": "Enable LAN visibility",
+				"enable-query": "Enable query",
+				"enable-rcon": "Enable RCON",
+				"enable-status": "Show server status",
+				"enforce-secure-profile": "Enforce secure profile",
+				"enforce-whitelist": "Enforce allowlist",
+				"entity-broadcast-range-percentage": "Entity broadcast range (%)",
+				"force-gamemode": "Force game mode",
+				"force-inbound-debug-port": "Force inbound debug port",
+				"function-permission-level": "Function permission level",
+				"gamemode": "Game mode",
+				"generate-structures": "Generate structures",
+				"generator-settings": "Generator settings",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Hide online players",
+				"initial-disabled-packs": "Initial disabled packs",
+				"initial-enabled-packs": "Initial enabled packs",
+				"level-name": "World name",
+				"level-seed": "World seed",
+				"level-type": "World type",
+				"log-ips": "Log player IP addresses",
+				"management-server-allowed-origins": "Management server allowed origins",
+				"management-server-enabled": "Enable management server",
+				"management-server-host": "Management server host",
+				"management-server-port": "Management server port",
+				"management-server-secret": "Management server secret",
+				"management-server-tls-enabled": "Enable management server TLS",
+				"management-server-tls-keystore": "Management server TLS keystore",
+				"management-server-tls-keystore-password": "Management server TLS keystore password",
+				"max-chained-neighbor-updates": "Max chained neighbor updates",
+				"max-players": "Max players",
+				"max-threads": "Max threads",
+				"max-tick-time": "Max tick time",
+				"max-world-size": "Max world size",
+				"motd": "MOTD",
+				"network-compression-threshold": "Network compression threshold",
+				"online-mode": "Online mode",
+				"op-permission-level": "Operator permission level",
+				"pause-when-empty-seconds": "Pause when empty (seconds)",
+				"player-idle-timeout": "Player idle timeout",
+				"player-movement-action-direction-threshold": "Movement direction threshold",
+				"player-position-acceptance-threshold": "Position acceptance threshold",
+				"prevent-proxy-connections": "Prevent proxy connections",
+				"previews-chat": "Chat previews",
+				"pvp": "PvP",
+				"rate-limit": "Rate limit",
+				"region-file-compression": "Region file compression",
+				"require-resource-pack": "Require resource pack",
+				"resource-pack": "Resource pack URL",
+				"resource-pack-id": "Resource pack ID",
+				"resource-pack-prompt": "Resource pack prompt",
+				"resource-pack-sha1": "Resource pack SHA-1",
+				"script-debugger-auto-attach": "Script debugger auto-attach",
+				"script-debugger-auto-attach-connect-address": "Script debugger connect address",
+				"script-debugger-auto-attach-timeout": "Script debugger attach timeout",
+				"script-debugger-passcode": "Script debugger passcode",
+				"script-watchdog-enable": "Enable script watchdog",
+				"script-watchdog-enable-exception-handling": "Script watchdog exception handling",
+				"script-watchdog-enable-shutdown": "Script watchdog shutdown",
+				"script-watchdog-hang-exception": "Script watchdog hang exception",
+				"script-watchdog-hang-threshold": "Script watchdog hang threshold",
+				"script-watchdog-memory-limit": "Script watchdog memory limit",
+				"script-watchdog-memory-warning": "Script watchdog memory warning",
+				"script-watchdog-slow-threshold": "Script watchdog slow threshold",
+				"script-watchdog-spike-threshold": "Script watchdog spike threshold",
+				"server-authoritative-block-breaking": "Server-authoritative block breaking",
+				"server-authoritative-dismount-strict": "Strict server-authoritative dismount",
+				"server-authoritative-entity-interactions-strict": "Strict server-authoritative entity interactions",
+				"server-authoritative-movement-strict": "Strict server-authoritative movement",
+				"server-name": "Server name",
+				"server-port": "Server port",
+				"server-portv6": "Server IPv6 port",
+				"simulation-distance": "Simulation distance",
+				"spawn-animals": "Spawn animals",
+				"spawn-monsters": "Spawn monsters",
+				"spawn-npcs": "Spawn NPCs",
+				"spawn-protection": "Spawn protection",
+				"status-heartbeat-interval": "Status heartbeat interval",
+				"sync-chunk-writes": "Sync chunk writes",
+				"text-filtering-config": "Text filtering config",
+				"text-filtering-version": "Text filtering version",
+				"texturepack-required": "Require texture pack",
+				"tick-distance": "Tick distance",
+				"use-native-transport": "Use native transport",
+				"view-distance": "View distance",
+				"white-list": "Allowlist",
+				"query_port": "Query port",
+				"rcon_password": "RCON password",
+				"rcon_port": "RCON port"
+			},
+			"propertyOptions": {
+				"true": "True",
+				"false": "False",
+				"none": "None",
+				"dropped": "Dropped",
+				"disabled": "Disabled",
+				"adventure": "Adventure",
+				"creative": "Creative",
+				"spectator": "Spectator",
+				"survival": "Survival",
+				"peaceful": "Peaceful",
+				"easy": "Easy",
+				"normal": "Normal",
+				"hard": "Hard",
+				"visitor": "Visitor",
+				"member": "Member",
+				"operator": "Operator",
+				"connect": "Connect",
+				"listen": "Listen",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Default",
+				"minecraft_flat": "Superflat",
+				"minecraft_large_biomes": "Large Biomes",
+				"minecraft_amplified": "Amplified"
+			}
+		},
+		"access": {
+			"updateFailed": "Could not update the access list.",
+			"invalidName": "Enter a Minecraft username using letters, digits, or underscores.",
+			"confirmAdd": "Add {{name}} to this list?",
+			"confirmRemove": "Remove {{name}} from this list?",
+			"loadFailed": "Could not load the access list.",
+			"playerName": "Player name",
+			"addPlayer": "Add player",
+			"empty": "This list is empty.",
+			"noMatchingPlayers": "No matching players in this list.",
+			"operatorLevel": "Permission level {{level}}",
+			"removeNamed": "Remove {{name}} from the list",
+			"remove": "Remove",
+			"whitelist": "Allowlist",
+			"operators": "Operators",
+			"bans": "Bans",
+			"lists": "Access lists",
+			"listType": "Access list type",
+			"bedrockReadOnly": "Bedrock access lists are read-only here.",
+			"waitToEdit": "Access lists can be edited once the server status is confirmed and it finishes changing state."
+		},
+		"create": {
+			"tabs": {
+				"create": "Create New",
+				"import": "Import Existing"
+			},
+			"eulaUrl": "https://www.minecraft.net/en-us/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "No skins found",
 		"emptyCatalogDescription": "Try adjusting your search query or model filter.",
 		"emptyMySkinsTitle": "No saved skins yet",
-		"emptyMySkinsDescription": "Your active account skin and Ely.by uploads will appear here."
+		"emptyMySkinsDescription": "Your active account skin and Ely.by uploads will appear here.",
+		"fallbackTitle": "Skin #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Screenshots",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Image copied to clipboard",
 			"copyError": "Failed to copy image",
 			"delete": "Delete",
-			"showMore": "Show More ({{count}} remaining)",
 			"openFolderError": "Failed to open screenshots folder",
 			"revealError": "Failed to reveal screenshot file",
 			"deleteSuccess": "Screenshot deleted",
-			"deleteError": "Failed to delete screenshot"
+			"deleteError": "Failed to delete screenshot",
+			"showMore_one": "Show More ({{count}} remaining)",
+			"showMore_other": "Show More ({{count}} remaining)"
 		},
 		"deleteDialog": {
 			"title": "Delete screenshot?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Muted Text",
 				"border": "Border Color",
 				"destructive": "Danger / Destructive"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Remote trust store is corrupt or unreadable.",
 					"inboundAccessHalted": "Inbound remote access was halted because a revocation could not be saved. Restart Ingot and check storage before re-enabling.",
 					"endpointBindFailed": "Failed to bind the remote transport endpoint."
+				},
+				"advancedToggle": "Network details, custom relay & device ID",
+				"gatedReasons": {
+					"unsupportedTarget": "Internet mode is gated on this target.",
+					"publicRelaysGated": "Public relays remain gated until verified; configure a custom HTTPS relay URL to enable Internet mode."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Clear",
 				"invalidAddressesClientError": "Enter one or more valid host:port entries separated by commas or newlines (no whitespace inside an address), or click Clear to remove saved addresses.",
 				"addressesSaved": "Recovery addresses updated.",
-				"addressesUpdateError": "Could not update recovery addresses."
+				"addressesUpdateError": "Could not update recovery addresses.",
+				"displayNamePlaceholder": "Device name (e.g. Gaming PC)",
+				"renameButton": "Rename",
+				"recoveryAddressesLabel": "Fallback & known addresses"
 			},
 			"reconciliation": {
 				"title": "Operation Reconciliation",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Cancelled",
 					"uncertain": "Uncertain"
 				}
+			},
+			"defaultDeviceName": "Device {{id}}",
+			"disconnectReasons": {
+				"timeout": "Connection timed out",
+				"resetByPeer": "Connection reset by peer"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Default Memory Allocation ({{ramGb}} GB)",
-			"sliderAriaLabel": "Allocated RAM in GB"
+			"sliderAriaLabel": "Allocated RAM in GB",
+			"memoryUnavailable": "Could not detect device memory. Memory settings are unavailable.",
+			"memorySaveError": "Could not save memory settings.",
+			"deviceRamLabel": "Detected device RAM",
+			"androidManagedDescription": "Horizon Android manages game memory automatically.",
+			"deviceRamSummary": "Detected {{deviceGb}} GB device RAM. Up to {{maxGb}} GB can be assigned to Java.",
+			"androidJavaDescription": "Applies to Java Edition instances on Android. Extra RAM is reserved for the OS and GPU. Horizon manages memory automatically."
 		},
 		"accounts": {
 			"title": "Connected Profiles",
@@ -1613,14 +2445,33 @@
 			"title": "Integrations & Downloads",
 			"discordTitle": "Discord Rich Presence",
 			"activityIcon": "Activity icon",
-			"iconChoices": { "ingot": "Ingot", "instance": "Instance artwork", "custom": "Custom image" },
-			"iconDescriptions": { "ingot": "Use the launcher logo.", "instance": "Use online instance artwork when available.", "custom": "Use an image from a public URL." },
+			"iconChoices": {
+				"ingot": "Ingot",
+				"instance": "Instance artwork",
+				"custom": "Custom image"
+			},
+			"iconDescriptions": {
+				"ingot": "Use the launcher logo.",
+				"instance": "Use online instance artwork when available.",
+				"custom": "Use an image from a public URL."
+			},
 			"imageUrl": "Public image URL",
 			"applyIcon": "Apply",
 			"invalidIconUrl": "Use an HTTPS image link up to 256 characters without credentials, a query, or a fragment.",
 			"discordDescription": "Show your active instance, Minecraft version, and elapsed play time on Discord.",
 			"workersTitle": "Concurrent Asset Workers",
-			"workersDescription": "Maximum simultaneous Minecraft asset downloads per launch. Applies to the next launch."
+			"workersDescription": "Maximum simultaneous Minecraft asset downloads per launch. Applies to the next launch.",
+			"instanceName": "Instance name",
+			"gameVersion": "Minecraft version",
+			"elapsedTime": "Elapsed time",
+			"activityDetails": "Activity details",
+			"discordPreview": "Example activity",
+			"discordPlaying": "Playing",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Discord presence is unavailable in this build.",
+			"preferencesFailed": "Could not update integration settings.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1652,7 +2503,16 @@
 				"heightAriaLabel": "Default window height",
 				"resetAriaLabel": "Reset window resolution to default",
 				"presetsLabel": "Presets:",
-				"presetDefault": "Default"
+				"presetDefault": "Default",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "W",
+				"heightShort": "H",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Game Data Sync",
@@ -1856,8 +2716,93 @@
 				"bellPackAction": "Open Packs",
 				"bellAuthTitle": "Microsoft session expired",
 				"bellAuthMessage": "Refresh Alex_Craft credentials before launching online.",
-				"bellAuthAction": "Accounts"
+				"bellAuthAction": "Accounts",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}}s"
+		},
+		"controlsHeading": "Controls and form fields",
+		"buttonDefault": "Default",
+		"buttonSecondary": "Secondary",
+		"buttonOutline": "Outline",
+		"buttonGhost": "Ghost",
+		"buttonDestructive": "Destructive",
+		"buttonLink": "Link",
+		"disabled": "Disabled",
+		"surfacesHeading": "Menus, overlays and motion",
+		"tokensHeading": "Theme and typography",
+		"controls": {
+			"iconButtonAria": "Icon button",
+			"sizeXs": "XS",
+			"sizeSmall": "Small",
+			"sizeDefault": "Default",
+			"sizeLarge": "Large",
+			"inputLabel": "Input",
+			"inputPlaceholder": "Enter a value",
+			"disabledInputLabel": "Disabled input",
+			"disabledInputValue": "Unavailable",
+			"passwordLabel": "Password",
+			"passwordPlaceholder": "Enter a password",
+			"invalidInputLabel": "Invalid input",
+			"invalidInputValue": "Invalid value",
+			"inputGroupLabel": "Input group",
+			"searchPlaceholder": "Search",
+			"searchInputLabel": "Search input",
+			"selectLabel": "Select",
+			"searchableSelectLabel": "Searchable select",
+			"textareaLabel": "Textarea",
+			"textareaPlaceholder": "Write a message",
+			"switchLabel": "Switch",
+			"switchEnabled": "Enabled",
+			"switchDisabled": "Disabled"
+		},
+		"surfaces": {
+			"dropdownLabel": "Dropdown menu",
+			"actionsButton": "Actions",
+			"openItem": "Open",
+			"unavailableItem": "Unavailable",
+			"removeItem": "Remove",
+			"popoverLabel": "Popover",
+			"popoverTitle": "Popover content",
+			"popoverDescription": "A small anchored surface.",
+			"dialogLabel": "Dialog",
+			"dialogTitle": "Dialog example",
+			"dialogDescription": "A dialog with a title, description and action.",
+			"continueButton": "Continue",
+			"drawerLabel": "Drawer",
+			"drawerTitle": "Drawer example",
+			"drawerDescription": "A responsive bottom surface.",
+			"toggleAnimation": "Toggle animation",
+			"animatedContent": "Animated content",
+			"commandLabel": "Command",
+			"commandPlaceholder": "Search commands",
+			"commandEmpty": "No results",
+			"commandGroup": "Examples",
+			"commandSettings": "Settings",
+			"scrollAreaLabel": "Scroll area",
+			"scrollItems": {
+				"one": "One",
+				"two": "Two",
+				"three": "Three",
+				"four": "Four",
+				"five": "Five",
+				"six": "Six",
+				"seven": "Seven",
+				"eight": "Eight"
 			}
+		},
+		"tokens": {
+			"background": "Background",
+			"card": "Card",
+			"popover": "Popover",
+			"primary": "Primary",
+			"secondary": "Secondary",
+			"muted": "Muted",
+			"accent": "Accent",
+			"destructive": "Destructive",
+			"headingSample": "Heading",
+			"bodySample": "Body text",
+			"supportingSample": "Supporting text"
 		}
 	},
 	"onboarding": {
@@ -1882,7 +2827,8 @@
 			"getStarted": "Get Started",
 			"pillFast": "Fast native launches",
 			"pillModpacks": "Modpacks & Worlds",
-			"pillThemes": "Custom Themes & Layouts"
+			"pillThemes": "Custom Themes & Layouts",
+			"title": "Welcome to {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2115,7 +3061,8 @@
 		"gameplay": {
 			"title": "Game defaults",
 			"subtitle": "Set default memory allocation for new Minecraft instances.",
-			"ramLabel": "Default RAM Allocation"
+			"ramLabel": "Default RAM Allocation",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2144,7 +3091,8 @@
 				"pendingTitle": "Pending Microsoft sign-in found",
 				"pendingDescription": "A previous sign-in attempt was interrupted. Resume where you left off or discard it to start fresh.",
 				"resume": "Resume sign-in",
-				"discard": "Discard"
+				"discard": "Discard",
+				"copyCodeAria": "Copy device code {{code}}"
 			},
 			"ely": {
 				"title": "Ely.by Account",
@@ -2230,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Paste the full instance folder path into the field and click Scan.",
 			"launchersLabel": "Detected Launchers",
-			"launcherCount": "{{count}} instances",
 			"notDetected": "Not detected",
 			"customPathLabel": "Or Import from Custom Folder",
 			"customPathPlaceholder": "Path to instance folder (e.g. .../instances/MyPack)",
@@ -2242,7 +3189,17 @@
 			"targetNameLabel": "Instance Name",
 			"moreOptions": "Additional files to copy",
 			"submit": "Import Instance",
-			"successToast": "Instance imported"
+			"successToast": "Instance imported",
+			"copyMods": "Copy mods",
+			"copyConfigs": "Copy configs",
+			"copySaves": "Copy worlds",
+			"copyResourcePacks": "Copy resource packs",
+			"copyOptions": "Copy options.txt",
+			"copyServers": "Copy servers list",
+			"copyScreenshots": "Copy screenshots",
+			"copyExtraData": "Copy extra pack data",
+			"launcherCount_one": "{{count}} instance",
+			"launcherCount_other": "{{count}} instances"
 		},
 		"newPage": {
 			"tabs": {
@@ -2318,7 +3275,29 @@
 		"noMatchingVersions": "No matching versions",
 		"loaderVersionNotNeeded": "Loader Version",
 		"searchLoaderVersion": "Search loader versions...",
-		"notRequiredForLoader": "Not required for {{loader}}"
+		"notRequiredForLoader": "Not required for {{loader}}",
+		"groups": {
+			"snapshots": "Snapshots",
+			"older": "Older Versions",
+			"releases": "Releases",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Snapshot",
+			"old_beta": "Old Beta",
+			"old_alpha": "Old Alpha",
+			"pre_release": "Pre-release",
+			"release": "Release"
+		},
+		"pinnedHorizonNotice": "Horizon instances are pinned to their release. Create a new Horizon instance to use a different release.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "latest",
+			"recommended": "recommended",
+			"auto": "auto"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Instance exported successfully.",
@@ -2343,7 +3322,6 @@
 		"summaryPlaceholder": "Short description of this pack",
 		"includedContent": "Included Content",
 		"includedContentDesc": "Toggle whole categories or fine-tune individual files below.",
-		"selectedSummary": "{{count}} files · {{size}}",
 		"partial": "partial",
 		"sections": {
 			"mods": "Mods",
@@ -2368,9 +3346,13 @@
 		},
 		"completeTitle": "Export Complete",
 		"completeStats": "Total files: {{total}} · Resolved: {{resolved}} · Embedded: {{embedded}}",
-		"stickySummary": "Ready to export {{count}} files ({{size}})",
 		"exporting": "Exporting...",
-		"exportButton": "Export Instance"
+		"exportButton": "Export Instance",
+		"selectedSummary_one": "{{count}} file · {{size}}",
+		"selectedSummary_other": "{{count}} files · {{size}}",
+		"stickySummary_one": "Ready to export {{count}} file ({{size}})",
+		"stickySummary_other": "Ready to export {{count}} files ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2383,7 +3365,12 @@
 			"description": "Configure instance RAM limits, Java executable, and JVM arguments.",
 			"overrideLabel": "Override global memory",
 			"minRam": "Minimum RAM",
-			"maxRam": "Maximum RAM"
+			"maxRam": "Maximum RAM",
+			"androidRenderer": "Android renderer",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — Older MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Invalid icon file",
@@ -2421,7 +3408,14 @@
 			"exportedCategory": "Exported {{label}} to shared",
 			"exportError": "Export failed",
 			"inheritedSummary": "Using global default ({{count}} of 5 categories enabled)",
-			"overrideLabel": "Override global sync settings"
+			"overrideLabel": "Override global sync settings",
+			"categories": {
+				"options": "Options",
+				"servers": "Servers",
+				"resourcePacks": "Resource Packs",
+				"commandHistory": "Command History",
+				"creativeHotbars": "Creative Hotbars"
+			}
 		},
 		"unsavedChanges": "You have unsaved changes",
 		"versionCard": {
@@ -2438,5 +3432,29 @@
 			"overrideLabel": "Override global window settings"
 		},
 		"runningReadOnly": "This instance is currently running. Stop it to modify settings."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}}m",
+			"hours": "{{value}}h",
+			"hoursMinutes": "{{hours}}h {{minutes}}m"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

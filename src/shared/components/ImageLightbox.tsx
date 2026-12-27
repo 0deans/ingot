@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/shared/ui/dialog"
 
@@ -32,6 +34,7 @@ const ImageLightbox = ({
 	onNext,
 }: ImageLightboxProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const [attempt, setAttempt] = useState(0)
 	const [failedUrl, setFailedUrl] = useState<string | null>(null)
@@ -79,7 +82,10 @@ const ImageLightbox = ({
 						</DialogTitle>
 						{index >= 0 && count > 0 ? (
 							<span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
-								{index + 1} / {count}
+								{t("units.ratio", {
+									current: formatNumber(index + 1, locale),
+									total: formatNumber(count, locale),
+								})}
 							</span>
 						) : null}
 					</div>
@@ -114,7 +120,7 @@ const ImageLightbox = ({
 					) : null}
 					{loading ? (
 						<span role="status" className="absolute text-muted-foreground">
-							{t("common.loading", { defaultValue: "Loading…" })}
+							{t("common.loading")}
 						</span>
 					) : null}
 					{url && !failed ? (
@@ -143,7 +149,7 @@ const ImageLightbox = ({
 								})
 							}}
 						>
-							{t("common.retry", { defaultValue: "Retry" })}
+							{t("common.retry")}
 						</Button>
 					) : null}
 					{count > 1 ? (

@@ -85,7 +85,7 @@ const SkinViewer3D = ({
 			return
 		}
 		saveMutation.mutate(
-			{ username: downloadUsername || "skin", skinUrl },
+			{ username: downloadUsername || t("skins.defaultFilename"), skinUrl },
 			{
 				onSuccess: (savedPath) => {
 					if (savedPath.length > 0) {

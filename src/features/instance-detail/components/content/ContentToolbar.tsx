@@ -25,6 +25,7 @@ import { useInstanceContentContext } from "@/features/instance-detail/components
 import InstanceTabToolbar from "@/features/instance-detail/components/InstanceTabToolbar"
 import { getDiscoveryLoaderFilter } from "@/features/modpacks/compatibility"
 import { useInstances } from "@/features/play/api/instancesApi"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import { prefetchQuery } from "@/shared/api/queryClient"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { isAndroidApp, pickAndroidFile } from "@/shared/lib/platform"
@@ -148,7 +149,7 @@ const ContentToolbar = () => {
 			{
 				onError: (err) => {
 					toast.error(t("instanceDetail.content.identifyError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.content.identifyError")),
 					})
 				},
 			},
@@ -164,7 +165,9 @@ const ContentToolbar = () => {
 			},
 			{
 				onError: (err) => {
-					toast.error(t("instanceDetail.content.openFolderError"), { description: String(err) })
+					toast.error(t("instanceDetail.content.openFolderError"), {
+						description: getApiErrorMessage(err, t("instanceDetail.content.openFolderError")),
+					})
 				},
 			},
 		)
@@ -189,7 +192,14 @@ const ContentToolbar = () => {
 					options: {
 						multiple: false,
 						directory: false,
-						filters: [{ name: isMod ? "Mod JAR" : "Pack ZIP", extensions }],
+						filters: [
+							{
+								name: isMod
+									? t("instanceDetail.content.filters.modJar")
+									: t("instanceDetail.content.filters.packZip"),
+								extensions,
+							},
+						],
 					},
 				})
 				if (typeof picked === "string") {
@@ -205,28 +215,21 @@ const ContentToolbar = () => {
 					onSuccess: (fileName) => {
 						toast.success(
 							t("instanceDetail.content.importLocalSuccess", {
-								defaultValue: "Imported {{name}}",
 								name: fileName,
 							}),
 						)
 					},
 					onError: (err) => {
-						toast.error(
-							t("instanceDetail.content.importLocalError", {
-								defaultValue: "Could not import file",
-							}),
-							{ description: String(err) },
-						)
+						toast.error(t("instanceDetail.content.importLocalError"), {
+							description: getApiErrorMessage(err, t("instanceDetail.content.importLocalError")),
+						})
 					},
 				},
 			)
 		} catch (err) {
-			toast.error(
-				t("instanceDetail.content.importLocalError", {
-					defaultValue: "Could not import file",
-				}),
-				{ description: String(err) },
-			)
+			toast.error(t("instanceDetail.content.importLocalError"), {
+				description: getApiErrorMessage(err, t("instanceDetail.content.importLocalError")),
+			})
 		}
 	}, [category, importLocalMutation, instanceId, isAndroid, t])
 
@@ -307,11 +310,7 @@ const ContentToolbar = () => {
 									}}
 								>
 									<Upload className="size-3.5" />
-									<span>
-										{t("instanceDetail.content.importLocalFile", {
-											defaultValue: "Import file...",
-										})}
-									</span>
+									<span>{t("instanceDetail.content.importLocalFile")}</span>
 								</DropdownMenuItem>
 							) : null}
 

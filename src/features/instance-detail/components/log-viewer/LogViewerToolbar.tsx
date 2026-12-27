@@ -59,17 +59,17 @@ const LogViewerToolbar = () => {
 			{ value: "ALL", label: t("common.all") },
 			{
 				value: "INFO",
-				label: "INFO",
+				label: t("instanceDetail.logs.levels.info"),
 				dotClass: "bg-foreground/45",
 			},
 			{
 				value: "WARN",
-				label: "WARN",
+				label: t("instanceDetail.logs.levels.warn"),
 				dotClass: "bg-amber-500",
 			},
 			{
 				value: "ERROR",
-				label: "ERROR",
+				label: t("instanceDetail.logs.levels.error"),
 				dotClass: "bg-rose-500",
 			},
 		]
@@ -82,7 +82,10 @@ const LogViewerToolbar = () => {
 			? t("instanceDetail.logs.crashPrefix")
 			: t("instanceDetail.logs.logPrefix")
 	const selectedFileLabel = selectedFile
-		? `[${selectedFilePrefix}] ${selectedFile.fileName}`
+		? t("common.bracketedLabel", {
+				prefix: selectedFilePrefix,
+				label: selectedFile.fileName,
+			})
 		: undefined
 
 	const handleFileValueChange = (value: string | null) => {

@@ -10,6 +10,7 @@ import ServerLifecycleButton from "@/features/servers/components/ServerLifecycle
 import ServerMotd from "@/features/servers/components/ServerMotd"
 import ServerStatusBadge from "@/features/servers/components/ServerStatusBadge"
 import { SERVER_CORE_LABELS, type ServerRuntimeStatus } from "@/features/servers/serverModel"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { Button, buttonVariants } from "@/shared/ui/button"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover"
 
@@ -26,7 +27,6 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 	const motd = properties.data?.motd.trim()
 	const settingsLabel = t("servers.openSettings", {
 		name: server.name,
-		defaultValue: "Settings for {{name}}",
 	})
 
 	return (
@@ -61,7 +61,10 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 					</div>
 					{motd && <ServerMotd motd={motd} compact />}
 					<p className="text-xs wrap-anywhere text-muted-foreground">
-						{SERVER_CORE_LABELS[server.core]} · {server.gameVersion}
+						{t("common.metaPair", {
+							first: formatLoaderLabel(SERVER_CORE_LABELS[server.core], t),
+							second: server.gameVersion,
+						})}
 					</p>
 				</div>
 			</Link>
@@ -78,7 +81,7 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 							}
 						>
 							<Network aria-hidden="true" />
-							{t("servers.addresses.action", { defaultValue: "Addresses" })}
+							{t("servers.addresses.action")}
 						</PopoverTrigger>
 						<PopoverContent align="start" className="w-80 max-w-[calc(100vw-1.5rem)]">
 							<ServerConnectionAddresses

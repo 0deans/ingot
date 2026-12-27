@@ -19,6 +19,8 @@ import { serverKeys, useRunningServers, useServers } from "@/features/servers/ap
 import { useServerLifecycleActions } from "@/features/servers/hooks/useServerLifecycleActions"
 import { SERVER_CORE_LABELS } from "@/features/servers/serverModel"
 import { useQuitBlockers } from "@/features/shell/api/appApi"
+import { formatGigabytes } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { useContentInstallStore } from "@/shared/stores/useContentInstallStore"
 import { type RunningProcess, useProcessStore } from "@/shared/stores/useProcessStore"
 
@@ -116,6 +118,7 @@ export const useShellRunningProcesses = () => {
 	const blockers = useQuitBlockers()
 	const changeServerState = useServerLifecycleActions()
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const stoppingServers = useMutationState({
 		filters: { mutationKey: [...serverKeys.lifecycle(), "stop"], status: "pending" },
 		select: (mutation) => {
@@ -185,21 +188,24 @@ export const useShellRunningProcesses = () => {
 			)
 		}
 		const seenByInstanceId = new Map<string, number>()
-		const username = activeAccount?.username ?? "Player"
+		const username = activeAccount?.username ?? t("common.defaultPlayerName")
 
 		const sortedRunning = [...runningList].sort((left, right) => {
 			return left.startedAt - right.startedAt
 		})
 		return sortedRunning.map((running) => {
 			const instance = instancesById.get(running.instanceId)
-			const loaderLabel = instance ? getLoaderLabel(instance.loader) : "Vanilla"
-			const ramGb = ((instance?.memoryMaxMb ?? 4096) / 1024).toFixed(1)
+			const loaderLabel = instance ? getLoaderLabel(instance.loader) : t("play.loaders.vanilla")
+			const ramGb = (instance?.memoryMaxMb ?? 4096) / 1024
 			const colorDef = getColorTagDefinition(instance?.colorTag)
 			const totalForInstance = countsByInstanceId.get(running.instanceId) ?? 1
 			const indexForInstance = (seenByInstanceId.get(running.instanceId) ?? 0) + 1
 			seenByInstanceId.set(running.instanceId, indexForInstance)
 			const baseName = instance?.name ?? running.instanceId
-			const displayName = totalForInstance > 1 ? `${baseName} #${indexForInstance}` : baseName
+			const displayName =
+				totalForInstance > 1
+					? t("shell.processes.instanceNumbered", { name: baseName, index: indexForInstance })
+					: baseName
 
 			return {
 				id: buildInstanceProcessKey(running.instanceId, running.pid),
@@ -208,8 +214,14 @@ export const useShellRunningProcesses = () => {
 				engine: loaderLabel,
 				account: username,
 				pid: running.pid,
-				ram: `${ramGb} GB`,
-				cpu: "—",
+				ram: formatGigabytes(
+					ramGb,
+					locale,
+					{ minimumFractionDigits: 1, maximumFractionDigits: 1 },
+					t,
+				),
+				ramMb: instance?.memoryMaxMb ?? 4096,
+				cpu: t("common.notAvailableShort"),
 				uptime: "",
 				colorDot: colorDef.dotClass,
 				logs: [],
@@ -217,7 +229,7 @@ export const useShellRunningProcesses = () => {
 				loader: instance?.loader ?? "vanilla",
 			}
 		})
-	}, [activeAccount?.username, instances, runningList])
+	}, [activeAccount?.username, instances, locale, runningList, t])
 
 	const serverProcesses = useMemo(() => {
 		const configs = new Map(
@@ -243,7 +255,7 @@ export const useShellRunningProcesses = () => {
 					pid: running.pid,
 					ram: "—",
 					cpu: "—",
-					uptime: formatPlaytimeSeconds(running.uptimeSeconds),
+					uptime: formatPlaytimeSeconds(running.uptimeSeconds, t, locale),
 					colorDot: "bg-sky-500",
 					logs: [],
 					serverStatus: running.status,
@@ -270,7 +282,7 @@ export const useShellRunningProcesses = () => {
 					name: server.name,
 					kind: "server",
 					engine: config ? SERVER_CORE_LABELS[config.core] : t("shell.processes.serverBadge"),
-					account: t("shell.processes.waitingForPlayers", { defaultValue: "Waiting for players" }),
+					account: t("shell.processes.waitingForPlayers"),
 					pid: 0,
 					ram: "—",
 					cpu: "—",
@@ -284,7 +296,7 @@ export const useShellRunningProcesses = () => {
 			})
 		}
 		return processes
-	}, [blockers.data, runningServersQuery.data, serversQuery.data, t])
+	}, [blockers.data, locale, runningServersQuery.data, serversQuery.data, t])
 
 	const downloadProcesses = useMemo<RunningProcess[]>(() => {
 		const installs = Object.values(activeInstalls)
@@ -303,8 +315,8 @@ export const useShellRunningProcesses = () => {
 				kind: "download",
 				engine:
 					install.kind === "modpack"
-						? t("modpacks.types.modpack", { defaultValue: "Modpack" })
-						: t("shell.processes.downloadBadge", { defaultValue: "Download" }),
+						? t("modpacks.types.modpack")
+						: t("shell.processes.downloadBadge"),
 				account: "",
 				pid: 0,
 				ram: "—",
@@ -357,9 +369,9 @@ export const useShellRunningProcesses = () => {
 				const packName = key.slice(INSTALLING_PROGRESS_PREFIX.length).trim()
 				rows.push({
 					id: key,
-					name: packName || t("shell.processes.installingPack", { defaultValue: "Modpack" }),
+					name: packName || t("shell.processes.installingPack"),
 					kind: "download",
-					engine: t("modpacks.installing", { defaultValue: "Installing…" }),
+					engine: t("modpacks.installing"),
 					account: "",
 					pid: 0,
 					ram: "—",
@@ -373,14 +385,14 @@ export const useShellRunningProcesses = () => {
 				continue
 			}
 			const instance = instancesById.get(key)
-			const loaderLabel = instance ? getLoaderLabel(instance.loader) : "Vanilla"
+			const loaderLabel = instance ? getLoaderLabel(instance.loader) : t("play.loaders.vanilla")
 			const colorDef = getColorTagDefinition(instance?.colorTag)
 			rows.push({
 				id: buildLaunchProcessKey(key),
 				name: instance?.name ?? key,
 				kind: "instance",
 				engine: loaderLabel,
-				account: activeAccount?.username ?? "Player",
+				account: activeAccount?.username ?? t("common.defaultPlayerName"),
 				pid: 0,
 				ram: "—",
 				cpu: "—",
@@ -435,7 +447,7 @@ export const useShellRunningProcesses = () => {
 				serverCore: config?.core,
 				progress: {
 					phase: "starting",
-					detail: t("servers.status.starting", { defaultValue: "Starting…" }),
+					detail: t("servers.status.starting"),
 					percentage: null,
 				},
 			})

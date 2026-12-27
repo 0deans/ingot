@@ -23,6 +23,7 @@ import type {
 	RemoteSubscriptionKind,
 } from "@/bindings"
 import { rpc } from "@/shared/api/rpc"
+import { i18n } from "@/shared/i18n/i18n"
 
 const MAX_RETIRED_SESSIONS = 512
 const MAX_CATALOG_PAGES = 64
@@ -66,7 +67,13 @@ export class RetiredRemoteSessionError extends Error {
 	readonly sessionId: string
 
 	constructor(peerId: string, sessionId: string, message?: string) {
-		super(message ?? `Remote session ${sessionId} for peer ${peerId} has been retired`)
+		super(
+			message ??
+				i18n.t("errors.remoteSessionRetired", {
+					sessionId,
+					peerId,
+				}),
+		)
 		this.name = "RetiredRemoteSessionError"
 		this.peerId = peerId
 		this.sessionId = sessionId
@@ -281,11 +288,7 @@ export const fetchRemoteServersList = async (
 		assertActive()
 
 		if (page.sessionId !== sessionId || page.peerId !== peerId) {
-			throw new RetiredRemoteSessionError(
-				peerId,
-				sessionId,
-				"Remote catalog response did not match the active peer/session",
-			)
+			throw new RetiredRemoteSessionError(peerId, sessionId, i18n.t("errors.remoteCatalogMismatch"))
 		}
 
 		grantRevision = page.grantRevision
@@ -569,7 +572,7 @@ export class RemoteSubscriptionOwner {
 			this.state = {
 				...this.state,
 				status: "error",
-				setupError: new Error("Remote subscribe response metadata mismatch"),
+				setupError: new Error(i18n.t("errors.remoteSessionMismatch")),
 			}
 			this.emitSnapshot()
 			return

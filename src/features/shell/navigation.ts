@@ -62,16 +62,8 @@ export interface NavItem {
 	shortLabelKey: NavShortLabelKey
 	group: NavGroupId
 	icon: LucideIcon
-	badge?: string
 	badgeKey?: NavBadgeKey
 	devOnly?: boolean
-}
-
-export const NAV_GROUP_LABELS: Record<NavGroupId, string> = {
-	library: "Library",
-	community: "Community",
-	personal: "Personal",
-	dev: "Developer",
 }
 
 export const NAV_GROUP_LABEL_KEYS: Record<NavGroupId, NavGroupLabelKey> = {
@@ -171,7 +163,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 		shortLabelKey: "nav.items.uiTest.shortLabel",
 		group: "dev",
 		icon: FlaskConical,
-		badge: "DEV",
 		badgeKey: "nav.badges.dev",
 		devOnly: true,
 	},

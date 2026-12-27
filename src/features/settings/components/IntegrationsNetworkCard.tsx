@@ -9,6 +9,8 @@ import DiscordPresenceAppearance from "@/features/settings/components/DiscordPre
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { Switch } from "@/shared/ui/switch"
 
@@ -17,6 +19,7 @@ const WORKER_PRESETS: AssetWorkers[] = ["four", "eight", "twelve"]
 
 const IntegrationsNetworkCard = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const preferences = useIntegrationPreferences()
 	const update = useSetIntegrationPreferences()
 
@@ -27,9 +30,7 @@ const IntegrationsNetworkCard = () => {
 	const error = update.error ?? preferences.error
 	let discordDescription = t("settings.network.discordDescription")
 	if (preferences.data && !preferences.data.discordConfigured) {
-		discordDescription = t("settings.network.discordUnavailable", {
-			defaultValue: "Discord presence is unavailable in this build.",
-		})
+		discordDescription = t("settings.network.discordUnavailable")
 	}
 
 	return (
@@ -93,7 +94,7 @@ const IntegrationsNetworkCard = () => {
 									}}
 									className="cursor-pointer rounded-md px-2.5 text-[11px] font-semibold"
 								>
-									{WORKER_OPTIONS[preset]}
+									{formatNumber(WORKER_OPTIONS[preset], locale)}
 								</Button>
 							)
 						})}
@@ -102,12 +103,7 @@ const IntegrationsNetworkCard = () => {
 				{error && (
 					<div className="flex flex-wrap items-center gap-2">
 						<p role="alert" className="text-xs wrap-anywhere text-destructive">
-							{getApiErrorMessage(
-								error,
-								t("settings.network.preferencesFailed", {
-									defaultValue: "Could not update integration settings.",
-								}),
-							)}
+							{getApiErrorMessage(error, t("settings.network.preferencesFailed"))}
 						</p>
 						{preferences.isError && (
 							<Button

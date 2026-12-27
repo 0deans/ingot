@@ -1,5 +1,6 @@
 import { z } from "zod"
 import type { AndroidRenderer, InstanceConfig, SyncSettings } from "@/bindings"
+import { compareLocaleStrings } from "@/shared/i18n/formatters"
 import { i18nMessage } from "@/shared/i18n/formI18n"
 
 export const instanceNameFieldSchema = z
@@ -141,7 +142,7 @@ export const collectExistingGroups = (instances: readonly InstanceConfig[]): str
 	})
 	const uniqueGroups = Array.from(new Set(nonEmptyGroups))
 	return uniqueGroups.sort((a, b) => {
-		return a.localeCompare(b)
+		return compareLocaleStrings(a, b)
 	})
 }
 

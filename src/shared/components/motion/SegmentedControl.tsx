@@ -1,6 +1,8 @@
 import { motion, type Transition } from "motion/react"
 import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { useActiveTabIndicator } from "@/shared/components/motion/useActiveTabIndicator"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 const PILL_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
@@ -35,6 +37,7 @@ const SegmentedControl = <T extends string>({
 	fullWidth = false,
 	className,
 }: SegmentedControlProps<T>) => {
+	const locale = useAppLocale()
 	const { containerRef, registerItem, indicator } = useActiveTabIndicator(value)
 
 	const activePillClass =
@@ -113,7 +116,7 @@ const SegmentedControl = <T extends string>({
 										: "bg-foreground/6 text-muted-foreground",
 								)}
 							>
-								{opt.count}
+								{formatNumber(opt.count, locale)}
 							</span>
 						) : null}
 					</button>

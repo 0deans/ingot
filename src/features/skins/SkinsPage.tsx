@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { lazy, Suspense, useCallback, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import ApplySkinBar from "@/features/skins/components/ApplySkinBar"
 import SkinsCatalogSection from "@/features/skins/components/SkinsCatalogSection"
@@ -21,6 +22,7 @@ const SkinViewer3D = lazy(() => {
 })
 
 const SkinsPage = () => {
+	const { t } = useTranslation()
 	const navigate = useNavigate({ from: "/skins" })
 	const tab: SkinsTab = useSearch({
 		from: "/skins",
@@ -106,7 +108,7 @@ const SkinsPage = () => {
 							skinTitle={previewTitle}
 							armModel={armModel}
 							allowModelToggle={allowModelToggle}
-							downloadUsername={activeAccount?.username ?? "skin"}
+							downloadUsername={activeAccount?.username ?? t("skins.defaultFilename")}
 							onArmModelChange={setArmModel}
 						/>
 					</Suspense>

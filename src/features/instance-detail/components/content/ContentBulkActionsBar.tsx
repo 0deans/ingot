@@ -7,6 +7,7 @@ import {
 } from "@/features/instance-detail/api/instanceContentApi"
 import { useInstanceContentContext } from "@/features/instance-detail/components/content/InstanceContentContext"
 import { useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -65,7 +66,7 @@ const ContentBulkActionsBar = () => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.content.toggleError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.content.toggleError")),
 					})
 				},
 			},
@@ -93,7 +94,7 @@ const ContentBulkActionsBar = () => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.content.deleteError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.content.deleteError")),
 					})
 				},
 			},

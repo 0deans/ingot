@@ -50,7 +50,29 @@
 		"saveChanges": "Lưu thay đổi",
 		"none": "Không có",
 		"showLess": "Thu gọn",
-		"browse": "Duyệt"
+		"browse": "Duyệt",
+		"previous": "Trước",
+		"next": "Tiếp",
+		"hide": "Ẩn",
+		"show": "Hiện",
+		"cancelling": "Đang hủy…",
+		"justNow": "Vừa xong",
+		"never": "Chưa bao giờ",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Lỗi"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Rảnh",
-		"statusActive": "{{count}} đang chạy",
 		"collapseSidebar": "Thu gọn thanh bên",
 		"expandSidebar": "Mở rộng thanh bên",
 		"collapseSidebarAria": "Thu gọn dải thanh bên",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Đóng tiến trình đang chạy",
-			"dismissAria": "Đóng cửa sổ tiến trình"
+			"dismissAria": "Đóng cửa sổ tiến trình",
+			"waitingForPlayers": "Đang chờ người chơi",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Đang chuẩn bị...",
+				"installing": "Đang cài đặt...",
+				"starting": "Đang khởi động...",
+				"downloading": "Đang tải xuống...",
+				"verifying": "Đang xác minh...",
+				"stopping": "Đang dừng..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Thông báo",
 			"centerAria": "Trung tâm thông báo",
 			"dismissToastAria": "Bỏ qua thông báo",
-			"unreadAria": "Thông báo ({{count}} chưa đọc)",
 			"newCount": "{{count}} mới",
 			"readAll": "Đọc tất cả",
 			"clearAllAriaLabel": "Xóa tất cả thông báo",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "Bỏ qua {{title}}",
 			"timeAgo": {
 				"justNow": "Vừa xong",
-				"minutesAgo": "{{count}} phút trước",
-				"hoursAgo": "{{count}} giờ trước",
-				"daysAgo": "{{count}} ngày trước"
+				"minutesAgo_one": "{{count}} phút trước",
+				"minutesAgo_other": "{{count}} phút trước",
+				"hoursAgo_one": "{{count}} giờ trước",
+				"hoursAgo_other": "{{count}} giờ trước",
+				"daysAgo_one": "{{count}} ngày trước",
+				"daysAgo_other": "{{count}} ngày trước"
 			},
 			"categories": {
 				"instance": "Phiên bản",
@@ -198,8 +235,17 @@
 				"download": "Tải xuống",
 				"auth": "Tài khoản",
 				"system": "Hệ thống"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Thông báo ({{count}} chưa đọc)",
+			"unreadAria_other": "Thông báo ({{count}} chưa đọc)"
+		},
+		"recoveryStatus": "Khôi phục",
+		"titlebarFallback": "Thanh tiêu đề dự phòng",
+		"sidebarRecoveryAria": "Khôi phục thanh bên",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} đang chạy",
+		"statusActive_other": "{{count}} đang chạy"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Đã xảy ra lỗi không mong muốn khi giao tiếp với backend của launcher.",
 				"renderDescription": "Trang này gặp lỗi hiển thị. Thanh tiêu đề và điều hướng vẫn hoạt động để bạn có thể thử lại hoặc chuyển trang."
 			}
+		},
+		"unexpected": "Đã xảy ra lỗi không mong muốn.",
+		"openExternalLinkFailed": "Không thể mở liên kết bên ngoài",
+		"unsupportedExternalUrl": "URL bên ngoài không được hỗ trợ",
+		"browserBlockedExternalLink": "Trình duyệt đã chặn việc mở liên kết bên ngoài",
+		"androidFilePickerUnavailable": "Trình chọn tệp Android không khả dụng.",
+		"androidFilePickerFailed": "Không thể chọn tệp.",
+		"deviceMemoryUnavailable": "Không có thông tin dung lượng bộ nhớ thiết bị.",
+		"remoteSessionMismatch": "Siêu dữ liệu phản hồi đăng ký từ xa không khớp",
+		"remoteCatalogMismatch": "Phản hồi danh mục từ xa không khớp với thiết bị ngang hàng/phiên đang hoạt động",
+		"remoteSessionRetired": "Phiên từ xa {{sessionId}} cho thiết bị ngang hàng {{peerId}} đã ngừng hoạt động",
+		"passwordInput": {
+			"show": "Hiện mật khẩu",
+			"hide": "Ẩn mật khẩu"
+		},
+		"icon": {
+			"readDataUrlFailed": "Không thể đọc tệp biểu tượng dưới dạng data URL",
+			"readFailed": "Không thể đọc tệp biểu tượng",
+			"canvasUnavailable": "Không thể tạo ngữ cảnh canvas 2D",
+			"invalidImage": "Tệp hình ảnh không hợp lệ",
+			"mustBeImage": "Tệp biểu tượng phải là hình ảnh",
+			"tooLarge": "Tệp biểu tượng phải từ 4MB trở xuống"
+		},
+		"archive": {
+			"readChunkFailed": "Không thể đọc đoạn tệp lưu trữ.",
+			"invalidChunk": "Đoạn tệp lưu trữ không hợp lệ.",
+			"invalidEncoding": "Mã hóa tệp lưu trữ không hợp lệ."
+		},
+		"imageCopy": {
+			"readFailed": "Không thể đọc hình ảnh (HTTP {{status}})",
+			"canvasUnavailable": "Ngữ cảnh canvas 2D không khả dụng",
+			"encodeFailed": "Không thể mã hóa hình ảnh sang PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Không thể đọc tệp skin"
+		},
+		"updater": {
+			"checkFailed": "Không thể kiểm tra bản cập nhật.",
+			"invalidMetadata": "Nhận được siêu dữ liệu cập nhật không hợp lệ từ trình cập nhật.",
+			"defaultNotes": "Phiên bản mới của Ingot đã sẵn sàng cài đặt.",
+			"previewInstallBlocked": "Không thể cài đặt bản cập nhật xem trước này. Hãy kiểm tra bản cập nhật trước.",
+			"restartRequired": "Đã cài đặt bản cập nhật. Vui lòng khởi động lại Ingot để hoàn tất.",
+			"mockNotes": "Cải thiện hoạt ảnh giao diện, đồng nhất các điều khiển UI và sửa lỗi ổn định chung."
+		},
+		"qrScanner": {
+			"emptyCode": "Mã QR đã quét không chứa văn bản.",
+			"unavailable": "Trình quét QR không khả dụng trên thiết bị này.",
+			"failed": "Quét mã QR thất bại.",
+			"unrecognized": "Nhận được phản hồi quét QR không nhận diện được.",
+			"startFailed": "Không thể khởi động trình quét QR."
+		},
+		"androidHost": {
+			"bridgeFailed": "Gọi cầu nối dịch vụ tiền cảnh Android thất bại.",
+			"disposed": "Trình điều phối dịch vụ máy chủ Android đã bị hủy.",
+			"multicastSyncFailed": "Không thể đồng bộ khóa khám phá đa hướng Android.",
+			"multicastUnavailable": "Cầu nối khám phá đa hướng Android không khả dụng.",
+			"notificationTitleServer": "Máy chủ lưu trữ Ingot",
+			"notificationTitleTunnel": "Đường hầm Ingot đang hoạt động",
+			"notificationTitleRemote": "Máy chủ từ xa Ingot",
+			"notificationRemoteActive": "Đang bật lưu trữ từ xa",
+			"notificationServersAndTunnels": "{{servers}} và {{tunnels}} đang hoạt động",
+			"notificationServersRunning_one": "{{count}} máy chủ đang chạy",
+			"notificationServersRunning_other": "{{count}} máy chủ đang chạy",
+			"notificationTunnelsActive_one": "{{count}} đường hầm đang hoạt động",
+			"notificationTunnelsActive_other": "{{count}} đường hầm đang hoạt động",
+			"serverCount_one": "{{count}} máy chủ",
+			"serverCount_other": "{{count}} máy chủ",
+			"tunnelCount_one": "{{count}} đường hầm",
+			"tunnelCount_other": "{{count}} đường hầm"
+		},
+		"customTheme": {
+			"invalidHex": "Hãy dùng màu hex hợp lệ (#RGB, #RGBA, #RRGGBB hoặc #RRGGBBAA).",
+			"unsupportedColor": "Hãy dùng hex (#rrggbb) hoặc cú pháp màu rgb(), hsl(), oklch(), hoặc oklab() hợp lệ.",
+			"invalidFunctionSyntax": "Cú pháp {{fnName}}() không hợp lệ. Hãy kiểm tra các kênh màu và kênh alpha tùy chọn.",
+			"invalidAlpha": "Giá trị alpha \"{{alpha}}\" không hợp lệ trong {{fnName}}(). Hãy dùng 0–1 hoặc 0%–100%.",
+			"invalidChannels": "Giá trị kênh {{fnName}}() không hợp lệ hoặc thành phần vượt quá phạm vi.",
+			"colorRequired": "Bắt buộc phải có giá trị màu.",
+			"colorTooLong": "Giá trị màu không được vượt quá 64 ký tự.",
+			"invalidColor": "Giá trị màu CSS không hợp lệ.",
+			"emptyJson": "JSON chủ đề không được để trống.",
+			"invalidJsonSyntax": "Cú pháp JSON không hợp lệ.",
+			"invalidJson": "JSON không hợp lệ: {{message}}",
+			"rootPath": "gốc",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Hôm nay",
 			"yesterday": "Hôm qua",
 			"lastWeek": "Tuần trước",
-			"hoursAgoShort": "{{count}}g trước",
-			"daysAgoShort": "{{count}}ng trước",
-			"weeksAgoShort": "{{count}}t trước",
-			"hoursAgoLong": "{{count}} giờ trước",
-			"daysAgoLong": "{{count}} ngày trước",
-			"weeksAgoLong": "{{count}} tuần trước",
-			"weekAgoLong": "{{count}} tuần trước"
+			"justNow": "Vừa xong",
+			"minutesAgoShort_one": "{{formattedCount}}p trước",
+			"minutesAgoShort_other": "{{formattedCount}}p trước",
+			"hoursAgoShort_one": "{{count}}g trước",
+			"hoursAgoShort_other": "{{count}}g trước",
+			"daysAgoShort_one": "{{count}}ng trước",
+			"daysAgoShort_other": "{{count}}ng trước",
+			"weeksAgoShort_one": "{{count}}t trước",
+			"weeksAgoShort_other": "{{count}}t trước",
+			"hoursAgoLong_one": "{{count}} giờ trước",
+			"hoursAgoLong_other": "{{count}} giờ trước",
+			"daysAgoLong_one": "{{count}} ngày trước",
+			"daysAgoLong_other": "{{count}} ngày trước",
+			"weeksAgoLong_one": "{{count}} tuần trước",
+			"weeksAgoLong_other": "{{count}} tuần trước"
 		},
 		"allInstancesHeading": "Tất cả phiên bản",
 		"noMatchesTitle": "Không có phiên bản nào khớp bộ lọc",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Nhấp để đổi màu thẻ",
 			"cycleTagAria": "Đổi màu thẻ cho {{name}}",
 			"played": "Đã chơi {{playtime}}",
-			"neverPlayed": "Chưa từng chơi"
+			"neverPlayed": "Chưa từng chơi",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Chơi với tư cách",
@@ -312,7 +454,10 @@
 			"launchAnother": "Khởi chạy thêm",
 			"stopAll": "Dừng tất cả ({{count}})",
 			"manageProcessesAria": "Chọn tiến trình đang chạy để dừng",
-			"runningProcessesTitle": "Tiến trình đang chạy ({{count}})"
+			"runningProcessesTitle": "Tiến trình đang chạy ({{count}})",
+			"playingAsNamed": "Đang chơi với tên {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Phiên bản Bedrock",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Đóng menu ngữ cảnh phiên bản",
@@ -378,7 +523,40 @@
 			"deleting": "Đang xóa...",
 			"confirmAction": "Xóa phiên bản"
 		},
-		"ungroupedHeading": "Chưa phân nhóm"
+		"ungroupedHeading": "Chưa phân nhóm",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Phiên bản Bedrock"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Bản thử nghiệm trước",
+			"snapshot": "Bản chụp nhanh",
+			"beta": "Beta",
+			"alpha": "Alpha",
+			"release": "Chính thức"
+		},
+		"create": {
+			"loaderVersionRequired": "Cần có phiên bản trình tải",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Không thể xử lý biểu tượng",
+			"submitError": "Không thể tạo phiên bản"
+		},
+		"import": {
+			"submitError": "Không thể nhập phiên bản"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Quay lại Chơi",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Cuộn xuống mới nhất",
 			"copied": "Đã sao chép nhật ký vào bảng nhớ tạm",
 			"copyError": "Không thể sao chép nhật ký",
-			"shareError": "Không thể chia sẻ nhật ký"
+			"shareError": "Không thể chia sẻ nhật ký",
+			"uploaded": "Đã tải nhật ký lên:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Tất cả",
 				"enabled": "Đã bật",
-				"disabled": "Đã tắt"
+				"disabled": "Đã tắt",
+				"modJar": "Mod JAR",
+				"packZip": "Gói ZIP"
 			},
 			"loading": "Đang tải nội dung...",
 			"loadError": "Không thể tải nội dung: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Kiểm tra cập nhật",
 			"openFolder": "Mở thư mục",
 			"updatesAvailable": "Có bản cập nhật",
-			"updatesDescription": "Có {{count}} mục có bản cập nhật mới.",
 			"updateCurrentLabel": "Hiện tại",
 			"updateLatestLabel": "Mới",
 			"applyingUpdates": "Đang áp dụng cập nhật...",
@@ -516,7 +701,32 @@
 			"openFolderError": "Không thể mở thư mục nội dung",
 			"selectAllFiltered": "Chọn tất cả đang hiển thị",
 			"clearSelection": "Bỏ chọn",
-			"confirmDeleteItem": "Xóa {{name}} khỏi ổ đĩa?"
+			"confirmDeleteItem": "Xóa {{name}} khỏi ổ đĩa?",
+			"importLocalSuccess": "Đã nhập {{name}}",
+			"importLocalError": "Không thể nhập tệp",
+			"importLocalFile": "Nhập tệp...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Đang theo dõi",
+				"identified": "Đã nhận diện",
+				"local": "Cục bộ",
+				"manual": "Thủ công",
+				"unknown": "Không rõ"
+			},
+			"channels": {
+				"release": "Chính thức",
+				"beta": "Beta",
+				"alpha": "Alpha",
+				"snapshot": "Bản chụp nhanh",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Chưa cài đặt {{category}} nào.",
+			"updatesDescription_one": "Có {{count}} mục có bản cập nhật mới.",
+			"updatesDescription_other": "Có {{count}} mục có bản cập nhật mới."
 		},
 		"worlds": {
 			"loadingBackups": "Đang tải bản sao lưu...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Chơi nhanh",
 			"resetDimension": "Đặt lại chiều không gian",
 			"openFolder": "Mở thư mục",
-			"resetDimensionLabel": "Đặt lại {{dimension}}",
+			"resetDimensionLabel": "Đặt lại chiều không gian:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Xóa dữ liệu chiều không gian {{dimension}}? Hành động này không thể hoàn tác.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Chính thức",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Chính thức",
+			"beta": "Beta",
+			"alpha": "Alpha",
+			"snapshot": "Bản chụp nhanh",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Hiệu năng",
@@ -602,7 +817,7 @@
 			"Space": "Không gian",
 			"RPG": "RPG",
 			"Quests": "Nhiệm vụ",
-			"Rust Engine": "Rust Engine",
+			"Rust Engine": "Engine Rust",
 			"Vulkan": "Vulkan",
 			"Kitchen Sink": "Tổng hợp",
 			"Endgame": "Cuối game",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Tìm kiếm dự án...",
 		"byAuthor": "bởi {{author}}",
-		"downloadsCount": "{{downloads}} lượt tải",
 		"backToModpacksAria": "Quay lại Modpack",
 		"chooseVersion": "Chọn phiên bản",
 		"installTitle": "Cài đặt {{name}}",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Toàn cảnh Shader",
 			"worldSpawn": "Trình diễn điểm hồi sinh thế giới",
 			"telemetry": "Đo lường hiệu năng"
-		}
+		},
+		"openOriginal": "Mở trang gốc",
+		"loadError": "Không thể tải các dự án.",
+		"noResults": "Không có dự án phù hợp.",
+		"clearFilters": "Xóa bộ lọc",
+		"allVersions": "Tất cả phiên bản",
+		"importLocalSuccess": "Đã nhập modpack {{name}}",
+		"importLocalError": "Không thể nhập tệp lưu trữ modpack",
+		"importLocal": "Nhập gói",
+		"targetInstance": "Phiên bản đích",
+		"source": "Nguồn",
+		"version": "Phiên bản Minecraft",
+		"loader": "Trình tải",
+		"allLoaders": "Tất cả trình tải",
+		"sort": "Sắp xếp",
+		"aggregateLimit": "Tất cả nguồn kết hợp cả Modrinth và CurseForge. Kết quả được trộn theo thứ tự đã chọn của từng nhà cung cấp nên thứ tự tổng hợp chỉ mang tính tương đối.",
+		"noVersions": "Không có bản phát hành nào khả dụng.",
+		"versions": "Phiên bản",
+		"releaseUnavailable": "Không thể tải xuống",
+		"instanceName": "Tên phiên bản",
+		"selectInstance": "Chọn một phiên bản",
+		"nameExists": "Đã tồn tại phiên bản có tên này. Hãy chọn tên khác.",
+		"createInstance": "Tạo phiên bản",
+		"selectVersion": "Chọn một bản phát hành",
+		"searchVersions": "Tìm bản phát hành, phiên bản trò chơi hoặc trình tải",
+		"noMatchingVersions": "Không có bản phát hành phù hợp",
+		"noCompatibleVersions": "Không có bản phát hành nào khớp với phiên bản Minecraft và trình tải của phiên bản này.",
+		"replaceExisting": "Tệp đã tồn tại",
+		"replaceExistingDescription": "Đã có một tệp mang tên này được cài đặt. Bạn có muốn thay thế không?",
+		"replaceFile": "Thay thế",
+		"replaceConflict": "Đã tồn tại tệp có tên này.",
+		"installFailed": "Cài đặt thất bại.",
+		"overview": "Tổng quan",
+		"galleryTitle": "Thư viện ảnh",
+		"providerPage": "Mở trang nhà cung cấp",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Tệp lưu trữ Modpack"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Quay lại duyệt",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} lượt tải",
+		"downloadsCount_other": "{{downloads}} lượt tải"
 	},
 	"news": {
 		"title": "Tin tức & Sự kiện",
@@ -686,7 +953,8 @@
 			"createInstance": "Tạo phiên bản",
 			"viewOnMinecraftNet": "Xem trên Minecraft.net",
 			"retry": "Thử lại",
-			"showMore": "Xem thêm (còn {{count}})"
+			"showMore_one": "Xem thêm (còn {{count}})",
+			"showMore_other": "Xem thêm (còn {{count}})"
 		},
 		"detail": {
 			"loading": "Đang tải nội dung đầy đủ...",
@@ -711,7 +979,9 @@
 			"all": "Tất cả thế giới",
 			"survival": "Sinh tồn",
 			"creative": "Sáng tạo",
-			"hardcore": "Siêu khó"
+			"hardcore": "Siêu khó",
+			"adventure": "Phiêu lưu",
+			"spectator": "Khán giả"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Chơi gần đây nhất",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Thế giới thường"
 		},
 		"importDialog": {
 			"title": "Nhập gói lưu trữ thế giới",
@@ -759,7 +1030,9 @@
 			"submit": "Nhập thế giới",
 			"success": "Đã nhập thế giới",
 			"error": "Không thể nhập thế giới",
-			"noInstances": "Hãy tạo một phiên bản Java trước khi nhập thế giới."
+			"noInstances": "Hãy tạo một phiên bản Java trước khi nhập thế giới.",
+			"zipArchiveFilter": "Tệp lưu trữ ZIP",
+			"chooseArchivePlaceholder": "Chọn tệp lưu trữ thế giới .zip"
 		},
 		"backupsDialog": {
 			"title": "Bản sao lưu thế giới",
@@ -884,7 +1157,6 @@
 				"waiting": "Đang chờ đầu ra bảng điều khiển trực tiếp…",
 				"loadFailed": "Không thể đăng ký bảng điều khiển từ xa.",
 				"streamClosed": "Luồng bảng điều khiển đã đóng.",
-				"logGap": "[Đã bỏ qua {{count}} dòng nhật ký]",
 				"truncated": "[đã cắt bớt]",
 				"commandsReadOnlyNotice": "Gửi lệnh từ xa không khả dụng cho đến khi bật thao tác bảng điều khiển từ xa.",
 				"commandsUnsupported": "Lệnh bảng điều khiển từ xa không được hỗ trợ cho máy chủ này.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Lệnh bảng điều khiển vượt quá độ dài tối đa.",
 					"invalidChars": "Lệnh bảng điều khiển không được chứa ký tự xuống dòng hoặc ký tự điều khiển.",
 					"leadingSlash": "Bỏ dấu '/' ở đầu lệnh bảng điều khiển máy chủ."
-				}
+				},
+				"logGap_one": "[Đã bỏ qua {{count}} dòng nhật ký]",
+				"logGap_other": "[Đã bỏ qua {{count}} dòng nhật ký]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Quản trị người chơi",
@@ -1036,7 +1311,540 @@
 			"command": "Lệnh máy chủ",
 			"sendCommand": "Gửi lệnh",
 			"commandsUnavailable": "Khởi động máy chủ để gửi lệnh.",
-			"commandFailed": "Không thể gửi lệnh."
+			"commandFailed": "Không thể gửi lệnh.",
+			"openConsole": "Mở bảng điều khiển",
+			"previousOutput": "Đầu ra phiên trước"
+		},
+		"addons": {
+			"previous": "Trang trước",
+			"page": "Trang {{page}}",
+			"next": "Trang sau",
+			"backToBrowse": "Quay lại duyệt",
+			"projectPage": "Trang nhà cung cấp",
+			"installation": "Cài đặt",
+			"release": "Bản phát hành",
+			"chooseRelease": "Chọn bản phát hành",
+			"supportedGameVersions_one": "Phiên bản Minecraft ({{count}})",
+			"supportedGameVersions_other": "Phiên bản Minecraft ({{count}})",
+			"externalDownload": "Tải xuống trên trang nhà cung cấp",
+			"stopToInstall": "Hãy dừng máy chủ trước khi cài đặt add-on.",
+			"installFailed": "Không thể cài đặt add-on.",
+			"loadFailed": "Không thể tải danh sách add-on.",
+			"search": "Tìm kiếm add-on",
+			"installedProject": "Đã cài đặt {{name}}.",
+			"noDownload": "Không có bản phát hành nào để tải xuống. Hãy kiểm tra trang nhà cung cấp.",
+			"restrictedPacks": "Một số bản phát hành chỉ có thể tải xuống trên trang nhà cung cấp.",
+			"allPacks": "Tất cả gói",
+			"behaviorPacks": "Gói hành vi",
+			"resourcePacks": "Gói tài nguyên",
+			"relevance": "Liên quan nhất",
+			"downloads": "Lượt tải",
+			"updated": "Cập nhật gần đây",
+			"newest": "Mới nhất",
+			"category": "Loại gói",
+			"sort": "Sắp xếp",
+			"installed": "Đã cài đặt",
+			"openPackFolder": "Mở thư mục {{label}}",
+			"actionFailed": "Thao tác với add-on thất bại.",
+			"noneInstalled": "Chưa cài đặt add-on nào.",
+			"browseCatalog": "Duyệt danh mục",
+			"activeInWorld": "Đang hoạt động trong thế giới",
+			"inactiveInWorld": "Không hoạt động trong thế giới",
+			"remove": "Gỡ bỏ",
+			"installedAddons": "Add-on đã cài đặt",
+			"checkUpdates": "Kiểm tra cập nhật",
+			"noUpdates": "Không tìm thấy bản cập nhật nào cho các add-on đang theo dõi.",
+			"noAdditionalAddons": "Chưa cài thêm add-on bổ sung nào.",
+			"unknownVersion": "Phiên bản không xác định",
+			"enabled": "Đã bật",
+			"disabled": "Đã tắt",
+			"updateTo": "Cập nhật lên {{version}}",
+			"ingotIntegration": "Tích hợp Ingot",
+			"companion": "Thành phần hỗ trợ Ingot",
+			"notInstalled": "Chưa cài đặt",
+			"update": "Cập nhật",
+			"clientRequired": "Người chơi cũng cần cài mod này để tham gia.",
+			"noCompatibleReleases": "Không tìm thấy bản phát hành tương thích cho máy chủ này.",
+			"stars": "Sao",
+			"provider": "Nhà cung cấp",
+			"compatibleOnly": "Chỉ bản tương thích",
+			"removeTitle": "Gỡ bỏ {{name}}?",
+			"removeDescription": "Thao tác này sẽ xóa các tệp đã cài đặt khỏi máy chủ này.",
+			"removeFailed": "Không thể gỡ bỏ add-on.",
+			"unsupported": "{{core}} không hỗ trợ add-on được quản lý.",
+			"title": "Add-on máy chủ",
+			"requiresStopped": "Phải dừng máy chủ trước khi thay đổi add-on.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Chính thức",
+				"beta": "Beta",
+				"alpha": "Alpha"
+			},
+			"openBehaviorPacksFolder": "Mở thư mục gói hành vi",
+			"openResourcePacksFolder": "Mở thư mục gói tài nguyên"
+		},
+		"players": {
+			"online": "Trực tuyến",
+			"offline": "Ngoại tuyến",
+			"lastSeen": "Lần cuối trực tuyến: {{date}}",
+			"all": "Tất cả người chơi",
+			"access": "Quyền truy cập",
+			"search": "Tìm người chơi",
+			"listFailed": "Không thể tải danh sách người chơi.",
+			"onlineUnavailable": "Người chơi trực tuyến sẽ hiển thị khi máy chủ đang chạy.",
+			"noneOnline": "Không có người chơi nào trực tuyến.",
+			"empty": "Chưa có người chơi nào tham gia.",
+			"commandSent": "Đã gửi lệnh tới máy chủ.",
+			"commandFailed": "Không thể gửi lệnh người chơi.",
+			"ban": "Cấm",
+			"kick": "Đuổi",
+			"confirmBan": "Cấm {{name}} khỏi máy chủ này?",
+			"confirmKick": "Ngắt kết nối {{name}} khỏi máy chủ này?",
+			"moderation": "Thao tác với người chơi",
+			"gameMode": "Chế độ chơi",
+			"heal": "Hồi máu",
+			"feed": "Cho ăn",
+			"emptyItems": "Không có vật phẩm nào được ghi nhận.",
+			"durability": "Độ bền {{remaining}} / {{max}}",
+			"health": "Máu",
+			"hunger": "Độ no",
+			"experience": "Cấp kinh nghiệm",
+			"showOnMap": "Hiển thị trên bản đồ",
+			"equipment": "Trang bị",
+			"inventory": "Túi đồ",
+			"enderChest": "Rương Ender",
+			"effects": "Hiệu ứng trạng thái",
+			"live": "Dữ liệu người chơi trực tiếp",
+			"saved": "Dữ liệu người chơi đã lưu gần nhất",
+			"loadFailed": "Không thể tải chi tiết người chơi.",
+			"bedrockNote": "Bedrock không cung cấp đầy đủ túi đồ hoặc thống kê người chơi tại đây.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Bộ nhớ đã dùng",
+			"playerHistory": "Người chơi trực tuyến",
+			"tps": "TPS",
+			"performance": "Hiệu năng",
+			"cannotConnect": "Không thể kết nối tới máy chủ",
+			"waitingForReply": "Đang chờ phản hồi từ máy chủ…",
+			"previewLatency": "Độ trễ {{latency}} ms",
+			"latencyUnavailable": "Độ trễ không khả dụng",
+			"noPlayerSample": "Máy chủ không chia sẻ danh sách tên người chơi.",
+			"noPlayersOnline": "Không có người chơi trực tuyến",
+			"previewPlayers": "{{online}}/{{max}} người chơi trực tuyến",
+			"previewConnection": "Kết nối máy chủ",
+			"chartLowLabel": "Thấp",
+			"chartAverageLabel": "TB",
+			"chartPeakLabel": "Đỉnh",
+			"noSamples": "Đang chờ dữ liệu mẫu",
+			"preview": "Xem trước máy chủ",
+			"sleepingPreview": "Máy chủ sẽ thức dậy khi có người chơi kết nối.",
+			"connect": "Kết nối",
+			"previousRun": "Lần chạy trước",
+			"statsFailed": "Không thể tải số liệu máy chủ.",
+			"statsOffline": "Chưa có lịch sử hiệu năng.",
+			"storage": "Dung lượng lưu trữ",
+			"storageFailed": "Không thể đo dung lượng lưu trữ."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Không thể tải hoặc cài đặt thành phần hỗ trợ.",
+			"update": "Cập nhật thành phần hỗ trợ",
+			"stopFirst": "Hãy dừng máy chủ để cài đặt hoặc cập nhật thành phần hỗ trợ."
+		},
+		"addresses": {
+			"refresh": "Làm mới địa chỉ mạng",
+			"thisDevice": "Thiết bị này",
+			"networks": "Địa chỉ mạng",
+			"failed": "Không thể dò tìm địa chỉ mạng.",
+			"empty": "Không có địa chỉ mạng nào khả dụng.",
+			"choose": "Dùng địa chỉ thuộc mạng mà cả hai thiết bị đều truy cập được. VPN và bộ điều hợp ảo cũng có thể xuất hiện.",
+			"action": "Địa chỉ"
+		},
+		"import": {
+			"failed": "Không thể nhập tệp lưu trữ máy chủ.",
+			"title": "Nhập tệp lưu trữ máy chủ",
+			"archive": "Bản xuất Ingot (.zip)",
+			"changeArchive": "Đổi tệp",
+			"chooseArchive": "Chọn tệp ZIP",
+			"installing": "Đang nhập tệp lưu trữ…",
+			"reading": "Đang chuẩn bị tệp lưu trữ…",
+			"progress": "Tiến trình nhập",
+			"action": "Nhập máy chủ"
+		},
+		"join": {
+			"title": "Tham gia {{name}}",
+			"choose": "Chọn một phiên bản Java phù hợp để kết nối tới máy chủ này.",
+			"loadFailed": "Không thể tải các phiên bản của bạn.",
+			"accountFailed": "Không thể tải tài khoản đang hoạt động.",
+			"accountRequired": "Hãy chọn tài khoản đang hoạt động để khởi chạy phiên bản.",
+			"noMatch": "Không có phiên bản Java nào khớp với {{version}}.",
+			"createInstance": "Tạo phiên bản",
+			"instance": "Phiên bản máy khách",
+			"failed": "Không thể khởi chạy phiên bản.",
+			"bedrockManual": "Mở Minecraft Bedrock và thêm địa chỉ này theo cách thủ công."
+		},
+		"map": {
+			"title": "Bản đồ thế giới",
+			"dimension": "Chiều không gian",
+			"loadFailed": "Không thể đọc địa hình thế giới.",
+			"noWorld": "Chưa có địa hình thế giới. Sau khi máy chủ tạo và lưu địa hình, hãy làm mới bản đồ.",
+			"tileError": "Không thể tải địa hình.",
+			"zoomOut": "Thu nhỏ",
+			"zoomIn": "Phóng to",
+			"recenter": "Căn giữa bản đồ",
+			"terrain": "Địa hình thế giới",
+			"unexplored": "Không có địa hình trong khung nhìn. Hãy di chuyển hoặc căn giữa lại bản đồ.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Thế giới thường",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Gỡ bỏ {{name}}?",
+			"settingsTitle": "Gỡ bỏ máy chủ",
+			"description": "Thao tác này sẽ gỡ máy chủ khỏi Ingot. Tệp và thế giới của máy chủ vẫn được giữ lại trừ khi bạn chọn xóa chúng.",
+			"deleteFiles": "Xóa vĩnh viễn tệp và thế giới của máy chủ",
+			"stopFirst": "Phải dừng máy chủ trước khi gỡ bỏ.",
+			"failed": "Không thể gỡ bỏ máy chủ.",
+			"action": "Gỡ bỏ máy chủ",
+			"settingsDescription": "Xem lại những gì sẽ bị gỡ bỏ trước khi tiếp tục."
+		},
+		"openSettings": "Cài đặt cho {{name}}",
+		"storage": {
+			"worldBreakdown": "Kích thước thế giới",
+			"empty": "Chưa đo tệp máy chủ nào.",
+			"deviceCapacity": "Còn trống {{free}} trên tổng {{total}} trên thiết bị",
+			"deviceFree": "Còn trống {{size}} trên thiết bị",
+			"worlds": "Thế giới",
+			"plugins": "Plugin",
+			"logs": "Nhật ký",
+			"backups": "Bản sao lưu",
+			"server": "Máy chủ",
+			"other": "Khác",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} (bản sao)",
+			"configs": "Xuất cấu hình",
+			"configsDescription": "Cài đặt, danh sách truy cập và biểu tượng.",
+			"full": "Xuất tệp lưu trữ đầy đủ",
+			"fullDescription": "Bao gồm thế giới và add-on đã cài đặt.",
+			"failed": "Chuyển dữ liệu thất bại.",
+			"title": "Chuyển dữ liệu",
+			"exportTitle": "Xuất",
+			"exporting": "Đang xuất…",
+			"savedArchive": "Đã lưu tệp lưu trữ tại {{path}}",
+			"copyTitle": "Nhân bản",
+			"copyName": "Tên bản sao",
+			"duplicating": "Đang nhân bản…",
+			"duplicate": "Nhân bản máy chủ",
+			"stopFirst": "Hãy dừng máy chủ để nhân bản hoặc xuất thế giới của nó."
+		},
+		"tunnel": {
+			"title": "Chia sẻ công khai",
+			"stop": "Dừng đường hầm",
+			"start": "Bắt đầu đường hầm",
+			"publicAddress": "Địa chỉ công khai Playit",
+			"claim": "Liên kết tài khoản Playit của bạn",
+			"create": "Tác nhân Playit đang trực tuyến nhưng chưa có đường hầm. Hãy tạo một đường hầm cho cổng cục bộ {{port}} bằng tác nhân có thể gán.",
+			"target": "Hãy kiểm tra để chắc rằng đường hầm Playit trỏ tới cổng cục bộ của máy chủ này ({{port}}).",
+			"createLink": "Tạo đường hầm",
+			"manage": "Quản lý đường hầm",
+			"description": "Dùng Playit để chia sẻ máy chủ ra ngoài mạng cục bộ.",
+			"connecting": "Đang kiểm tra trạng thái đường hầm…",
+			"failed": "Không thể cập nhật đường hầm Playit."
+		},
+		"versions": {
+			"title": "Nhân và phiên bản",
+			"description": "Xem lại thay đổi đối với thế giới và add-on trước khi chuyển phiên bản cho máy chủ đã dừng.",
+			"stopFirst": "Hãy dừng máy chủ để đổi nhân hoặc phiên bản.",
+			"failed": "Thao tác với phiên bản thất bại.",
+			"backup": "Có sẵn bản sao lưu phiên bản.",
+			"check": "Xem lại thay đổi phiên bản",
+			"backupWorlds": "Sao lưu thế giới trước khi đổi phiên bản",
+			"acceptDowngrade": "Tôi hiểu rằng các thế giới đã mở ở phiên bản mới hơn có thể không dùng được nữa sau khi hạ cấp.",
+			"confirm": "Xác nhận thao tác khôi phục phiên bản",
+			"confirmation": {
+				"recover": "Khôi phục máy chủ từ bản sao lưu phiên bản đã lưu? Các tệp hiện tại thay đổi sau khi sao lưu có thể bị ghi đè.",
+				"undo": "Hoàn tác thay đổi phiên bản và khôi phục máy chủ từ bản sao lưu đã lưu?",
+				"discard": "Xóa vĩnh viễn bản sao lưu phiên bản? Bạn sẽ không thể hoàn tác thay đổi phiên bản nữa."
+			},
+			"actions": {
+				"keep": "Giữ lại",
+				"update": "Cập nhật",
+				"disable": "Tắt",
+				"add": "Thêm",
+				"skip": "Bỏ qua"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Chọn một tệp cấu hình",
+			"fileChanged": "Tệp này đã thay đổi ở nơi khác. Hãy hủy bản nháp để xem phiên bản mới nhất.",
+			"saved": "Đã lưu cài đặt máy chủ",
+			"fileSaveFailed": "Không thể lưu tệp cấu hình.",
+			"configFiles": "Tệp cấu hình",
+			"fileListFailed": "Không thể liệt kê các tệp cấu hình.",
+			"noFiles": "Không có tệp cấu hình bổ sung nào.",
+			"fileLoadFailed": "Không thể đọc tệp cấu hình.",
+			"fileDraft": "Hãy lưu hoặc hủy bản nháp này trước khi mở tệp khác.",
+			"iconPreviewFailed": "Không thể hiển thị bản xem trước biểu tượng.",
+			"iconDecodeFailed": "Không thể mở hình ảnh này.",
+			"iconEncodeFailed": "Không thể chuyển đổi biểu tượng sang PNG.",
+			"iconSaveFailed": "Không thể lưu biểu tượng máy chủ.",
+			"iconPreview": "Xem trước biểu tượng máy chủ",
+			"iconPadding": "Khoảng đệm",
+			"iconFit": "Vừa toàn bộ ảnh",
+			"iconFitHelp": "Giữ nguyên các cạnh của ảnh chữ nhật.",
+			"iconSolidBackground": "Nền đồng màu",
+			"iconBackgroundColor": "Màu nền",
+			"changeIcon": "Đổi hình ảnh",
+			"uploadIcon": "Chọn một hình ảnh",
+			"iconFormat": "Chọn ảnh PNG, JPEG, WebP hoặc GIF tối đa 4 MB.",
+			"iconSaved": "Đã lưu biểu tượng máy chủ",
+			"serverIcon": "Biểu tượng máy chủ",
+			"defaultIcon": "Biểu tượng mặc định",
+			"iconLoadFailed": "Không thể đọc biểu tượng máy chủ.",
+			"name": "Tên máy chủ",
+			"port": "Cổng máy chủ",
+			"minimumMemory": "Bộ nhớ tối thiểu (MB)",
+			"maximumMemory": "Bộ nhớ tối đa (MB)",
+			"nameRequired": "Nhập tên máy chủ.",
+			"invalidPort": "Nhập cổng từ 1024 đến 65534.",
+			"wholeMemory": "Nhập một số nguyên dương tính bằng MB.",
+			"memoryOrder": "Bộ nhớ tối đa phải lớn hơn hoặc bằng mức tối thiểu.",
+			"serverMissing": "Máy chủ này không còn được đăng ký.",
+			"concurrentChange": "Các cài đặt này đã thay đổi ở nơi khác. Hãy hủy bản nháp và kiểm tra cài đặt hiện tại trước khi sửa tiếp.",
+			"saveFailed": "Không thể lưu cài đặt máy chủ.",
+			"identity": "Định danh và môi trường chạy",
+			"otherProperties": "Thuộc tính khác",
+			"propertyInvalidCharacter": "Xóa các ký tự null khỏi giá trị này.",
+			"propertyBoolean": "Nhập true hoặc false.",
+			"propertySha1": "Nhập mã băm SHA-1 hệ thập lục phân gồm 40 ký tự.",
+			"propertyUuid": "Nhập UUID theo định dạng 8-4-4-4-12.",
+			"propertyJson": "Nhập một đối tượng JSON hợp lệ.",
+			"propertyDecimal": "Nhập một số thập phân.",
+			"propertyWholeNumber": "Nhập một số nguyên.",
+			"propertyMinimum": "Nhập {{min}} trở lên.",
+			"propertyMaximum": "Nhập {{max}} trở xuống.",
+			"propertiesLoadFailed": "Không thể đọc thuộc tính máy chủ.",
+			"properties": "Thuộc tính máy chủ",
+			"propertiesDescription": "Các thay đổi sẽ có hiệu lực trong lần khởi động máy chủ tiếp theo.",
+			"searchProperties": "Tìm thuộc tính",
+			"propertyBooleanPlaceholder": "Chọn true hoặc false",
+			"propertyChoicePlaceholder": "Chọn một giá trị",
+			"invalidSavedChoice": "Giá trị đã lưu không hợp lệ. Hãy chọn một tùy chọn khả dụng.",
+			"motdPreview": "Xem trước MOTD",
+			"motdEmpty": "Không có thông điệp",
+			"stopToEdit": "Hãy dừng máy chủ trước khi chỉnh sửa cấu hình.",
+			"sleepingToEdit": "Máy chủ này vẫn có thể tự động thức dậy. Hãy nhấn Dừng ở trên để mở khóa chỉnh sửa cấu hình.",
+			"waitToEdit": "Bạn có thể chỉnh sửa sau khi máy chủ được xác nhận đã dừng. Nếu không có trạng thái, hãy thử kiểm tra lại trạng thái.",
+			"leftoverToEdit": "Một tiến trình máy chủ từ phiên trước vẫn đang chạy. Hãy xử lý nó trong hộp thoại khôi phục trước khi chỉnh sửa.",
+			"advancedFiles": "Tệp cấu hình nâng cao",
+			"unsavedTitle": "Cài đặt máy chủ chưa lưu",
+			"unsavedDescription": "Ở lại để tiếp tục chỉnh sửa hoặc hủy thay đổi và rời đi.",
+			"keepEditing": "Tiếp tục chỉnh sửa",
+			"discardAndLeave": "Hủy bỏ và rời đi",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Hiển thị máy chủ",
+				"players": "Người chơi và truy cập",
+				"gameplay": "Lối chơi",
+				"world": "Thế giới",
+				"performance": "Hiệu năng",
+				"resourcePacks": "Gói tài nguyên",
+				"network": "Mạng",
+				"remoteAccess": "Truy cập từ xa",
+				"scripting": "Kịch bản và chẩn đoán",
+				"advanced": "Nâng cao"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Chấp nhận chuyển máy chủ",
+				"allow-flight": "Cho phép bay",
+				"allow-inbound-script-debugging": "Cho phép gỡ lỗi kịch bản đến",
+				"allow-list": "Danh sách cho phép",
+				"allow-nether": "Cho phép Nether",
+				"allow-outbound-script-debugging": "Cho phép gỡ lỗi kịch bản đi",
+				"block-network-ids-are-hashes": "Dùng ID mạng khối đã băm",
+				"broadcast-console-to-ops": "Phát bảng điều khiển tới quản trị viên",
+				"broadcast-rcon-to-ops": "Phát RCON tới quản trị viên",
+				"bug-report-link": "Liên kết báo lỗi",
+				"chat-restriction": "Hạn chế trò chuyện",
+				"chat-spam-threshold-seconds": "Ngưỡng spam trò chuyện (giây)",
+				"client-side-chunk-generation-enabled": "Tạo chunk phía máy khách",
+				"command-spam-threshold-seconds": "Ngưỡng spam lệnh (giây)",
+				"compression-algorithm": "Thuật toán nén",
+				"compression-threshold": "Ngưỡng nén",
+				"content-log-file-enabled": "Bật tệp nhật ký nội dung",
+				"default-player-permission-level": "Cấp quyền người chơi mặc định",
+				"diagnostics-capture-auto-start": "Tự động thu thập chẩn đoán",
+				"diagnostics-capture-max-file-size": "Kích thước tệp chẩn đoán tối đa",
+				"diagnostics-capture-max-files": "Số tệp chẩn đoán tối đa",
+				"difficulty": "Độ khó",
+				"disable-client-vibrant-visuals": "Tắt đồ họa sống động phía máy khách",
+				"disable-custom-skins": "Tắt skin tùy chỉnh",
+				"disable-player-interaction": "Tắt tương tác người chơi",
+				"enable-code-of-conduct": "Bật quy tắc ứng xử",
+				"enable-command-block": "Bật khối lệnh",
+				"enable-jmx-monitoring": "Bật giám sát JMX",
+				"enable-lan-visibility": "Bật hiển thị trong LAN",
+				"enable-query": "Bật truy vấn query",
+				"enable-rcon": "Bật RCON",
+				"enable-status": "Hiển thị trạng thái máy chủ",
+				"enforce-secure-profile": "Bắt buộc hồ sơ bảo mật",
+				"enforce-whitelist": "Bắt buộc danh sách cho phép",
+				"entity-broadcast-range-percentage": "Phạm vi phát thực thể (%)",
+				"force-gamemode": "Bắt buộc chế độ chơi",
+				"force-inbound-debug-port": "Bắt buộc cổng gỡ lỗi đến",
+				"function-permission-level": "Cấp quyền hàm lệnh",
+				"gamemode": "Chế độ chơi",
+				"generate-structures": "Tạo công trình",
+				"generator-settings": "Cài đặt bộ tạo thế giới",
+				"hardcore": "Siêu khó",
+				"hide-online-players": "Ẩn người chơi trực tuyến",
+				"initial-disabled-packs": "Gói tắt ban đầu",
+				"initial-enabled-packs": "Gói bật ban đầu",
+				"level-name": "Tên thế giới",
+				"level-seed": "Hạt giống thế giới",
+				"level-type": "Loại thế giới",
+				"log-ips": "Ghi nhật ký địa chỉ IP người chơi",
+				"management-server-allowed-origins": "Nguồn gốc được phép của máy chủ quản lý",
+				"management-server-enabled": "Bật máy chủ quản lý",
+				"management-server-host": "Máy chủ quản lý (host)",
+				"management-server-port": "Cổng máy chủ quản lý",
+				"management-server-secret": "Mã bí mật máy chủ quản lý",
+				"management-server-tls-enabled": "Bật TLS máy chủ quản lý",
+				"management-server-tls-keystore": "Kho khóa TLS máy chủ quản lý",
+				"management-server-tls-keystore-password": "Mật khẩu kho khóa TLS máy chủ quản lý",
+				"max-chained-neighbor-updates": "Số cập nhật lân cận nối tiếp tối đa",
+				"max-players": "Số người chơi tối đa",
+				"max-threads": "Số luồng tối đa",
+				"max-tick-time": "Thời gian tick tối đa",
+				"max-world-size": "Kích thước thế giới tối đa",
+				"motd": "MOTD",
+				"network-compression-threshold": "Ngưỡng nén mạng",
+				"online-mode": "Chế độ trực tuyến",
+				"op-permission-level": "Cấp quyền quản trị viên",
+				"pause-when-empty-seconds": "Tạm dừng khi trống (giây)",
+				"player-idle-timeout": "Thời gian chờ người chơi nhàn rỗi",
+				"player-movement-action-direction-threshold": "Ngưỡng hướng di chuyển",
+				"player-position-acceptance-threshold": "Ngưỡng chấp nhận vị trí",
+				"prevent-proxy-connections": "Chặn kết nối proxy",
+				"previews-chat": "Xem trước trò chuyện",
+				"pvp": "PvP",
+				"rate-limit": "Giới hạn tốc độ",
+				"region-file-compression": "Nén tệp vùng",
+				"require-resource-pack": "Yêu cầu gói tài nguyên",
+				"resource-pack": "URL gói tài nguyên",
+				"resource-pack-id": "ID gói tài nguyên",
+				"resource-pack-prompt": "Thông báo gói tài nguyên",
+				"resource-pack-sha1": "SHA-1 gói tài nguyên",
+				"script-debugger-auto-attach": "Tự động gắn trình gỡ lỗi kịch bản",
+				"script-debugger-auto-attach-connect-address": "Địa chỉ kết nối trình gỡ lỗi kịch bản",
+				"script-debugger-auto-attach-timeout": "Thời gian chờ gắn trình gỡ lỗi kịch bản",
+				"script-debugger-passcode": "Mật mã trình gỡ lỗi kịch bản",
+				"script-watchdog-enable": "Bật bộ giám sát kịch bản",
+				"script-watchdog-enable-exception-handling": "Xử lý ngoại lệ bộ giám sát kịch bản",
+				"script-watchdog-enable-shutdown": "Tắt bộ giám sát kịch bản",
+				"script-watchdog-hang-exception": "Ngoại lệ treo bộ giám sát kịch bản",
+				"script-watchdog-hang-threshold": "Ngưỡng treo bộ giám sát kịch bản",
+				"script-watchdog-memory-limit": "Giới hạn bộ nhớ bộ giám sát kịch bản",
+				"script-watchdog-memory-warning": "Cảnh báo bộ nhớ bộ giám sát kịch bản",
+				"script-watchdog-slow-threshold": "Ngưỡng chậm bộ giám sát kịch bản",
+				"script-watchdog-spike-threshold": "Ngưỡng tăng đột biến bộ giám sát kịch bản",
+				"server-authoritative-block-breaking": "Máy chủ xác thực phá khối",
+				"server-authoritative-dismount-strict": "Máy chủ xác thực xuống thú cưỡi nghiêm ngặt",
+				"server-authoritative-entity-interactions-strict": "Máy chủ xác thực tương tác thực thể nghiêm ngặt",
+				"server-authoritative-movement-strict": "Máy chủ xác thực di chuyển nghiêm ngặt",
+				"server-name": "Tên máy chủ",
+				"server-port": "Cổng máy chủ",
+				"server-portv6": "Cổng IPv6 máy chủ",
+				"simulation-distance": "Khoảng cách mô phỏng",
+				"spawn-animals": "Sinh động vật",
+				"spawn-monsters": "Sinh quái vật",
+				"spawn-npcs": "Sinh NPC",
+				"spawn-protection": "Bảo vệ điểm xuất hiện",
+				"status-heartbeat-interval": "Chu kỳ tín hiệu trạng thái",
+				"sync-chunk-writes": "Ghi chunk đồng bộ",
+				"text-filtering-config": "Cấu hình lọc văn bản",
+				"text-filtering-version": "Phiên bản lọc văn bản",
+				"texturepack-required": "Yêu cầu gói kết cấu",
+				"tick-distance": "Khoảng cách tick",
+				"use-native-transport": "Dùng truyền tải gốc",
+				"view-distance": "Tầm nhìn",
+				"white-list": "Danh sách cho phép",
+				"query_port": "Cổng query",
+				"rcon_password": "Mật khẩu RCON",
+				"rcon_port": "Cổng RCON"
+			},
+			"propertyOptions": {
+				"true": "Đúng (true)",
+				"false": "Sai (false)",
+				"none": "Không có",
+				"dropped": "Loại bỏ",
+				"disabled": "Đã tắt",
+				"adventure": "Phiêu lưu",
+				"creative": "Sáng tạo",
+				"spectator": "Khán giả",
+				"survival": "Sinh tồn",
+				"peaceful": "Hòa bình",
+				"easy": "Dễ",
+				"normal": "Bình thường",
+				"hard": "Khó",
+				"visitor": "Khách",
+				"member": "Thành viên",
+				"operator": "Quản trị viên",
+				"connect": "Kết nối",
+				"listen": "Lắng nghe",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Mặc định",
+				"minecraft_flat": "Siêu phẳng",
+				"minecraft_large_biomes": "Quần xã lớn",
+				"minecraft_amplified": "Khuếch đại"
+			}
+		},
+		"access": {
+			"updateFailed": "Không thể cập nhật danh sách truy cập.",
+			"invalidName": "Nhập tên người dùng Minecraft gồm chữ cái, chữ số hoặc dấu gạch dưới.",
+			"confirmAdd": "Thêm {{name}} vào danh sách này?",
+			"confirmRemove": "Xóa {{name}} khỏi danh sách này?",
+			"loadFailed": "Không thể tải danh sách truy cập.",
+			"playerName": "Tên người chơi",
+			"addPlayer": "Thêm người chơi",
+			"empty": "Danh sách này đang trống.",
+			"noMatchingPlayers": "Không có người chơi phù hợp trong danh sách này.",
+			"operatorLevel": "Cấp quyền {{level}}",
+			"removeNamed": "Xóa {{name}} khỏi danh sách",
+			"remove": "Xóa",
+			"whitelist": "Danh sách cho phép",
+			"operators": "Quản trị viên",
+			"bans": "Danh sách cấm",
+			"lists": "Danh sách truy cập",
+			"listType": "Loại danh sách truy cập",
+			"bedrockReadOnly": "Danh sách truy cập Bedrock chỉ có thể đọc tại đây.",
+			"waitToEdit": "Bạn có thể chỉnh sửa danh sách truy cập sau khi trạng thái máy chủ được xác nhận và hoàn tất đổi trạng thái."
+		},
+		"create": {
+			"tabs": {
+				"create": "Tạo mới",
+				"import": "Nhập hiện có"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Không tìm thấy skin nào",
 		"emptyCatalogDescription": "Thử điều chỉnh từ khóa tìm kiếm hoặc bộ lọc mẫu.",
 		"emptyMySkinsTitle": "Chưa có skin nào được lưu",
-		"emptyMySkinsDescription": "Skin hiện tại của tài khoản và các skin tải lên Ely.by sẽ xuất hiện tại đây."
+		"emptyMySkinsDescription": "Skin hiện tại của tài khoản và các skin tải lên Ely.by sẽ xuất hiện tại đây.",
+		"fallbackTitle": "Skin #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Ảnh chụp màn hình",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Đã sao chép ảnh vào bảng nhớ tạm",
 			"copyError": "Không thể sao chép ảnh",
 			"delete": "Xóa",
-			"showMore": "Xem thêm (còn {{count}})",
 			"openFolderError": "Không thể mở thư mục ảnh chụp màn hình",
 			"revealError": "Không thể mở vị trí tệp ảnh",
 			"deleteSuccess": "Đã xóa ảnh chụp màn hình",
-			"deleteError": "Không thể xóa ảnh chụp màn hình"
+			"deleteError": "Không thể xóa ảnh chụp màn hình",
+			"showMore_one": "Xem thêm (còn {{count}})",
+			"showMore_other": "Xem thêm (còn {{count}})"
 		},
 		"deleteDialog": {
 			"title": "Xóa ảnh chụp màn hình?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Chữ dịu",
 				"border": "Màu viền",
 				"destructive": "Nguy hiểm / Xóa"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Kho tin cậy từ xa bị hỏng hoặc không thể đọc.",
 					"inboundAccessHalted": "Quyền truy cập từ xa đến đã bị dừng vì không thể lưu lệnh thu hồi. Hãy khởi động lại Ingot và kiểm tra bộ nhớ trước khi bật lại.",
 					"endpointBindFailed": "Không thể liên kết điểm cuối truyền tải từ xa."
+				},
+				"advancedToggle": "Chi tiết mạng, máy chủ chuyển tiếp tùy chỉnh & ID thiết bị",
+				"gatedReasons": {
+					"unsupportedTarget": "Chế độ Internet bị giới hạn trên nền tảng đích này.",
+					"publicRelaysGated": "Các máy chủ chuyển tiếp công khai vẫn bị giới hạn cho đến khi được xác minh; hãy cấu hình URL máy chủ chuyển tiếp HTTPS tùy chỉnh để bật chế độ Internet."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Xóa",
 				"invalidAddressesClientError": "Nhập một hoặc nhiều mục host:port hợp lệ ngăn cách bằng dấu phẩy hoặc xuống dòng (không có khoảng trắng bên trong địa chỉ), hoặc nhấp Xóa để gỡ địa chỉ đã lưu.",
 				"addressesSaved": "Đã cập nhật địa chỉ khôi phục.",
-				"addressesUpdateError": "Không thể cập nhật địa chỉ khôi phục."
+				"addressesUpdateError": "Không thể cập nhật địa chỉ khôi phục.",
+				"displayNamePlaceholder": "Tên thiết bị (vd: PC chơi game)",
+				"renameButton": "Đổi tên",
+				"recoveryAddressesLabel": "Địa chỉ dự phòng & đã biết"
 			},
 			"reconciliation": {
 				"title": "Đối soát thao tác",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Đã hủy",
 					"uncertain": "Không chắc chắn"
 				}
+			},
+			"defaultDeviceName": "Thiết bị {{id}}",
+			"disconnectReasons": {
+				"timeout": "Kết nối đã hết thời gian chờ",
+				"resetByPeer": "Kết nối bị đặt lại bởi thiết bị ngang hàng"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Phân bổ bộ nhớ mặc định ({{ramGb}} GB)",
-			"sliderAriaLabel": "RAM phân bổ tính bằng GB"
+			"sliderAriaLabel": "RAM phân bổ tính bằng GB",
+			"memoryUnavailable": "Không thể phát hiện bộ nhớ thiết bị. Cài đặt bộ nhớ không khả dụng.",
+			"memorySaveError": "Không thể lưu cài đặt bộ nhớ.",
+			"deviceRamLabel": "RAM thiết bị phát hiện được",
+			"androidManagedDescription": "Horizon Android tự động quản lý bộ nhớ trò chơi.",
+			"deviceRamSummary": "Phát hiện {{deviceGb}} GB RAM thiết bị. Có thể cấp tối đa {{maxGb}} GB cho Java.",
+			"androidJavaDescription": "Áp dụng cho các phiên bản Java Edition trên Android. RAM bổ sung được giữ lại cho hệ điều hành và GPU. Horizon tự động quản lý bộ nhớ."
 		},
 		"accounts": {
 			"title": "Hồ sơ đã kết nối",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Sử dụng liên kết hình ảnh HTTPS tối đa 256 ký tự, không có thông tin đăng nhập, truy vấn hoặc fragment.",
 			"discordDescription": "Hiển thị phiên bản đang chơi, version Minecraft và thời gian chơi trên Discord.",
 			"workersTitle": "Số luồng tải tài nguyên đồng thời",
-			"workersDescription": "Số lượng tệp tài nguyên Minecraft tải đồng thời tối đa mỗi lần khởi chạy. Áp dụng cho lần khởi chạy tiếp theo."
+			"workersDescription": "Số lượng tệp tài nguyên Minecraft tải đồng thời tối đa mỗi lần khởi chạy. Áp dụng cho lần khởi chạy tiếp theo.",
+			"instanceName": "Tên phiên bản",
+			"gameVersion": "Phiên bản Minecraft",
+			"elapsedTime": "Thời gian đã trôi qua",
+			"activityDetails": "Chi tiết hoạt động",
+			"discordPreview": "Hoạt động mẫu",
+			"discordPlaying": "Đang chơi",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Trạng thái Discord không khả dụng trong bản dựng này.",
+			"preferencesFailed": "Không thể cập nhật cài đặt tích hợp.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Chiều cao cửa sổ mặc định",
 				"resetAriaLabel": "Đặt lại độ phân giải cửa sổ về mặc định",
 				"presetsLabel": "Mẫu:",
-				"presetDefault": "Mặc định"
+				"presetDefault": "Mặc định",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "R",
+				"heightShort": "C",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Đồng bộ dữ liệu trò chơi",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Mở Pack",
 				"bellAuthTitle": "Phiên Microsoft đã hết hạn",
 				"bellAuthMessage": "Làm mới thông tin đăng nhập Alex_Craft trước khi chơi trực tuyến.",
-				"bellAuthAction": "Tài khoản"
+				"bellAuthAction": "Tài khoản",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} giây"
+		},
+		"controlsHeading": "Điều khiển và trường biểu mẫu",
+		"buttonDefault": "Mặc định",
+		"buttonSecondary": "Phụ",
+		"buttonOutline": "Viền",
+		"buttonGhost": "Trong suốt",
+		"buttonDestructive": "Nguy hiểm",
+		"buttonLink": "Liên kết",
+		"disabled": "Đã tắt",
+		"surfacesHeading": "Menu, lớp phủ và chuyển động",
+		"tokensHeading": "Giao diện và kiểu chữ",
+		"controls": {
+			"iconButtonAria": "Nút biểu tượng",
+			"sizeXs": "XS",
+			"sizeSmall": "Nhỏ",
+			"sizeDefault": "Mặc định",
+			"sizeLarge": "Lớn",
+			"inputLabel": "Ô nhập",
+			"inputPlaceholder": "Nhập giá trị",
+			"disabledInputLabel": "Ô nhập bị vô hiệu hóa",
+			"disabledInputValue": "Không khả dụng",
+			"passwordLabel": "Mật khẩu",
+			"passwordPlaceholder": "Nhập mật khẩu",
+			"invalidInputLabel": "Ô nhập không hợp lệ",
+			"invalidInputValue": "Giá trị không hợp lệ",
+			"inputGroupLabel": "Nhóm ô nhập",
+			"searchPlaceholder": "Tìm kiếm",
+			"searchInputLabel": "Ô tìm kiếm",
+			"selectLabel": "Danh sách chọn",
+			"searchableSelectLabel": "Danh sách chọn có tìm kiếm",
+			"textareaLabel": "Vùng văn bản",
+			"textareaPlaceholder": "Viết tin nhắn",
+			"switchLabel": "Công tắc",
+			"switchEnabled": "Đã bật",
+			"switchDisabled": "Đã tắt"
+		},
+		"surfaces": {
+			"dropdownLabel": "Menu thả xuống",
+			"actionsButton": "Thao tác",
+			"openItem": "Mở",
+			"unavailableItem": "Không khả dụng",
+			"removeItem": "Xóa",
+			"popoverLabel": "Cửa sổ bật lên",
+			"popoverTitle": "Nội dung cửa sổ bật lên",
+			"popoverDescription": "Một bề mặt nhỏ neo theo phần tử.",
+			"dialogLabel": "Hộp thoại",
+			"dialogTitle": "Ví dụ hộp thoại",
+			"dialogDescription": "Một hộp thoại có tiêu đề, mô tả và thao tác.",
+			"continueButton": "Tiếp tục",
+			"drawerLabel": "Ngăn kéo",
+			"drawerTitle": "Ví dụ ngăn kéo",
+			"drawerDescription": "Một bề mặt đáy thích ứng.",
+			"toggleAnimation": "Bật/tắt hoạt ảnh",
+			"animatedContent": "Nội dung có hoạt ảnh",
+			"commandLabel": "Lệnh",
+			"commandPlaceholder": "Tìm kiếm lệnh",
+			"commandEmpty": "Không có kết quả",
+			"commandGroup": "Ví dụ",
+			"commandSettings": "Cài đặt",
+			"scrollAreaLabel": "Vùng cuộn",
+			"scrollItems": {
+				"one": "Một",
+				"two": "Hai",
+				"three": "Ba",
+				"four": "Bốn",
+				"five": "Năm",
+				"six": "Sáu",
+				"seven": "Bảy",
+				"eight": "Tám"
 			}
+		},
+		"tokens": {
+			"background": "Nền",
+			"card": "Thẻ",
+			"popover": "Cửa sổ bật lên",
+			"primary": "Chính",
+			"secondary": "Phụ",
+			"muted": "Dịu",
+			"accent": "Nhấn",
+			"destructive": "Nguy hiểm",
+			"headingSample": "Tiêu đề",
+			"bodySample": "Văn bản nội dung",
+			"supportingSample": "Văn bản hỗ trợ"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Bắt đầu",
 			"pillFast": "Khởi chạy gốc nhanh chóng",
 			"pillModpacks": "Modpack & Thế giới",
-			"pillThemes": "Chủ đề & Bố cục tùy chỉnh"
+			"pillThemes": "Chủ đề & Bố cục tùy chỉnh",
+			"title": "Chào mừng đến với {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Mặc định trò chơi",
 			"subtitle": "Đặt dung lượng bộ nhớ mặc định cho các phiên bản Minecraft mới.",
-			"ramLabel": "Phân bổ RAM mặc định"
+			"ramLabel": "Phân bổ RAM mặc định",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Tìm thấy lượt đăng nhập Microsoft đang chờ",
 				"pendingDescription": "Một lần đăng nhập trước đó đã bị gián đoạn. Tiếp tục từ chỗ bạn dừng lại hoặc hủy bỏ để bắt đầu lại.",
 				"resume": "Tiếp tục đăng nhập",
-				"discard": "Loại bỏ"
+				"discard": "Loại bỏ",
+				"copyCodeAria": "Sao chép mã thiết bị {{code}}"
 			},
 			"ely": {
 				"title": "Tài khoản Ely.by",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Dán đường dẫn đầy đủ đến thư mục phiên bản vào ô và nhấp Quét.",
 			"launchersLabel": "Launcher đã phát hiện",
-			"launcherCount": "{{count}} phiên bản",
 			"notDetected": "Không phát hiện",
 			"customPathLabel": "Hoặc nhập từ thư mục tùy chỉnh",
 			"customPathPlaceholder": "Đường dẫn tới thư mục phiên bản (ví dụ: .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Tên phiên bản",
 			"moreOptions": "Tệp bổ sung cần sao chép",
 			"submit": "Nhập phiên bản",
-			"successToast": "Đã nhập phiên bản"
+			"successToast": "Đã nhập phiên bản",
+			"copyMods": "Sao chép mod",
+			"copyConfigs": "Sao chép cấu hình",
+			"copySaves": "Sao chép thế giới",
+			"copyResourcePacks": "Sao chép gói tài nguyên",
+			"copyOptions": "Sao chép options.txt",
+			"copyServers": "Sao chép danh sách máy chủ",
+			"copyScreenshots": "Sao chép ảnh chụp màn hình",
+			"copyExtraData": "Sao chép dữ liệu gói bổ sung",
+			"launcherCount_one": "{{count}} phiên bản",
+			"launcherCount_other": "{{count}} phiên bản"
 		},
 		"newPage": {
 			"tabs": {
@@ -2266,8 +3215,8 @@
 		"title": "Minecraft: Bedrock Edition",
 		"installed": "Đã cài đặt",
 		"notInstalled": "Chưa cài đặt",
-		"editionPreview": "Preview",
-		"editionRetail": "Retail",
+		"editionPreview": "Bản xem trước",
+		"editionRetail": "Bản chính thức",
 		"subtitle": "Khởi chạy hoặc quản lý bản cài đặt Windows Bedrock Edition của bạn.",
 		"openWorlds": "Mở thế giới",
 		"readyToPlay": "Sẵn sàng chơi",
@@ -2275,8 +3224,8 @@
 		"play": "Chơi",
 		"msStoreEdition": "Bản Microsoft Store",
 		"installStore": "Cài đặt từ Microsoft Store",
-		"editionPreviewShort": "Preview",
-		"editionRetailShort": "Retail",
+		"editionPreviewShort": "Xem trước",
+		"editionRetailShort": "Chính thức",
 		"selectAria": "Chọn Minecraft: Bedrock Edition",
 		"actionsAria": "Hành động Bedrock Edition",
 		"installFromStore": "Cài đặt từ Store",
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Không có phiên bản nào khớp",
 		"loaderVersionNotNeeded": "Phiên bản Loader",
 		"searchLoaderVersion": "Tìm kiếm phiên bản loader...",
-		"notRequiredForLoader": "Không yêu cầu cho {{loader}}"
+		"notRequiredForLoader": "Không yêu cầu cho {{loader}}",
+		"groups": {
+			"snapshots": "Bản chụp nhanh",
+			"older": "Phiên bản cũ hơn",
+			"releases": "Bản phát hành",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Bản chụp nhanh",
+			"old_beta": "Beta cũ",
+			"old_alpha": "Alpha cũ",
+			"pre_release": "Bản thử nghiệm trước",
+			"release": "Chính thức"
+		},
+		"pinnedHorizonNotice": "Các phiên bản Horizon được ghim cố định với bản phát hành của chúng. Hãy tạo một phiên bản Horizon mới để dùng bản phát hành khác.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "mới nhất",
+			"recommended": "khuyên dùng",
+			"auto": "tự động"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Đã xuất phiên bản thành công.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "Mô tả ngắn về gói này",
 		"includedContent": "Nội dung đi kèm",
 		"includedContentDesc": "Bật/tắt cả danh mục hoặc tinh chỉnh từng tệp bên dưới.",
-		"selectedSummary": "{{count}} tệp · {{size}}",
 		"partial": "một phần",
 		"sections": {
 			"mods": "Mod",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Xuất hoàn tất",
 		"completeStats": "Tổng số tệp: {{total}} · Đã giải quyết: {{resolved}} · Đã nhúng: {{embedded}}",
-		"stickySummary": "Sẵn sàng xuất {{count}} tệp ({{size}})",
 		"exporting": "Đang xuất...",
-		"exportButton": "Xuất phiên bản"
+		"exportButton": "Xuất phiên bản",
+		"selectedSummary_one": "{{count}} tệp · {{size}}",
+		"selectedSummary_other": "{{count}} tệp · {{size}}",
+		"stickySummary_one": "Sẵn sàng xuất {{count}} tệp ({{size}})",
+		"stickySummary_other": "Sẵn sàng xuất {{count}} tệp ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "Cấu hình giới hạn RAM, tệp thực thi Java và tham số JVM của phiên bản.",
 			"overrideLabel": "Ghi đè bộ nhớ toàn cục",
 			"minRam": "RAM tối thiểu",
-			"maxRam": "RAM tối đa"
+			"maxRam": "RAM tối đa",
+			"androidRenderer": "Trình kết xuất Android",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — MC cũ hơn)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Tệp biểu tượng không hợp lệ",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "Đã xuất {{label}} lên dùng chung",
 			"exportError": "Xuất thất bại",
 			"inheritedSummary": "Đang dùng mặc định toàn cục (bật {{count}} / 5 danh mục)",
-			"overrideLabel": "Ghi đè cài đặt đồng bộ toàn cục"
+			"overrideLabel": "Ghi đè cài đặt đồng bộ toàn cục",
+			"categories": {
+				"options": "Tùy chọn",
+				"servers": "Máy chủ",
+				"resourcePacks": "Gói tài nguyên",
+				"commandHistory": "Lịch sử lệnh",
+				"creativeHotbars": "Thanh công cụ Sáng tạo"
+			}
 		},
 		"unsavedChanges": "Bạn có thay đổi chưa lưu",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Ghi đè cài đặt cửa sổ toàn cục"
 		},
 		"runningReadOnly": "Phiên bản này đang chạy. Hãy dừng nó để thay đổi cài đặt."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}}p",
+			"hours": "{{value}}g",
+			"hoursMinutes": "{{hours}}g {{minutes}}p"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

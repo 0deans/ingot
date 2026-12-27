@@ -3,6 +3,8 @@ import { type LucideIcon } from "lucide-react"
 import { motion, type Transition } from "motion/react"
 import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { useActiveTabIndicator } from "@/shared/components/motion/useActiveTabIndicator"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 const PILL_TRANSITION: Transition = { duration: 0.22, ease: SMOOTH_EASE }
@@ -24,6 +26,7 @@ interface RouteNavTabsProps {
 }
 
 const RouteNavTabs = ({ ariaLabel, items, className }: RouteNavTabsProps) => {
+	const locale = useAppLocale()
 	const activeItem = items.find((item) => {
 		return item.isActive
 	})
@@ -76,7 +79,7 @@ const RouteNavTabs = ({ ariaLabel, items, className }: RouteNavTabsProps) => {
 										: "bg-foreground/8 text-muted-foreground",
 								)}
 							>
-								{item.count}
+								{formatNumber(item.count, locale)}
 							</span>
 						) : null}
 					</Link>

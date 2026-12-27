@@ -14,7 +14,7 @@ const ModpacksLoading = ({ variant }: ModpacksLoadingProps) => {
 		return (
 			<div
 				role="status"
-				aria-label={t("common.loading", { defaultValue: "Loading…" })}
+				aria-label={t("common.loading")}
 				className="flex animate-pulse flex-col gap-4 motion-reduce:animate-none"
 			>
 				<DetailHeader>
@@ -48,7 +48,7 @@ const ModpacksLoading = ({ variant }: ModpacksLoadingProps) => {
 	return (
 		<div
 			role="status"
-			aria-label={t("common.loading", { defaultValue: "Loading…" })}
+			aria-label={t("common.loading")}
 			className="flex animate-pulse flex-col gap-4 motion-reduce:animate-none"
 		>
 			<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3">

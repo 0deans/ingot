@@ -50,7 +50,29 @@
 		"saveChanges": "Değişiklikleri Kaydet",
 		"none": "Yok",
 		"showLess": "Daha az göster",
-		"browse": "Göz at"
+		"browse": "Göz at",
+		"previous": "Önceki",
+		"next": "Sonraki",
+		"hide": "Gizle",
+		"show": "Göster",
+		"cancelling": "İptal ediliyor…",
+		"justNow": "Az önce",
+		"never": "Hiçbir zaman",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Hata"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Boşta",
-		"statusActive": "{{count}} Etkin",
 		"collapseSidebar": "Kenar çubuğunu daralt",
 		"expandSidebar": "Kenar çubuğunu genişlet",
 		"collapseSidebarAria": "Kenar çubuğunu daralt",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Etkin işlemleri kapat",
-			"dismissAria": "İşlemler panelini kapat"
+			"dismissAria": "İşlemler panelini kapat",
+			"waitingForPlayers": "Oyuncular bekleniyor",
+			"installingPack": "Mod paketi",
+			"phaseLabels": {
+				"preparing": "Hazırlanıyor…",
+				"installing": "Kuruluyor…",
+				"starting": "Başlatılıyor…",
+				"downloading": "İndiriliyor…",
+				"verifying": "Doğrulanıyor…",
+				"stopping": "Durduruluyor…"
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Bildirimler",
 			"centerAria": "Bildirim Merkezi",
 			"dismissToastAria": "Bildirimi kapat",
-			"unreadAria": "Bildirimler ({{count}} okunmamış)",
 			"newCount": "{{count}} yeni",
 			"readAll": "Tümünü oku",
 			"clearAllAriaLabel": "Tüm bildirimleri temizle",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "{{title}} bildirimini kapat",
 			"timeAgo": {
 				"justNow": "Az önce",
-				"minutesAgo": "{{count}} dk önce",
-				"hoursAgo": "{{count}} sa önce",
-				"daysAgo": "{{count}} g önce"
+				"minutesAgo_one": "{{count}} dk önce",
+				"minutesAgo_other": "{{count}} dk önce",
+				"hoursAgo_one": "{{count}} sa önce",
+				"hoursAgo_other": "{{count}} sa önce",
+				"daysAgo_one": "{{count}} g önce",
+				"daysAgo_other": "{{count}} g önce"
 			},
 			"categories": {
 				"instance": "Profil",
@@ -198,8 +235,17 @@
 				"download": "İndirme",
 				"auth": "Hesap",
 				"system": "Sistem"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Bildirimler ({{count}} okunmamış)",
+			"unreadAria_other": "Bildirimler ({{count}} okunmamış)"
+		},
+		"recoveryStatus": "Kurtarma",
+		"titlebarFallback": "Yedek Başlık Çubuğu",
+		"sidebarRecoveryAria": "Kenar çubuğu kurtarma",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} Etkin",
+		"statusActive_other": "{{count}} Etkin"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Başlatıcı arka ucuyla iletişim kurulurken beklenmeyen bir hata oluştu.",
 				"renderDescription": "Bu sayfa bir oluşturma hatasıyla karşılaştı. Yeniden denemek veya görünüm değiştirmek için başlık çubuğu ve gezinme etkindir."
 			}
+		},
+		"unexpected": "Beklenmeyen bir hata oluştu.",
+		"openExternalLinkFailed": "Dış bağlantı açılamadı",
+		"unsupportedExternalUrl": "Desteklenmeyen dış URL",
+		"browserBlockedExternalLink": "Tarayıcı dış bağlantının açılmasını engelledi",
+		"androidFilePickerUnavailable": "Android dosya seçici kullanılamıyor.",
+		"androidFilePickerFailed": "Dosya seçilemedi.",
+		"deviceMemoryUnavailable": "Cihaz bellek kapasitesi kullanılamıyor.",
+		"remoteSessionMismatch": "Uzak abonelik yanıtı üst verileri uyuşmuyor",
+		"remoteCatalogMismatch": "Uzak katalog yanıtı etkin eş/oturumla eşleşmedi",
+		"remoteSessionRetired": "{{peerId}} eşi için {{sessionId}} uzak oturumu sonlandırıldı",
+		"passwordInput": {
+			"show": "Parolayı göster",
+			"hide": "Parolayı gizle"
+		},
+		"icon": {
+			"readDataUrlFailed": "Simge dosyası veri URL'si olarak okunamadı",
+			"readFailed": "Simge dosyası okunamadı",
+			"canvasUnavailable": "2B tuval bağlamı oluşturulamadı",
+			"invalidImage": "Geçersiz görüntü dosyası",
+			"mustBeImage": "Simge dosyası bir görüntü olmalıdır",
+			"tooLarge": "Simge dosyası 4 MB veya daha küçük olmalıdır"
+		},
+		"archive": {
+			"readChunkFailed": "Arşiv parçası okunamadı.",
+			"invalidChunk": "Geçersiz arşiv parçası.",
+			"invalidEncoding": "Geçersiz arşiv kodlaması."
+		},
+		"imageCopy": {
+			"readFailed": "Görüntü okunamadı (HTTP {{status}})",
+			"canvasUnavailable": "2B tuval bağlamı kullanılamıyor",
+			"encodeFailed": "Görüntü PNG olarak kodlanamadı"
+		},
+		"skinUpload": {
+			"readFailed": "Görünüm dosyası okunamadı"
+		},
+		"updater": {
+			"checkFailed": "Güncellemeler denetlenemedi.",
+			"invalidMetadata": "Güncelleyiciden geçersiz güncelleme üst verileri alındı.",
+			"defaultNotes": "Ingot'un yeni bir sürümü kurulmaya hazır.",
+			"previewInstallBlocked": "Bu önizleme güncellemesi kurulamaz. Önce güncellemeleri denetleyin.",
+			"restartRequired": "Güncelleme kuruldu. Güncellemeyi tamamlamak için lütfen Ingot'u yeniden başlatın.",
+			"mockNotes": "Geliştirilmiş arayüz animasyonları, birleştirilmiş denetimler ve genel kararlılık düzeltmeleri."
+		},
+		"qrScanner": {
+			"emptyCode": "Taranan QR kodu metin içermiyordu.",
+			"unavailable": "QR tarayıcı bu cihazda kullanılamıyor.",
+			"failed": "QR kod taraması başarısız oldu.",
+			"unrecognized": "Tanınmayan bir QR tarama yanıtı alındı.",
+			"startFailed": "QR tarayıcı başlatılamadı."
+		},
+		"androidHost": {
+			"bridgeFailed": "Android ön plan hizmeti köprü çağrısı başarısız oldu.",
+			"disposed": "Android barındırma hizmeti koordinatörü sonlandırıldı.",
+			"multicastSyncFailed": "Android çok noktaya yayın bulma kilidi eşitlenemedi.",
+			"multicastUnavailable": "Android çok noktaya yayın bulma köprüsü kullanılamıyor.",
+			"notificationTitleServer": "Ingot sunucu barındırıcı",
+			"notificationTitleTunnel": "Ingot tüneli etkin",
+			"notificationTitleRemote": "Ingot uzak barındırıcı",
+			"notificationRemoteActive": "Uzaktan barındırma etkin",
+			"notificationServersAndTunnels": "{{servers}} ve {{tunnels}} etkin",
+			"notificationServersRunning_one": "{{count}} sunucu çalışıyor",
+			"notificationServersRunning_other": "{{count}} sunucu çalışıyor",
+			"notificationTunnelsActive_one": "{{count}} tünel etkin",
+			"notificationTunnelsActive_other": "{{count}} tünel etkin",
+			"serverCount_one": "{{count}} sunucu",
+			"serverCount_other": "{{count}} sunucu",
+			"tunnelCount_one": "{{count}} tünel",
+			"tunnelCount_other": "{{count}} tünel"
+		},
+		"customTheme": {
+			"invalidHex": "Geçerli bir onaltılık renk kullanın (#RGB, #RGBA, #RRGGBB veya #RRGGBBAA).",
+			"unsupportedColor": "Onaltılık (#rrggbb) veya geçerli rgb(), hsl(), oklch() ya da oklab() renk sözdizimini kullanın.",
+			"invalidFunctionSyntax": "Geçersiz {{fnName}}() sözdizimi. Kanalları ve isteğe bağlı alfayı kontrol edin.",
+			"invalidAlpha": "{{fnName}}() içinde geçersiz alfa değeri \"{{alpha}}\". 0–1 veya %0–%100 aralığını kullanın.",
+			"invalidChannels": "Geçersiz {{fnName}}() kanal değerleri veya aralık dışı bileşenler.",
+			"colorRequired": "Renk değeri gereklidir.",
+			"colorTooLong": "Renk değeri 64 karakter veya daha kısa olmalıdır.",
+			"invalidColor": "Geçersiz CSS renk değeri.",
+			"emptyJson": "Tema JSON'u boş olamaz.",
+			"invalidJsonSyntax": "Geçersiz JSON sözdizimi.",
+			"invalidJson": "Geçersiz JSON: {{message}}",
+			"rootPath": "kök",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Bugün",
 			"yesterday": "Dün",
 			"lastWeek": "Geçen hafta",
-			"hoursAgoShort": "{{count}} sa önce",
-			"daysAgoShort": "{{count}} g önce",
-			"weeksAgoShort": "{{count}} h önce",
-			"hoursAgoLong": "{{count}} saat önce",
-			"daysAgoLong": "{{count}} gün önce",
-			"weeksAgoLong": "{{count}} hafta önce",
-			"weekAgoLong": "{{count}} hafta önce"
+			"justNow": "Az önce",
+			"minutesAgoShort_one": "{{formattedCount}} dk önce",
+			"minutesAgoShort_other": "{{formattedCount}} dk önce",
+			"hoursAgoShort_one": "{{count}} sa önce",
+			"hoursAgoShort_other": "{{count}} sa önce",
+			"daysAgoShort_one": "{{count}} g önce",
+			"daysAgoShort_other": "{{count}} g önce",
+			"weeksAgoShort_one": "{{count}} h önce",
+			"weeksAgoShort_other": "{{count}} h önce",
+			"hoursAgoLong_one": "{{count}} saat önce",
+			"hoursAgoLong_other": "{{count}} saat önce",
+			"daysAgoLong_one": "{{count}} gün önce",
+			"daysAgoLong_other": "{{count}} gün önce",
+			"weeksAgoLong_one": "{{count}} hafta önce",
+			"weeksAgoLong_other": "{{count}} hafta önce"
 		},
 		"allInstancesHeading": "Tüm Profiller",
 		"noMatchesTitle": "Filtrelerinizle eşleşen profil yok",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Renk etiketini değiştirmek için tıklayın",
 			"cycleTagAria": "{{name}} için etiket rengini değiştir",
 			"played": "{{playtime}} oynandı",
-			"neverPlayed": "Hiç oynanmadı"
+			"neverPlayed": "Hiç oynanmadı",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Oynayan:",
@@ -312,7 +454,10 @@
 			"launchAnother": "Bir Tane Daha Başlat",
 			"stopAll": "Tümünü Durdur ({{count}})",
 			"manageProcessesAria": "Durdurulacak çalışan işlemi seç",
-			"runningProcessesTitle": "Çalışan İşlemler ({{count}})"
+			"runningProcessesTitle": "Çalışan İşlemler ({{count}})",
+			"playingAsNamed": "{{username}} olarak oynanıyor",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Profil bağlam menüsünü kapat",
@@ -378,7 +523,40 @@
 			"deleting": "Siliniyor...",
 			"confirmAction": "Profili Sil"
 		},
-		"ungroupedHeading": "Gruplandırılmamış"
+		"ungroupedHeading": "Gruplandırılmamış",
+		"loaders": {
+			"vanilla": "Saf",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Saf",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Ön sürüm",
+			"snapshot": "Deneme sürümü",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"release": "Sürüm"
+		},
+		"create": {
+			"loaderVersionRequired": "Yükleyici sürümü gerekli",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Simge işlenemedi",
+			"submitError": "Profil oluşturulamadı"
+		},
+		"import": {
+			"submitError": "Profil içe aktarılamadı"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Oyna'ya Dön",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "En sona atla",
 			"copied": "Günlük panoya kopyalandı",
 			"copyError": "Günlük kopyalanamadı",
-			"shareError": "Günlük paylaşılamadı"
+			"shareError": "Günlük paylaşılamadı",
+			"uploaded": "Günlük yüklendi:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Tümü",
 				"enabled": "Etkin",
-				"disabled": "Devre dışı"
+				"disabled": "Devre dışı",
+				"modJar": "Mod JAR",
+				"packZip": "Paket ZIP"
 			},
 			"loading": "İçerik yükleniyor...",
 			"loadError": "İçerik yüklenemedi: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Güncellemeleri Denetle",
 			"openFolder": "Klasörü Aç",
 			"updatesAvailable": "Güncellemeler mevcut",
-			"updatesDescription": "{{count}} öğe için güncelleme mevcut.",
 			"updateCurrentLabel": "Mevcut",
 			"updateLatestLabel": "Yeni",
 			"applyingUpdates": "Güncellemeler uygulanıyor...",
@@ -516,7 +701,32 @@
 			"openFolderError": "İçerik klasörü açılamadı",
 			"selectAllFiltered": "Görünür Tümünü Seç",
 			"clearSelection": "Seçimi Temizle",
-			"confirmDeleteItem": "{{name}} diskten silinsin mi?"
+			"confirmDeleteItem": "{{name}} diskten silinsin mi?",
+			"importLocalSuccess": "{{name}} içe aktarıldı",
+			"importLocalError": "Dosya içe aktarılamadı",
+			"importLocalFile": "Dosya içe aktar…",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "İzlenen",
+				"identified": "Tanımlanan",
+				"local": "Yerel",
+				"manual": "Elle",
+				"unknown": "Bilinmeyen"
+			},
+			"channels": {
+				"release": "Sürüm",
+				"beta": "Beta",
+				"alpha": "Alfa",
+				"snapshot": "Deneme sürümü",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Henüz {{category}} kurulmadı.",
+			"updatesDescription_one": "{{count}} öğe için güncelleme mevcut.",
+			"updatesDescription_other": "{{count}} öğe için güncelleme mevcut."
 		},
 		"worlds": {
 			"loadingBackups": "Yedekler yükleniyor...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Hızlı Oyna",
 			"resetDimension": "Boyutu Sıfırla",
 			"openFolder": "Klasörü Aç",
-			"resetDimensionLabel": "{{dimension}} boyutunu sıfırla",
+			"resetDimensionLabel": "Boyutu sıfırla:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "End",
 			"confirmDeleteDimension": "{{dimension}} boyut verileri silinsin mi? Bu işlem geri alınamaz.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Sürüm",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Sürüm",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"snapshot": "Deneme sürümü",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Performans",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Proje ara...",
 		"byAuthor": "{{author}} tarafından",
-		"downloadsCount": "{{downloads}} indirme",
 		"backToModpacksAria": "Mod Paketlerine Dön",
 		"chooseVersion": "Sürüm Seç",
 		"installTitle": "{{name}} kur",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Shader Panoraması",
 			"worldSpawn": "Dünya Doğuş Vitrini",
 			"telemetry": "Performans Telemetrisi"
-		}
+		},
+		"openOriginal": "Orijinali aç",
+		"loadError": "Projeler yüklenemedi.",
+		"noResults": "Eşleşen proje bulunamadı.",
+		"clearFilters": "Filtreleri temizle",
+		"allVersions": "Tüm sürümler",
+		"importLocalSuccess": "{{name}} mod paketi içe aktarıldı",
+		"importLocalError": "Mod paketi arşivi içe aktarılamadı",
+		"importLocal": "Paketi içe aktar",
+		"targetInstance": "Hedef profil",
+		"source": "Kaynak",
+		"version": "Minecraft sürümü",
+		"loader": "Yükleyici",
+		"allLoaders": "Tüm yükleyiciler",
+		"sort": "Sırala",
+		"aggregateLimit": "Tüm kaynaklar seçeneği Modrinth ve CurseForge'u birleştirir. Sonuçlar her sağlayıcının seçili sırasına göre karıştırılır, bu nedenle sağlayıcılar arası sıralama yaklaşıktır.",
+		"noVersions": "Kullanılabilir sürüm yok.",
+		"versions": "Sürümler",
+		"releaseUnavailable": "İndirme kullanılamıyor",
+		"instanceName": "Profil adı",
+		"selectInstance": "Bir profil seçin",
+		"nameExists": "Bu adda bir profil zaten var. Başka bir ad seçin.",
+		"createInstance": "Profil oluştur",
+		"selectVersion": "Bir sürüm seçin",
+		"searchVersions": "Sürümleri, oyun sürümlerini veya yükleyicileri ara",
+		"noMatchingVersions": "Eşleşen sürüm yok",
+		"noCompatibleVersions": "Bu profilin Minecraft sürümü ve yükleyicisiyle eşleşen sürüm yok.",
+		"replaceExisting": "Dosya zaten mevcut",
+		"replaceExistingDescription": "Bu adda bir dosya zaten kurulu. Değiştirilsin mi?",
+		"replaceFile": "Değiştir",
+		"replaceConflict": "Bu adda bir dosya zaten mevcut.",
+		"installFailed": "Kurulum başarısız oldu.",
+		"overview": "Genel Bakış",
+		"galleryTitle": "Galeri",
+		"providerPage": "Sağlayıcı sayfasını aç",
+		"types": {
+			"modpack": "Mod paketi"
+		},
+		"filters": {
+			"archive": "Mod Paketi Arşivi"
+		},
+		"loaders": {
+			"vanilla": "Saf",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Göz atmaya dön",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} indirme",
+		"downloadsCount_other": "{{downloads}} indirme"
 	},
 	"news": {
 		"title": "Haberler ve Etkinlikler",
@@ -686,7 +953,8 @@
 			"createInstance": "Profil Oluştur",
 			"viewOnMinecraftNet": "Minecraft.net'te Görüntüle",
 			"retry": "Tekrar Dene",
-			"showMore": "Daha Fazla Göster ({{count}} kaldı)"
+			"showMore_one": "Daha Fazla Göster ({{count}} kaldı)",
+			"showMore_other": "Daha Fazla Göster ({{count}} kaldı)"
 		},
 		"detail": {
 			"loading": "Tam içerik yükleniyor...",
@@ -711,7 +979,9 @@
 			"all": "Tüm Dünyalar",
 			"survival": "Hayatta Kalma",
 			"creative": "Yaratıcı",
-			"hardcore": "Zorlayıcı"
+			"hardcore": "Zorlayıcı",
+			"adventure": "Macera",
+			"spectator": "İzleyici"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Son Oynanan",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "End"
+			"theEnd": "End",
+			"overworld": "Ana Dünya"
 		},
 		"importDialog": {
 			"title": "Dünya Arşivi İçe Aktar",
@@ -759,7 +1030,9 @@
 			"submit": "Dünya İçe Aktar",
 			"success": "Dünya içe aktarıldı",
 			"error": "Dünya içe aktarılamadı",
-			"noInstances": "Bir dünya içe aktarmadan önce bir Java profili oluşturun."
+			"noInstances": "Bir dünya içe aktarmadan önce bir Java profili oluşturun.",
+			"zipArchiveFilter": "ZIP Arşivi",
+			"chooseArchivePlaceholder": "Bir .zip dünya arşivi seçin"
 		},
 		"backupsDialog": {
 			"title": "Dünya Yedekleri",
@@ -884,7 +1157,6 @@
 				"waiting": "Canlı konsol çıktısı bekleniyor…",
 				"loadFailed": "Uzak konsola abone olunamadı.",
 				"streamClosed": "Konsol akışı kapatıldı.",
-				"logGap": "[{{count}} günlük satırı atlandı]",
 				"truncated": "[kısaltıldı]",
 				"commandsReadOnlyNotice": "Uzak konsol işlemleri etkinleştirilene kadar uzak komut gönderimi kullanılamaz.",
 				"commandsUnsupported": "Uzak konsol komutları bu sunucu için desteklenmiyor.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Konsol komutu maksimum uzunluğu aşıyor.",
 					"invalidChars": "Konsol komutu satır sonu veya denetim karakterleri içeremez.",
 					"leadingSlash": "Sunucu konsol komutlarının başındaki '/' karakterini kaldırın."
-				}
+				},
+				"logGap_one": "[{{count}} günlük satırı atlandı]",
+				"logGap_other": "[{{count}} günlük satırı atlandı]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Oyuncu yönetimi",
@@ -1036,7 +1311,540 @@
 			"command": "Sunucu komutu",
 			"sendCommand": "Komut gönder",
 			"commandsUnavailable": "Komut göndermek için sunucuyu başlatın.",
-			"commandFailed": "Komut gönderilemedi."
+			"commandFailed": "Komut gönderilemedi.",
+			"openConsole": "Konsolu aç",
+			"previousOutput": "Önceki oturum çıktısı"
+		},
+		"addons": {
+			"previous": "Önceki sayfa",
+			"page": "Sayfa {{page}}",
+			"next": "Sonraki sayfa",
+			"backToBrowse": "Göz atmaya dön",
+			"projectPage": "Sağlayıcı sayfası",
+			"installation": "Kurulum",
+			"release": "Sürüm",
+			"chooseRelease": "Bir sürüm seçin",
+			"supportedGameVersions_one": "Minecraft sürümü ({{count}})",
+			"supportedGameVersions_other": "Minecraft sürümleri ({{count}})",
+			"externalDownload": "Sağlayıcı sitesinden indir",
+			"stopToInstall": "Bir eklenti kurmadan önce sunucuyu durdurun.",
+			"installFailed": "Eklenti kurulamadı.",
+			"loadFailed": "Eklentiler yüklenemedi.",
+			"search": "Eklenti ara",
+			"installedProject": "{{name}} kuruldu.",
+			"noDownload": "İndirilebilir sürüm yok. Kullanılabilirlik için sağlayıcı sayfasını kontrol edin.",
+			"restrictedPacks": "Bazı sürümler yalnızca sağlayıcı sayfasından indirilebilir.",
+			"allPacks": "Tüm paketler",
+			"behaviorPacks": "Davranış paketleri",
+			"resourcePacks": "Kaynak paketleri",
+			"relevance": "İlgi düzeyi",
+			"downloads": "İndirmeler",
+			"updated": "Yakın zamanda güncellenenler",
+			"newest": "En yeniler",
+			"category": "Paket türü",
+			"sort": "Sırala",
+			"installed": "Kurulu",
+			"openPackFolder": "{{label}} klasörünü aç",
+			"actionFailed": "Eklenti işlemi başarısız oldu.",
+			"noneInstalled": "Kurulu eklenti yok.",
+			"browseCatalog": "Kataloğa göz at",
+			"activeInWorld": "Dünyada etkin",
+			"inactiveInWorld": "Dünyada devre dışı",
+			"remove": "Kaldır",
+			"installedAddons": "Kurulu eklentiler",
+			"checkUpdates": "Güncellemeleri denetle",
+			"noUpdates": "Takip edilen eklentiler için güncelleme bulunamadı.",
+			"noAdditionalAddons": "Ek eklenti kurulu değil.",
+			"unknownVersion": "Bilinmeyen sürüm",
+			"enabled": "Etkin",
+			"disabled": "Devre dışı",
+			"updateTo": "{{version}} sürümüne güncelle",
+			"ingotIntegration": "Ingot entegrasyonu",
+			"companion": "Ingot yardımcısı",
+			"notInstalled": "Kurulu değil",
+			"update": "Güncelle",
+			"clientRequired": "Oyuncuların katılmak için bu moda da ihtiyacı var.",
+			"noCompatibleReleases": "Bu sunucu için uyumlu sürüm bulunamadı.",
+			"stars": "Yıldızlar",
+			"provider": "Sağlayıcı",
+			"compatibleOnly": "Yalnızca uyumlular",
+			"removeTitle": "{{name}} kaldırılsın mı?",
+			"removeDescription": "Bu işlem kurulu dosyaları bu sunucudan kaldırır.",
+			"removeFailed": "Eklenti kaldırılamadı.",
+			"unsupported": "{{core}} yönetilen eklentileri desteklemiyor.",
+			"title": "Sunucu eklentileri",
+			"requiresStopped": "Eklentileri değiştirmeden önce sunucunun durdurulması gerekir.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Sürüm",
+				"beta": "Beta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Davranış paketleri klasörünü aç",
+			"openResourcePacksFolder": "Kaynak paketleri klasörünü aç"
+		},
+		"players": {
+			"online": "Çevrimiçi",
+			"offline": "Çevrimdışı",
+			"lastSeen": "Son görülme: {{date}}",
+			"all": "Tüm oyuncular",
+			"access": "Erişim",
+			"search": "Oyuncu ara",
+			"listFailed": "Oyuncu listesi yüklenemedi.",
+			"onlineUnavailable": "Çevrimiçi oyuncular sunucu çalışırken gösterilir.",
+			"noneOnline": "Çevrimiçi oyuncu yok.",
+			"empty": "Henüz hiç oyuncu katılmadı.",
+			"commandSent": "Komut sunucuya gönderildi.",
+			"commandFailed": "Oyuncu komutu gönderilemedi.",
+			"ban": "Yasakla",
+			"kick": "At",
+			"confirmBan": "{{name}} bu sunucudan yasaklansın mı?",
+			"confirmKick": "{{name}} bu sunucudan çıkarılsın mı?",
+			"moderation": "Oyuncu işlemleri",
+			"gameMode": "Oyun modu",
+			"heal": "İyileştir",
+			"feed": "Doyur",
+			"emptyItems": "Kayıtlı öğe yok.",
+			"durability": "Dayanıklılık {{remaining}} / {{max}}",
+			"health": "Can",
+			"hunger": "Açlık",
+			"experience": "Deneyim düzeyi",
+			"showOnMap": "Haritada göster",
+			"equipment": "Ekipman",
+			"inventory": "Envanter",
+			"enderChest": "Ender sandığı",
+			"effects": "Durum efektleri",
+			"live": "Canlı oyuncu verileri",
+			"saved": "Son kaydedilen oyuncu verileri",
+			"loadFailed": "Oyuncu ayrıntıları yüklenemedi.",
+			"bedrockNote": "Bedrock burada tam oyuncu envanteri veya istatistiklerini sağlamaz.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Kullanılan bellek",
+			"playerHistory": "Çevrimiçi oyuncular",
+			"tps": "TPS",
+			"performance": "Performans",
+			"cannotConnect": "Sunucuya bağlanılamıyor",
+			"waitingForReply": "Sunucu yanıtı bekleniyor…",
+			"previewLatency": "{{latency}} ms gecikme",
+			"latencyUnavailable": "Gecikme kullanılamıyor",
+			"noPlayerSample": "Sunucu oyuncu adlarını paylaşmadı.",
+			"noPlayersOnline": "Çevrimiçi oyuncu yok",
+			"previewPlayers": "{{max}} oyuncudan {{online}} tanesi çevrimiçi",
+			"previewConnection": "Sunucu bağlantısı",
+			"chartLowLabel": "En düşük",
+			"chartAverageLabel": "Ort.",
+			"chartPeakLabel": "Zirve",
+			"noSamples": "Örnekler bekleniyor",
+			"preview": "Sunucu önizlemesi",
+			"sleepingPreview": "Bir oyuncu bağlandığında sunucu uyanır.",
+			"connect": "Bağlan",
+			"previousRun": "Önceki çalıştırma",
+			"statsFailed": "Sunucu ölçümleri yüklenemedi.",
+			"statsOffline": "Henüz performans geçmişi yok.",
+			"storage": "Depolama",
+			"storageFailed": "Depolama ölçülemedi."
+		},
+		"companion": {
+			"title": "Ingot Yardımcısı",
+			"failed": "Yardımcı yüklenemedi veya kurulamadı.",
+			"update": "Yardımcıyı güncelle",
+			"stopFirst": "Yardımcıyı kurmak veya güncellemek için sunucuyu durdurun."
+		},
+		"addresses": {
+			"refresh": "Ağ adreslerini yenile",
+			"thisDevice": "Bu cihaz",
+			"networks": "Ağ adresleri",
+			"failed": "Ağ adresleri bulunamadı.",
+			"empty": "Kullanılabilir ağ adresi yok.",
+			"choose": "Her iki cihazın da erişebildiği bir ağdaki adresi kullanın. VPN ve sanal bağdaştırıcılar da görünebilir.",
+			"action": "Adresler"
+		},
+		"import": {
+			"failed": "Sunucu arşivi içe aktarılamadı.",
+			"title": "Sunucu arşivini içe aktar",
+			"archive": "Ingot dışa aktarımı (.zip)",
+			"changeArchive": "Dosyayı değiştir",
+			"chooseArchive": "ZIP seç",
+			"installing": "Arşiv içe aktarılıyor…",
+			"reading": "Arşiv hazırlanıyor…",
+			"progress": "İçe aktarma ilerlemesi",
+			"action": "Sunucuyu içe aktar"
+		},
+		"join": {
+			"title": "{{name}} sunucusuna katıl",
+			"choose": "Bu sunucuya bağlanmak için uyumlu bir Java profili seçin.",
+			"loadFailed": "Profilleriniz yüklenemedi.",
+			"accountFailed": "Etkin hesabınız yüklenemedi.",
+			"accountRequired": "Bir profil başlatmak için etkin bir hesap seçin.",
+			"noMatch": "{{version}} sürümüyle eşleşen Java profili yok.",
+			"createInstance": "Profil oluştur",
+			"instance": "İstemci profili",
+			"failed": "Profil başlatılamadı.",
+			"bedrockManual": "Minecraft Bedrock'ı açın ve bu adresi elle ekleyin."
+		},
+		"map": {
+			"title": "Dünya haritası",
+			"dimension": "Boyut",
+			"loadFailed": "Dünya arazisi okunamadı.",
+			"noWorld": "Henüz dünya arazisi yok. Sunucu arazi oluşturup kaydettiğinde haritayı yenileyin.",
+			"tileError": "Arazi yüklenemedi.",
+			"zoomOut": "Uzaklaştır",
+			"zoomIn": "Yakınlaştır",
+			"recenter": "Haritayı ortala",
+			"terrain": "Dünya arazisi",
+			"unexplored": "Görünümde arazi yok. Haritayı kaydırın veya yeniden ortalayın.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Ana Dünya",
+				"the_nether": "Nether",
+				"the_end": "End",
+				"nether": "Nether",
+				"end": "End"
+			}
+		},
+		"removal": {
+			"title": "{{name}} kaldırılsın mı?",
+			"settingsTitle": "Sunucuyu kaldırma",
+			"description": "Bu işlem sunucuyu Ingot'tan kaldırır. Silmeyi seçmediğiniz sürece dosyaları ve dünyaları korunur.",
+			"deleteFiles": "Sunucu dosyalarını ve dünyalarını kalıcı olarak sil",
+			"stopFirst": "Kaldırmadan önce sunucunun durdurulması gerekir.",
+			"failed": "Sunucu kaldırılamadı.",
+			"action": "Sunucuyu kaldır",
+			"settingsDescription": "Devam etmeden önce nelerin kaldırılacağını gözden geçirin."
+		},
+		"openSettings": "{{name}} ayarları",
+		"storage": {
+			"worldBreakdown": "Dünya boyutları",
+			"empty": "Henüz ölçülen sunucu dosyası yok.",
+			"deviceCapacity": "Cihazda {{total}} alanın {{free}} kadarı boş",
+			"deviceFree": "Cihazda {{size}} boş alan",
+			"worlds": "Dünyalar",
+			"plugins": "Eklentiler",
+			"logs": "Günlükler",
+			"backups": "Yedekler",
+			"server": "Sunucu",
+			"other": "Diğer",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} kopyası",
+			"configs": "Yapılandırmayı dışa aktar",
+			"configsDescription": "Ayarlar, erişim listeleri ve simge.",
+			"full": "Tam arşivi dışa aktar",
+			"fullDescription": "Dünyaları ve kurulu eklentileri içerir.",
+			"failed": "Aktarım başarısız oldu.",
+			"title": "Aktarım",
+			"exportTitle": "Dışa aktar",
+			"exporting": "Dışa aktarılıyor…",
+			"savedArchive": "Arşiv {{path}} konumuna kaydedildi",
+			"copyTitle": "Çoğalt",
+			"copyName": "Kopya adı",
+			"duplicating": "Çoğaltılıyor…",
+			"duplicate": "Sunucuyu çoğalt",
+			"stopFirst": "Sunucuyu çoğaltmak veya dünyalarını dışa aktarmak için durdurun."
+		},
+		"tunnel": {
+			"title": "Herkese açık paylaşım",
+			"stop": "Tüneli durdur",
+			"start": "Tüneli başlat",
+			"publicAddress": "Playit herkese açık adresi",
+			"claim": "Playit hesabınızı bağlayın",
+			"create": "Playit aracısı çevrimiçi ancak tüneli yok. Atanabilir bir aracı kullanarak yerel {{port}} bağlantı noktası için bir tünel oluşturun.",
+			"target": "Playit tünelinin bu sunucunun yerel bağlantı noktasına ({{port}}) yönlendirildiğini kontrol edin.",
+			"createLink": "Tünel oluştur",
+			"manage": "Tünelleri yönet",
+			"description": "Sunucuyu yerel ağınızın dışında paylaşmak için Playit kullanın.",
+			"connecting": "Tünel durumu kontrol ediliyor…",
+			"failed": "Playit tüneli güncellenemedi."
+		},
+		"versions": {
+			"title": "Çekirdek ve sürüm",
+			"description": "Durdurulmuş bir sunucuyu değiştirmeden önce dünyalardaki ve eklentilerdeki değişiklikleri inceleyin.",
+			"stopFirst": "Çekirdeği veya sürümü değiştirmek için sunucuyu durdurun.",
+			"failed": "Sürüm işlemi başarısız oldu.",
+			"backup": "Bir sürüm yedeği mevcut.",
+			"check": "Sürüm değişikliğini incele",
+			"backupWorlds": "Sürüm değiştirmeden önce dünyaları yedekle",
+			"acceptDowngrade": "Daha yeni sürümlerde açılan dünyaların sürüm düşürme sonrası kullanılamaz hâle gelebileceğini anlıyorum.",
+			"confirm": "Sürüm kurtarma işlemini onayla",
+			"confirmation": {
+				"recover": "Sunucu kayıtlı sürüm yedeğinden kurtarılsın mı? Yedekten sonra değiştirilen mevcut dosyalar değiştirilebilir.",
+				"undo": "Sürüm değişikliği geri alınıp sunucu kayıtlı yedeğinden geri yüklensin mi?",
+				"discard": "Sürüm yedeği kalıcı olarak silinsin mi? Sürüm değişikliğini geri alamazsınız."
+			},
+			"actions": {
+				"keep": "Koru",
+				"update": "Güncelle",
+				"disable": "Devre dışı bırak",
+				"add": "Ekle",
+				"skip": "Atla"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Bir yapılandırma dosyası seçin",
+			"fileChanged": "Bu dosya başka bir yerde değiştirildi. En son sürümü görmek için taslağınızı silin.",
+			"saved": "Sunucu ayarları kaydedildi",
+			"fileSaveFailed": "Yapılandırma dosyası kaydedilemedi.",
+			"configFiles": "Yapılandırma dosyaları",
+			"fileListFailed": "Yapılandırma dosyaları listelenemedi.",
+			"noFiles": "Ek yapılandırma dosyası yok.",
+			"fileLoadFailed": "Yapılandırma dosyası okunamadı.",
+			"fileDraft": "Başka bir dosya açmadan önce bu taslağı kaydedin veya silin.",
+			"iconPreviewFailed": "Simge önizlemesi oluşturulamadı.",
+			"iconDecodeFailed": "Bu görüntü açılamadı.",
+			"iconEncodeFailed": "Simge PNG'ye dönüştürülemedi.",
+			"iconSaveFailed": "Sunucu simgesi kaydedilemedi.",
+			"iconPreview": "Sunucu simgesi önizlemesi",
+			"iconPadding": "Dolgu",
+			"iconFit": "Tüm görüntüyü sığdır",
+			"iconFitHelp": "Dikdörtgen bir görüntünün kenarlarını koruyun.",
+			"iconSolidBackground": "Düz arka plan",
+			"iconBackgroundColor": "Arka plan rengi",
+			"changeIcon": "Görüntüyü değiştir",
+			"uploadIcon": "Bir görüntü seçin",
+			"iconFormat": "En fazla 4 MB boyutunda PNG, JPEG, WebP veya GIF seçin.",
+			"iconSaved": "Sunucu simgesi kaydedildi",
+			"serverIcon": "Sunucu simgesi",
+			"defaultIcon": "Varsayılan simge",
+			"iconLoadFailed": "Sunucu simgesi okunamadı.",
+			"name": "Sunucu adı",
+			"port": "Sunucu bağlantı noktası",
+			"minimumMemory": "Minimum bellek (MB)",
+			"maximumMemory": "Maksimum bellek (MB)",
+			"nameRequired": "Bir sunucu adı girin.",
+			"invalidPort": "1024 ile 65534 arasında bir bağlantı noktası girin.",
+			"wholeMemory": "MB cinsinden pozitif bir tam sayı girin.",
+			"memoryOrder": "Maksimum bellek en az minimum bellek kadar olmalıdır.",
+			"serverMissing": "Bu sunucu artık kayıtlı değil.",
+			"concurrentChange": "Bu ayarlar başka bir yerde değiştirildi. Tekrar düzenlemeden önce taslağınızı silin ve güncel ayarları inceleyin.",
+			"saveFailed": "Sunucu ayarları kaydedilemedi.",
+			"identity": "Kimlik ve çalışma zamanı",
+			"otherProperties": "Diğer özellikler",
+			"propertyInvalidCharacter": "Bu değerden boş karakterleri (null) kaldırın.",
+			"propertyBoolean": "true veya false girin.",
+			"propertySha1": "40 karakterli onaltılık bir SHA-1 özeti girin.",
+			"propertyUuid": "8-4-4-4-12 biçiminde bir UUID girin.",
+			"propertyJson": "Geçerli bir JSON nesnesi girin.",
+			"propertyDecimal": "Ondalık bir sayı girin.",
+			"propertyWholeNumber": "Bir tam sayı girin.",
+			"propertyMinimum": "{{min}} veya daha büyük bir değer girin.",
+			"propertyMaximum": "{{max}} veya daha küçük bir değer girin.",
+			"propertiesLoadFailed": "Sunucu özellikleri okunamadı.",
+			"properties": "Sunucu özellikleri",
+			"propertiesDescription": "Değişiklikler sunucuyu bir sonraki başlatışınızda geçerli olur.",
+			"searchProperties": "Bir özellik bulun",
+			"propertyBooleanPlaceholder": "true veya false seçin",
+			"propertyChoicePlaceholder": "Bir değer seçin",
+			"invalidSavedChoice": "Kaydedilen değer geçersiz. Kullanılabilir bir seçenek seçin.",
+			"motdPreview": "MOTD önizlemesi",
+			"motdEmpty": "Mesaj yok",
+			"stopToEdit": "Yapılandırmasını düzenlemeden önce sunucuyu durdurun.",
+			"sleepingToEdit": "Bu sunucu hâlâ otomatik olarak uyanabilir. Yapılandırma düzenlemeyi açmak için yukarıdan Durdur'u kullanın.",
+			"waitToEdit": "Düzenleme, sunucunun durdurulduğu onaylandığında kullanılabilir. Durum kullanılamıyorsa durum kontrolünü yeniden deneyin.",
+			"leftoverToEdit": "Önceki oturumdan kalan bir sunucu işlemi hâlâ çalışıyor. Düzenlemeden önce kurtarma penceresinde bu sorunu giderin.",
+			"advancedFiles": "Gelişmiş yapılandırma dosyaları",
+			"unsavedTitle": "Kaydedilmemiş sunucu ayarları",
+			"unsavedDescription": "Düzenlemeyi bitirmek için kalın veya değişikliklerinizi silip ayrılın.",
+			"keepEditing": "Düzenlemeye devam et",
+			"discardAndLeave": "Sil ve ayrıl",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Sunucu listesi",
+				"players": "Oyuncular ve erişim",
+				"gameplay": "Oynanış",
+				"world": "Dünya",
+				"performance": "Performans",
+				"resourcePacks": "Kaynak paketleri",
+				"network": "Ağ",
+				"remoteAccess": "Uzaktan erişim",
+				"scripting": "Betik ve tanılama",
+				"advanced": "Gelişmiş"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Aktarımları kabul et",
+				"allow-flight": "Uçuşa izin ver",
+				"allow-inbound-script-debugging": "Gelen betik hata ayıklamaya izin ver",
+				"allow-list": "İzin listesi",
+				"allow-nether": "Nether'a izin ver",
+				"allow-outbound-script-debugging": "Giden betik hata ayıklamaya izin ver",
+				"block-network-ids-are-hashes": "Karma (hash) blok ağ kimliklerini kullan",
+				"broadcast-console-to-ops": "Konsolu operatörlere yayınla",
+				"broadcast-rcon-to-ops": "RCON'u operatörlere yayınla",
+				"bug-report-link": "Hata raporu bağlantısı",
+				"chat-restriction": "Sohbet kısıtlaması",
+				"chat-spam-threshold-seconds": "Sohbet spam eşiği (saniye)",
+				"client-side-chunk-generation-enabled": "İstemci tarafı yığın (chunk) oluşturma",
+				"command-spam-threshold-seconds": "Komut spam eşiği (saniye)",
+				"compression-algorithm": "Sıkıştırma algoritması",
+				"compression-threshold": "Sıkıştırma eşiği",
+				"content-log-file-enabled": "İçerik günlük dosyasını etkinleştir",
+				"default-player-permission-level": "Varsayılan oyuncu izin düzeyi",
+				"diagnostics-capture-auto-start": "Tanılama yakalamayı otomatik başlat",
+				"diagnostics-capture-max-file-size": "Maks. tanılama dosya boyutu",
+				"diagnostics-capture-max-files": "Maks. tanılama dosyası sayısı",
+				"difficulty": "Zorluk",
+				"disable-client-vibrant-visuals": "İstemci canlı görsellerini devre dışı bırak",
+				"disable-custom-skins": "Özel görünümleri devre dışı bırak",
+				"disable-player-interaction": "Oyuncu etkileşimini devre dışı bırak",
+				"enable-code-of-conduct": "Davranış kurallarını etkinleştir",
+				"enable-command-block": "Komut bloklarını etkinleştir",
+				"enable-jmx-monitoring": "JMX izlemeyi etkinleştir",
+				"enable-lan-visibility": "LAN görünürlüğünü etkinleştir",
+				"enable-query": "Sorguyu (Query) etkinleştir",
+				"enable-rcon": "RCON'u etkinleştir",
+				"enable-status": "Sunucu durumunu göster",
+				"enforce-secure-profile": "Güvenli profili zorunlu kıl",
+				"enforce-whitelist": "İzin listesini zorunlu kıl",
+				"entity-broadcast-range-percentage": "Varlık yayın menzili (%)",
+				"force-gamemode": "Oyun modunu zorla",
+				"force-inbound-debug-port": "Gelen hata ayıklama bağlantı noktasını zorla",
+				"function-permission-level": "İşlev izin düzeyi",
+				"gamemode": "Oyun modu",
+				"generate-structures": "Yapıları oluştur",
+				"generator-settings": "Oluşturucu ayarları",
+				"hardcore": "Zorlayıcı",
+				"hide-online-players": "Çevrimiçi oyuncuları gizle",
+				"initial-disabled-packs": "Başlangıçta devre dışı paketler",
+				"initial-enabled-packs": "Başlangıçta etkin paketler",
+				"level-name": "Dünya adı",
+				"level-seed": "Dünya tohumu",
+				"level-type": "Dünya türü",
+				"log-ips": "Oyuncu IP adreslerini kaydet",
+				"management-server-allowed-origins": "Yönetim sunucusu izin verilen kaynaklar",
+				"management-server-enabled": "Yönetim sunucusunu etkinleştir",
+				"management-server-host": "Yönetim sunucusu ana bilgisayarı",
+				"management-server-port": "Yönetim sunucusu bağlantı noktası",
+				"management-server-secret": "Yönetim sunucusu gizli anahtarı",
+				"management-server-tls-enabled": "Yönetim sunucusu TLS'yi etkinleştir",
+				"management-server-tls-keystore": "Yönetim sunucusu TLS anahtar deposu",
+				"management-server-tls-keystore-password": "Yönetim sunucusu TLS anahtar deposu parolası",
+				"max-chained-neighbor-updates": "Maks. zincirleme komşu güncellemeleri",
+				"max-players": "Maks. oyuncu",
+				"max-threads": "Maks. iş parçacığı",
+				"max-tick-time": "Maks. tik süresi",
+				"max-world-size": "Maks. dünya boyutu",
+				"motd": "MOTD",
+				"network-compression-threshold": "Ağ sıkıştırma eşiği",
+				"online-mode": "Çevrimiçi mod",
+				"op-permission-level": "Operatör izin düzeyi",
+				"pause-when-empty-seconds": "Boşken duraklat (saniye)",
+				"player-idle-timeout": "Oyuncu boşta kalma zaman aşımı",
+				"player-movement-action-direction-threshold": "Hareket yönü eşiği",
+				"player-position-acceptance-threshold": "Konum kabul eşiği",
+				"prevent-proxy-connections": "Proxy bağlantılarını engelle",
+				"previews-chat": "Sohbet önizlemeleri",
+				"pvp": "PvP",
+				"rate-limit": "Hız sınırı",
+				"region-file-compression": "Bölge dosyası sıkıştırması",
+				"require-resource-pack": "Kaynak paketi gerektir",
+				"resource-pack": "Kaynak paketi URL'si",
+				"resource-pack-id": "Kaynak paketi kimliği",
+				"resource-pack-prompt": "Kaynak paketi istemi",
+				"resource-pack-sha1": "Kaynak paketi SHA-1",
+				"script-debugger-auto-attach": "Betik hata ayıklayıcı otomatik bağlama",
+				"script-debugger-auto-attach-connect-address": "Betik hata ayıklayıcı bağlantı adresi",
+				"script-debugger-auto-attach-timeout": "Betik hata ayıklayıcı bağlanma zaman aşımı",
+				"script-debugger-passcode": "Betik hata ayıklayıcı geçiş kodu",
+				"script-watchdog-enable": "Betik gözcüsünü etkinleştir",
+				"script-watchdog-enable-exception-handling": "Betik gözcüsü istisna yönetimi",
+				"script-watchdog-enable-shutdown": "Betik gözcüsü kapatma",
+				"script-watchdog-hang-exception": "Betik gözcüsü donma istisnası",
+				"script-watchdog-hang-threshold": "Betik gözcüsü donma eşiği",
+				"script-watchdog-memory-limit": "Betik gözcüsü bellek sınırı",
+				"script-watchdog-memory-warning": "Betik gözcüsü bellek uyarısı",
+				"script-watchdog-slow-threshold": "Betik gözcüsü yavaşlık eşiği",
+				"script-watchdog-spike-threshold": "Betik gözcüsü ani artış eşiği",
+				"server-authoritative-block-breaking": "Sunucu yetkili blok kırma",
+				"server-authoritative-dismount-strict": "Sıkı sunucu yetkili iniş",
+				"server-authoritative-entity-interactions-strict": "Sıkı sunucu yetkili varlık etkileşimleri",
+				"server-authoritative-movement-strict": "Sıkı sunucu yetkili hareket",
+				"server-name": "Sunucu adı",
+				"server-port": "Sunucu bağlantı noktası",
+				"server-portv6": "Sunucu IPv6 bağlantı noktası",
+				"simulation-distance": "Simülasyon mesafesi",
+				"spawn-animals": "Hayvan oluştur",
+				"spawn-monsters": "Canavar oluştur",
+				"spawn-npcs": "NPC oluştur",
+				"spawn-protection": "Doğma koruması",
+				"status-heartbeat-interval": "Durum sinyali aralığı",
+				"sync-chunk-writes": "Eşzamanlı yığın yazımı",
+				"text-filtering-config": "Metin filtreleme yapılandırması",
+				"text-filtering-version": "Metin filtreleme sürümü",
+				"texturepack-required": "Doku paketi gerektir",
+				"tick-distance": "Tik mesafesi",
+				"use-native-transport": "Yerel aktarımı kullan",
+				"view-distance": "Görüş mesafesi",
+				"white-list": "İzin listesi",
+				"query_port": "Sorgu (Query) bağlantı noktası",
+				"rcon_password": "RCON parolası",
+				"rcon_port": "RCON bağlantı noktası"
+			},
+			"propertyOptions": {
+				"true": "Doğru",
+				"false": "Yanlış",
+				"none": "Yok",
+				"dropped": "Düşürüldü",
+				"disabled": "Devre dışı",
+				"adventure": "Macera",
+				"creative": "Yaratıcı",
+				"spectator": "İzleyici",
+				"survival": "Hayatta Kalma",
+				"peaceful": "Barışçıl",
+				"easy": "Kolay",
+				"normal": "Normal",
+				"hard": "Zor",
+				"visitor": "Ziyaretçi",
+				"member": "Üye",
+				"operator": "Operatör",
+				"connect": "Bağlan",
+				"listen": "Dinle",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Varsayılan",
+				"minecraft_flat": "Dümdüz",
+				"minecraft_large_biomes": "Geniş Biyomlar",
+				"minecraft_amplified": "Genişletilmiş"
+			}
+		},
+		"access": {
+			"updateFailed": "Erişim listesi güncellenemedi.",
+			"invalidName": "Harf, rakam veya alt çizgi içeren bir Minecraft kullanıcı adı girin.",
+			"confirmAdd": "{{name}} bu listeye eklensin mi?",
+			"confirmRemove": "{{name}} bu listeden kaldırılsın mı?",
+			"loadFailed": "Erişim listesi yüklenemedi.",
+			"playerName": "Oyuncu adı",
+			"addPlayer": "Oyuncu ekle",
+			"empty": "Bu liste boş.",
+			"noMatchingPlayers": "Bu listede eşleşen oyuncu yok.",
+			"operatorLevel": "İzin düzeyi {{level}}",
+			"removeNamed": "{{name}} oyuncusunu listeden kaldır",
+			"remove": "Kaldır",
+			"whitelist": "İzin listesi",
+			"operators": "Operatörler",
+			"bans": "Yasaklamalar",
+			"lists": "Erişim listeleri",
+			"listType": "Erişim listesi türü",
+			"bedrockReadOnly": "Bedrock erişim listeleri burada salt okunurdur.",
+			"waitToEdit": "Sunucu durumu onaylandığında ve durum değişikliği tamamlandığında erişim listeleri düzenlenebilir."
+		},
+		"create": {
+			"tabs": {
+				"create": "Yeni Oluştur",
+				"import": "Mevcut Olanı İçe Aktar"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Görünüm bulunamadı",
 		"emptyCatalogDescription": "Arama sorgunuzu veya model filtrenizi değiştirmeyi deneyin.",
 		"emptyMySkinsTitle": "Henüz kayıtlı görünüm yok",
-		"emptyMySkinsDescription": "Etkin hesap görünümünüz ve Ely.by yüklemeleriniz burada görünür."
+		"emptyMySkinsDescription": "Etkin hesap görünümünüz ve Ely.by yüklemeleriniz burada görünür.",
+		"fallbackTitle": "Görünüm #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "gorunum"
 	},
 	"screenshots": {
 		"title": "Ekran Görüntüleri",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Resim panoya kopyalandı",
 			"copyError": "Resim kopyalanamadı",
 			"delete": "Sil",
-			"showMore": "Daha Fazla Göster ({{count}} kaldı)",
 			"openFolderError": "Ekran görüntüleri klasörü açılamadı",
 			"revealError": "Ekran görüntüsü dosyası gösterilemedi",
 			"deleteSuccess": "Ekran görüntüsü silindi",
-			"deleteError": "Ekran görüntüsü silinemedi"
+			"deleteError": "Ekran görüntüsü silinemedi",
+			"showMore_one": "Daha Fazla Göster ({{count}} kaldı)",
+			"showMore_other": "Daha Fazla Göster ({{count}} kaldı)"
 		},
 		"deleteDialog": {
 			"title": "Ekran görüntüsü silinsin mi?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Soluk Metin",
 				"border": "Kenarlık Rengi",
 				"destructive": "Tehlike / Yıkıcı"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Uzak güven deposu bozuk veya okunamıyor.",
 					"inboundAccessHalted": "Bir iptal kaydedilemediği için gelen uzaktan erişim durduruldu. Yeniden etkinleştirmeden önce Ingot'u yeniden başlatın ve depolamayı kontrol edin.",
 					"endpointBindFailed": "Uzak aktarım uç noktası bağlanamadı."
+				},
+				"advancedToggle": "Ağ ayrıntıları, özel aktarıcı ve cihaz kimliği",
+				"gatedReasons": {
+					"unsupportedTarget": "İnternet modu bu hedefte kısıtlı.",
+					"publicRelaysGated": "Herkese açık aktarıcılar doğrulanana kadar kısıtlı kalır; İnternet modunu etkinleştirmek için özel bir HTTPS aktarıcı URL'si yapılandırın."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Temizle",
 				"invalidAddressesClientError": "Virgül veya yeni satırla ayrılmış bir veya daha fazla geçerli host:port girişi girin (adres içinde boşluk olmadan) ya da kayıtlı adresleri kaldırmak için Temizle'ye tıklayın.",
 				"addressesSaved": "Kurtarma adresleri güncellendi.",
-				"addressesUpdateError": "Kurtarma adresleri güncellenemedi."
+				"addressesUpdateError": "Kurtarma adresleri güncellenemedi.",
+				"displayNamePlaceholder": "Cihaz adı (örn. Oyun Bilgisayarı)",
+				"renameButton": "Yeniden adlandır",
+				"recoveryAddressesLabel": "Yedek ve bilinen adresler"
 			},
 			"reconciliation": {
 				"title": "İşlem Uzlaştırma",
@@ -1524,6 +2345,11 @@
 					"cancelled": "İptal edildi",
 					"uncertain": "Belirsiz"
 				}
+			},
+			"defaultDeviceName": "Cihaz {{id}}",
+			"disconnectReasons": {
+				"timeout": "Bağlantı zaman aşımına uğradı",
+				"resetByPeer": "Bağlantı eş tarafından sıfırlandı"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Varsayılan Bellek Ayırma ({{ramGb}} GB)",
-			"sliderAriaLabel": "GB cinsinden ayrılan RAM"
+			"sliderAriaLabel": "GB cinsinden ayrılan RAM",
+			"memoryUnavailable": "Cihaz belleği algılanamadı. Bellek ayarları kullanılamıyor.",
+			"memorySaveError": "Bellek ayarları kaydedilemedi.",
+			"deviceRamLabel": "Algılanan cihaz RAM'i",
+			"androidManagedDescription": "Horizon Android oyun belleğini otomatik olarak yönetir.",
+			"deviceRamSummary": "{{deviceGb}} GB cihaz RAM'i algılandı. Java'ya en fazla {{maxGb}} GB atanabilir.",
+			"androidJavaDescription": "Android üzerindeki Java Edition profilleri için geçerlidir. Ek RAM işletim sistemi ve GPU için ayrılır. Horizon belleği otomatik olarak yönetir."
 		},
 		"accounts": {
 			"title": "Bağlı Profiller",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Kimlik bilgileri, sorgu veya parça içermeyen, en fazla 256 karakterlik bir HTTPS resim bağlantısı kullanın.",
 			"discordDescription": "Etkin profilinizi, Minecraft sürümünüzü ve geçen oyun sürenizi Discord'da gösterin.",
 			"workersTitle": "Eşzamanlı Varlık İşçileri",
-			"workersDescription": "Başlatma başına maksimum eşzamanlı Minecraft varlık indirmesi. Bir sonraki başlatmada geçerli olur."
+			"workersDescription": "Başlatma başına maksimum eşzamanlı Minecraft varlık indirmesi. Bir sonraki başlatmada geçerli olur.",
+			"instanceName": "Profil adı",
+			"gameVersion": "Minecraft sürümü",
+			"elapsedTime": "Geçen süre",
+			"activityDetails": "Etkinlik ayrıntıları",
+			"discordPreview": "Örnek etkinlik",
+			"discordPlaying": "Oynuyor",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Discord etkinliği bu yapıda kullanılamıyor.",
+			"preferencesFailed": "Entegrasyon ayarları güncellenemedi.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Varsayılan pencere yüksekliği",
 				"resetAriaLabel": "Pencere çözünürlüğünü varsayılana sıfırla",
 				"presetsLabel": "Ön ayarlar:",
-				"presetDefault": "Varsayılan"
+				"presetDefault": "Varsayılan",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "G",
+				"heightShort": "Y",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Oyun Verisi Eşitleme",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Paketleri Aç",
 				"bellAuthTitle": "Microsoft oturumunun süresi doldu",
 				"bellAuthMessage": "Çevrimiçi başlatmadan önce Alex_Craft kimlik bilgilerini yenileyin.",
-				"bellAuthAction": "Hesaplar"
+				"bellAuthAction": "Hesaplar",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} sn"
+		},
+		"controlsHeading": "Kontroller ve form alanları",
+		"buttonDefault": "Varsayılan",
+		"buttonSecondary": "İkincil",
+		"buttonOutline": "Çerçeveli",
+		"buttonGhost": "Şeffaf",
+		"buttonDestructive": "Tehlikeli",
+		"buttonLink": "Bağlantı",
+		"disabled": "Devre dışı",
+		"surfacesHeading": "Menüler, katmanlar ve hareket",
+		"tokensHeading": "Tema ve tipografi",
+		"controls": {
+			"iconButtonAria": "Simge düğmesi",
+			"sizeXs": "XS",
+			"sizeSmall": "Küçük",
+			"sizeDefault": "Varsayılan",
+			"sizeLarge": "Büyük",
+			"inputLabel": "Girdi",
+			"inputPlaceholder": "Bir değer girin",
+			"disabledInputLabel": "Devre dışı girdi",
+			"disabledInputValue": "Kullanılamıyor",
+			"passwordLabel": "Parola",
+			"passwordPlaceholder": "Bir parola girin",
+			"invalidInputLabel": "Geçersiz girdi",
+			"invalidInputValue": "Geçersiz değer",
+			"inputGroupLabel": "Girdi grubu",
+			"searchPlaceholder": "Ara",
+			"searchInputLabel": "Arama alanı",
+			"selectLabel": "Seçim",
+			"searchableSelectLabel": "Aranabilir seçim",
+			"textareaLabel": "Metin alanı",
+			"textareaPlaceholder": "Bir mesaj yazın",
+			"switchLabel": "Anahtar",
+			"switchEnabled": "Etkin",
+			"switchDisabled": "Devre dışı"
+		},
+		"surfaces": {
+			"dropdownLabel": "Açılır menü",
+			"actionsButton": "İşlemler",
+			"openItem": "Aç",
+			"unavailableItem": "Kullanılamıyor",
+			"removeItem": "Kaldır",
+			"popoverLabel": "Açılır pencere",
+			"popoverTitle": "Açılır pencere içeriği",
+			"popoverDescription": "Küçük bir sabitlenmiş yüzey.",
+			"dialogLabel": "İletişim kutusu",
+			"dialogTitle": "İletişim kutusu örneği",
+			"dialogDescription": "Başlık, açıklama ve eylem içeren bir iletişim kutusu.",
+			"continueButton": "Devam et",
+			"drawerLabel": "Alt çekmece",
+			"drawerTitle": "Çekmece örneği",
+			"drawerDescription": "Duyarlı bir alt yüzey.",
+			"toggleAnimation": "Animasyonu aç/kapat",
+			"animatedContent": "Animasyonlu içerik",
+			"commandLabel": "Komut",
+			"commandPlaceholder": "Komut ara",
+			"commandEmpty": "Sonuç yok",
+			"commandGroup": "Örnekler",
+			"commandSettings": "Ayarlar",
+			"scrollAreaLabel": "Kaydırma alanı",
+			"scrollItems": {
+				"one": "Bir",
+				"two": "İki",
+				"three": "Üç",
+				"four": "Dört",
+				"five": "Beş",
+				"six": "Altı",
+				"seven": "Yedi",
+				"eight": "Sekiz"
 			}
+		},
+		"tokens": {
+			"background": "Arka plan",
+			"card": "Kart",
+			"popover": "Açılır pencere",
+			"primary": "Birincil",
+			"secondary": "İkincil",
+			"muted": "Soluk",
+			"accent": "Vurgu",
+			"destructive": "Tehlikeli",
+			"headingSample": "Başlık",
+			"bodySample": "Gövde metni",
+			"supportingSample": "Yardımcı metin"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Başla",
 			"pillFast": "Hızlı yerel başlatmalar",
 			"pillModpacks": "Mod Paketleri ve Dünyalar",
-			"pillThemes": "Özel Temalar ve Düzenler"
+			"pillThemes": "Özel Temalar ve Düzenler",
+			"title": "{{appName}} Uygulamasına Hoş Geldiniz"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Oyun varsayılanları",
 			"subtitle": "Yeni Minecraft profilleri için varsayılan bellek ayırmayı belirleyin.",
-			"ramLabel": "Varsayılan RAM Ayırma"
+			"ramLabel": "Varsayılan RAM Ayırma",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Bekleyen Microsoft oturum açma bulundu",
 				"pendingDescription": "Önceki bir oturum açma girişimi kesintiye uğradı. Kaldığınız yerden devam edin veya baştan başlamak için vazgeçin.",
 				"resume": "Oturum açmaya devam et",
-				"discard": "Vazgeç"
+				"discard": "Vazgeç",
+				"copyCodeAria": "{{code}} cihaz kodunu kopyala"
 			},
 			"ely": {
 				"title": "Ely.by Hesabı",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Tam profil klasör yolunu alana yapıştırın ve Tara'ya tıklayın.",
 			"launchersLabel": "Algılanan Başlatıcılar",
-			"launcherCount": "{{count}} profil",
 			"notDetected": "Algılanmadı",
 			"customPathLabel": "Veya Özel Klasörden İçe Aktar",
 			"customPathPlaceholder": "Profil klasörünün yolu (örn. .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Profil Adı",
 			"moreOptions": "Kopyalanacak ek dosyalar",
 			"submit": "Profili İçe Aktar",
-			"successToast": "Profil içe aktarıldı"
+			"successToast": "Profil içe aktarıldı",
+			"copyMods": "Modları kopyala",
+			"copyConfigs": "Yapılandırmaları kopyala",
+			"copySaves": "Dünyaları kopyala",
+			"copyResourcePacks": "Kaynak paketlerini kopyala",
+			"copyOptions": "options.txt kopyala",
+			"copyServers": "Sunucu listesini kopyala",
+			"copyScreenshots": "Ekran görüntülerini kopyala",
+			"copyExtraData": "Ek paket verilerini kopyala",
+			"launcherCount_one": "{{count}} profil",
+			"launcherCount_other": "{{count}} profil"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Eşleşen sürüm yok",
 		"loaderVersionNotNeeded": "Yükleyici Sürümü",
 		"searchLoaderVersion": "Yükleyici sürümlerinde ara...",
-		"notRequiredForLoader": "{{loader}} için gerekli değil"
+		"notRequiredForLoader": "{{loader}} için gerekli değil",
+		"groups": {
+			"snapshots": "Deneme Sürümleri",
+			"older": "Eski Sürümler",
+			"releases": "Sürümler",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Deneme sürümü",
+			"old_beta": "Eski Beta",
+			"old_alpha": "Eski Alfa",
+			"pre_release": "Ön sürüm",
+			"release": "Sürüm"
+		},
+		"pinnedHorizonNotice": "Horizon profilleri kendi sürümlerine sabitlenmiştir. Farklı bir sürüm kullanmak için yeni bir Horizon profili oluşturun.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "en son",
+			"recommended": "önerilen",
+			"auto": "otomatik"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Profil başarıyla dışa aktarıldı.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "Bu paketin kısa açıklaması",
 		"includedContent": "Dahil Edilen İçerik",
 		"includedContentDesc": "Aşağıdan tüm kategorileri açıp kapatın veya tek tek dosyalara ince ayar yapın.",
-		"selectedSummary": "{{count}} dosya · {{size}}",
 		"partial": "kısmi",
 		"sections": {
 			"mods": "Modlar",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Dışa Aktarma Tamamlandı",
 		"completeStats": "Toplam dosya: {{total}} · Çözümlenen: {{resolved}} · Gömülü: {{embedded}}",
-		"stickySummary": "{{count}} dosya dışa aktarılmaya hazır ({{size}})",
 		"exporting": "Dışa aktarılıyor...",
-		"exportButton": "Profili Dışa Aktar"
+		"exportButton": "Profili Dışa Aktar",
+		"selectedSummary_one": "{{count}} dosya · {{size}}",
+		"selectedSummary_other": "{{count}} dosya · {{size}}",
+		"stickySummary_one": "{{count}} dosya dışa aktarılmaya hazır ({{size}})",
+		"stickySummary_other": "{{count}} dosya dışa aktarılmaya hazır ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2390,8 +3364,13 @@
 			"title": "Bellek ve Java",
 			"description": "Profil RAM sınırlarını, Java yürütülebilir dosyasını ve JVM argümanlarını yapılandırın.",
 			"overrideLabel": "Genel belleği geçersiz kıl",
-			"minRam": "Minimum RAM",
-			"maxRam": "Maksimum RAM"
+			"minRam": "Minimum Bellek",
+			"maxRam": "Maksimum RAM",
+			"androidRenderer": "Android işleyicisi",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — Eski MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Geçersiz simge dosyası",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}} paylaşılana dışa aktarıldı",
 			"exportError": "Dışa aktarma başarısız oldu",
 			"inheritedSummary": "Genel varsayılan kullanılıyor (5 kategoriden {{count}} tanesi etkin)",
-			"overrideLabel": "Genel eşitleme ayarlarını geçersiz kıl"
+			"overrideLabel": "Genel eşitleme ayarlarını geçersiz kıl",
+			"categories": {
+				"options": "Seçenekler",
+				"servers": "Sunucular",
+				"resourcePacks": "Kaynak Paketleri",
+				"commandHistory": "Komut Geçmişi",
+				"creativeHotbars": "Yaratıcı Araç Çubukları"
+			}
 		},
 		"unsavedChanges": "Kaydedilmemiş değişiklikleriniz var",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Genel pencere ayarlarını geçersiz kıl"
 		},
 		"runningReadOnly": "Bu profil şu anda çalışıyor. Ayarları değiştirmek için durdurun."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} dk",
+			"hours": "{{value}} sa",
+			"hoursMinutes": "{{hours}} sa {{minutes}} dk"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

@@ -50,7 +50,29 @@
 		"saveChanges": "Simpan Perubahan",
 		"none": "Tidak ada",
 		"showLess": "Tampilkan lebih sedikit",
-		"browse": "Telusuri"
+		"browse": "Telusuri",
+		"previous": "Sebelumnya",
+		"next": "Berikutnya",
+		"hide": "Sembunyikan",
+		"show": "Tampilkan",
+		"cancelling": "Membatalkan…",
+		"justNow": "Baru saja",
+		"never": "Tidak pernah",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Kesalahan"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Peluncur Ingot",
 		"statusIdle": "Siaga",
-		"statusActive": "{{count}} Aktif",
 		"collapseSidebar": "Ciutkan bilah sisi",
 		"expandSidebar": "Luaskan bilah sisi",
 		"collapseSidebarAria": "Ciutkan rel bilah sisi",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Tutup proses aktif",
-			"dismissAria": "Tutup popover proses"
+			"dismissAria": "Tutup popover proses",
+			"waitingForPlayers": "Menunggu pemain",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Menyiapkan…",
+				"installing": "Memasang…",
+				"starting": "Memulai…",
+				"downloading": "Mengunduh…",
+				"verifying": "Memverifikasi…",
+				"stopping": "Menghentikan…"
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Notifikasi",
 			"centerAria": "Pusat Notifikasi",
 			"dismissToastAria": "Tutup notifikasi",
-			"unreadAria": "Notifikasi ({{count}} belum dibaca)",
 			"newCount": "{{count}} baru",
 			"readAll": "Baca semua",
 			"clearAllAriaLabel": "Hapus semua notifikasi",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "Tutup {{title}}",
 			"timeAgo": {
 				"justNow": "Baru saja",
-				"minutesAgo": "{{count}}m lalu",
-				"hoursAgo": "{{count}}j lalu",
-				"daysAgo": "{{count}}h lalu"
+				"minutesAgo_one": "{{count}}m lalu",
+				"minutesAgo_other": "{{count}}m lalu",
+				"hoursAgo_one": "{{count}}j lalu",
+				"hoursAgo_other": "{{count}}j lalu",
+				"daysAgo_one": "{{count}}h lalu",
+				"daysAgo_other": "{{count}}h lalu"
 			},
 			"categories": {
 				"instance": "Instance",
@@ -198,8 +235,17 @@
 				"download": "Unduhan",
 				"auth": "Akun",
 				"system": "Sistem"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Notifikasi ({{count}} belum dibaca)",
+			"unreadAria_other": "Notifikasi ({{count}} belum dibaca)"
+		},
+		"recoveryStatus": "Pemulihan",
+		"titlebarFallback": "Bilah Judul Cadangan",
+		"sidebarRecoveryAria": "Pemulihan bilah sisi",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} Aktif",
+		"statusActive_other": "{{count}} Aktif"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Terjadi kesalahan tak terduga saat berkomunikasi dengan backend peluncur.",
 				"renderDescription": "Halaman ini mengalami kesalahan tampilan. Bilah judul dan navigasi tetap aktif agar Anda dapat mencoba lagi atau mengganti tampilan."
 			}
+		},
+		"unexpected": "Terjadi kesalahan yang tidak terduga.",
+		"openExternalLinkFailed": "Tidak dapat membuka tautan eksternal",
+		"unsupportedExternalUrl": "URL eksternal tidak didukung",
+		"browserBlockedExternalLink": "Browser memblokir pembukaan tautan eksternal",
+		"androidFilePickerUnavailable": "Pemilih file Android tidak tersedia.",
+		"androidFilePickerFailed": "Tidak dapat memilih file.",
+		"deviceMemoryUnavailable": "Kapasitas memori perangkat tidak tersedia.",
+		"remoteSessionMismatch": "Metadata respons langganan jarak jauh tidak cocok",
+		"remoteCatalogMismatch": "Respons katalog jarak jauh tidak cocok dengan peer/sesi aktif",
+		"remoteSessionRetired": "Sesi jarak jauh {{sessionId}} untuk peer {{peerId}} telah dihentikan",
+		"passwordInput": {
+			"show": "Tampilkan kata sandi",
+			"hide": "Sembunyikan kata sandi"
+		},
+		"icon": {
+			"readDataUrlFailed": "Gagal membaca file ikon sebagai URL data",
+			"readFailed": "Gagal membaca file ikon",
+			"canvasUnavailable": "Gagal membuat konteks kanvas 2D",
+			"invalidImage": "File gambar tidak valid",
+			"mustBeImage": "File ikon harus berupa gambar",
+			"tooLarge": "Ukuran file ikon harus 4 MB atau lebih kecil"
+		},
+		"archive": {
+			"readChunkFailed": "Tidak dapat membaca potongan arsip.",
+			"invalidChunk": "Potongan arsip tidak valid.",
+			"invalidEncoding": "Pengodean arsip tidak valid."
+		},
+		"imageCopy": {
+			"readFailed": "Gagal membaca gambar (HTTP {{status}})",
+			"canvasUnavailable": "Konteks kanvas 2D tidak tersedia",
+			"encodeFailed": "Gagal mengodekan gambar sebagai PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Gagal membaca file skin"
+		},
+		"updater": {
+			"checkFailed": "Tidak dapat memeriksa pembaruan.",
+			"invalidMetadata": "Menerima metadata pembaruan yang tidak valid dari pembaru.",
+			"defaultNotes": "Versi baru Ingot siap dipasang.",
+			"previewInstallBlocked": "Pembaruan pratinjau ini tidak dapat dipasang. Periksa pembaruan terlebih dahulu.",
+			"restartRequired": "Pembaruan terpasang. Mulai ulang Ingot untuk menyelesaikan pembaruan.",
+			"mockNotes": "Peningkatan animasi shell, penyatuan kontrol UI, dan perbaikan stabilitas umum."
+		},
+		"qrScanner": {
+			"emptyCode": "Kode QR yang dipindai tidak berisi teks.",
+			"unavailable": "Pemindai QR tidak tersedia di perangkat ini.",
+			"failed": "Pemindaian kode QR gagal.",
+			"unrecognized": "Menerima respons pemindaian QR yang tidak dikenali.",
+			"startFailed": "Tidak dapat memulai pemindai QR."
+		},
+		"androidHost": {
+			"bridgeFailed": "Panggilan jembatan layanan latar depan Android gagal.",
+			"disposed": "Koordinator layanan host Android telah dihentikan.",
+			"multicastSyncFailed": "Kunci penemuan multicast Android tidak dapat disinkronkan.",
+			"multicastUnavailable": "Jembatan penemuan multicast Android tidak tersedia.",
+			"notificationTitleServer": "Host server Ingot",
+			"notificationTitleTunnel": "Tunnel Ingot aktif",
+			"notificationTitleRemote": "Host jarak jauh Ingot",
+			"notificationRemoteActive": "Hosting jarak jauh aktif",
+			"notificationServersAndTunnels": "{{servers}} dan {{tunnels}} aktif",
+			"notificationServersRunning_one": "{{count}} server berjalan",
+			"notificationServersRunning_other": "{{count}} server berjalan",
+			"notificationTunnelsActive_one": "{{count}} tunnel aktif",
+			"notificationTunnelsActive_other": "{{count}} tunnel aktif",
+			"serverCount_one": "{{count}} server",
+			"serverCount_other": "{{count}} server",
+			"tunnelCount_one": "{{count}} tunnel",
+			"tunnelCount_other": "{{count}} tunnel"
+		},
+		"customTheme": {
+			"invalidHex": "Gunakan warna heksadesimal yang valid (#RGB, #RGBA, #RRGGBB, atau #RRGGBBAA).",
+			"unsupportedColor": "Gunakan heksadesimal (#rrggbb) atau sintaks warna rgb(), hsl(), oklch(), atau oklab() yang valid.",
+			"invalidFunctionSyntax": "Sintaks {{fnName}}() tidak valid. Periksa saluran dan alfa opsional.",
+			"invalidAlpha": "Nilai alfa \"{{alpha}}\" tidak valid di {{fnName}}(). Gunakan 0–1 atau 0%–100%.",
+			"invalidChannels": "Nilai saluran {{fnName}}() tidak valid atau komponen berada di luar rentang.",
+			"colorRequired": "Nilai warna wajib diisi.",
+			"colorTooLong": "Nilai warna harus 64 karakter atau kurang.",
+			"invalidColor": "Nilai warna CSS tidak valid.",
+			"emptyJson": "JSON tema tidak boleh kosong.",
+			"invalidJsonSyntax": "Sintaks JSON tidak valid.",
+			"invalidJson": "JSON tidak valid: {{message}}",
+			"rootPath": "root",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Hari ini",
 			"yesterday": "Kemarin",
 			"lastWeek": "Minggu lalu",
-			"hoursAgoShort": "{{count}}j lalu",
-			"daysAgoShort": "{{count}}h lalu",
-			"weeksAgoShort": "{{count}}mgg lalu",
-			"hoursAgoLong": "{{count}} jam lalu",
-			"daysAgoLong": "{{count}} hari lalu",
-			"weeksAgoLong": "{{count}} minggu lalu",
-			"weekAgoLong": "{{count}} minggu lalu"
+			"justNow": "Baru saja",
+			"minutesAgoShort_one": "{{formattedCount}}m lalu",
+			"minutesAgoShort_other": "{{formattedCount}}m lalu",
+			"hoursAgoShort_one": "{{count}}j lalu",
+			"hoursAgoShort_other": "{{count}}j lalu",
+			"daysAgoShort_one": "{{count}}h lalu",
+			"daysAgoShort_other": "{{count}}h lalu",
+			"weeksAgoShort_one": "{{count}}mgg lalu",
+			"weeksAgoShort_other": "{{count}}mgg lalu",
+			"hoursAgoLong_one": "{{count}} jam lalu",
+			"hoursAgoLong_other": "{{count}} jam lalu",
+			"daysAgoLong_one": "{{count}} hari lalu",
+			"daysAgoLong_other": "{{count}} hari lalu",
+			"weeksAgoLong_one": "{{count}} minggu lalu",
+			"weeksAgoLong_other": "{{count}} minggu lalu"
 		},
 		"allInstancesHeading": "Semua Instance",
 		"noMatchesTitle": "Tidak ada instance yang cocok dengan filter",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Klik untuk mengganti tag warna",
 			"cycleTagAria": "Ganti warna tag untuk {{name}}",
 			"played": "{{playtime}} dimainkan",
-			"neverPlayed": "Belum pernah dimainkan"
+			"neverPlayed": "Belum pernah dimainkan",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Bermain sebagai",
@@ -312,7 +454,10 @@
 			"launchAnother": "Luncurkan Lainnya",
 			"stopAll": "Hentikan Semua ({{count}})",
 			"manageProcessesAria": "Pilih proses yang berjalan untuk dihentikan",
-			"runningProcessesTitle": "Proses Berjalan ({{count}})"
+			"runningProcessesTitle": "Proses Berjalan ({{count}})",
+			"playingAsNamed": "Bermain sebagai {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Tutup menu konteks instance",
@@ -378,7 +523,40 @@
 			"deleting": "Menghapus...",
 			"confirmAction": "Hapus Instance"
 		},
-		"ungroupedHeading": "Tanpa Grup"
+		"ungroupedHeading": "Tanpa Grup",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Pra-rilis",
+			"snapshot": "Snapshot",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"release": "Rilis"
+		},
+		"create": {
+			"loaderVersionRequired": "Versi loader wajib diisi",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Gagal memproses ikon",
+			"submitError": "Gagal membuat instance"
+		},
+		"import": {
+			"submitError": "Gagal mengimpor instance"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Kembali ke Main",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Lompat ke terbaru",
 			"copied": "Log disalin ke papan klip",
 			"copyError": "Gagal menyalin log",
-			"shareError": "Gagal membagikan log"
+			"shareError": "Gagal membagikan log",
+			"uploaded": "Log diunggah:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Semua",
 				"enabled": "Aktif",
-				"disabled": "Nonaktif"
+				"disabled": "Nonaktif",
+				"modJar": "JAR Mod",
+				"packZip": "ZIP Paket"
 			},
 			"loading": "Memuat konten...",
 			"loadError": "Gagal memuat konten: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Periksa Pembaruan",
 			"openFolder": "Buka Folder",
 			"updatesAvailable": "Pembaruan tersedia",
-			"updatesDescription": "{{count}} item memiliki pembaruan yang tersedia.",
 			"updateCurrentLabel": "Saat ini",
 			"updateLatestLabel": "Baru",
 			"applyingUpdates": "Menerapkan pembaruan...",
@@ -516,7 +701,32 @@
 			"openFolderError": "Gagal membuka folder konten",
 			"selectAllFiltered": "Pilih Semua yang Terlihat",
 			"clearSelection": "Hapus Pilihan",
-			"confirmDeleteItem": "Hapus {{name}} dari disk?"
+			"confirmDeleteItem": "Hapus {{name}} dari disk?",
+			"importLocalSuccess": "Berhasil mengimpor {{name}}",
+			"importLocalError": "Tidak dapat mengimpor file",
+			"importLocalFile": "Impor file…",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Dipantau",
+				"identified": "Teridentifikasi",
+				"local": "Lokal",
+				"manual": "Manual",
+				"unknown": "Tidak diketahui"
+			},
+			"channels": {
+				"release": "Rilis",
+				"beta": "Beta",
+				"alpha": "Alfa",
+				"snapshot": "Snapshot",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Belum ada {{category}} yang terpasang.",
+			"updatesDescription_one": "{{count}} item memiliki pembaruan tersedia.",
+			"updatesDescription_other": "{{count}} item memiliki pembaruan tersedia."
 		},
 		"worlds": {
 			"loadingBackups": "Memuat cadangan...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Main Cepat",
 			"resetDimension": "Atur Ulang Dimensi",
 			"openFolder": "Buka Folder",
-			"resetDimensionLabel": "Atur Ulang {{dimension}}",
+			"resetDimensionLabel": "Atur ulang dimensi:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Hapus data dimensi {{dimension}}? Tindakan ini tidak dapat dibatalkan.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Rilis",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Rilis",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"snapshot": "Snapshot",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Performa",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Cari proyek...",
 		"byAuthor": "oleh {{author}}",
-		"downloadsCount": "{{downloads}} unduhan",
 		"backToModpacksAria": "Kembali ke Modpack",
 		"chooseVersion": "Pilih Versi",
 		"installTitle": "Pasang {{name}}",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Panorama Shader",
 			"worldSpawn": "Pameran Titik Muncul Dunia",
 			"telemetry": "Telemetri Performa"
-		}
+		},
+		"openOriginal": "Buka asli",
+		"loadError": "Tidak dapat memuat proyek.",
+		"noResults": "Tidak ada proyek yang cocok.",
+		"clearFilters": "Hapus filter",
+		"allVersions": "Semua versi",
+		"importLocalSuccess": "Berhasil mengimpor modpack {{name}}",
+		"importLocalError": "Tidak dapat mengimpor arsip modpack",
+		"importLocal": "Impor paket",
+		"targetInstance": "Instance tujuan",
+		"source": "Sumber",
+		"version": "Versi Minecraft",
+		"loader": "Loader",
+		"allLoaders": "Semua loader",
+		"sort": "Urutkan",
+		"aggregateLimit": "Semua sumber menggabungkan Modrinth dan CurseForge. Hasil digabungkan mengikuti urutan yang dipilih di masing-masing penyedia, sehingga urutan antar penyedia bersifat perkiraan.",
+		"noVersions": "Tidak ada rilis yang tersedia.",
+		"versions": "Versi",
+		"releaseUnavailable": "Unduhan tidak tersedia",
+		"instanceName": "Nama instance",
+		"selectInstance": "Pilih instance",
+		"nameExists": "Instance dengan nama ini sudah ada. Pilih nama lain.",
+		"createInstance": "Buat instance",
+		"selectVersion": "Pilih rilis",
+		"searchVersions": "Cari rilis, versi game, atau loader",
+		"noMatchingVersions": "Tidak ada rilis yang cocok",
+		"noCompatibleVersions": "Tidak ada rilis yang cocok dengan versi Minecraft dan loader instance ini.",
+		"replaceExisting": "File sudah ada",
+		"replaceExistingDescription": "File dengan nama ini sudah terpasang. Ganti?",
+		"replaceFile": "Ganti",
+		"replaceConflict": "File dengan nama ini sudah ada.",
+		"installFailed": "Pemasangan gagal.",
+		"overview": "Ringkasan",
+		"galleryTitle": "Galeri",
+		"providerPage": "Buka halaman penyedia",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Arsip Modpack"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Kembali ke penjelajahan",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} unduhan",
+		"downloadsCount_other": "{{downloads}} unduhan"
 	},
 	"news": {
 		"title": "Berita & Acara",
@@ -686,7 +953,8 @@
 			"createInstance": "Buat Instance",
 			"viewOnMinecraftNet": "Lihat di Minecraft.net",
 			"retry": "Coba Lagi",
-			"showMore": "Tampilkan Lebih Banyak ({{count}} tersisa)"
+			"showMore_one": "Tampilkan Lebih Banyak ({{count}} tersisa)",
+			"showMore_other": "Tampilkan Lebih Banyak ({{count}} tersisa)"
 		},
 		"detail": {
 			"loading": "Memuat konten lengkap...",
@@ -711,7 +979,9 @@
 			"all": "Semua Dunia",
 			"survival": "Bertahan Hidup",
 			"creative": "Kreatif",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Petualangan",
+			"spectator": "Penonton"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Terakhir Dimainkan",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Overworld"
 		},
 		"importDialog": {
 			"title": "Impor Arsip Dunia",
@@ -759,7 +1030,9 @@
 			"submit": "Impor Dunia",
 			"success": "Dunia diimpor",
 			"error": "Gagal mengimpor dunia",
-			"noInstances": "Buat instance Java terlebih dahulu sebelum mengimpor dunia."
+			"noInstances": "Buat instance Java terlebih dahulu sebelum mengimpor dunia.",
+			"zipArchiveFilter": "Arsip ZIP",
+			"chooseArchivePlaceholder": "Pilih arsip dunia .zip"
 		},
 		"backupsDialog": {
 			"title": "Cadangan Dunia",
@@ -884,7 +1157,6 @@
 				"waiting": "Menunggu keluaran konsol langsung…",
 				"loadFailed": "Tidak dapat berlangganan ke konsol jarak jauh.",
 				"streamClosed": "Aliran konsol ditutup.",
-				"logGap": "[Melewatkan {{count}} baris log]",
 				"truncated": "[terpotong]",
 				"commandsReadOnlyNotice": "Pengiriman perintah jarak jauh tidak tersedia sampai tindakan konsol jarak jauh diaktifkan.",
 				"commandsUnsupported": "Perintah konsol jarak jauh tidak didukung untuk server ini.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Perintah konsol melebihi panjang maksimum.",
 					"invalidChars": "Perintah konsol tidak boleh berisi jeda baris atau karakter kontrol.",
 					"leadingSlash": "Hapus tanda '/' di awal perintah konsol server."
-				}
+				},
+				"logGap_one": "[{{count}} baris log dilewati]",
+				"logGap_other": "[{{count}} baris log dilewati]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Administrasi pemain",
@@ -1036,7 +1311,540 @@
 			"command": "Perintah server",
 			"sendCommand": "Kirim perintah",
 			"commandsUnavailable": "Mulai server untuk mengirim perintah.",
-			"commandFailed": "Tidak dapat mengirim perintah."
+			"commandFailed": "Tidak dapat mengirim perintah.",
+			"openConsole": "Buka konsol",
+			"previousOutput": "Keluaran sesi sebelumnya"
+		},
+		"addons": {
+			"previous": "Halaman sebelumnya",
+			"page": "Halaman {{page}}",
+			"next": "Halaman berikutnya",
+			"backToBrowse": "Kembali ke penjelajahan",
+			"projectPage": "Halaman penyedia",
+			"installation": "Pemasangan",
+			"release": "Rilis",
+			"chooseRelease": "Pilih rilis",
+			"supportedGameVersions_one": "Versi Minecraft ({{count}})",
+			"supportedGameVersions_other": "Versi Minecraft ({{count}})",
+			"externalDownload": "Unduh di situs penyedia",
+			"stopToInstall": "Hentikan server sebelum memasang add-on.",
+			"installFailed": "Add-on tidak dapat dipasang.",
+			"loadFailed": "Tidak dapat memuat add-on.",
+			"search": "Cari add-on",
+			"installedProject": "{{name}} terpasang.",
+			"noDownload": "Tidak ada rilis yang dapat diunduh. Periksa ketersediaan di halaman penyedia.",
+			"restrictedPacks": "Beberapa rilis hanya dapat diunduh di halaman penyedia.",
+			"allPacks": "Semua paket",
+			"behaviorPacks": "Paket perilaku",
+			"resourcePacks": "Paket sumber daya",
+			"relevance": "Relevansi",
+			"downloads": "Unduhan",
+			"updated": "Baru diperbarui",
+			"newest": "Terbaru",
+			"category": "Jenis paket",
+			"sort": "Urutkan",
+			"installed": "Terpasang",
+			"openPackFolder": "Buka folder {{label}}",
+			"actionFailed": "Tindakan add-on gagal.",
+			"noneInstalled": "Belum ada add-on yang terpasang.",
+			"browseCatalog": "Jelajahi katalog",
+			"activeInWorld": "Aktif di dunia",
+			"inactiveInWorld": "Tidak aktif di dunia",
+			"remove": "Hapus",
+			"installedAddons": "Add-on terpasang",
+			"checkUpdates": "Periksa pembaruan",
+			"noUpdates": "Tidak ada pembaruan untuk add-on yang dipantau.",
+			"noAdditionalAddons": "Tidak ada add-on tambahan yang terpasang.",
+			"unknownVersion": "Versi tidak diketahui",
+			"enabled": "Diaktifkan",
+			"disabled": "Dinonaktifkan",
+			"updateTo": "Perbarui ke {{version}}",
+			"ingotIntegration": "Integrasi Ingot",
+			"companion": "Pendamping Ingot",
+			"notInstalled": "Belum terpasang",
+			"update": "Perbarui",
+			"clientRequired": "Pemain juga memerlukan mod ini untuk bergabung.",
+			"noCompatibleReleases": "Tidak ada rilis yang kompatibel untuk server ini.",
+			"stars": "Bintang",
+			"provider": "Penyedia",
+			"compatibleOnly": "Hanya yang kompatibel",
+			"removeTitle": "Hapus {{name}}?",
+			"removeDescription": "Tindakan ini menghapus file yang terpasang dari server ini.",
+			"removeFailed": "Add-on tidak dapat dihapus.",
+			"unsupported": "{{core}} tidak mendukung add-on terkelola.",
+			"title": "Add-on server",
+			"requiresStopped": "Server harus dihentikan sebelum Anda dapat mengubah add-on.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Rilis",
+				"beta": "Beta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Buka folder Paket perilaku",
+			"openResourcePacksFolder": "Buka folder Paket sumber daya"
+		},
+		"players": {
+			"online": "Online",
+			"offline": "Offline",
+			"lastSeen": "Terakhir terlihat {{date}}",
+			"all": "Semua pemain",
+			"access": "Akses",
+			"search": "Cari pemain",
+			"listFailed": "Tidak dapat memuat daftar pemain.",
+			"onlineUnavailable": "Pemain aktif ditampilkan saat server berjalan.",
+			"noneOnline": "Tidak ada pemain yang sedang online.",
+			"empty": "Belum ada pemain yang bergabung.",
+			"commandSent": "Perintah dikirim ke server.",
+			"commandFailed": "Tidak dapat mengirim perintah pemain.",
+			"ban": "Blokir",
+			"kick": "Keluarkan",
+			"confirmBan": "Blokir {{name}} dari server ini?",
+			"confirmKick": "Putuskan koneksi {{name}} dari server ini?",
+			"moderation": "Tindakan pemain",
+			"gameMode": "Mode permainan",
+			"heal": "Pulihkan",
+			"feed": "Beri makan",
+			"emptyItems": "Tidak ada item yang tercatat.",
+			"durability": "Ketahanan {{remaining}} / {{max}}",
+			"health": "Nyawa",
+			"hunger": "Lapar",
+			"experience": "Level pengalaman",
+			"showOnMap": "Tampilkan di peta",
+			"equipment": "Perlengkapan",
+			"inventory": "Inventaris",
+			"enderChest": "Peti Ender",
+			"effects": "Efek status",
+			"live": "Data pemain langsung",
+			"saved": "Data pemain terakhir disimpan",
+			"loadFailed": "Tidak dapat memuat detail pemain.",
+			"bedrockNote": "Bedrock tidak menyediakan inventaris atau statistik pemain lengkap di sini.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Memori terpakai",
+			"playerHistory": "Pemain online",
+			"tps": "TPS",
+			"performance": "Performa",
+			"cannotConnect": "Tidak dapat terhubung ke server",
+			"waitingForReply": "Menunggu respons server…",
+			"previewLatency": "Latensi {{latency}} ms",
+			"latencyUnavailable": "Latensi tidak tersedia",
+			"noPlayerSample": "Server tidak membagikan nama pemain.",
+			"noPlayersOnline": "Tidak ada pemain online",
+			"previewPlayers": "{{online}} dari {{max}} pemain online",
+			"previewConnection": "Koneksi server",
+			"chartLowLabel": "Terendah",
+			"chartAverageLabel": "Rata-rata",
+			"chartPeakLabel": "Puncak",
+			"noSamples": "Menunggu sampel",
+			"preview": "Pratinjau server",
+			"sleepingPreview": "Server bangun saat pemain terhubung.",
+			"connect": "Hubungkan",
+			"previousRun": "Sesi sebelumnya",
+			"statsFailed": "Tidak dapat memuat metrik server.",
+			"statsOffline": "Belum ada riwayat performa.",
+			"storage": "Penyimpanan",
+			"storageFailed": "Tidak dapat mengukur penyimpanan."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Tidak dapat memuat atau memasang pendamping.",
+			"update": "Perbarui pendamping",
+			"stopFirst": "Hentikan server untuk memasang atau memperbarui pendamping."
+		},
+		"addresses": {
+			"refresh": "Segarkan alamat jaringan",
+			"thisDevice": "Perangkat ini",
+			"networks": "Alamat jaringan",
+			"failed": "Tidak dapat menemukan alamat jaringan.",
+			"empty": "Tidak ada alamat jaringan yang tersedia.",
+			"choose": "Gunakan alamat pada jaringan yang dapat dijangkau kedua perangkat. VPN dan adaptor virtual juga dapat muncul.",
+			"action": "Alamat"
+		},
+		"import": {
+			"failed": "Tidak dapat mengimpor arsip server.",
+			"title": "Impor arsip server",
+			"archive": "Ekspor Ingot (.zip)",
+			"changeArchive": "Ganti file",
+			"chooseArchive": "Pilih ZIP",
+			"installing": "Mengimpor arsip…",
+			"reading": "Menyiapkan arsip…",
+			"progress": "Progres impor",
+			"action": "Impor server"
+		},
+		"join": {
+			"title": "Gabung ke {{name}}",
+			"choose": "Pilih instance Java yang cocok untuk terhubung ke server ini.",
+			"loadFailed": "Tidak dapat memuat instance Anda.",
+			"accountFailed": "Tidak dapat memuat akun aktif Anda.",
+			"accountRequired": "Pilih akun aktif untuk meluncurkan instance.",
+			"noMatch": "Tidak ada instance Java yang cocok dengan {{version}}.",
+			"createInstance": "Buat instance",
+			"instance": "Instance klien",
+			"failed": "Tidak dapat meluncurkan instance.",
+			"bedrockManual": "Buka Minecraft Bedrock dan tambahkan alamat ini secara manual."
+		},
+		"map": {
+			"title": "Peta dunia",
+			"dimension": "Dimensi",
+			"loadFailed": "Tidak dapat membaca medan dunia.",
+			"noWorld": "Belum ada medan dunia yang tersedia. Setelah server menghasilkan dan menyimpan medan, segarkan peta.",
+			"tileError": "Tidak dapat memuat medan.",
+			"zoomOut": "Perkecil",
+			"zoomIn": "Perbesar",
+			"recenter": "Pusatkan kembali peta",
+			"terrain": "Medan dunia",
+			"unexplored": "Tidak ada medan yang terlihat. Geser peta atau pusatkan kembali.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Overworld",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Hapus {{name}}?",
+			"settingsTitle": "Penghapusan server",
+			"description": "Tindakan ini menghapus server dari Ingot. File dan dunianya tetap disimpan kecuali Anda memilih untuk menghapusnya.",
+			"deleteFiles": "Hapus permanen file dan dunia server",
+			"stopFirst": "Server harus dihentikan sebelum dihapus.",
+			"failed": "Tidak dapat menghapus server.",
+			"action": "Hapus server",
+			"settingsDescription": "Tinjau apa yang akan dihapus sebelum melanjutkan."
+		},
+		"openSettings": "Pengaturan untuk {{name}}",
+		"storage": {
+			"worldBreakdown": "Ukuran dunia",
+			"empty": "Belum ada file server yang diukur.",
+			"deviceCapacity": "{{free}} kosong dari {{total}} di perangkat",
+			"deviceFree": "{{size}} kosong di perangkat",
+			"worlds": "Dunia",
+			"plugins": "Plugin",
+			"logs": "Log",
+			"backups": "Cadangan",
+			"server": "Server",
+			"other": "Lainnya",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "Salinan {{name}}",
+			"configs": "Ekspor konfigurasi",
+			"configsDescription": "Pengaturan, daftar akses, dan ikon.",
+			"full": "Ekspor arsip penuh",
+			"fullDescription": "Termasuk dunia dan add-on yang terpasang.",
+			"failed": "Transfer gagal.",
+			"title": "Transfer",
+			"exportTitle": "Ekspor",
+			"exporting": "Mengekspor…",
+			"savedArchive": "Arsip disimpan ke {{path}}",
+			"copyTitle": "Duplikat",
+			"copyName": "Nama salinan",
+			"duplicating": "Menduplikasi…",
+			"duplicate": "Duplikat server",
+			"stopFirst": "Hentikan server untuk menduplikasi atau mengekspor dunianya."
+		},
+		"tunnel": {
+			"title": "Berbagi publik",
+			"stop": "Hentikan tunnel",
+			"start": "Mulai tunnel",
+			"publicAddress": "Alamat publik Playit",
+			"claim": "Tautkan akun Playit Anda",
+			"create": "Agen Playit sedang online, tetapi belum memiliki tunnel. Buat satu untuk port lokal {{port}} menggunakan agen yang dapat ditetapkan.",
+			"target": "Pastikan tunnel Playit mengarah ke port lokal server ini ({{port}}).",
+			"createLink": "Buat tunnel",
+			"manage": "Kelola tunnel",
+			"description": "Gunakan Playit untuk membagikan server di luar jaringan lokal Anda.",
+			"connecting": "Memeriksa status tunnel…",
+			"failed": "Tidak dapat memperbarui tunnel Playit."
+		},
+		"versions": {
+			"title": "Core dan versi",
+			"description": "Tinjau perubahan pada dunia dan add-on sebelum mengalihkan server yang dihentikan.",
+			"stopFirst": "Hentikan server untuk mengubah core atau versinya.",
+			"failed": "Operasi versi gagal.",
+			"backup": "Cadangan versi tersedia.",
+			"check": "Tinjau perubahan versi",
+			"backupWorlds": "Cadangkan dunia sebelum mengubah versi",
+			"acceptDowngrade": "Saya memahami bahwa dunia yang dibuka di versi lebih baru dapat menjadi tidak dapat digunakan setelah downgrade.",
+			"confirm": "Konfirmasi tindakan pemulihan versi",
+			"confirmation": {
+				"recover": "Pulihkan server dari cadangan versi tersimpan? File saat ini yang berubah setelah pencadangan mungkin akan diganti.",
+				"undo": "Batalkan perubahan versi dan pulihkan server dari cadangan tersimpan?",
+				"discard": "Buang cadangan versi secara permanen? Anda tidak akan dapat membatalkan perubahan versi."
+			},
+			"actions": {
+				"keep": "Simpan",
+				"update": "Perbarui",
+				"disable": "Nonaktifkan",
+				"add": "Tambah",
+				"skip": "Lewati"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Pilih file konfigurasi",
+			"fileChanged": "File ini berubah di tempat lain. Buang draf Anda untuk meninjau versi terbaru.",
+			"saved": "Pengaturan server disimpan",
+			"fileSaveFailed": "Tidak dapat menyimpan file konfigurasi.",
+			"configFiles": "File konfigurasi",
+			"fileListFailed": "Tidak dapat menampilkan daftar file konfigurasi.",
+			"noFiles": "Tidak ada file konfigurasi tambahan.",
+			"fileLoadFailed": "Tidak dapat membaca file konfigurasi.",
+			"fileDraft": "Simpan atau buang draf ini sebelum membuka file lain.",
+			"iconPreviewFailed": "Tidak dapat merender pratinjau ikon.",
+			"iconDecodeFailed": "Tidak dapat membuka gambar ini.",
+			"iconEncodeFailed": "Tidak dapat mengonversi ikon ke PNG.",
+			"iconSaveFailed": "Tidak dapat menyimpan ikon server.",
+			"iconPreview": "Pratinjau ikon server",
+			"iconPadding": "Jarak tepi",
+			"iconFit": "Sesuaikan seluruh gambar",
+			"iconFitHelp": "Pertahankan tepi gambar persegi panjang.",
+			"iconSolidBackground": "Latar belakang solid",
+			"iconBackgroundColor": "Warna latar belakang",
+			"changeIcon": "Ganti gambar",
+			"uploadIcon": "Pilih gambar",
+			"iconFormat": "Pilih PNG, JPEG, WebP, atau GIF hingga 4 MB.",
+			"iconSaved": "Ikon server disimpan",
+			"serverIcon": "Ikon server",
+			"defaultIcon": "Ikon bawaan",
+			"iconLoadFailed": "Tidak dapat membaca ikon server.",
+			"name": "Nama server",
+			"port": "Port server",
+			"minimumMemory": "Memori minimum (MB)",
+			"maximumMemory": "Memori maksimum (MB)",
+			"nameRequired": "Masukkan nama server.",
+			"invalidPort": "Masukkan port antara 1024 dan 65534.",
+			"wholeMemory": "Masukkan bilangan bulat positif dalam MB.",
+			"memoryOrder": "Memori maksimum harus minimal sama dengan memori minimum.",
+			"serverMissing": "Server ini sudah tidak terdaftar.",
+			"concurrentChange": "Pengaturan ini berubah di tempat lain. Buang draf Anda dan tinjau pengaturan saat ini sebelum mengedit lagi.",
+			"saveFailed": "Tidak dapat menyimpan pengaturan server.",
+			"identity": "Identitas dan runtime",
+			"otherProperties": "Properti lainnya",
+			"propertyInvalidCharacter": "Hapus karakter null dari nilai ini.",
+			"propertyBoolean": "Masukkan true atau false.",
+			"propertySha1": "Masukkan hash SHA-1 heksadesimal 40 karakter.",
+			"propertyUuid": "Masukkan UUID dalam format 8-4-4-4-12.",
+			"propertyJson": "Masukkan objek JSON yang valid.",
+			"propertyDecimal": "Masukkan angka desimal.",
+			"propertyWholeNumber": "Masukkan bilangan bulat.",
+			"propertyMinimum": "Masukkan {{min}} atau lebih.",
+			"propertyMaximum": "Masukkan {{max}} atau kurang.",
+			"propertiesLoadFailed": "Tidak dapat membaca properti server.",
+			"properties": "Properti server",
+			"propertiesDescription": "Perubahan berlaku saat server dijalankan berikutnya.",
+			"searchProperties": "Cari properti",
+			"propertyBooleanPlaceholder": "Pilih true atau false",
+			"propertyChoicePlaceholder": "Pilih nilai",
+			"invalidSavedChoice": "Nilai yang disimpan tidak valid. Pilih opsi yang tersedia.",
+			"motdPreview": "Pratinjau MOTD",
+			"motdEmpty": "Tidak ada pesan",
+			"stopToEdit": "Hentikan server sebelum mengedit konfigurasinya.",
+			"sleepingToEdit": "Server ini masih dapat bangun secara otomatis. Gunakan Hentikan di atas untuk membuka pengeditan konfigurasi.",
+			"waitToEdit": "Pengeditan tersedia setelah server dipastikan berhenti. Jika status tidak tersedia, coba ulangi pemeriksaan status.",
+			"leftoverToEdit": "Proses server dari sesi sebelumnya masih berjalan. Selesaikan di prompt pemulihan sebelum mengedit.",
+			"advancedFiles": "File konfigurasi lanjutan",
+			"unsavedTitle": "Pengaturan server belum disimpan",
+			"unsavedDescription": "Tetap di sini untuk menyelesaikan pengeditan atau buang perubahan dan keluar.",
+			"keepEditing": "Lanjutkan mengedit",
+			"discardAndLeave": "Buang dan keluar",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Tampilan server",
+				"players": "Pemain dan akses",
+				"gameplay": "Permainan",
+				"world": "Dunia",
+				"performance": "Performa",
+				"resourcePacks": "Paket sumber daya",
+				"network": "Jaringan",
+				"remoteAccess": "Akses jarak jauh",
+				"scripting": "Skrip dan diagnostik",
+				"advanced": "Lanjutan"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Terima transfer",
+				"allow-flight": "Izinkan terbang",
+				"allow-inbound-script-debugging": "Izinkan debugging skrip masuk",
+				"allow-list": "Daftar izin",
+				"allow-nether": "Izinkan Nether",
+				"allow-outbound-script-debugging": "Izinkan debugging skrip keluar",
+				"block-network-ids-are-hashes": "Gunakan ID jaringan blok ter-hash",
+				"broadcast-console-to-ops": "Siarkan konsol ke operator",
+				"broadcast-rcon-to-ops": "Siarkan RCON ke operator",
+				"bug-report-link": "Tautan laporan bug",
+				"chat-restriction": "Pembatasan obrolan",
+				"chat-spam-threshold-seconds": "Ambang spam obrolan (detik)",
+				"client-side-chunk-generation-enabled": "Pembuatan chunk sisi klien",
+				"command-spam-threshold-seconds": "Ambang spam perintah (detik)",
+				"compression-algorithm": "Algoritma kompresi",
+				"compression-threshold": "Ambang kompresi",
+				"content-log-file-enabled": "Aktifkan file log konten",
+				"default-player-permission-level": "Level izin pemain bawaan",
+				"diagnostics-capture-auto-start": "Mulai otomatis perekaman diagnostik",
+				"diagnostics-capture-max-file-size": "Ukuran maksimum file diagnostik",
+				"diagnostics-capture-max-files": "Jumlah maksimum file diagnostik",
+				"difficulty": "Kesulitan",
+				"disable-client-vibrant-visuals": "Nonaktifkan visual cerah klien",
+				"disable-custom-skins": "Nonaktifkan skin kustom",
+				"disable-player-interaction": "Nonaktifkan interaksi pemain",
+				"enable-code-of-conduct": "Aktifkan kode etik",
+				"enable-command-block": "Aktifkan blok perintah",
+				"enable-jmx-monitoring": "Aktifkan pemantauan JMX",
+				"enable-lan-visibility": "Aktifkan visibilitas LAN",
+				"enable-query": "Aktifkan kueri",
+				"enable-rcon": "Aktifkan RCON",
+				"enable-status": "Tampilkan status server",
+				"enforce-secure-profile": "Wajibkan profil aman",
+				"enforce-whitelist": "Terapkan daftar izin",
+				"entity-broadcast-range-percentage": "Jangkauan siaran entitas (%)",
+				"force-gamemode": "Paksa mode permainan",
+				"force-inbound-debug-port": "Paksa port debug masuk",
+				"function-permission-level": "Level izin fungsi",
+				"gamemode": "Mode permainan",
+				"generate-structures": "Hasilkan struktur",
+				"generator-settings": "Pengaturan generator",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Sembunyikan pemain online",
+				"initial-disabled-packs": "Paket yang awalnya dinonaktifkan",
+				"initial-enabled-packs": "Paket yang awalnya diaktifkan",
+				"level-name": "Nama dunia",
+				"level-seed": "Seed dunia",
+				"level-type": "Jenis dunia",
+				"log-ips": "Catat alamat IP pemain",
+				"management-server-allowed-origins": "Origin yang diizinkan server manajemen",
+				"management-server-enabled": "Aktifkan server manajemen",
+				"management-server-host": "Host server manajemen",
+				"management-server-port": "Port server manajemen",
+				"management-server-secret": "Kunci rahasia server manajemen",
+				"management-server-tls-enabled": "Aktifkan TLS server manajemen",
+				"management-server-tls-keystore": "Keystore TLS server manajemen",
+				"management-server-tls-keystore-password": "Kata sandi keystore TLS server manajemen",
+				"max-chained-neighbor-updates": "Pembaruan tetangga berantai maksimum",
+				"max-players": "Pemain maksimum",
+				"max-threads": "Thread maksimum",
+				"max-tick-time": "Waktu tick maksimum",
+				"max-world-size": "Ukuran dunia maksimum",
+				"motd": "MOTD",
+				"network-compression-threshold": "Ambang kompresi jaringan",
+				"online-mode": "Mode online",
+				"op-permission-level": "Level izin operator",
+				"pause-when-empty-seconds": "Jeda saat kosong (detik)",
+				"player-idle-timeout": "Batas waktu diam pemain",
+				"player-movement-action-direction-threshold": "Ambang arah pergerakan",
+				"player-position-acceptance-threshold": "Ambang penerimaan posisi",
+				"prevent-proxy-connections": "Cegah koneksi proxy",
+				"previews-chat": "Pratinjau obrolan",
+				"pvp": "PvP",
+				"rate-limit": "Batas laju",
+				"region-file-compression": "Kompresi file region",
+				"require-resource-pack": "Wajibkan paket sumber daya",
+				"resource-pack": "URL paket sumber daya",
+				"resource-pack-id": "ID paket sumber daya",
+				"resource-pack-prompt": "Pesan permintaan paket sumber daya",
+				"resource-pack-sha1": "SHA-1 paket sumber daya",
+				"script-debugger-auto-attach": "Pasang otomatis debugger skrip",
+				"script-debugger-auto-attach-connect-address": "Alamat koneksi debugger skrip",
+				"script-debugger-auto-attach-timeout": "Batas waktu pasang debugger skrip",
+				"script-debugger-passcode": "Kode sandi debugger skrip",
+				"script-watchdog-enable": "Aktifkan pengawas skrip",
+				"script-watchdog-enable-exception-handling": "Penanganan pengecualian pengawas skrip",
+				"script-watchdog-enable-shutdown": "Penonaktifan pengawas skrip",
+				"script-watchdog-hang-exception": "Pengecualian macet pengawas skrip",
+				"script-watchdog-hang-threshold": "Ambang macet pengawas skrip",
+				"script-watchdog-memory-limit": "Batas memori pengawas skrip",
+				"script-watchdog-memory-warning": "Peringatan memori pengawas skrip",
+				"script-watchdog-slow-threshold": "Ambang lambat pengawas skrip",
+				"script-watchdog-spike-threshold": "Ambang lonjakan pengawas skrip",
+				"server-authoritative-block-breaking": "Pemecahan blok otoritatif server",
+				"server-authoritative-dismount-strict": "Turun kendaraan otoritatif server ketat",
+				"server-authoritative-entity-interactions-strict": "Interaksi entitas otoritatif server ketat",
+				"server-authoritative-movement-strict": "Pergerakan otoritatif server ketat",
+				"server-name": "Nama server",
+				"server-port": "Port server",
+				"server-portv6": "Port IPv6 server",
+				"simulation-distance": "Jarak simulasi",
+				"spawn-animals": "Munculkan hewan",
+				"spawn-monsters": "Munculkan monster",
+				"spawn-npcs": "Munculkan NPC",
+				"spawn-protection": "Perlindungan titik muncul",
+				"status-heartbeat-interval": "Interval detak jantung status",
+				"sync-chunk-writes": "Sinkronkan penulisan chunk",
+				"text-filtering-config": "Konfigurasi penyaringan teks",
+				"text-filtering-version": "Versi penyaringan teks",
+				"texturepack-required": "Wajibkan paket tekstur",
+				"tick-distance": "Jarak tick",
+				"use-native-transport": "Gunakan transport asli",
+				"view-distance": "Jarak pandang",
+				"white-list": "Daftar izin",
+				"query_port": "Port kueri",
+				"rcon_password": "Kata sandi RCON",
+				"rcon_port": "Port RCON"
+			},
+			"propertyOptions": {
+				"true": "Benar",
+				"false": "Salah",
+				"none": "Tidak ada",
+				"dropped": "Dibuang",
+				"disabled": "Dinonaktifkan",
+				"adventure": "Petualangan",
+				"creative": "Kreatif",
+				"spectator": "Penonton",
+				"survival": "Bertahan Hidup",
+				"peaceful": "Damai",
+				"easy": "Mudah",
+				"normal": "Normal",
+				"hard": "Sulit",
+				"visitor": "Pengunjung",
+				"member": "Anggota",
+				"operator": "Operator",
+				"connect": "Hubungkan",
+				"listen": "Dengarkan",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Bawaan",
+				"minecraft_flat": "Superflat",
+				"minecraft_large_biomes": "Bioma Besar",
+				"minecraft_amplified": "Diperkuat"
+			}
+		},
+		"access": {
+			"updateFailed": "Tidak dapat memperbarui daftar akses.",
+			"invalidName": "Masukkan nama pengguna Minecraft menggunakan huruf, angka, atau garis bawah.",
+			"confirmAdd": "Tambahkan {{name}} ke daftar ini?",
+			"confirmRemove": "Hapus {{name}} dari daftar ini?",
+			"loadFailed": "Tidak dapat memuat daftar akses.",
+			"playerName": "Nama pemain",
+			"addPlayer": "Tambah pemain",
+			"empty": "Daftar ini kosong.",
+			"noMatchingPlayers": "Tidak ada pemain yang cocok dalam daftar ini.",
+			"operatorLevel": "Level izin {{level}}",
+			"removeNamed": "Hapus {{name}} dari daftar",
+			"remove": "Hapus",
+			"whitelist": "Daftar izin",
+			"operators": "Operator",
+			"bans": "Daftar blokir",
+			"lists": "Daftar akses",
+			"listType": "Jenis daftar akses",
+			"bedrockReadOnly": "Daftar akses Bedrock hanya dapat dibaca di sini.",
+			"waitToEdit": "Daftar akses dapat diedit setelah status server dipastikan dan selesai berubah status."
+		},
+		"create": {
+			"tabs": {
+				"create": "Buat Baru",
+				"import": "Impor yang Ada"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Tidak ada skin ditemukan",
 		"emptyCatalogDescription": "Coba sesuaikan pencarian atau filter model.",
 		"emptyMySkinsTitle": "Belum ada skin tersimpan",
-		"emptyMySkinsDescription": "Skin akun aktif Anda dan unggahan Ely.by akan muncul di sini."
+		"emptyMySkinsDescription": "Skin akun aktif Anda dan unggahan Ely.by akan muncul di sini.",
+		"fallbackTitle": "Skin #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Tangkapan Layar",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Gambar disalin ke papan klip",
 			"copyError": "Gagal menyalin gambar",
 			"delete": "Hapus",
-			"showMore": "Tampilkan Lebih Banyak ({{count}} tersisa)",
 			"openFolderError": "Gagal membuka folder tangkapan layar",
 			"revealError": "Gagal menampilkan file tangkapan layar",
 			"deleteSuccess": "Tangkapan layar dihapus",
-			"deleteError": "Gagal menghapus tangkapan layar"
+			"deleteError": "Gagal menghapus tangkapan layar",
+			"showMore_one": "Tampilkan Lebih Banyak ({{count}} tersisa)",
+			"showMore_other": "Tampilkan Lebih Banyak ({{count}} tersisa)"
 		},
 		"deleteDialog": {
 			"title": "Hapus tangkapan layar?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Teks Redup",
 				"border": "Warna Batas",
 				"destructive": "Bahaya / Destruktif"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Penyimpanan kepercayaan jarak jauh rusak atau tidak dapat dibaca.",
 					"inboundAccessHalted": "Akses jarak jauh masuk dihentikan karena pencabutan tidak dapat disimpan. Mulai ulang Ingot dan periksa penyimpanan sebelum mengaktifkan kembali.",
 					"endpointBindFailed": "Gagal mengikat titik akhir transport jarak jauh."
+				},
+				"advancedToggle": "Detail jaringan, relay kustom & ID perangkat",
+				"gatedReasons": {
+					"unsupportedTarget": "Mode internet dibatasi pada target ini.",
+					"publicRelaysGated": "Relay publik tetap dibatasi hingga terverifikasi; atur URL relay HTTPS kustom untuk mengaktifkan mode internet."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Hapus",
 				"invalidAddressesClientError": "Masukkan satu atau lebih entri host:port yang valid dipisahkan koma atau baris baru (tanpa spasi di dalam alamat), atau klik Hapus untuk menghapus alamat tersimpan.",
 				"addressesSaved": "Alamat pemulihan diperbarui.",
-				"addressesUpdateError": "Tidak dapat memperbarui alamat pemulihan."
+				"addressesUpdateError": "Tidak dapat memperbarui alamat pemulihan.",
+				"displayNamePlaceholder": "Nama perangkat (mis. PC Gaming)",
+				"renameButton": "Ubah nama",
+				"recoveryAddressesLabel": "Alamat cadangan & dikenal"
 			},
 			"reconciliation": {
 				"title": "Rekonsiliasi Operasi",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Dibatalkan",
 					"uncertain": "Tidak pasti"
 				}
+			},
+			"defaultDeviceName": "Perangkat {{id}}",
+			"disconnectReasons": {
+				"timeout": "Koneksi melewati batas waktu",
+				"resetByPeer": "Koneksi direset oleh peer"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Alokasi Memori Bawaan ({{ramGb}} GB)",
-			"sliderAriaLabel": "RAM dialokasikan dalam GB"
+			"sliderAriaLabel": "RAM dialokasikan dalam GB",
+			"memoryUnavailable": "Tidak dapat mendeteksi memori perangkat. Pengaturan memori tidak tersedia.",
+			"memorySaveError": "Tidak dapat menyimpan pengaturan memori.",
+			"deviceRamLabel": "RAM perangkat terdeteksi",
+			"androidManagedDescription": "Horizon Android mengelola memori game secara otomatis.",
+			"deviceRamSummary": "RAM perangkat terdeteksi {{deviceGb}} GB. Hingga {{maxGb}} GB dapat dialokasikan ke Java.",
+			"androidJavaDescription": "Berlaku untuk instance Java Edition di Android. RAM tambahan dicadangkan untuk OS dan GPU. Horizon mengelola memori secara otomatis."
 		},
 		"accounts": {
 			"title": "Profil Terhubung",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Gunakan tautan gambar HTTPS hingga 256 karakter tanpa kredensial, kueri, atau fragmen.",
 			"discordDescription": "Tampilkan instance aktif, versi Minecraft, dan waktu bermain Anda di Discord.",
 			"workersTitle": "Pekerja Aset Serentak",
-			"workersDescription": "Jumlah maksimum unduhan aset Minecraft secara bersamaan per peluncuran. Berlaku pada peluncuran berikutnya."
+			"workersDescription": "Jumlah maksimum unduhan aset Minecraft secara bersamaan per peluncuran. Berlaku pada peluncuran berikutnya.",
+			"instanceName": "Nama instance",
+			"gameVersion": "Versi Minecraft",
+			"elapsedTime": "Waktu berlalu",
+			"activityDetails": "Detail aktivitas",
+			"discordPreview": "Contoh aktivitas",
+			"discordPlaying": "Sedang bermain",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Kehadiran Discord tidak tersedia di build ini.",
+			"preferencesFailed": "Tidak dapat memperbarui pengaturan integrasi.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Tinggi jendela bawaan",
 				"resetAriaLabel": "Atur ulang resolusi jendela ke bawaan",
 				"presetsLabel": "Prasetel:",
-				"presetDefault": "Bawaan"
+				"presetDefault": "Bawaan",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "L",
+				"heightShort": "T",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Sinkronisasi Data Game",
@@ -1713,7 +2565,7 @@
 		}
 	},
 	"uiLab": {
-		"title": "UI Design Lab",
+		"title": "Lab Desain UI",
 		"devOnlyBadge": "KHUSUS DEV",
 		"subtitle": "Sandbox interaktif untuk tema, varian navigasi shell, pil pegas, dan lencana proses langsung.",
 		"liveShellControls": "Kontrol Shell Langsung",
@@ -1790,7 +2642,7 @@
 			},
 			"bellAlertsLabel": "Peringatan Lonceng Bilah Judul (Kotak Masuk Persisten + Tindakan)",
 			"bellAlerts": {
-				"instanceCrash": "Instance Crash",
+				"instanceCrash": "Instance Berhenti Mendadak",
 				"serverPortAlert": "Peringatan Port Server",
 				"packInstalled": "Paket Terpasang",
 				"sessionWarning": "Peringatan Sesi"
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Buka Paket",
 				"bellAuthTitle": "Sesi Microsoft kedaluwarsa",
 				"bellAuthMessage": "Segarkan kredensial Alex_Craft sebelum meluncurkan secara daring.",
-				"bellAuthAction": "Akun"
+				"bellAuthAction": "Akun",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} dtk"
+		},
+		"controlsHeading": "Kontrol dan kolom formulir",
+		"buttonDefault": "Bawaan",
+		"buttonSecondary": "Sekunder",
+		"buttonOutline": "Garis luar",
+		"buttonGhost": "Transparan",
+		"buttonDestructive": "Destruktif",
+		"buttonLink": "Tautan",
+		"disabled": "Dinonaktifkan",
+		"surfacesHeading": "Menu, hamparan, dan gerakan",
+		"tokensHeading": "Tema dan tipografi",
+		"controls": {
+			"iconButtonAria": "Tombol ikon",
+			"sizeXs": "XS",
+			"sizeSmall": "Kecil",
+			"sizeDefault": "Bawaan",
+			"sizeLarge": "Besar",
+			"inputLabel": "Input",
+			"inputPlaceholder": "Masukkan nilai",
+			"disabledInputLabel": "Input dinonaktifkan",
+			"disabledInputValue": "Tidak tersedia",
+			"passwordLabel": "Kata sandi",
+			"passwordPlaceholder": "Masukkan kata sandi",
+			"invalidInputLabel": "Input tidak valid",
+			"invalidInputValue": "Nilai tidak valid",
+			"inputGroupLabel": "Grup input",
+			"searchPlaceholder": "Cari",
+			"searchInputLabel": "Kolom pencarian",
+			"selectLabel": "Pilihan",
+			"searchableSelectLabel": "Pilihan dapat dicari",
+			"textareaLabel": "Area teks",
+			"textareaPlaceholder": "Tulis pesan",
+			"switchLabel": "Sakelar",
+			"switchEnabled": "Aktif",
+			"switchDisabled": "Nonaktif"
+		},
+		"surfaces": {
+			"dropdownLabel": "Menu tarik-turun",
+			"actionsButton": "Tindakan",
+			"openItem": "Buka",
+			"unavailableItem": "Tidak tersedia",
+			"removeItem": "Hapus",
+			"popoverLabel": "Popover",
+			"popoverTitle": "Konten popover",
+			"popoverDescription": "Permukaan kecil yang terjangkar.",
+			"dialogLabel": "Dialog",
+			"dialogTitle": "Contoh dialog",
+			"dialogDescription": "Dialog dengan judul, deskripsi, dan tindakan.",
+			"continueButton": "Lanjutkan",
+			"drawerLabel": "Laci",
+			"drawerTitle": "Contoh laci",
+			"drawerDescription": "Permukaan bawah responsif.",
+			"toggleAnimation": "Alihkan animasi",
+			"animatedContent": "Konten beranimasi",
+			"commandLabel": "Perintah",
+			"commandPlaceholder": "Cari perintah",
+			"commandEmpty": "Tidak ada hasil",
+			"commandGroup": "Contoh",
+			"commandSettings": "Pengaturan",
+			"scrollAreaLabel": "Area gulir",
+			"scrollItems": {
+				"one": "Satu",
+				"two": "Dua",
+				"three": "Tiga",
+				"four": "Empat",
+				"five": "Lima",
+				"six": "Enam",
+				"seven": "Tujuh",
+				"eight": "Delapan"
 			}
+		},
+		"tokens": {
+			"background": "Latar belakang",
+			"card": "Kartu",
+			"popover": "Popover",
+			"primary": "Utama",
+			"secondary": "Sekunder",
+			"muted": "Redup",
+			"accent": "Aksen",
+			"destructive": "Destruktif",
+			"headingSample": "Judul",
+			"bodySample": "Teks isi",
+			"supportingSample": "Teks pendukung"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Mulai",
 			"pillFast": "Peluncuran asli yang cepat",
 			"pillModpacks": "Modpack & Dunia",
-			"pillThemes": "Tema & Tata Letak Kustom"
+			"pillThemes": "Tema & Tata Letak Kustom",
+			"title": "Selamat datang di {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Bawaan game",
 			"subtitle": "Atur alokasi memori bawaan untuk instance Minecraft baru.",
-			"ramLabel": "Alokasi RAM Bawaan"
+			"ramLabel": "Alokasi RAM Bawaan",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Proses masuk Microsoft tertunda ditemukan",
 				"pendingDescription": "Percobaan masuk sebelumnya terputus. Lanjutkan dari bagian terakhir atau buang untuk memulai baru.",
 				"resume": "Lanjutkan masuk",
-				"discard": "Buang"
+				"discard": "Buang",
+				"copyCodeAria": "Salin kode perangkat {{code}}"
 			},
 			"ely": {
 				"title": "Akun Ely.by",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Tempel jalur folder instance lengkap ke kolom lalu klik Pindai.",
 			"launchersLabel": "Peluncur Terdeteksi",
-			"launcherCount": "{{count}} instance",
 			"notDetected": "Tidak terdeteksi",
 			"customPathLabel": "Atau Impor dari Folder Kustom",
 			"customPathPlaceholder": "Jalur ke folder instance (mis. .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Nama Instance",
 			"moreOptions": "File tambahan untuk disalin",
 			"submit": "Impor Instance",
-			"successToast": "Instance diimpor"
+			"successToast": "Instance diimpor",
+			"copyMods": "Salin mod",
+			"copyConfigs": "Salin konfigurasi",
+			"copySaves": "Salin dunia",
+			"copyResourcePacks": "Salin paket sumber daya",
+			"copyOptions": "Salin options.txt",
+			"copyServers": "Salin daftar server",
+			"copyScreenshots": "Salin tangkapan layar",
+			"copyExtraData": "Salin data paket tambahan",
+			"launcherCount_one": "{{count}} instance",
+			"launcherCount_other": "{{count}} instance"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Tidak ada versi yang cocok",
 		"loaderVersionNotNeeded": "Versi Loader",
 		"searchLoaderVersion": "Cari versi loader...",
-		"notRequiredForLoader": "Tidak diperlukan untuk {{loader}}"
+		"notRequiredForLoader": "Tidak diperlukan untuk {{loader}}",
+		"groups": {
+			"snapshots": "Snapshot",
+			"older": "Versi Lebih Lama",
+			"releases": "Rilis",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Snapshot",
+			"old_beta": "Beta Lama",
+			"old_alpha": "Alfa Lama",
+			"pre_release": "Pra-rilis",
+			"release": "Rilis"
+		},
+		"pinnedHorizonNotice": "Instance Horizon terkunci pada rilisnya. Buat instance Horizon baru untuk menggunakan rilis lain.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "terbaru",
+			"recommended": "direkomendasikan",
+			"auto": "otomatis"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Instance berhasil diekspor.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "Deskripsi singkat paket ini",
 		"includedContent": "Konten yang Disertakan",
 		"includedContentDesc": "Alihkan seluruh kategori atau sesuaikan file satu per satu di bawah.",
-		"selectedSummary": "{{count}} file · {{size}}",
 		"partial": "sebagian",
 		"sections": {
 			"mods": "Mod",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Ekspor Selesai",
 		"completeStats": "Total file: {{total}} · Terselesaikan: {{resolved}} · Disematkan: {{embedded}}",
-		"stickySummary": "Siap mengekspor {{count}} file ({{size}})",
 		"exporting": "Mengekspor...",
-		"exportButton": "Ekspor Instance"
+		"exportButton": "Ekspor Instance",
+		"selectedSummary_one": "{{count}} file · {{size}}",
+		"selectedSummary_other": "{{count}} file · {{size}}",
+		"stickySummary_one": "Siap mengekspor {{count}} file ({{size}})",
+		"stickySummary_other": "Siap mengekspor {{count}} file ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "Konfigurasikan batas RAM instance, executable Java, dan argumen JVM.",
 			"overrideLabel": "Timpa memori global",
 			"minRam": "RAM Minimum",
-			"maxRam": "RAM Maksimum"
+			"maxRam": "RAM Maksimum",
+			"androidRenderer": "Renderer Android",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — MC Lama)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "File ikon tidak valid",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}} diekspor ke bersama",
 			"exportError": "Gagal mengekspor",
 			"inheritedSummary": "Menggunakan bawaan global ({{count}} dari 5 kategori aktif)",
-			"overrideLabel": "Timpa pengaturan sinkronisasi global"
+			"overrideLabel": "Timpa pengaturan sinkronisasi global",
+			"categories": {
+				"options": "Opsi",
+				"servers": "Server",
+				"resourcePacks": "Paket Sumber Daya",
+				"commandHistory": "Riwayat Perintah",
+				"creativeHotbars": "Hotbar Kreatif"
+			}
 		},
 		"unsavedChanges": "Anda memiliki perubahan yang belum disimpan",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Timpa pengaturan jendela global"
 		},
 		"runningReadOnly": "Instance ini sedang berjalan. Hentikan untuk mengubah pengaturan."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}}m",
+			"hours": "{{value}}j",
+			"hoursMinutes": "{{hours}}j {{minutes}}m"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

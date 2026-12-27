@@ -1,3 +1,4 @@
+import { i18n } from "@/shared/i18n/i18n"
 import { isAndroidApp, type IngotHostBridge } from "@/shared/lib/platform"
 
 /**
@@ -106,7 +107,7 @@ const formatErrorMessage = (error: unknown): string => {
 	if (error instanceof Error && error.message.trim().length > 0) {
 		return error.message.trim()
 	}
-	return "Android foreground service bridge call failed."
+	return i18n.t("errors.androidHost.bridgeFailed")
 }
 
 const resolveWindowAndroidBridge = (): IngotHostBridge | null => {
@@ -161,30 +162,29 @@ export const formatHostServiceNotification = (demand: {
 		return null
 	}
 
-	const serverWord = serverCount === 1 ? "server" : "servers"
-	const tunnelWord = tunnelCount === 1 ? "tunnel" : "tunnels"
-
 	if (serverCount > 0 && tunnelCount > 0) {
+		const servers = i18n.t("errors.androidHost.serverCount", { count: serverCount })
+		const tunnels = i18n.t("errors.androidHost.tunnelCount", { count: tunnelCount })
 		return {
-			title: "Ingot server host",
-			detail: `${serverCount} ${serverWord} and ${tunnelCount} ${tunnelWord} active`,
+			title: i18n.t("errors.androidHost.notificationTitleServer"),
+			detail: i18n.t("errors.androidHost.notificationServersAndTunnels", { servers, tunnels }),
 		}
 	}
 	if (serverCount > 0) {
 		return {
-			title: "Ingot server host",
-			detail: `${serverCount} ${serverWord} running`,
+			title: i18n.t("errors.androidHost.notificationTitleServer"),
+			detail: i18n.t("errors.androidHost.notificationServersRunning", { count: serverCount }),
 		}
 	}
 	if (tunnelCount > 0) {
 		return {
-			title: "Ingot tunnel active",
-			detail: `${tunnelCount} ${tunnelWord} active`,
+			title: i18n.t("errors.androidHost.notificationTitleTunnel"),
+			detail: i18n.t("errors.androidHost.notificationTunnelsActive", { count: tunnelCount }),
 		}
 	}
 	return {
-		title: "Ingot remote host",
-		detail: "Remote hosting active",
+		title: i18n.t("errors.androidHost.notificationTitleRemote"),
+		detail: i18n.t("errors.androidHost.notificationRemoteActive"),
 	}
 }
 
@@ -289,7 +289,7 @@ export const createAndroidHostServiceCoordinator = (
 			return {
 				ok: false,
 				changed: false,
-				error: "Android host service coordinator has been disposed.",
+				error: i18n.t("errors.androidHost.disposed"),
 				lanDiscoveryError: lastLanDiscoveryError,
 				state: buildState(),
 			}
@@ -357,10 +357,10 @@ export const createAndroidHostServiceCoordinator = (
 				if (typeof bridge.syncLanDiscoveryDemand === "function") {
 					const lockSynced = bridge.syncLanDiscoveryDemand(requestedLanDiscoveryActive)
 					if (!lockSynced) {
-						throw new Error("Android multicast discovery lock could not be synchronized.")
+						throw new Error(i18n.t("errors.androidHost.multicastSyncFailed"))
 					}
 				} else if (requestedLanDiscoveryActive) {
-					throw new Error("Android multicast discovery bridge is unavailable.")
+					throw new Error(i18n.t("errors.androidHost.multicastUnavailable"))
 				}
 				syncedLanDiscoveryActive = requestedLanDiscoveryActive
 				changed = true
@@ -498,7 +498,7 @@ export const createAndroidHostServiceCoordinator = (
 			return {
 				ok: false,
 				changed: false,
-				error: "Android host service coordinator has been disposed.",
+				error: i18n.t("errors.androidHost.disposed"),
 				lanDiscoveryError: lastLanDiscoveryError,
 				state: buildState(),
 			}
@@ -526,10 +526,10 @@ export const createAndroidHostServiceCoordinator = (
 			if (typeof bridge.syncLanDiscoveryDemand === "function") {
 				const lockSynced = bridge.syncLanDiscoveryDemand(active)
 				if (!lockSynced) {
-					throw new Error("Android multicast discovery lock could not be synchronized.")
+					throw new Error(i18n.t("errors.androidHost.multicastSyncFailed"))
 				}
 			} else if (active) {
-				throw new Error("Android multicast discovery bridge is unavailable.")
+				throw new Error(i18n.t("errors.androidHost.multicastUnavailable"))
 			}
 			syncedLanDiscoveryActive = active
 			lastLanDiscoveryError = null

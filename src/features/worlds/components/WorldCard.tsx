@@ -9,7 +9,9 @@ import { formatRelativeTimestamp, getColorTagDefinition } from "@/features/play/
 import WorldCardActionsMenu from "@/features/worlds/components/WorldCardActionsMenu"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatWorldGameMode } from "@/shared/i18n/domainLabels"
+import { formatBytes } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -48,6 +50,7 @@ const WorldCard = ({
 	onResetDimension,
 }: WorldCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const launchMutation = useLaunchInstance()
 
 	const colorTagDef = getColorTagDefinition(instanceColorTag)
@@ -57,7 +60,7 @@ const WorldCard = ({
 	)
 	const lastPlayedLabel =
 		world.lastPlayed !== null
-			? formatRelativeTimestamp(world.lastPlayed)
+			? formatRelativeTimestamp(world.lastPlayed, t("instanceDetail.worlds.neverPlayed"), t, locale)
 			: t("instanceDetail.worlds.neverPlayed")
 
 	const handleCopySeed = async () => {
@@ -137,7 +140,9 @@ const WorldCard = ({
 					</div>
 
 					<div className="mt-1.5 flex min-w-0 items-center gap-1.5">
-						<span className={cn(modeBadgeClass, "shrink-0")}>{world.gameMode}</span>
+						<span className={cn(modeBadgeClass, "shrink-0")}>
+							{formatWorldGameMode(world.gameMode, t)}
+						</span>
 						<span
 							title={world.instanceName}
 							className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-border/80 bg-foreground/4 px-2 py-0.5 text-[10.5px] text-muted-foreground"
@@ -162,7 +167,7 @@ const WorldCard = ({
 					</span>
 					<span className="inline-flex items-center gap-1.5 tabular-nums">
 						<HardDrive className="size-3 shrink-0" />
-						<span>{formatBytes(world.sizeBytes)}</span>
+						<span>{formatBytes(world.sizeBytes, locale, t)}</span>
 					</span>
 				</div>
 				{world.seed ? (

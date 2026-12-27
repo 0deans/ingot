@@ -144,7 +144,7 @@ const InstanceCardMenu = ({
 		mutateDuplicate(
 			{
 				instanceId: instance.id,
-				name: `${instance.name} (Copy)`,
+				name: t("play.contextMenu.copySuffix", { name: instance.name }),
 				includeWorlds: true,
 			},
 			{

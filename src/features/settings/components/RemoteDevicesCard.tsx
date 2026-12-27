@@ -24,6 +24,8 @@ import {
 } from "@/features/settings/api/remoteApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -73,17 +75,6 @@ const isRemoteGrantLevel = (value: string | null): value is RemoteGrantLevel => 
 	})
 }
 
-const formatTimestamp = (unixMs: number): string => {
-	try {
-		return new Intl.DateTimeFormat(undefined, {
-			dateStyle: "medium",
-			timeStyle: "short",
-		}).format(new Date(unixMs))
-	} catch {
-		return new Date(unixMs).toISOString()
-	}
-}
-
 const getGrantForServer = (peer: RemotePairedPeer, serverId: string): RemoteGrantLevel => {
 	const found = peer.grants.find((entry) => {
 		return entry.serverId === serverId
@@ -93,6 +84,7 @@ const getGrantForServer = (peer: RemotePairedPeer, serverId: string): RemoteGran
 
 const RemoteDevicesCard = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const peersQuery = useRemotePeers()
 	const serversQuery = useServers()
 	const setGrant = useSetRemoteGrant()
@@ -238,7 +230,9 @@ const RemoteDevicesCard = () => {
 				<div className="grid gap-1 text-[11px]">
 					<div className="flex flex-wrap items-baseline gap-1.5">
 						<span className="font-medium text-muted-foreground">
-							{t("settings.remote.devices.lastKnownAddressesLabel")}:
+							{t("common.labelColon", {
+								label: t("settings.remote.devices.lastKnownAddressesLabel"),
+							})}
 						</span>
 						{peer.lastKnownAddresses.length > 0 ? (
 							<div className="flex flex-wrap items-center gap-1">
@@ -262,7 +256,9 @@ const RemoteDevicesCard = () => {
 
 					<div className="flex flex-wrap items-baseline gap-1.5">
 						<span className="font-medium text-muted-foreground">
-							{t("settings.remote.devices.manualAddressesLabel")}:
+							{t("common.labelColon", {
+								label: t("settings.remote.devices.manualAddressesLabel"),
+							})}
 						</span>
 						{peer.manualAddresses.length > 0 ? (
 							<div className="flex flex-wrap items-center gap-1">
@@ -473,7 +469,7 @@ const RemoteDevicesCard = () => {
 					const lastContactText =
 						peer.lastContactUnixMs !== null
 							? t("settings.remote.devices.lastContact", {
-									time: formatTimestamp(peer.lastContactUnixMs),
+									time: formatDateTime(peer.lastContactUnixMs, locale),
 								})
 							: t("settings.remote.devices.lastContactNever")
 
@@ -512,9 +508,7 @@ const RemoteDevicesCard = () => {
 													onChange={(event) => {
 														setNameDraft(event.target.value)
 													}}
-													placeholder={t("settings.remote.devices.displayNamePlaceholder", {
-														defaultValue: "Device name (e.g. Gaming PC)",
-													})}
+													placeholder={t("settings.remote.devices.displayNamePlaceholder")}
 													className="h-7 min-w-0 flex-1 text-xs"
 												/>
 												<Button
@@ -560,11 +554,7 @@ const RemoteDevicesCard = () => {
 												className="cursor-pointer rounded-lg text-xs"
 											>
 												<Pencil className="size-3 shrink-0" />
-												<span>
-													{t("settings.remote.devices.renameButton", {
-														defaultValue: "Rename",
-													})}
-												</span>
+												<span>{t("settings.remote.devices.renameButton")}</span>
 											</Button>
 											<Button
 												type="button"
@@ -592,7 +582,7 @@ const RemoteDevicesCard = () => {
 									{peer.pairedAtUnixMs !== null ? (
 										<span>
 											{t("settings.remote.devices.pairedAt", {
-												time: formatTimestamp(peer.pairedAtUnixMs),
+												time: formatDateTime(peer.pairedAtUnixMs, locale),
 											})}
 										</span>
 									) : null}
@@ -615,11 +605,7 @@ const RemoteDevicesCard = () => {
 								}}
 								className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/40 px-2.5 py-2 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
 							>
-								<span>
-									{t("settings.remote.devices.recoveryAddressesLabel", {
-										defaultValue: "Fallback & known addresses",
-									})}
-								</span>
+								<span>{t("settings.remote.devices.recoveryAddressesLabel")}</span>
 								<ChevronDown
 									aria-hidden="true"
 									className={cn(

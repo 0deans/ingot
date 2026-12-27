@@ -6,6 +6,9 @@ import type { UnifiedContentItem } from "@/bindings"
 import DownloadCount from "@/features/modpacks/components/DownloadCount"
 import type { ModpacksRouteSearch } from "@/features/modpacks/search"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
+import { formatContentSource } from "@/shared/i18n/domainLabels"
+import { formatDate, formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import {
 	buildContentProjectKey,
 	findActiveInstallForProject,
@@ -13,17 +16,6 @@ import {
 	useContentInstallStore,
 } from "@/shared/stores/useContentInstallStore"
 import { Button } from "@/shared/ui/button"
-
-const dateFormattersByLocale = new Map<string, Intl.DateTimeFormat>()
-
-const formatModifiedDate = (value: string, locale: string): string => {
-	let formatter = dateFormattersByLocale.get(locale)
-	if (!formatter) {
-		formatter = new Intl.DateTimeFormat(locale)
-		dateFormattersByLocale.set(locale, formatter)
-	}
-	return formatter.format(new Date(value))
-}
 
 interface ModpackCardProps {
 	item: UnifiedContentItem
@@ -33,8 +25,8 @@ interface ModpackCardProps {
 }
 
 const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps) => {
-	const { t, i18n } = useTranslation()
-	const locale = i18n.resolvedLanguage ?? i18n.language
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const projectKey = buildContentProjectKey(item.source, item.id)
 
 	const activeInstall = useContentInstallStore((state) => {
@@ -50,11 +42,10 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 	let buttonLabel = t("common.install")
 	if (isInstalling && progressPct !== null) {
 		buttonLabel = t("modpacks.installingPercent", {
-			defaultValue: "Installing… {{percent}}%",
-			percent: progressPct,
+			percent: formatPercent(progressPct / 100, locale, { maximumFractionDigits: 0 }),
 		})
 	} else if (isInstalling) {
-		buttonLabel = t("modpacks.installing", { defaultValue: "Installing…" })
+		buttonLabel = t("modpacks.installing")
 	}
 
 	return (
@@ -87,7 +78,10 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 						<span className="font-semibold wrap-break-word text-foreground">{item.title}</span>
 					)}
 					<p className="text-xs wrap-break-word text-muted-foreground">
-						{item.author} · {item.source}
+						{t("modpacks.authorWithSource", {
+							author: item.author,
+							source: formatContentSource(item.source, t),
+						})}
 					</p>
 				</div>
 			</div>
@@ -104,7 +98,7 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
 				<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
 					<DownloadCount count={item.downloads} />
-					{item.dateModified ? <span>{formatModifiedDate(item.dateModified, locale)}</span> : null}
+					{item.dateModified ? <span>{formatDate(item.dateModified, locale)}</span> : null}
 				</div>
 				<Button
 					type="button"

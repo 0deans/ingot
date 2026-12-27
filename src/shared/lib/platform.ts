@@ -1,3 +1,5 @@
+import { i18n } from "@/shared/i18n/i18n"
+
 export interface AndroidPickedFile {
 	path: string
 	name: string
@@ -50,7 +52,7 @@ export const pickAndroidFile = (options: {
 	return new Promise((resolve, reject) => {
 		const host = window.IngotHost
 		if (!isAndroidApp() || typeof host?.pickFile !== "function") {
-			reject(new Error("Android file picker is unavailable."))
+			reject(new Error(i18n.t("errors.androidFilePickerUnavailable")))
 			return
 		}
 		activeFilePickCounter += 1
@@ -85,7 +87,7 @@ export const pickAndroidFile = (options: {
 			const reason =
 				typeof raw.reason === "string" && raw.reason.trim().length > 0
 					? raw.reason
-					: "Could not select file."
+					: i18n.t("errors.androidFilePickerFailed")
 			reject(new Error(reason))
 		}
 

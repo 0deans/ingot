@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { i18n } from "@/shared/i18n/i18n"
 
 export type AppThemeId = "light" | "dark" | "purple" | "custom"
 export type CustomThemeBaseMode = "dark" | "light"
@@ -29,25 +30,49 @@ export interface CustomThemeConfig {
 
 export interface CustomThemeFieldDescriptor {
 	key: keyof CustomThemeColors
-	label: string
+	labelKey: `settings.customTheme.fields.${keyof CustomThemeColors}`
 	token: string
 }
 
 export const CUSTOM_THEME_FIELDS: readonly CustomThemeFieldDescriptor[] = [
-	{ key: "background", label: "App Background", token: "--background" },
-	{ key: "foreground", label: "Primary Text", token: "--foreground" },
-	{ key: "card", label: "Card Surface", token: "--card" },
-	{ key: "cardForeground", label: "Card Text", token: "--card-foreground" },
-	{ key: "sidebar", label: "Sidebar Surface", token: "--sidebar" },
-	{ key: "sidebarForeground", label: "Sidebar Text", token: "--sidebar-foreground" },
-	{ key: "popover", label: "Popover Surface", token: "--popover" },
-	{ key: "popoverForeground", label: "Popover Text", token: "--popover-foreground" },
-	{ key: "primary", label: "Primary Accent", token: "--primary" },
-	{ key: "primaryForeground", label: "Accent Text", token: "--primary-foreground" },
-	{ key: "muted", label: "Muted Surface", token: "--muted" },
-	{ key: "mutedForeground", label: "Muted Text", token: "--muted-foreground" },
-	{ key: "border", label: "Border Color", token: "--border" },
-	{ key: "destructive", label: "Danger / Destructive", token: "--destructive" },
+	{ key: "background", labelKey: "settings.customTheme.fields.background", token: "--background" },
+	{ key: "foreground", labelKey: "settings.customTheme.fields.foreground", token: "--foreground" },
+	{ key: "card", labelKey: "settings.customTheme.fields.card", token: "--card" },
+	{
+		key: "cardForeground",
+		labelKey: "settings.customTheme.fields.cardForeground",
+		token: "--card-foreground",
+	},
+	{ key: "sidebar", labelKey: "settings.customTheme.fields.sidebar", token: "--sidebar" },
+	{
+		key: "sidebarForeground",
+		labelKey: "settings.customTheme.fields.sidebarForeground",
+		token: "--sidebar-foreground",
+	},
+	{ key: "popover", labelKey: "settings.customTheme.fields.popover", token: "--popover" },
+	{
+		key: "popoverForeground",
+		labelKey: "settings.customTheme.fields.popoverForeground",
+		token: "--popover-foreground",
+	},
+	{ key: "primary", labelKey: "settings.customTheme.fields.primary", token: "--primary" },
+	{
+		key: "primaryForeground",
+		labelKey: "settings.customTheme.fields.primaryForeground",
+		token: "--primary-foreground",
+	},
+	{ key: "muted", labelKey: "settings.customTheme.fields.muted", token: "--muted" },
+	{
+		key: "mutedForeground",
+		labelKey: "settings.customTheme.fields.mutedForeground",
+		token: "--muted-foreground",
+	},
+	{ key: "border", labelKey: "settings.customTheme.fields.border", token: "--border" },
+	{
+		key: "destructive",
+		labelKey: "settings.customTheme.fields.destructive",
+		token: "--destructive",
+	},
 ]
 
 export const THEME_PRESETS: Record<Exclude<AppThemeId, "custom">, CustomThemeConfig> = {
@@ -265,26 +290,26 @@ export type ValidateCssColorResult = { ok: true; normalized: string } | { ok: fa
 const validateCssColorSyntax = (trimmed: string): string | null => {
 	if (trimmed.startsWith("#")) {
 		if (!HEX_COLOR_REGEX.test(trimmed)) {
-			return "Use a valid hex color (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA)."
+			return i18n.t("errors.customTheme.invalidHex")
 		}
 		return null
 	}
 
 	const fnMatch = /^(rgb|rgba|hsl|hsla|oklch|oklab)\((.+)\)$/i.exec(trimmed)
 	if (!fnMatch?.[1] || !fnMatch[2]) {
-		return "Use hex (#rrggbb) or valid rgb(), hsl(), oklch(), or oklab() color syntax."
+		return i18n.t("errors.customTheme.unsupportedColor")
 	}
 
 	const fnName = fnMatch[1].toLowerCase()
 	const isLegacyFn = fnName === "rgb" || fnName === "rgba" || fnName === "hsl" || fnName === "hsla"
 	const parsedArgs = splitColorArguments(fnMatch[2], isLegacyFn)
 	if (!parsedArgs) {
-		return `Invalid ${fnName}() syntax. Check channels and optional alpha.`
+		return i18n.t("errors.customTheme.invalidFunctionSyntax", { fnName })
 	}
 
 	const { channels, alpha } = parsedArgs
 	if (alpha !== null && !isValidAlpha(alpha)) {
-		return `Invalid alpha value "${alpha}" in ${fnName}(). Use 0–1 or 0%–100%.`
+		return i18n.t("errors.customTheme.invalidAlpha", { alpha, fnName })
 	}
 
 	const [c1, c2, c3] = channels
@@ -304,7 +329,7 @@ const validateCssColorSyntax = (trimmed: string): string | null => {
 	}
 
 	if (!channelsValid) {
-		return `Invalid ${fnName}() channel values or out-of-range components.`
+		return i18n.t("errors.customTheme.invalidChannels", { fnName })
 	}
 
 	return null
@@ -313,8 +338,16 @@ const validateCssColorSyntax = (trimmed: string): string | null => {
 export const cssColorSchema = z
 	.string()
 	.trim()
-	.min(1, "Color value is required.")
-	.max(64, "Color value must be 64 characters or fewer.")
+	.min(1, {
+		error: () => {
+			return i18n.t("errors.customTheme.colorRequired")
+		},
+	})
+	.max(64, {
+		error: () => {
+			return i18n.t("errors.customTheme.colorTooLong")
+		},
+	})
 	.superRefine((value, ctx) => {
 		const syntaxError = validateCssColorSyntax(value)
 		if (syntaxError !== null) {
@@ -331,7 +364,7 @@ export const validateCssColor = (value: string): ValidateCssColorResult => {
 		const firstIssue = parsed.error.issues[0]
 		return {
 			ok: false,
-			error: firstIssue ? firstIssue.message : "Invalid CSS color value.",
+			error: firstIssue ? firstIssue.message : i18n.t("errors.customTheme.invalidColor"),
 		}
 	}
 
@@ -381,22 +414,27 @@ export const isAppThemeId = (value: string | undefined): value is AppThemeId => 
 export const parseCustomThemeJson = (rawJson: string): ParseCustomThemeResult => {
 	const trimmed = rawJson.trim()
 	if (!trimmed) {
-		return { ok: false, errors: ["Theme JSON cannot be empty."] }
+		return { ok: false, errors: [i18n.t("errors.customTheme.emptyJson")] }
 	}
 
 	let parsedUnknown: unknown
 	try {
 		parsedUnknown = JSON.parse(trimmed)
 	} catch (error: unknown) {
-		const message = error instanceof Error ? error.message : "Invalid JSON syntax."
-		return { ok: false, errors: [`Invalid JSON: ${message}`] }
+		const message =
+			error instanceof Error ? error.message : i18n.t("errors.customTheme.invalidJsonSyntax")
+		return { ok: false, errors: [i18n.t("errors.customTheme.invalidJson", { message })] }
 	}
 
 	const validation = customThemeConfigSchema.safeParse(parsedUnknown)
 	if (!validation.success) {
 		const errors = validation.error.issues.map((issue) => {
-			const path = issue.path.length > 0 ? issue.path.join(".") : "root"
-			return `${path}: ${issue.message}`
+			const issuePath =
+				issue.path.length > 0 ? issue.path.join(".") : i18n.t("errors.customTheme.rootPath")
+			return i18n.t("errors.customTheme.issueLine", {
+				path: issuePath,
+				message: issue.message,
+			})
 		})
 		return { ok: false, errors }
 	}

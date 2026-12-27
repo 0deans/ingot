@@ -1,3 +1,5 @@
+import { i18n } from "@/shared/i18n/i18n"
+
 export type ErrorScope = "route" | "shell" | "root"
 
 export interface ExtractedErrorDetails {
@@ -24,9 +26,11 @@ const readErrorObjectField = (value: object, key: string): string | undefined =>
 }
 
 export const extractErrorDetails = (error: unknown): ExtractedErrorDetails => {
+	const fallbackName = i18n.t("common.errorName")
+	const fallbackMessage = i18n.t("errors.unexpected")
 	if (error instanceof Error) {
-		const name = error.name.trim() || "Error"
-		const message = error.message.trim() || "An unexpected error occurred."
+		const name = error.name.trim() || fallbackName
+		const message = error.message.trim() || fallbackMessage
 		const summary = message.startsWith(`${name}:`) ? message : `${name}: ${message}`
 		const stack = error.stack?.trim()
 		return {
@@ -40,9 +44,9 @@ export const extractErrorDetails = (error: unknown): ExtractedErrorDetails => {
 
 	if (typeof error === "string") {
 		const trimmed = error.trim()
-		const message = trimmed.length > 0 ? trimmed : "An unexpected error occurred."
+		const message = trimmed.length > 0 ? trimmed : fallbackMessage
 		return {
-			name: "Error",
+			name: fallbackName,
 			message,
 			summary: message,
 			stack: undefined,
@@ -51,11 +55,11 @@ export const extractErrorDetails = (error: unknown): ExtractedErrorDetails => {
 	}
 
 	if (typeof error === "object" && error !== null) {
-		const name = readErrorObjectField(error, "name") ?? "Error"
+		const name = readErrorObjectField(error, "name") ?? fallbackName
 		const message =
 			readErrorObjectField(error, "message") ??
 			readErrorObjectField(error, "reason") ??
-			"An unexpected error occurred."
+			fallbackMessage
 		const stack = readErrorObjectField(error, "stack")
 		const summary = message.startsWith(`${name}:`) ? message : `${name}: ${message}`
 		return {
@@ -68,9 +72,9 @@ export const extractErrorDetails = (error: unknown): ExtractedErrorDetails => {
 	}
 
 	return {
-		name: "Error",
-		message: "An unexpected error occurred.",
-		summary: "An unexpected error occurred.",
+		name: fallbackName,
+		message: fallbackMessage,
+		summary: fallbackMessage,
 		stack: undefined,
 		isBackendLike: false,
 	}

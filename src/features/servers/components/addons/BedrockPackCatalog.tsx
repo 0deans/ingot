@@ -68,7 +68,6 @@ const BedrockPackDetails = ({ serverId, project, canChange, close }: BedrockPack
 						onSuccess: () => {
 							toast.success(
 								t("servers.addons.installedProject", {
-									defaultValue: "Installed {{name}}.",
 									name: project.title,
 								}),
 							)
@@ -82,10 +81,7 @@ const BedrockPackDetails = ({ serverId, project, canChange, close }: BedrockPack
 				pending={details.isPending}
 				error={details.error}
 				empty={details.isSuccess && releases.length === 0}
-				emptyMessage={t("servers.addons.noDownload", {
-					defaultValue:
-						"There is no downloadable release. Check the provider page for availability.",
-				})}
+				emptyMessage={t("servers.addons.noDownload")}
 				retry={() => {
 					void details.refetch()
 				}}
@@ -93,13 +89,7 @@ const BedrockPackDetails = ({ serverId, project, canChange, close }: BedrockPack
 			{details.data?.body && <ProjectDescription body={details.data.body} source="curseforge" />}
 			{releases.some((release) => {
 				return !release.available
-			}) && (
-				<p className="text-xs text-muted-foreground">
-					{t("servers.addons.restrictedPacks", {
-						defaultValue: "Some releases can only be downloaded on the provider page.",
-					})}
-				</p>
-			)}
+			}) && <p className="text-xs text-muted-foreground">{t("servers.addons.restrictedPacks")}</p>}
 		</AddonProjectDetails>
 	)
 }
@@ -132,15 +122,15 @@ const BedrockPackCatalog = ({ serverId, canChange }: BedrockPackCatalogProps) =>
 	const projects = results.data?.items ?? []
 	const hasNext = (results.data?.totalHits ?? 0) > (page + 1) * PAGE_SIZE
 	const categories: Record<PackCategory, string> = {
-		bedrock: t("servers.addons.allPacks", { defaultValue: "All packs" }),
-		addon: t("servers.addons.behaviorPacks", { defaultValue: "Behavior packs" }),
-		resourcepack: t("servers.addons.resourcePacks", { defaultValue: "Resource packs" }),
+		bedrock: t("servers.addons.allPacks"),
+		addon: t("servers.addons.behaviorPacks"),
+		resourcepack: t("servers.addons.resourcePacks"),
 	}
 	const sorts: Record<PackSort, string> = {
-		relevance: t("servers.addons.relevance", { defaultValue: "Relevance" }),
-		downloads: t("servers.addons.downloads", { defaultValue: "Downloads" }),
-		updated: t("servers.addons.updated", { defaultValue: "Recently updated" }),
-		newest: t("servers.addons.newest", { defaultValue: "Newest" }),
+		relevance: t("servers.addons.relevance"),
+		downloads: t("servers.addons.downloads"),
+		updated: t("servers.addons.updated"),
+		newest: t("servers.addons.newest"),
 	}
 
 	return (
@@ -158,7 +148,7 @@ const BedrockPackCatalog = ({ serverId, canChange }: BedrockPackCatalogProps) =>
 							}}
 						>
 							<SelectTrigger
-								aria-label={t("servers.addons.category", { defaultValue: "Pack type" })}
+								aria-label={t("servers.addons.category")}
 								className="min-h-11 pointer-fine:min-h-0"
 							>
 								<SelectValue>{categories[category]}</SelectValue>
@@ -183,7 +173,7 @@ const BedrockPackCatalog = ({ serverId, canChange }: BedrockPackCatalogProps) =>
 							}}
 						>
 							<SelectTrigger
-								aria-label={t("servers.addons.sort", { defaultValue: "Sort" })}
+								aria-label={t("servers.addons.sort")}
 								className="min-h-11 pointer-fine:min-h-0"
 							>
 								<SelectValue>{sorts[sort]}</SelectValue>

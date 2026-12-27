@@ -11,6 +11,9 @@ import {
 	type PopoverAnchorRect,
 } from "@/features/shell/components/popovers/AccountSwitcherPopover"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { formatProcessPhase } from "@/shared/i18n/domainLabels"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { type RunningProcess } from "@/shared/stores/useProcessStore"
 
@@ -20,9 +23,7 @@ const formatProcessAccountLabel = (process: RunningProcess): string => {
 	if (process.kind !== "server") {
 		return process.account
 	}
-
-	const players = /^Port :\d+ \((\d+\/\d+)(?: Players)?\)$/.exec(process.account)
-	return players?.[1] ?? process.account
+	return process.playersLabel ?? process.account
 }
 
 interface ActiveProcessesPopoverProps {
@@ -130,6 +131,7 @@ const ActiveProcessesPopover = ({
 	onStopAll,
 }: ActiveProcessesPopoverProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	useEffect(() => {
 		if (!open) {
@@ -253,6 +255,12 @@ const ActiveProcessesPopover = ({
 										}
 									}
 									const accountLabel = formatProcessAccountLabel(proc)
+									const subtitle =
+										subtitleParts.length === 0
+											? ""
+											: subtitleParts.reduce((acc, part) => {
+													return t("common.metaPair", { first: acc, second: part })
+												})
 									const kindLabel = t(KIND_LABEL_KEY[proc.kind])
 									const progress = proc.progress
 									const progressPct =
@@ -264,13 +272,13 @@ const ActiveProcessesPopover = ({
 									const isIndeterminateServerStart =
 										Boolean(progress) && proc.serverStatus === "starting"
 									const hideActionButton = isInstallRow || isIndeterminateServerStart
-									const actionLabel = isLaunchRow
-										? t("common.cancel", { defaultValue: "Cancel" })
-										: t("shell.processes.stop")
+									const actionLabel = isLaunchRow ? t("common.cancel") : t("shell.processes.stop")
 									const stoppingLabel = isLaunchRow
-										? t("common.cancelling", { defaultValue: "Cancelling…" })
+										? t("common.cancelling")
 										: t("shell.processes.stopping")
-									const progressDetail = progress?.detail || progress?.phase || ""
+									const progressDetail =
+										progress?.detail ||
+										(progress?.phase ? formatProcessPhase(progress.phase, t) : "")
 									return (
 										<motion.div
 											key={proc.id}
@@ -292,7 +300,9 @@ const ActiveProcessesPopover = ({
 														</p>
 														{progressPct !== null ? (
 															<span className="shrink-0 font-mono text-[10.5px] font-medium text-foreground/75 tabular-nums">
-																{progressPct}%
+																{formatPercent(progressPct / 100, locale, {
+																	maximumFractionDigits: 0,
+																})}
 															</span>
 														) : null}
 													</div>
@@ -314,7 +324,7 @@ const ActiveProcessesPopover = ({
 														</div>
 													) : (
 														<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-foreground/70">
-															<span className="truncate">{subtitleParts.join(" · ")}</span>
+															<span className="truncate">{subtitle}</span>
 															{accountLabel.length > 0 ? (
 																<>
 																	<span aria-hidden="true">·</span>

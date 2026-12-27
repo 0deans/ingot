@@ -3,6 +3,8 @@ import { memo } from "react"
 import { useTranslation } from "react-i18next"
 import SkinPreviewCanvas from "@/features/skins/components/SkinPreviewCanvas"
 import type { SkinDisplayItem } from "@/features/skins/skinsModel"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 interface SkinCardProps {
@@ -13,6 +15,7 @@ interface SkinCardProps {
 
 const SkinCard = ({ skin, isSelected, onSelect }: SkinCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const cardClassName = cn(
 		"group relative flex flex-col overflow-hidden rounded-2xl border transition-colors",
@@ -61,7 +64,7 @@ const SkinCard = ({ skin, isSelected, onSelect }: SkinCardProps) => {
 						{skin.countWearers !== null ? (
 							<span className="inline-flex items-center gap-1 tabular-nums">
 								<Users className="size-3 shrink-0" />
-								<span>{skin.countWearers.toLocaleString()}</span>
+								<span>{formatNumber(skin.countWearers, locale)}</span>
 							</span>
 						) : null}
 					</div>

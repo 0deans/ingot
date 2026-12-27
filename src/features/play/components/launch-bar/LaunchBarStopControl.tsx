@@ -4,6 +4,8 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { RunningInstanceSummary } from "@/bindings"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover"
@@ -24,6 +26,7 @@ const LaunchBarStopControl = ({
 	onStopProcess,
 }: LaunchBarStopControlProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const [processesOpen, setProcessesOpen] = useState(false)
 
@@ -104,10 +107,13 @@ const LaunchBarStopControl = ({
 													<div className="flex min-w-0 items-center gap-2">
 														<span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-primary" />
 														<span className="truncate font-medium text-foreground">
-															{instanceName} #{index + 1}
+															{t("common.itemNumbered", {
+																name: instanceName,
+																index: formatNumber(index + 1, locale),
+															})}
 														</span>
 														<span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-															PID {proc.pid}
+															{t("common.pidLabel", { pid: proc.pid })}
 														</span>
 													</div>
 													<Button

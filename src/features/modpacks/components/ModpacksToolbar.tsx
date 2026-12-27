@@ -16,8 +16,10 @@ import {
 import { useInstances } from "@/features/play/api/instancesApi"
 import { useGameVersions } from "@/features/play/api/versionsApi"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatContentSource, formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { isAndroidApp, pickAndroidFile } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -52,7 +54,7 @@ const ModpacksToolbar = () => {
 
 	const categoryOptions = useMemo<SegmentedOption<Category>[]>(() => {
 		return contentCategorySchema.options.map((value) => {
-			return { value, label: t(`modpacks.categories.${value}`, { defaultValue: value }) }
+			return { value, label: t(`modpacks.categories.${value}`) }
 		})
 	}, [t])
 	const versionOptions = useMemo(() => {
@@ -61,7 +63,7 @@ const ModpacksToolbar = () => {
 				return version.type === "release"
 			}) ?? []
 		return [
-			{ value: ALL, label: t("modpacks.allVersions", { defaultValue: "All versions" }) },
+			{ value: ALL, label: t("modpacks.allVersions") },
 			...releases.map((version) => {
 				return { value: version.id, label: version.id }
 			}),
@@ -121,7 +123,7 @@ const ModpacksToolbar = () => {
 					options: {
 						multiple: false,
 						directory: false,
-						filters: [{ name: "Modpack Archive", extensions: ["mrpack", "zip"] }],
+						filters: [{ name: t("modpacks.filters.archive"), extensions: ["mrpack", "zip"] }],
 					},
 				})
 				if (typeof picked === "string") {
@@ -139,28 +141,21 @@ const ModpacksToolbar = () => {
 					onSuccess: (created) => {
 						toast.success(
 							t("modpacks.importLocalSuccess", {
-								defaultValue: "Imported modpack {{name}}",
 								name: created.name,
 							}),
 						)
 					},
 					onError: (err) => {
-						toast.error(
-							t("modpacks.importLocalError", {
-								defaultValue: "Could not import modpack archive",
-							}),
-							{ description: String(err) },
-						)
+						toast.error(t("modpacks.importLocalError"), {
+							description: getApiErrorMessage(err, t("modpacks.importLocalError")),
+						})
 					},
 				},
 			)
 		} catch (err) {
-			toast.error(
-				t("modpacks.importLocalError", {
-					defaultValue: "Could not import modpack archive",
-				}),
-				{ description: String(err) },
-			)
+			toast.error(t("modpacks.importLocalError"), {
+				description: getApiErrorMessage(err, t("modpacks.importLocalError")),
+			})
 		}
 	}
 
@@ -193,7 +188,7 @@ const ModpacksToolbar = () => {
 						) : (
 							<Upload className="size-3.5" />
 						)}
-						<span>{t("modpacks.importLocal", { defaultValue: "Import pack" })}</span>
+						<span>{t("modpacks.importLocal")}</span>
 					</Button>
 				) : null}
 			</header>
@@ -201,8 +196,12 @@ const ModpacksToolbar = () => {
 			<AnimatedCollapse show={category !== "modpack" && Boolean(target)}>
 				{target ? (
 					<p className="text-xs text-muted-foreground">
-						{t("modpacks.targetInstance", { defaultValue: "Target instance" })}: {target.name} ·{" "}
-						{target.gameVersion} · {target.loader}
+						{t("modpacks.targetSummary", {
+							label: t("modpacks.targetInstance"),
+							name: target.name,
+							version: target.gameVersion,
+							loader: formatLoaderLabel(target.loader, t),
+						})}
 					</p>
 				) : null}
 			</AnimatedCollapse>
@@ -231,13 +230,10 @@ const ModpacksToolbar = () => {
 						}
 					}}
 				>
-					<SelectTrigger
-						aria-label={t("modpacks.source", { defaultValue: "Source" })}
-						className="w-full min-w-0 text-xs"
-					>
+					<SelectTrigger aria-label={t("modpacks.source")} className="w-full min-w-0 text-xs">
 						<SelectValue>
 							<SourceIcon source={selectedSource} />
-							{t(`modpacks.sources.${selectedSource}`, { defaultValue: selectedSource })}
+							{formatContentSource(selectedSource, t)}
 						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
@@ -246,9 +242,7 @@ const ModpacksToolbar = () => {
 								<SelectItem key={source} value={source}>
 									<span className="inline-flex min-w-0 items-center gap-2">
 										<SourceIcon source={source} />
-										<span className="truncate">
-											{t(`modpacks.sources.${source}`, { defaultValue: source })}
-										</span>
+										<span className="truncate">{formatContentSource(source, t)}</span>
 									</span>
 								</SelectItem>
 							)
@@ -263,11 +257,11 @@ const ModpacksToolbar = () => {
 					onValueChange={(value) => {
 						updateSearch({ version: value === ALL ? undefined : value })
 					}}
-					placeholder={t("modpacks.version", { defaultValue: "Minecraft version" })}
+					placeholder={t("modpacks.version")}
 					className="w-full min-w-0 text-xs"
 				/>
 				<span id="modpacks-version-label" className="sr-only">
-					{t("modpacks.version", { defaultValue: "Minecraft version" })}
+					{t("modpacks.version")}
 				</span>
 				<Select<LoaderFilter>
 					value={selectedLoader}
@@ -277,29 +271,24 @@ const ModpacksToolbar = () => {
 						}
 					}}
 				>
-					<SelectTrigger
-						aria-label={t("modpacks.loader", { defaultValue: "Loader" })}
-						className="w-full min-w-0 text-xs"
-					>
+					<SelectTrigger aria-label={t("modpacks.loader")} className="w-full min-w-0 text-xs">
 						<SelectValue>
 							{selectedLoader !== ALL ? (
 								<LoaderIcon loader={selectedLoader} size={16} alt="" aria-hidden="true" />
 							) : null}
 							{selectedLoader === ALL
-								? t("modpacks.allLoaders", { defaultValue: "All loaders" })
-								: selectedLoader}
+								? t("modpacks.allLoaders")
+								: formatLoaderLabel(selectedLoader, t)}
 						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
-						<SelectItem value={ALL}>
-							{t("modpacks.allLoaders", { defaultValue: "All loaders" })}
-						</SelectItem>
+						<SelectItem value={ALL}>{t("modpacks.allLoaders")}</SelectItem>
 						{contentLoaderSchema.options.map((loader) => {
 							return (
 								<SelectItem key={loader} value={loader}>
 									<span className="inline-flex min-w-0 items-center gap-2">
 										<LoaderIcon loader={loader} size={16} alt="" aria-hidden="true" />
-										<span className="truncate">{loader}</span>
+										<span className="truncate">{formatLoaderLabel(loader, t)}</span>
 									</span>
 								</SelectItem>
 							)
@@ -314,19 +303,14 @@ const ModpacksToolbar = () => {
 						}
 					}}
 				>
-					<SelectTrigger
-						aria-label={t("modpacks.sort", { defaultValue: "Sort" })}
-						className="w-full min-w-0 text-xs"
-					>
-						<SelectValue>
-							{t(`modpacks.sorts.${selectedSort}`, { defaultValue: selectedSort })}
-						</SelectValue>
+					<SelectTrigger aria-label={t("modpacks.sort")} className="w-full min-w-0 text-xs">
+						<SelectValue>{t(`modpacks.sorts.${selectedSort}`)}</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
 						{contentSortSchema.options.map((sort) => {
 							return (
 								<SelectItem key={sort} value={sort}>
-									{t(`modpacks.sorts.${sort}`, { defaultValue: sort })}
+									{t(`modpacks.sorts.${sort}`)}
 								</SelectItem>
 							)
 						})}
@@ -335,12 +319,7 @@ const ModpacksToolbar = () => {
 			</div>
 
 			<AnimatedCollapse show={allSources}>
-				<p className="text-xs text-muted-foreground">
-					{t("modpacks.aggregateLimit", {
-						defaultValue:
-							"All sources combines Modrinth and CurseForge. Results are mixed using each provider's selected order, so ordering across providers is approximate.",
-					})}
-				</p>
+				<p className="text-xs text-muted-foreground">{t("modpacks.aggregateLimit")}</p>
 			</AnimatedCollapse>
 		</div>
 	)

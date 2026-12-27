@@ -1,4 +1,5 @@
 import type { NewsArticle, PatchNoteSummary } from "@/bindings"
+import { formatDate } from "@/shared/i18n/formatters"
 
 export type NewsFilterCategory = "all" | "releases" | "snapshots" | "blogs"
 
@@ -72,17 +73,10 @@ export const getMinecraftNetArticleUrl = (title: string, version: string): strin
 	return `https://www.minecraft.net/article/${slug}`
 }
 
-const NEWS_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
-	year: "numeric",
-	month: "short",
-	day: "numeric",
-})
-
-export const formatNewsDate = (rawDate: string): string => {
-	const parsed = new Date(rawDate)
-	if (Number.isNaN(parsed.getTime())) {
-		return rawDate
-	}
-
-	return NEWS_DATE_FORMATTER.format(parsed)
+export const formatNewsDate = (rawDate: string, locale?: string): string => {
+	return formatDate(rawDate, locale, {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+	})
 }

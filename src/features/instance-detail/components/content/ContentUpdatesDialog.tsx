@@ -6,8 +6,10 @@ import { useApplyContentUpdates } from "@/features/instance-detail/api/instanceC
 import { toggleStringInSet } from "@/features/instance-detail/components/content/contentModel"
 import { useInstanceContentContext } from "@/features/instance-detail/components/content/InstanceContentContext"
 import { useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedWidth from "@/shared/components/motion/AnimatedWidth"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { formatReleaseChannel } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -101,7 +103,7 @@ const ContentUpdatesDialog = () => {
 			toast.success(t("instanceDetail.content.updatesApplied"))
 		} catch (err: unknown) {
 			toast.error(t("instanceDetail.content.applyUpdatesError"), {
-				description: String(err),
+				description: getApiErrorMessage(err, t("instanceDetail.content.applyUpdatesError")),
 			})
 		}
 	}
@@ -205,7 +207,7 @@ const ContentUpdatesDialog = () => {
 													getChannelBadgeClassName(candidate.channel),
 												)}
 											>
-												{candidate.channel}
+												{formatReleaseChannel(candidate.channel, t)}
 											</span>
 										) : null}
 									</div>

@@ -76,7 +76,12 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 
 	let subtitle = t("bedrock.notInstalled")
 	if (isInstalled) {
-		subtitle = version ? `${editionLabel} • v${version}` : editionLabel
+		subtitle = version
+			? t("play.bedrock.subtitleWithVersion", {
+					edition: editionLabel,
+					version: t("common.versionPrefixed", { version }),
+				})
+			: editionLabel
 	}
 
 	return (

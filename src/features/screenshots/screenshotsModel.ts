@@ -1,4 +1,5 @@
 import type { InstanceConfig, ScreenshotInfo } from "@/bindings"
+import { compareLocaleStrings } from "@/shared/i18n/formatters"
 
 export type ScreenshotSortOption =
 	| "date-desc"
@@ -64,9 +65,9 @@ export const sortScreenshots = (
 			case "date-asc":
 				return timeA - timeB
 			case "name-asc":
-				return a.fileName.localeCompare(b.fileName)
+				return compareLocaleStrings(a.fileName, b.fileName)
 			case "name-desc":
-				return b.fileName.localeCompare(a.fileName)
+				return compareLocaleStrings(b.fileName, a.fileName)
 			case "size-desc":
 				return b.fileSizeBytes - a.fileSizeBytes
 			case "size-asc":

@@ -113,7 +113,7 @@ const NotificationFeedItem = ({
 						{t(CATEGORY_LABEL_KEYS[item.category])}
 					</span>
 					<span className="text-[10px] text-muted-foreground tabular-nums">
-						{formatNotificationTimeAgo(item.createdAt)}
+						{formatNotificationTimeAgo(item.createdAt, undefined, t)}
 					</span>
 				</div>
 

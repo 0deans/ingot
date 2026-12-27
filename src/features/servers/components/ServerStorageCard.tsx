@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next"
 import { useServerStorage } from "@/features/servers/api/serversApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatBytes, formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 
@@ -20,8 +21,28 @@ const colors: Readonly<Record<string, string>> = {
 	logs: "bg-pink-500",
 }
 
+const STORAGE_CATEGORY_KEYS: Readonly<
+	Record<
+		string,
+		| "servers.storage.server"
+		| "servers.storage.worlds"
+		| "servers.storage.plugins"
+		| "servers.storage.backups"
+		| "servers.storage.logs"
+		| "servers.storage.other"
+	>
+> = {
+	server: "servers.storage.server",
+	worlds: "servers.storage.worlds",
+	plugins: "servers.storage.plugins",
+	backups: "servers.storage.backups",
+	logs: "servers.storage.logs",
+	other: "servers.storage.other",
+}
+
 const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const storage = useServerStorage(serverId)
 	const worldDetailsId = useId()
 
@@ -42,20 +63,18 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 			: undefined
 	const worlds = data?.worlds ?? []
 	const showWorlds = selectedId === "worlds" && worlds.length > 0
-	const percent = new Intl.NumberFormat(i18n.resolvedLanguage, {
-		style: "percent",
-		maximumFractionDigits: 1,
-	})
 
 	return (
 		<section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
 			<header className="flex flex-wrap items-center gap-2">
 				<h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold wrap-anywhere">
 					<HardDrive aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-					{t("servers.overview.storage", { defaultValue: "Storage" })}
+					{t("servers.overview.storage")}
 				</h2>
 				{data && (
-					<span className="ml-auto text-sm font-semibold tabular-nums">{formatBytes(total)}</span>
+					<span className="ml-auto text-sm font-semibold tabular-nums">
+						{formatBytes(total, locale, t)}
+					</span>
 				)}
 			</header>
 			{storage.isPending && (
@@ -66,10 +85,7 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 			{storage.isError && (
 				<div className="flex flex-wrap items-center gap-2">
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							storage.error,
-							t("servers.overview.storageFailed", { defaultValue: "Could not measure storage." }),
-						)}
+						{getApiErrorMessage(storage.error, t("servers.overview.storageFailed"))}
 					</p>
 					<Button
 						size="sm"
@@ -110,8 +126,10 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 										const share = total > 0 ? category.bytes / total : 0
 										const shareLabel =
 											share > 0 && share < 0.001
-												? `<${percent.format(0.001)}`
-												: percent.format(share)
+												? t("servers.storage.lessThan", {
+														percent: formatPercent(0.001, locale, { maximumFractionDigits: 1 }),
+													})
+												: formatPercent(share, locale, { maximumFractionDigits: 1 })
 										const selected = selectedId === category.id
 										return (
 											<li key={category.id} className="min-w-0">
@@ -139,8 +157,8 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 																colors[category.id] ?? "bg-muted-foreground",
 															)}
 														/>
-														<span className="min-w-0 wrap-anywhere text-muted-foreground capitalize">
-															{t(`servers.storage.${category.id}`, { defaultValue: category.id })}
+														<span className="min-w-0 wrap-anywhere text-muted-foreground">
+															{t(STORAGE_CATEGORY_KEYS[category.id] ?? "servers.storage.other")}
 														</span>
 														{category.id === "worlds" && worlds.length > 0 && (
 															<ChevronDown
@@ -153,7 +171,9 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 														)}
 													</span>
 													<span className="flex w-full flex-wrap items-baseline justify-between gap-x-2 tabular-nums">
-														<strong className="font-semibold">{formatBytes(category.bytes)}</strong>
+														<strong className="font-semibold">
+															{formatBytes(category.bytes, locale, t)}
+														</strong>
 														<span className="text-muted-foreground">{shareLabel}</span>
 													</span>
 												</button>
@@ -163,9 +183,7 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 								</ul>
 								<AnimatedCollapse show={showWorlds} innerClassName="pt-3">
 									<div id={worldDetailsId} className="border-l-2 border-sky-500/40 pl-3">
-										<h3 className="text-xs font-semibold">
-											{t("servers.storage.worldBreakdown", { defaultValue: "World sizes" })}
-										</h3>
+										<h3 className="text-xs font-semibold">{t("servers.storage.worldBreakdown")}</h3>
 										<ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-2 text-xs">
 											{worlds.map((world) => {
 												return (
@@ -176,7 +194,7 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 														<Globe aria-hidden="true" className="size-3.5 shrink-0 text-sky-500" />
 														<span className="min-w-0 wrap-anywhere">{world.name}</span>
 														<span className="font-medium tabular-nums">
-															{formatBytes(world.bytes)}
+															{formatBytes(world.bytes, locale, t)}
 														</span>
 													</li>
 												)
@@ -187,21 +205,17 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 							</div>
 						</>
 					) : (
-						<p className="text-xs text-muted-foreground">
-							{t("servers.storage.empty", { defaultValue: "No server files measured yet." })}
-						</p>
+						<p className="text-xs text-muted-foreground">{t("servers.storage.empty")}</p>
 					)}
 					{data.deviceFreeBytes != null && (
 						<p className="border-t border-border pt-2 text-xs text-muted-foreground tabular-nums">
 							{data.deviceTotalBytes != null
 								? t("servers.storage.deviceCapacity", {
-										defaultValue: "{{free}} free of {{total}} on device",
-										free: formatBytes(data.deviceFreeBytes),
-										total: formatBytes(data.deviceTotalBytes),
+										free: formatBytes(data.deviceFreeBytes, locale, t),
+										total: formatBytes(data.deviceTotalBytes, locale, t),
 									})
 								: t("servers.storage.deviceFree", {
-										size: formatBytes(data.deviceFreeBytes),
-										defaultValue: "{{size}} free on device",
+										size: formatBytes(data.deviceFreeBytes, locale, t),
 									})}
 						</p>
 					)}

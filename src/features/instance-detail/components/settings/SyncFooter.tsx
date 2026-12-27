@@ -20,7 +20,9 @@ import {
 	useSyncConflict,
 } from "@/features/instance-detail/api/instanceSyncApi"
 import { formatRelativeTimestamp } from "@/features/play/instanceModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -31,15 +33,32 @@ interface SyncFooterProps {
 }
 
 const SYNC_CATEGORY_KEYS = [
-	{ key: "options", label: "Options", icon: SlidersHorizontal },
-	{ key: "servers", label: "Servers", icon: Server },
-	{ key: "resource_packs", label: "Resource Packs", icon: Layers },
-	{ key: "command_history", label: "Command History", icon: Terminal },
-	{ key: "creative_hotbars", label: "Creative Hotbars", icon: Grid2x2 },
+	{
+		key: "options",
+		labelKey: "instanceSettings.sync.categories.options",
+		icon: SlidersHorizontal,
+	},
+	{ key: "servers", labelKey: "instanceSettings.sync.categories.servers", icon: Server },
+	{
+		key: "resource_packs",
+		labelKey: "instanceSettings.sync.categories.resourcePacks",
+		icon: Layers,
+	},
+	{
+		key: "command_history",
+		labelKey: "instanceSettings.sync.categories.commandHistory",
+		icon: Terminal,
+	},
+	{
+		key: "creative_hotbars",
+		labelKey: "instanceSettings.sync.categories.creativeHotbars",
+		icon: Grid2x2,
+	},
 ] as const
 
 const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const sharedStatusQuery = useSharedSyncStatus()
 	const conflictQuery = useSyncConflict(instanceId)
 	const pushSyncMutation = usePushInstanceSync()
@@ -75,7 +94,10 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 										},
 										onError: (err) => {
 											toast.error(t("instanceSettings.sync.resolveError"), {
-												description: String(err),
+												description: getApiErrorMessage(
+													err,
+													t("instanceSettings.sync.resolveError"),
+												),
 											})
 										},
 									},
@@ -98,7 +120,10 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 										},
 										onError: (err) => {
 											toast.error(t("instanceSettings.sync.resolveError"), {
-												description: String(err),
+												description: getApiErrorMessage(
+													err,
+													t("instanceSettings.sync.resolveError"),
+												),
 											})
 										},
 									},
@@ -126,7 +151,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 								},
 								onError: (err) => {
 									toast.error(t("instanceSettings.sync.pushError"), {
-										description: String(err),
+										description: getApiErrorMessage(err, t("instanceSettings.sync.pushError")),
 									})
 								},
 							})
@@ -148,7 +173,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 								},
 								onError: (err) => {
 									toast.error(t("instanceSettings.sync.pullError"), {
-										description: String(err),
+										description: getApiErrorMessage(err, t("instanceSettings.sync.pullError")),
 									})
 								},
 							})
@@ -163,7 +188,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 				{sharedStatus?.lastSyncedTimestamp ? (
 					<span className="text-[11px] text-muted-foreground">
 						{t("instanceSettings.sync.lastSynced", {
-							time: formatRelativeTimestamp(sharedStatus.lastSyncedTimestamp),
+							time: formatRelativeTimestamp(sharedStatus.lastSyncedTimestamp, undefined, t, locale),
 						})}
 					</span>
 				) : null}
@@ -189,6 +214,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 					<div className="flex flex-wrap gap-1.5">
 						{SYNC_CATEGORY_KEYS.map((category) => {
 							const Icon = category.icon
+							const categoryLabel = t(category.labelKey)
 							return (
 								<Button
 									key={category.key}
@@ -203,13 +229,16 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 												onSuccess: () => {
 													toast.success(
 														t("instanceSettings.sync.exportedCategory", {
-															label: category.label,
+															label: categoryLabel,
 														}),
 													)
 												},
 												onError: (err) => {
 													toast.error(t("instanceSettings.sync.exportError"), {
-														description: String(err),
+														description: getApiErrorMessage(
+															err,
+															t("instanceSettings.sync.exportError"),
+														),
 													})
 												},
 											},
@@ -218,7 +247,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 									className="h-7 rounded-lg border-border/80 bg-background/50 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
 								>
 									<Icon className="size-3 shrink-0" />
-									<span>{category.label}</span>
+									<span>{categoryLabel}</span>
 								</Button>
 							)
 						})}

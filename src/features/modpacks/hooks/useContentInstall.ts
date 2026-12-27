@@ -98,7 +98,6 @@ const useContentInstall = ({
 		registerInstall(operation.task)
 		const toastId = toast.loading(
 			t("modpacks.installingNamed", {
-				defaultValue: "Installing {{name}}…",
 				name: operation.task.title,
 			}),
 		)
@@ -110,24 +109,13 @@ const useContentInstall = ({
 			toast.success(operation.successMessage, { id: toastId })
 		} catch (error: unknown) {
 			if (operation.onConflict && isApiError(error) && error.kind === "conflict") {
-				toast.error(
-					t("modpacks.replaceConflict", {
-						defaultValue: "A file with this name already exists.",
-					}),
-					{ id: toastId },
-				)
+				toast.error(t("modpacks.replaceConflict"), { id: toastId })
 				if (mountedRef.current) {
 					operation.onConflict()
 				}
 				return
 			}
-			toast.error(
-				getApiErrorMessage(
-					error,
-					t("modpacks.installFailed", { defaultValue: "Installation failed." }),
-				),
-				{ id: toastId },
-			)
+			toast.error(getApiErrorMessage(error, t("modpacks.installFailed")), { id: toastId })
 		} finally {
 			if (operation.task.trackingId) {
 				useInstanceRuntimeStore.getState().clearLaunchProgress(operation.task.trackingId)
@@ -155,9 +143,7 @@ const useContentInstall = ({
 				projectKey,
 				projectType: "modpack",
 				title: trimmedName,
-				subtitle: t("modpacks.installingPackSubtitle", {
-					defaultValue: "Downloading and setting up modpack…",
-				}),
+				subtitle: t("modpacks.installingPackSubtitle"),
 				trackingId: submittedTrackingId,
 				packName: trimmedName,
 				filename: input.filename,
@@ -167,7 +153,6 @@ const useContentInstall = ({
 				await installPackMutation.mutateAsync(input)
 			},
 			successMessage: t("modpacks.installCompleteNamed", {
-				defaultValue: "Installed {{name}}.",
 				name: trimmedName,
 			}),
 			invalidateKeys: [instanceKeys.list()],
@@ -192,7 +177,6 @@ const useContentInstall = ({
 				projectType,
 				title,
 				subtitle: t("modpacks.installingFileSubtitle", {
-					defaultValue: "Installing to {{instance}}…",
 					instance: targetLabel,
 				}),
 				instanceId: input.instanceId,
@@ -203,7 +187,6 @@ const useContentInstall = ({
 				await installFileMutation.mutateAsync(input)
 			},
 			successMessage: t("modpacks.fileInstalledNamed", {
-				defaultValue: "Installed {{name}}.",
 				name: title,
 			}),
 			invalidateKeys: [instanceContentKeys.all],

@@ -227,7 +227,7 @@ describe("InstanceContentPage updates modal", () => {
 			expect(screen.getByRole("dialog")).toBeTruthy()
 		})
 		expect(screen.getByText("Updates available")).toBeTruthy()
-		expect(screen.getByText("2 item(s) have updates available.")).toBeTruthy()
+		expect(screen.getByText("2 items have updates available.")).toBeTruthy()
 		expect(screen.getByText("0.6.5")).toBeTruthy()
 		expect(screen.getAllByText("0.6.0").length).toBeGreaterThanOrEqual(2)
 		expect(screen.getAllByText("Sodium").length).toBeGreaterThanOrEqual(2)
@@ -359,7 +359,7 @@ describe("InstanceContentPage updates modal", () => {
 			target: { value: "does-not-exist" },
 		})
 		await waitFor(() => {
-			expect(screen.getByText("No matching mods")).toBeTruthy()
+			expect(screen.getByText("No matching Mods")).toBeTruthy()
 		})
 		fireEvent.click(screen.getByRole("button", { name: "Reset Filters" }))
 		await waitFor(() => {
@@ -602,7 +602,7 @@ describe("InstanceContentPage updates modal", () => {
 		fireEvent.click(screen.getByRole("button", { name: "Select Sodium" }))
 		fireEvent.click(screen.getByRole("button", { name: "Disable" }))
 		expect(mockToastError).toHaveBeenCalledWith("Failed to toggle content state", {
-			description: "Error: Disk full",
+			description: "Disk full",
 		})
 		expect(screen.getByText("1 selected")).toBeTruthy()
 
@@ -649,7 +649,7 @@ describe("InstanceContentPage updates modal", () => {
 			expect.any(Object),
 		)
 		expect(mockToastError).toHaveBeenCalledWith("Failed to open content folder", {
-			description: "Error: Permission denied",
+			description: "Permission denied",
 		})
 	})
 })

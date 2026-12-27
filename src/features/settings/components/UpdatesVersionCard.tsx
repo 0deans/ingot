@@ -10,6 +10,8 @@ import {
 import { AnimatePresence, motion } from "motion/react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
+import { formatTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import {
@@ -23,6 +25,7 @@ const EASE_OUT_EXPO: readonly [number, number, number, number] = [0.22, 1, 0.36,
 
 const UpdatesVersionCard = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const {
 		availableUpdate,
 		isInstalling,
@@ -89,7 +92,7 @@ const UpdatesVersionCard = () => {
 		lastCheckedAt === null
 			? t("settings.general.updates.lastCheckedNever")
 			: t("settings.general.updates.lastCheckedAt", {
-					time: new Date(lastCheckedAt).toLocaleTimeString(),
+					time: formatTime(lastCheckedAt, locale),
 				})
 	const isChecking = checkStatus === "checking"
 	const showUpToDate = checkStatus === "upToDate" && availableUpdate === null
@@ -99,6 +102,7 @@ const UpdatesVersionCard = () => {
 		downloadProgress,
 		t("shell.update.installing"),
 		t("settings.general.updates.downloadAndInstall"),
+		locale,
 	)
 
 	return (

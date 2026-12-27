@@ -45,12 +45,12 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 		}, 0) / Math.max(1, observed.length)
 	const summary = [
 		{
-			label: t("servers.overview.chartLowLabel", { defaultValue: "Low" }),
+			label: t("servers.overview.chartLowLabel"),
 			value: Math.min(...observed),
 		},
-		{ label: t("servers.overview.chartAverageLabel", { defaultValue: "Avg" }), value: average },
+		{ label: t("servers.overview.chartAverageLabel"), value: average },
 		{
-			label: t("servers.overview.chartPeakLabel", { defaultValue: "Peak" }),
+			label: t("servers.overview.chartPeakLabel"),
 			value: Math.max(...observed),
 		},
 	]
@@ -123,7 +123,7 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 				</svg>
 				{observed.length === 0 && (
 					<p className="pointer-events-none absolute inset-0 grid place-items-center text-center text-xs text-muted-foreground">
-						{t("servers.overview.noSamples", { defaultValue: "Waiting for samples" })}
+						{t("servers.overview.noSamples")}
 					</p>
 				)}
 			</div>

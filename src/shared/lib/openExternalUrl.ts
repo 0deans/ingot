@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core"
+import { i18n } from "@/shared/i18n/i18n"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { isTauriRuntime } from "@/shared/lib/tauriCommands"
 import { toast } from "@/shared/ui/sonner"
@@ -14,7 +15,7 @@ const isSafeExternalUrl = (rawUrl: string): boolean => {
 
 export const openExternalUrl = async (url: string): Promise<void> => {
 	if (!isSafeExternalUrl(url)) {
-		throw new Error("Unsupported external URL")
+		throw new Error(i18n.t("errors.unsupportedExternalUrl"))
 	}
 	if (isTauriRuntime()) {
 		await invoke("plugin:opener|open_url", { url, with: null })
@@ -22,7 +23,7 @@ export const openExternalUrl = async (url: string): Promise<void> => {
 	}
 	const opened = window.open(url, "_blank", "noopener,noreferrer")
 	if (!opened) {
-		throw new Error("Browser blocked opening the external link")
+		throw new Error(i18n.t("errors.browserBlockedExternalLink"))
 	}
 }
 
@@ -62,7 +63,7 @@ export const installAndroidExternalLinkInterceptor = (): (() => void) => {
 		event.preventDefault()
 		void openExternalUrl(anchor.href).catch((error: unknown) => {
 			console.error("[Ingot] Failed to open external URL:", error)
-			toast.error("Could not open external link", { description: anchor.href })
+			toast.error(i18n.t("errors.openExternalLinkFailed"), { description: anchor.href })
 		})
 	}
 

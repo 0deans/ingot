@@ -314,7 +314,9 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 									</div>
 									<button
 										type="button"
-										aria-label={deviceCode.userCode}
+										aria-label={t("accounts.auth.microsoft.copyCodeAria", {
+											code: deviceCode.userCode,
+										})}
 										onClick={() => {
 											void handleCopyCode()
 										}}

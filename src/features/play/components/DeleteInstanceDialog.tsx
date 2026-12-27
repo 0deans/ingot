@@ -3,9 +3,9 @@ import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useTranslation } from "react-i18next"
 import type { InstanceConfig } from "@/bindings"
 import InstanceIcon from "@/features/play/components/InstanceIcon"
-import { getLoaderLabel } from "@/features/play/instanceModel"
 import AnimatedWidth from "@/shared/components/motion/AnimatedWidth"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { Button } from "@/shared/ui/button"
 import {
 	Dialog,
@@ -41,7 +41,7 @@ const DeleteInstanceDialog = ({
 		onOpenChange(nextOpen)
 	}
 
-	const loaderLabel = instance ? getLoaderLabel(instance.loader) : ""
+	const loaderLabel = instance ? formatLoaderLabel(instance.loader, t) : ""
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
@@ -71,7 +71,7 @@ const DeleteInstanceDialog = ({
 						<div className="min-w-0 flex-1">
 							<p className="truncate text-xs font-semibold text-foreground">{instance.name}</p>
 							<p className="truncate text-[11px] text-muted-foreground">
-								{loaderLabel} · {instance.gameVersion}
+								{t("common.metaPair", { first: loaderLabel, second: instance.gameVersion })}
 							</p>
 						</div>
 					</div>

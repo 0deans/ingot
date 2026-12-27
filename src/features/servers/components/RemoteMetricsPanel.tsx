@@ -1,9 +1,10 @@
-import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { RemoteServerMetrics, RemoteStreamErrorCode } from "@/bindings"
 import type { RemoteSubscriptionStatus } from "@/features/servers/api/remoteServersApi"
 import ServerMetricChart from "@/features/servers/components/ServerMetricChart"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatMegabytes, formatNumber, formatPercent, formatTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 interface RemoteMetricsPanelProps {
@@ -12,16 +13,6 @@ interface RemoteMetricsPanelProps {
 	history: readonly RemoteServerMetrics[]
 	streamError: RemoteStreamErrorCode | null
 	setupError: unknown
-}
-
-const formatMetricTimestamp = (unixMs: number, language: string | undefined): string => {
-	try {
-		return new Intl.DateTimeFormat(language, {
-			timeStyle: "medium",
-		}).format(new Date(unixMs))
-	} catch {
-		return new Date(unixMs).toISOString()
-	}
 }
 
 const hasObservedValue = (values: readonly (number | null)[]): boolean => {
@@ -37,15 +28,8 @@ const RemoteMetricsPanel = ({
 	streamError,
 	setupError,
 }: RemoteMetricsPanelProps) => {
-	const { t, i18n } = useTranslation()
-
-	const decimalFormat = useMemo(() => {
-		return new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 1 })
-	}, [i18n.resolvedLanguage])
-
-	const integerFormat = useMemo(() => {
-		return new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 0 })
-	}, [i18n.resolvedLanguage])
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const cpuValues = history.map((sample) => {
 		return sample.cpuPercent
@@ -69,32 +53,36 @@ const RemoteMetricsPanel = ({
 
 	const charts = [
 		{
-			label: t("servers.overview.cpu", { defaultValue: "CPU" }),
+			label: t("servers.overview.cpu"),
 			values: cpuValues,
 			max: 100,
 			format: (value: number) => {
-				return `${decimalFormat.format(value)}%`
+				return formatPercent(value / 100, locale, { maximumFractionDigits: 1 })
 			},
 		},
 		{
-			label: t("servers.overview.memoryUsed", { defaultValue: "Memory used" }),
+			label: t("servers.overview.memoryUsed"),
 			values: memoryValues,
 			max: Math.max(1, ...observedMemory),
 			format: (value: number) => {
-				return `${decimalFormat.format(value)} MB`
+				return formatMegabytes(value, locale, { maximumFractionDigits: 1 }, t)
 			},
 		},
 		{
-			label: t("servers.overview.playerHistory", { defaultValue: "Players online" }),
+			label: t("servers.overview.playerHistory"),
 			values: playerValues,
 			max: Math.max(1, ...observedPlayers),
-			format: integerFormat.format,
+			format: (value: number) => {
+				return formatNumber(value, locale, { maximumFractionDigits: 0 })
+			},
 		},
 		{
-			label: t("servers.overview.tps", { defaultValue: "TPS" }),
+			label: t("servers.overview.tps"),
 			values: tpsValues,
 			max: 20,
-			format: decimalFormat.format,
+			format: (value: number) => {
+				return formatNumber(value, locale, { maximumFractionDigits: 1 })
+			},
 		},
 	]
 	const visibleCharts = charts.filter((chart) => {
@@ -107,13 +95,11 @@ const RemoteMetricsPanel = ({
 	return (
 		<section className="@container flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<h2 className="text-sm font-semibold">
-					{t("servers.overview.performance", { defaultValue: "Performance" })}
-				</h2>
+				<h2 className="text-sm font-semibold">{t("servers.overview.performance")}</h2>
 				{metrics !== null && (
 					<span className="text-xs text-muted-foreground">
 						{t("servers.remote.metrics.sampledAt", {
-							time: formatMetricTimestamp(metrics.sampleTimeUnixMs, i18n.resolvedLanguage),
+							time: formatTime(metrics.sampleTimeUnixMs, locale, { timeStyle: "medium" }),
 						})}
 					</span>
 				)}

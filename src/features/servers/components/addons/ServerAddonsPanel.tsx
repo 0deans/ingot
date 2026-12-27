@@ -26,7 +26,6 @@ const ServerAddonsPanel = ({ server, status, view, onBrowse }: ServerAddonsPanel
 		return (
 			<p className="rounded-xl border border-border bg-card/65 p-4 text-sm text-muted-foreground">
 				{t("servers.addons.unsupported", {
-					defaultValue: "{{core}} does not support managed add-ons.",
 					core: SERVER_CORE_LABELS[server.core],
 				})}
 			</p>
@@ -44,16 +43,11 @@ const ServerAddonsPanel = ({ server, status, view, onBrowse }: ServerAddonsPanel
 	}
 
 	return (
-		<section
-			className="flex min-w-0 flex-col gap-3"
-			aria-label={t("servers.addons.title", { defaultValue: "Server add-ons" })}
-		>
+		<section className="flex min-w-0 flex-col gap-3" aria-label={t("servers.addons.title")}>
 			{!canChange && view === "installed" && (
 				<p className="flex items-start gap-2 rounded-xl border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
 					<LockKeyhole aria-hidden className="size-4 shrink-0" />
-					{t("servers.addons.requiresStopped", {
-						defaultValue: "The server must be stopped before you can change add-ons.",
-					})}
+					{t("servers.addons.requiresStopped")}
 				</p>
 			)}
 			<div hidden={view !== "installed"}>

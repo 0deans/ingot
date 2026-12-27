@@ -1,6 +1,7 @@
 import { Outlet, useRouterState } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
 import DockedLaunchBar from "@/features/play/components/DockedLaunchBar"
 import LeftoverServersDialog from "@/features/servers/components/LeftoverServersDialog"
@@ -34,6 +35,7 @@ const renderMainFallback = ({ error, reset }: { error: unknown; reset: () => voi
 }
 
 const AppShell = () => {
+	const { t } = useTranslation()
 	const pathname = useRouterState({
 		select: (state) => {
 			return state.location.pathname
@@ -109,14 +111,14 @@ const AppShell = () => {
 					{isMobile ? (
 						<ErrorBoundary
 							resetKey={currentLayoutKey}
-							fallback={<SafeTitlebar statusLabel="Recovery" />}
+							fallback={<SafeTitlebar statusLabel={t("shell.recoveryStatus")} />}
 						>
 							<MobileTopBar currentPath={pathname} layoutKey={currentLayoutKey} />
 						</ErrorBoundary>
 					) : (
 						<ErrorBoundary
 							resetKey={currentLayoutKey}
-							fallback={<SafeTitlebar statusLabel="Titlebar Fallback" />}
+							fallback={<SafeTitlebar statusLabel={t("shell.titlebarFallback")} />}
 						>
 							<WindowsTitlebar currentPath={pathname} layoutKey={currentLayoutKey} />
 						</ErrorBoundary>

@@ -37,8 +37,15 @@ interface ImportCopyOptions {
 
 interface CopyOptionDef {
 	key: keyof ImportCopyOptions
-	labelKey: string
-	defaultLabel: string
+	labelKey:
+		| "instances.import.copyMods"
+		| "instances.import.copyConfigs"
+		| "instances.import.copySaves"
+		| "instances.import.copyResourcePacks"
+		| "instances.import.copyOptions"
+		| "instances.import.copyServers"
+		| "instances.import.copyScreenshots"
+		| "instances.import.copyExtraData"
 }
 
 const CUSTOM_LAUNCHER_ID = "__custom__"
@@ -55,37 +62,17 @@ const DEFAULT_COPY_OPTIONS: ImportCopyOptions = {
 }
 
 const PRIMARY_COPY_OPTIONS: readonly CopyOptionDef[] = [
-	{ key: "copyMods", labelKey: "instances.import.copyMods", defaultLabel: "Copy mods" },
-	{ key: "copyConfigs", labelKey: "instances.import.copyConfigs", defaultLabel: "Copy configs" },
-	{ key: "copySaves", labelKey: "instances.import.copySaves", defaultLabel: "Copy worlds" },
-	{
-		key: "copyResourcePacks",
-		labelKey: "instances.import.copyResourcePacks",
-		defaultLabel: "Copy resource packs",
-	},
+	{ key: "copyMods", labelKey: "instances.import.copyMods" },
+	{ key: "copyConfigs", labelKey: "instances.import.copyConfigs" },
+	{ key: "copySaves", labelKey: "instances.import.copySaves" },
+	{ key: "copyResourcePacks", labelKey: "instances.import.copyResourcePacks" },
 ]
 
 const ADDITIONAL_COPY_OPTIONS: readonly CopyOptionDef[] = [
-	{
-		key: "copyOptions",
-		labelKey: "instances.import.copyOptions",
-		defaultLabel: "Copy options.txt",
-	},
-	{
-		key: "copyServers",
-		labelKey: "instances.import.copyServers",
-		defaultLabel: "Copy servers list",
-	},
-	{
-		key: "copyScreenshots",
-		labelKey: "instances.import.copyScreenshots",
-		defaultLabel: "Copy screenshots",
-	},
-	{
-		key: "copyExtraData",
-		labelKey: "instances.import.copyExtraData",
-		defaultLabel: "Copy extra pack data",
-	},
+	{ key: "copyOptions", labelKey: "instances.import.copyOptions" },
+	{ key: "copyServers", labelKey: "instances.import.copyServers" },
+	{ key: "copyScreenshots", labelKey: "instances.import.copyScreenshots" },
+	{ key: "copyExtraData", labelKey: "instances.import.copyExtraData" },
 ]
 
 interface CopyOptionsGridProps {
@@ -105,7 +92,7 @@ const CopyOptionsGrid = ({ options, values, onToggle }: CopyOptionsGridProps) =>
 						key={option.key}
 						className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/50 px-3 py-2"
 					>
-						<span>{t(option.labelKey, option.defaultLabel)}</span>
+						<span>{t(option.labelKey)}</span>
 						<Switch
 							checked={values[option.key]}
 							onCheckedChange={(checked) => {
@@ -217,10 +204,10 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 				setTargetName(detected.name)
 				setNameTouched(true)
 			} catch (err: unknown) {
-				setErrorMessage(getApiErrorMessage(err, "Failed to import instance"))
+				setErrorMessage(getApiErrorMessage(err, t("play.import.submitError")))
 			}
 		},
-		[detectCustom],
+		[detectCustom, t],
 	)
 
 	const handleBrowseCustomFolder = useCallback(() => {
@@ -245,9 +232,9 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 			})
 			onImported(imported)
 		} catch (err: unknown) {
-			setErrorMessage(getApiErrorMessage(err, "Failed to import instance"))
+			setErrorMessage(getApiErrorMessage(err, t("play.import.submitError")))
 		}
-	}, [copyOptions, importInstance, onImported, selectedInstance, validationResult])
+	}, [copyOptions, importInstance, onImported, selectedInstance, t, validationResult])
 
 	return (
 		<div className="flex flex-col">

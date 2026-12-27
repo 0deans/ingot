@@ -1,6 +1,10 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 import ServerMotd from "@/features/servers/components/ServerMotd"
+import {
+	resolvePropertyLabel,
+	resolvePropertyOptionLabel,
+} from "@/features/servers/components/settings/serverPropertyLabels"
 import type { ServerPropertyDefinition } from "@/features/servers/components/settings/serverPropertySchema"
 import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
@@ -33,12 +37,10 @@ const ServerPropertyField = ({
 	error,
 	onChange,
 }: ServerPropertyFieldProps) => {
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
 	const id = useId()
 	const { control, key } = property
-	const label = t(`servers.settings.propertyLabels.${key}`, {
-		defaultValue: key === "motd" ? "MOTD" : key.replaceAll("-", " "),
-	})
+	const label = resolvePropertyLabel(key, i18n)
 
 	if (control.type === "boolean" && (value === "true" || value === "false")) {
 		return (
@@ -71,8 +73,8 @@ const ServerPropertyField = ({
 		const invalidValue = !knownValue && key !== "level-type"
 		const options = invalidValue || knownValue ? knownOptions : [value, ...knownOptions]
 		const placeholder = invalidBoolean
-			? t("servers.settings.propertyBooleanPlaceholder", { defaultValue: "Choose true or false" })
-			: t("servers.settings.propertyChoicePlaceholder", { defaultValue: "Choose a value" })
+			? t("servers.settings.propertyBooleanPlaceholder")
+			: t("servers.settings.propertyChoicePlaceholder")
 		return (
 			<div className={cn(fieldClass, fieldColumns)}>
 				<label className={labelClass} htmlFor={id}>
@@ -93,13 +95,15 @@ const ServerPropertyField = ({
 						aria-describedby={invalidValue ? `${id}-error` : undefined}
 						className="min-h-11 w-full min-w-0 pointer-fine:min-h-0"
 					>
-						<SelectValue placeholder={placeholder} />
+						<SelectValue placeholder={placeholder}>
+							{invalidValue || !value ? undefined : resolvePropertyOptionLabel(value, t)}
+						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
 						{options.map((option) => {
 							return (
 								<SelectItem value={option} key={option}>
-									{option}
+									{resolvePropertyOptionLabel(option, t)}
 								</SelectItem>
 							)
 						})}
@@ -107,9 +111,7 @@ const ServerPropertyField = ({
 				</Select>
 				{invalidValue && (
 					<p id={`${id}-error`} className="text-xs text-destructive @lg:col-start-2">
-						{t("servers.settings.invalidSavedChoice", {
-							defaultValue: "The saved value is invalid. Choose an available option.",
-						})}
+						{t("servers.settings.invalidSavedChoice")}
 					</p>
 				)}
 			</div>
@@ -141,15 +143,11 @@ const ServerPropertyField = ({
 						}}
 					/>
 					<div className="grid gap-1 rounded-lg border border-border bg-background p-2">
-						<p className="text-xs text-muted-foreground">
-							{t("servers.settings.motdPreview", { defaultValue: "MOTD preview" })}
-						</p>
+						<p className="text-xs text-muted-foreground">{t("servers.settings.motdPreview")}</p>
 						{value.trim() ? (
 							<ServerMotd motd={value} />
 						) : (
-							<p className="text-xs text-muted-foreground">
-								{t("servers.settings.motdEmpty", { defaultValue: "No message" })}
-							</p>
+							<p className="text-xs text-muted-foreground">{t("servers.settings.motdEmpty")}</p>
 						)}
 					</div>
 				</div>

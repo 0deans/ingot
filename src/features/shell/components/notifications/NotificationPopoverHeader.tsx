@@ -29,82 +29,83 @@ const NotificationPopoverHeader = ({
 
 	return (
 		<>
-			<div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
-				<div className="flex items-center gap-2">
-					<Bell className="size-3.5 text-primary" />
-					<span className="text-[12.5px] font-semibold text-popover-foreground">
+			<div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+				<div className="flex min-w-0 items-center gap-2">
+					<Bell className="size-3.5 shrink-0 text-primary" />
+					<span className="truncate text-[12.5px] font-semibold text-popover-foreground">
 						{t("shell.notifications.title")}
 					</span>
 					{hasUnread ? (
-						<span className="rounded-full bg-primary/18 px-1.5 py-0.5 text-[10px] font-semibold text-primary tabular-nums">
+						<span className="shrink-0 rounded-full bg-primary/18 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-primary tabular-nums">
 							{t("shell.notifications.newCount", { count: unreadCount })}
 						</span>
 					) : null}
 				</div>
 
-				<div className="flex items-center gap-1">
-					{hasUnread ? (
+				<button
+					type="button"
+					onClick={onClose}
+					aria-label={t("shell.notifications.dismissAria")}
+					className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+				>
+					<X className="size-3.5" />
+				</button>
+			</div>
+
+			{hasItems ? (
+				<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-border/60 bg-foreground/2 px-3 py-1.5">
+					<div className="flex items-center gap-1">
 						<button
 							type="button"
-							onClick={onMarkAllRead}
-							className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+							onClick={() => {
+								onFilterChange("all")
+							}}
+							className={cn(
+								"shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
+								filter === "all"
+									? "bg-foreground/12 text-foreground"
+									: "text-muted-foreground hover:text-foreground",
+							)}
 						>
-							<CheckCheck className="size-3" />
-							<span>{t("shell.notifications.readAll")}</span>
+							{t("shell.notifications.allFilter", { count: totalCount })}
 						</button>
-					) : null}
-					{hasItems ? (
+						<button
+							type="button"
+							onClick={() => {
+								onFilterChange("unread")
+							}}
+							className={cn(
+								"shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors",
+								filter === "unread"
+									? "bg-foreground/12 text-foreground"
+									: "text-muted-foreground hover:text-foreground",
+							)}
+						>
+							{t("shell.notifications.unreadFilter", { count: unreadCount })}
+						</button>
+					</div>
+
+					<div className="flex items-center gap-1">
+						{hasUnread ? (
+							<button
+								type="button"
+								onClick={onMarkAllRead}
+								className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+							>
+								<CheckCheck className="size-3 shrink-0" />
+								<span>{t("shell.notifications.readAll")}</span>
+							</button>
+						) : null}
 						<button
 							type="button"
 							onClick={onClearAll}
 							aria-label={t("shell.notifications.clearAllAriaLabel")}
-							className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-medium text-muted-foreground transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-400"
+							className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-400"
 						>
-							<Trash2 className="size-3" />
+							<Trash2 className="size-3 shrink-0" />
 							<span>{t("common.clear")}</span>
 						</button>
-					) : null}
-					<button
-						type="button"
-						onClick={onClose}
-						aria-label={t("shell.notifications.dismissAria")}
-						className="cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
-					>
-						<X className="size-3.5" />
-					</button>
-				</div>
-			</div>
-
-			{hasItems ? (
-				<div className="flex items-center gap-1 border-b border-border/60 bg-foreground/2 px-3 py-1.5">
-					<button
-						type="button"
-						onClick={() => {
-							onFilterChange("all")
-						}}
-						className={cn(
-							"cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-							filter === "all"
-								? "bg-foreground/12 text-foreground"
-								: "text-muted-foreground hover:text-foreground",
-						)}
-					>
-						{t("shell.notifications.allFilter", { count: totalCount })}
-					</button>
-					<button
-						type="button"
-						onClick={() => {
-							onFilterChange("unread")
-						}}
-						className={cn(
-							"cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
-							filter === "unread"
-								? "bg-foreground/12 text-foreground"
-								: "text-muted-foreground hover:text-foreground",
-						)}
-					>
-						{t("shell.notifications.unreadFilter", { count: unreadCount })}
-					</button>
+					</div>
 				</div>
 			) : null}
 		</>

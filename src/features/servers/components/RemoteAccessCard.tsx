@@ -2,6 +2,8 @@ import { Activity, Clock3, Power, ShieldCheck } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { RemoteActionCategory, RemoteServerSummary } from "@/bindings"
 import RemoteGrantBadge from "@/features/servers/components/RemoteGrantBadge"
+import { formatList } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 
 interface RemoteAccessCardProps {
 	server: RemoteServerSummary
@@ -32,6 +34,7 @@ const actionGroup = {
 
 const RemoteAccessCard = ({ server, lastContact, mutationsSupported }: RemoteAccessCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const labels: Record<AccessGroup, string[]> = { monitoring: [], controls: [], administration: [] }
 	for (const action of server.supportedActions) {
 		labels[actionGroup[action]].push(t(`servers.remote.actions.${action}`))
@@ -60,7 +63,7 @@ const RemoteAccessCard = ({ server, lastContact, mutationsSupported }: RemoteAcc
 								{t(`servers.remote.accessGroups.${id}`)}
 							</dt>
 							<dd className="pl-5.5 leading-relaxed wrap-anywhere text-muted-foreground @sm:pl-0">
-								{labels[id].join(", ")}
+								{formatList(labels[id], locale)}
 							</dd>
 						</div>
 					)

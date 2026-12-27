@@ -25,7 +25,7 @@ const DockedLaunchBar = () => {
 		return null
 	}
 
-	const username = activeAccount?.username ?? "Player"
+	const username = activeAccount?.username ?? t("common.defaultPlayerName")
 	const isJava = target.kind === "java"
 	const runningInstances = isJava ? target.runningInstances : []
 	const progress = isJava ? target.progress : null

@@ -13,12 +13,13 @@ import {
 } from "@/features/settings/api/settingsApi"
 import {
 	clampMemoryRange,
-	formatRamGb,
 	getMaxAllocatableMemoryMb,
 	RAM_PRESETS_GB,
 	type JavaMemoryRangeValue,
 } from "@/features/settings/lib/memoryAllocation"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatGigabytes, formatGigabytesNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -30,6 +31,7 @@ interface GameplayStepProps {
 
 const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const isAndroid = isAndroidApp()
 	const systemMemoryQuery = useSystemMemory()
 	const memorySettingsQuery = useMemorySettings(!isAndroid)
@@ -72,17 +74,9 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 			},
 			onError: (error) => {
 				setDraftRange(null)
-				toast.error(
-					t("settings.java.memorySaveError", { defaultValue: "Could not save memory settings." }),
-					{
-						description: getApiErrorMessage(
-							error,
-							t("settings.java.memorySaveError", {
-								defaultValue: "Could not save memory settings.",
-							}),
-						),
-					},
-				)
+				toast.error(t("settings.java.memorySaveError"), {
+					description: getApiErrorMessage(error, t("settings.java.memorySaveError")),
+				})
 			},
 		})
 	}
@@ -121,30 +115,29 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 					</div>
 				) : isMemoryError || !isMemoryReady ? (
 					<p role="alert" className="py-2 text-xs text-destructive">
-						{t("settings.java.memoryUnavailable", {
-							defaultValue: "Could not detect device memory. Memory settings are unavailable.",
-						})}
+						{t("settings.java.memoryUnavailable")}
 					</p>
 				) : isAndroid ? (
 					<div className="flex flex-col gap-1 rounded-lg border border-border bg-foreground/4 p-3 text-xs">
 						<p className="font-medium text-foreground">
-							{t("settings.java.deviceRamLabel", { defaultValue: "Detected device RAM" })}:{" "}
-							{formatRamGb(systemMemoryQuery.data?.totalMb ?? 0)} GB
-						</p>
-						<p className="text-muted-foreground">
-							{t("settings.java.androidManagedDescription", {
-								defaultValue: "Horizon Android manages game memory automatically.",
+							{t("onboarding.gameplay.deviceRamLine", {
+								label: t("settings.java.deviceRamLabel"),
+								size: formatGigabytes(
+									(systemMemoryQuery.data?.totalMb ?? 0) / 1024,
+									locale,
+									{ maximumFractionDigits: 1 },
+									t,
+								),
 							})}
 						</p>
+						<p className="text-muted-foreground">{t("settings.java.androidManagedDescription")}</p>
 					</div>
 				) : (
 					<>
 						<p className="text-[11px] text-muted-foreground">
 							{t("settings.java.deviceRamSummary", {
-								deviceGb: formatRamGb(systemMemoryQuery.data?.totalMb ?? 0),
-								maxGb: formatRamGb(maxAllocatableMemoryMb),
-								defaultValue:
-									"Detected {{deviceGb}} GB device RAM. Up to {{maxGb}} GB can be assigned to Java.",
+								deviceGb: formatGigabytesNumber(systemMemoryQuery.data?.totalMb ?? 0, locale),
+								maxGb: formatGigabytesNumber(maxAllocatableMemoryMb, locale),
 							})}
 						</p>
 						<div className="flex items-center justify-between gap-2">
@@ -152,7 +145,12 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 								{t("onboarding.gameplay.ramLabel")}
 							</span>
 							<span className="rounded-md bg-primary/15 px-2 py-0.5 font-mono text-[12px] font-semibold text-primary">
-								{(rangeValue.maxRamMb / 1024).toFixed(2).replace(/\.?0+$/, "")} GB
+								{formatGigabytes(
+									rangeValue.maxRamMb / 1024,
+									locale,
+									{ maximumFractionDigits: 2 },
+									t,
+								)}
 							</span>
 						</div>
 
@@ -191,7 +189,7 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 											!isSelected && "bg-foreground/4 text-muted-foreground hover:text-foreground",
 										)}
 									>
-										{preset} GB
+										{formatGigabytes(preset, locale, { maximumFractionDigits: 0 }, t)}
 									</Button>
 								)
 							})}

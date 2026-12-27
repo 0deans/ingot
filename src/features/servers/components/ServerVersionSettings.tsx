@@ -127,17 +127,11 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 
 	return (
 		<SettingsSection
-			title={t("servers.versions.title", { defaultValue: "Core and version" })}
-			description={t("servers.versions.description", {
-				defaultValue: "Review changes to worlds and add-ons before switching a stopped server.",
-			})}
+			title={t("servers.versions.title")}
+			description={t("servers.versions.description")}
 		>
 			{!pending && status !== "stopped" && (
-				<p className="text-xs text-muted-foreground">
-					{t("servers.versions.stopFirst", {
-						defaultValue: "Stop the server to change its core or version.",
-					})}
-				</p>
+				<p className="text-xs text-muted-foreground">{t("servers.versions.stopFirst")}</p>
 			)}
 			{transaction.data?.error && (
 				<p role="alert" className="text-xs text-destructive">
@@ -146,18 +140,13 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 			)}
 			{error && (
 				<p role="alert" className="text-xs text-destructive">
-					{getApiErrorMessage(
-						error,
-						t("servers.versions.failed", { defaultValue: "The version operation failed." }),
-					)}
+					{getApiErrorMessage(error, t("servers.versions.failed"))}
 				</p>
 			)}
 			{(incomplete || transaction.data?.backup) && (
 				<div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-3">
 					<p className="text-sm">
-						{incomplete
-							? t("instanceVersion.incompleteMigration")
-							: t("servers.versions.backup", { defaultValue: "A version backup is available." })}
+						{incomplete ? t("instanceVersion.incompleteMigration") : t("servers.versions.backup")}
 					</p>
 					<div className="flex flex-wrap gap-2">
 						{transaction.data?.canRecover && (
@@ -268,13 +257,16 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 					)
 				}}
 			>
-				{t("servers.versions.check", { defaultValue: "Review version change" })}
+				{t("servers.versions.check")}
 			</Button>
 
 			{currentPlan && (
 				<div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-3">
 					<p className="text-sm">
-						{currentPlan.fromGameVersion} → {currentPlan.toGameVersion}
+						{t("servers.versions.transition", {
+							from: currentPlan.fromGameVersion,
+							to: currentPlan.toGameVersion,
+						})}
 					</p>
 					{currentPlan.worlds.length > 0 && (
 						<label className="flex items-center gap-2 text-sm">
@@ -286,9 +278,7 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 									setBackupWorlds(event.currentTarget.checked)
 								}}
 							/>
-							{t("servers.versions.backupWorlds", {
-								defaultValue: "Back up worlds before changing version",
-							})}
+							{t("servers.versions.backupWorlds")}
 						</label>
 					)}
 					{currentPlan.downgrade && (
@@ -301,10 +291,7 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 									setConfirmDowngrade(event.currentTarget.checked)
 								}}
 							/>
-							{t("servers.versions.acceptDowngrade", {
-								defaultValue:
-									"I understand that worlds opened in newer versions may become unusable after downgrading.",
-							})}
+							{t("servers.versions.acceptDowngrade")}
 						</label>
 					)}
 					<ul className="max-h-64 space-y-2 overflow-y-auto">
@@ -330,13 +317,13 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 										}}
 									>
 										<SelectTrigger aria-label={item.title}>
-											<SelectValue>{item.action}</SelectValue>
+											<SelectValue>{t(`servers.versions.actions.${item.action}`)}</SelectValue>
 										</SelectTrigger>
 										<SelectContent>
 											{item.actions.map((action) => {
 												return (
 													<SelectItem key={action} value={action}>
-														{action}
+														{t(`servers.versions.actions.${action}`)}
 													</SelectItem>
 												)
 											})}
@@ -378,24 +365,12 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 			>
 				<DialogContent showCloseButton={!pending}>
 					<DialogHeader>
-						<DialogTitle>
-							{t("servers.versions.confirm", { defaultValue: "Confirm version recovery action" })}
-						</DialogTitle>
+						<DialogTitle>{t("servers.versions.confirm")}</DialogTitle>
 						<DialogDescription>
-							{t(`servers.versions.confirmation.${confirmation ?? "recover"}`, {
-								defaultValue:
-									"This action changes the server’s saved version or its recovery backup.",
-							})}
+							{t(`servers.versions.confirmation.${confirmation ?? "recover"}`)}
 						</DialogDescription>
 					</DialogHeader>
-					{error && (
-						<p role="alert">
-							{getApiErrorMessage(
-								error,
-								t("servers.versions.failed", { defaultValue: "The version operation failed." }),
-							)}
-						</p>
-					)}
+					{error && <p role="alert">{getApiErrorMessage(error, t("servers.versions.failed"))}</p>}
 					<DialogFooter>
 						<Button
 							variant="outline"

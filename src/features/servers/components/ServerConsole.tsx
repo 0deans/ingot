@@ -68,8 +68,8 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="text-sm font-medium">
 					{!running && output
-						? t("servers.console.previousOutput", { defaultValue: "Previous session output" })
-						: t("servers.console.sessionOutput", { defaultValue: "Session output" })}
+						? t("servers.console.previousOutput")
+						: t("servers.console.sessionOutput")}
 				</h2>
 				<div className="flex min-w-0 flex-wrap gap-2">
 					{!followTail && output && (
@@ -80,7 +80,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 								setFollowTail(true)
 							}}
 						>
-							{t("servers.console.jumpToLatest", { defaultValue: "Jump to latest" })}
+							{t("servers.console.jumpToLatest")}
 						</Button>
 					)}
 					<Button
@@ -98,16 +98,13 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 
 			{logs.isError && (
 				<p role="alert" className="text-sm text-destructive">
-					{getApiErrorMessage(
-						logs.error,
-						t("servers.console.loadFailed", { defaultValue: "Could not load server output." }),
-					)}
+					{getApiErrorMessage(logs.error, t("servers.console.loadFailed"))}
 				</p>
 			)}
 			<div
 				ref={viewportRef}
 				role="region"
-				aria-label={t("servers.console.sessionOutput", { defaultValue: "Session output" })}
+				aria-label={t("servers.console.sessionOutput")}
 				tabIndex={0}
 				onScroll={(event) => {
 					const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
@@ -121,9 +118,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 					</p>
 				)}
 				{logs.isSuccess && !output && (
-					<p className="text-sm text-muted-foreground">
-						{t("servers.console.noOutput", { defaultValue: "No session output available." })}
-					</p>
+					<p className="text-sm text-muted-foreground">{t("servers.console.noOutput")}</p>
 				)}
 				{output && (
 					<pre className="font-mono text-xs wrap-anywhere whitespace-pre-wrap">{output}</pre>
@@ -135,7 +130,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 				onSubmit={handleSubmit}
 			>
 				<Input
-					aria-label={t("servers.console.command", { defaultValue: "Server command" })}
+					aria-label={t("servers.console.command")}
 					className="min-h-11 min-w-0 font-mono pointer-fine:min-h-0"
 					disabled={!running}
 					readOnly={sendCommand.isPending}
@@ -146,22 +141,15 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 					}}
 				/>
 				<Button type="submit" disabled={!canSubmit} className="min-h-11 pointer-fine:min-h-0">
-					{t("servers.console.sendCommand", { defaultValue: "Send command" })}
+					{t("servers.console.sendCommand")}
 				</Button>
 			</form>
 			{!running && (
-				<p className="text-sm text-muted-foreground">
-					{t("servers.console.commandsUnavailable", {
-						defaultValue: "Start the server to send commands.",
-					})}
-				</p>
+				<p className="text-sm text-muted-foreground">{t("servers.console.commandsUnavailable")}</p>
 			)}
 			{sendCommand.isError && (
 				<p role="alert" className="text-sm text-destructive">
-					{getApiErrorMessage(
-						sendCommand.error,
-						t("servers.console.commandFailed", { defaultValue: "Could not send the command." }),
-					)}
+					{getApiErrorMessage(sendCommand.error, t("servers.console.commandFailed"))}
 				</p>
 			)}
 		</section>

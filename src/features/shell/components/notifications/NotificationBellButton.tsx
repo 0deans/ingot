@@ -1,6 +1,8 @@
 import { Bell } from "lucide-react"
 import { type MouseEvent } from "react"
 import { useTranslation } from "react-i18next"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 interface NotificationBellButtonProps {
@@ -31,8 +33,12 @@ const NotificationBellButton = ({
 	onClick,
 }: NotificationBellButtonProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const hasUnread = unreadCount > 0
-	const badgeText = unreadCount > 9 ? "9+" : String(unreadCount)
+	const badgeText =
+		unreadCount > 9
+			? t("shell.notifications.unreadBadgeOverflow", { max: formatNumber(9, locale) })
+			: formatNumber(unreadCount, locale)
 	const badgeClass = resolveBellBadgeClass(hasUnreadError, hasUnreadWarning)
 	const sizeClass = size === "md" ? "size-8" : "size-7"
 	const ariaLabel = hasUnread

@@ -40,22 +40,16 @@ const SettingsDraftGuard = ({ dirty, saving }: SettingsDraftGuardProps) => {
 		>
 			<DialogContent showCloseButton={false}>
 				<DialogHeader>
-					<DialogTitle>
-						{t("servers.settings.unsavedTitle", { defaultValue: "Unsaved server settings" })}
-					</DialogTitle>
-					<DialogDescription>
-						{t("servers.settings.unsavedDescription", {
-							defaultValue: "Stay to finish editing or discard your changes and leave.",
-						})}
-					</DialogDescription>
+					<DialogTitle>{t("servers.settings.unsavedTitle")}</DialogTitle>
+					<DialogDescription>{t("servers.settings.unsavedDescription")}</DialogDescription>
 				</DialogHeader>
 
 				<DialogFooter>
 					<Button variant="outline" onClick={blocker.reset}>
-						{t("servers.settings.keepEditing", { defaultValue: "Keep editing" })}
+						{t("servers.settings.keepEditing")}
 					</Button>
 					<Button variant="destructive" disabled={saving} onClick={blocker.proceed}>
-						{t("servers.settings.discardAndLeave", { defaultValue: "Discard and leave" })}
+						{t("servers.settings.discardAndLeave")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

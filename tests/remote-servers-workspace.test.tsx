@@ -591,7 +591,7 @@ describe("remote servers workspace & isolation", () => {
 		expect(await screen.findByRole("heading", { name: "Alpha Survival", level: 1 })).toBeTruthy()
 		expect(screen.getByText("View")).toBeTruthy()
 		const viewAccess = within(screen.getByRole("region", { name: "Server access" }))
-		expect(viewAccess.getByText("List, Status, Metrics")).toBeTruthy()
+		expect(viewAccess.getByText("List, Status, and Metrics")).toBeTruthy()
 		expect(viewAccess.queryByText("Server controls")).toBeNull()
 		expect(screen.getAllByText("12.5%").length).toBeGreaterThan(0)
 		expect(screen.getAllByText("512 MB").length).toBeGreaterThan(0)
@@ -624,7 +624,7 @@ describe("remote servers workspace & isolation", () => {
 		expect(await screen.findByRole("heading", { name: "Beta Survival", level: 1 })).toBeTruthy()
 		expect(screen.getByText("Admin")).toBeTruthy()
 		const adminAccess = within(screen.getByRole("region", { name: "Server access" }))
-		expect(adminAccess.getByText("Start, Stop")).toBeTruthy()
+		expect(adminAccess.getByText("Start and Stop")).toBeTruthy()
 		expect(adminAccess.getByText("Console commands")).toBeTruthy()
 		expect(rpc.remote.subscribe_remote).not.toHaveBeenCalledWith(
 			"sess-beta-1",

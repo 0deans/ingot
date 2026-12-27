@@ -25,6 +25,7 @@ import {
 } from "@/features/instance-detail/components/content/contentModel"
 import { useInstanceById } from "@/features/play/hooks/useInstanceRuntime"
 import { supportsMods } from "@/features/play/instanceModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import { toast } from "@/shared/ui/sonner"
 
 export interface InstanceContentScope {
@@ -239,7 +240,7 @@ export const InstanceContentProvider = ({ instanceId, children }: InstanceConten
 				return
 			}
 			toast.error(t("instanceDetail.content.checkUpdatesError"), {
-				description: String(err),
+				description: getApiErrorMessage(err, t("instanceDetail.content.checkUpdatesError")),
 			})
 		} finally {
 			setCheckingScope((prev) => {

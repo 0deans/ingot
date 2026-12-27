@@ -1,4 +1,6 @@
 import { z } from "zod"
+import { formatDate, formatNumber, formatTime } from "@/shared/i18n/formatters"
+import { i18n } from "@/shared/i18n/i18n"
 
 export const APP_LOCALES = [
 	"en",
@@ -161,17 +163,22 @@ export const findLanguageMeta = (code: AppLocaleCode): AppLanguageMeta => {
 	return found ?? APP_LANGUAGES[0]
 }
 
-export const filterLanguages = (query: string): readonly AppLanguageMeta[] => {
+export const filterLanguages = (
+	query: string,
+	getLocalizedName?: (code: AppLocaleCode) => string,
+): readonly AppLanguageMeta[] => {
 	const normalized = query.trim().toLowerCase()
 	if (!normalized) {
 		return APP_LANGUAGES
 	}
 
 	return APP_LANGUAGES.filter((lang) => {
+		const localized = getLocalizedName ? getLocalizedName(lang.code).toLowerCase() : ""
 		return (
 			lang.nativeName.toLowerCase().includes(normalized) ||
 			lang.englishName.toLowerCase().includes(normalized) ||
-			lang.code.toLowerCase().includes(normalized)
+			lang.code.toLowerCase().includes(normalized) ||
+			localized.includes(normalized)
 		)
 	})
 }
@@ -184,39 +191,28 @@ export interface LocaleFormatPreview {
 }
 
 export const formatLocalePreview = (localeCode: AppLocaleCode): LocaleFormatPreview => {
-	try {
-		const dateSample = new Intl.DateTimeFormat(localeCode, {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-			timeZone: "UTC",
-		}).format(SAMPLE_PREVIEW_DATE)
+	const dateSample = formatDate(SAMPLE_PREVIEW_DATE, localeCode, {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	})
+	const timeSample = formatTime(SAMPLE_PREVIEW_DATE, localeCode, {
+		hour: "2-digit",
+		minute: "2-digit",
+		timeZone: "UTC",
+	})
+	const sizeNumber = formatNumber(SAMPLE_SIZE_GB, localeCode, {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	})
+	const numberSample = formatNumber(SAMPLE_MOD_COUNT, localeCode)
+	const sizeSample = i18n.t("units.memory.gb", { value: sizeNumber })
 
-		const timeSample = new Intl.DateTimeFormat(localeCode, {
-			hour: "2-digit",
-			minute: "2-digit",
-			timeZone: "UTC",
-		}).format(SAMPLE_PREVIEW_DATE)
-
-		const sizeNumber = new Intl.NumberFormat(localeCode, {
-			minimumFractionDigits: 2,
-			maximumFractionDigits: 2,
-		}).format(SAMPLE_SIZE_GB)
-
-		const numberSample = new Intl.NumberFormat(localeCode).format(SAMPLE_MOD_COUNT)
-
-		return {
-			dateSample,
-			timeSample,
-			sizeSample: `${sizeNumber} GB`,
-			numberSample,
-		}
-	} catch {
-		return {
-			dateSample: "Nov 17, 2026",
-			timeSample: "02:30 PM",
-			sizeSample: "2.45 GB",
-			numberSample: "12,480",
-		}
+	return {
+		dateSample,
+		timeSample,
+		sizeSample,
+		numberSample,
 	}
 }

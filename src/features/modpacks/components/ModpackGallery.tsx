@@ -49,7 +49,7 @@ const ModpackGallery = ({ screenshots, packName }: ModpackGalleryProps) => {
 				actions={
 					safeUrl ? (
 						<a href={safeUrl} target="_blank" rel="noopener noreferrer">
-							{t("modpacks.openOriginal", { defaultValue: "Open original" })}
+							{t("modpacks.openOriginal")}
 						</a>
 					) : null
 				}

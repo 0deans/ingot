@@ -1,41 +1,19 @@
 import { Download } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { formatCompactNumber, formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 
 interface DownloadCountProps {
 	count: number
 }
 
-interface CountFormatters {
-	compact: Intl.NumberFormat
-	exact: Intl.NumberFormat
-}
-
-const formattersByLocale = new Map<string, CountFormatters>()
-
-const getCountFormatters = (locale: string): CountFormatters => {
-	const existing = formattersByLocale.get(locale)
-	if (existing) {
-		return existing
-	}
-	const created: CountFormatters = {
-		compact: new Intl.NumberFormat(locale, {
-			notation: "compact",
-			maximumFractionDigits: 1,
-		}),
-		exact: new Intl.NumberFormat(locale),
-	}
-	formattersByLocale.set(locale, created)
-	return created
-}
-
 const DownloadCount = ({ count }: DownloadCountProps) => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 
-	const locale = i18n.resolvedLanguage ?? i18n.language
-	const formatters = getCountFormatters(locale)
-	const compact = formatters.compact.format(count)
-	const exact = formatters.exact.format(count)
-	const accessibleLabel = t("modpacks.downloadsCount", { downloads: exact })
+	const compact = formatCompactNumber(count, locale)
+	const exact = formatNumber(count, locale)
+	const accessibleLabel = t("modpacks.downloadsCount", { count, downloads: exact })
 
 	return (
 		<span
@@ -44,7 +22,7 @@ const DownloadCount = ({ count }: DownloadCountProps) => {
 			title={accessibleLabel}
 		>
 			<Download aria-hidden="true" className="size-3 shrink-0" />
-			<span>{t("modpacks.downloadsCount", { downloads: compact })}</span>
+			<span>{t("modpacks.downloadsCount", { count, downloads: compact })}</span>
 		</span>
 	)
 }

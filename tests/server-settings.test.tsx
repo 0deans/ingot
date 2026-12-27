@@ -235,11 +235,11 @@ describe("server settings", () => {
 			{ key: "white-list", value: "truefdsdsd" },
 		])
 		const user = renderSettings()
-		const whitelist = await screen.findByRole("combobox", { name: /white list/i })
+		const whitelist = await screen.findByRole("combobox", { name: "Allowlist" })
 		expect(whitelist.getAttribute("aria-invalid")).toBe("true")
 		await user.click(whitelist)
-		await user.click(await screen.findByRole("option", { name: "true" }))
-		const repaired = await screen.findByRole("switch", { name: /white list/i })
+		await user.click(await screen.findByRole("option", { name: "True" }))
+		const repaired = await screen.findByRole("switch", { name: "Allowlist" })
 		await user.click(within(formFor(repaired)).getByRole("button", { name: "Save Changes" }))
 		await waitFor(() => {
 			expect(rpc.servers.config.set_server_properties_all).toHaveBeenCalledWith("server-a", [
@@ -300,8 +300,8 @@ describe("server settings", () => {
 		await user.click(screen.getByRole("button", { name: "Resource packs" }))
 		await user.click(screen.getByRole("button", { name: /other properties/i }))
 		const rcon = await screen.findByRole("switch", { name: /enable rcon/i })
-		const port = screen.getByRole("textbox", { name: /rcon\.port/i })
-		const hash = screen.getByRole("textbox", { name: /resource pack sha1/i })
+		const port = screen.getByRole("textbox", { name: /rcon port/i })
+		const hash = screen.getByRole("textbox", { name: /resource pack sha-1/i })
 		const custom = screen.getByRole("textbox", { name: /plugin custom option/i })
 		const save = within(formFor(port)).getByRole("button", { name: "Save Changes" })
 
@@ -370,7 +370,7 @@ describe("server settings", () => {
 
 		expect(algorithm.getAttribute("aria-invalid")).toBe("true")
 		await user.click(algorithm)
-		const snappy = await screen.findByRole("option", { name: "snappy" })
+		const snappy = await screen.findByRole("option", { name: "Snappy" })
 		expect(screen.queryByRole("option", { name: "unsupported" })).toBeNull()
 		await user.click(snappy)
 		await user.clear(viewDistance)

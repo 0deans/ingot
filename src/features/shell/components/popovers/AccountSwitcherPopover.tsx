@@ -89,7 +89,10 @@ const AccountSwitcherList = ({
 								) : null}
 							</div>
 							<span className="block truncate text-[10.5px] text-muted-foreground">
-								{t(ACCOUNT_TYPE_LABEL_KEYS[account.type])} · {account.uuid.slice(0, 8)}
+								{t("common.metaPair", {
+									first: t(ACCOUNT_TYPE_LABEL_KEYS[account.type]),
+									second: account.uuid.slice(0, 8),
+								})}
 							</span>
 						</div>
 						{isActive ? <Check className="size-3.5 shrink-0 text-primary" /> : null}

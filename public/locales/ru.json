@@ -50,7 +50,29 @@
 		"saveChanges": "Сохранить изменения",
 		"none": "Нет",
 		"showLess": "Свернуть",
-		"browse": "Обзор"
+		"browse": "Обзор",
+		"previous": "Назад",
+		"next": "Далее",
+		"hide": "Скрыть",
+		"show": "Показать",
+		"cancelling": "Отмена…",
+		"justNow": "Только что",
+		"never": "Никогда",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} №{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Ошибка"
 	},
 	"nav": {
 		"badges": {
@@ -97,8 +119,8 @@
 				"shortLabel": "Настройки"
 			},
 			"uiTest": {
-				"label": "UI Lab",
-				"shortLabel": "UI Lab"
+				"label": "Лаборатория UI",
+				"shortLabel": "Лаб. UI"
 			}
 		}
 	},
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Ожидание",
-		"statusActive": "Активно: {{count}}",
 		"collapseSidebar": "Свернуть панель",
 		"expandSidebar": "Развернуть панель",
 		"collapseSidebarAria": "Свернуть боковую панель",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Закрыть список процессов",
-			"dismissAria": "Скрыть окно процессов"
+			"dismissAria": "Скрыть окно процессов",
+			"waitingForPlayers": "Ожидание игроков",
+			"installingPack": "Сборка",
+			"phaseLabels": {
+				"preparing": "Подготовка…",
+				"installing": "Установка…",
+				"starting": "Запуск…",
+				"downloading": "Загрузка…",
+				"verifying": "Проверка…",
+				"stopping": "Остановка…"
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} №{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Уведомления",
 			"centerAria": "Центр уведомлений",
 			"dismissToastAria": "Закрыть уведомление",
-			"unreadAria": "Уведомления (непрочитанных: {{count}})",
 			"newCount": "Новых: {{count}}",
 			"readAll": "Прочитать всё",
 			"clearAllAriaLabel": "Очистить все уведомления",
@@ -188,9 +222,18 @@
 			"dismissItemAria": "Скрыть {{title}}",
 			"timeAgo": {
 				"justNow": "Только что",
-				"minutesAgo": "{{count}} мин. назад",
-				"hoursAgo": "{{count}} ч. назад",
-				"daysAgo": "{{count}} дн. назад"
+				"minutesAgo_one": "{{count}} мин. назад",
+				"minutesAgo_few": "{{count}} мин. назад",
+				"minutesAgo_many": "{{count}} мин. назад",
+				"minutesAgo_other": "{{count}} мин. назад",
+				"hoursAgo_one": "{{count}} ч. назад",
+				"hoursAgo_few": "{{count}} ч. назад",
+				"hoursAgo_many": "{{count}} ч. назад",
+				"hoursAgo_other": "{{count}} ч. назад",
+				"daysAgo_one": "{{count}} дн. назад",
+				"daysAgo_few": "{{count}} дн. назад",
+				"daysAgo_many": "{{count}} дн. назад",
+				"daysAgo_other": "{{count}} дн. назад"
 			},
 			"categories": {
 				"instance": "Экземпляр",
@@ -198,8 +241,21 @@
 				"download": "Загрузка",
 				"auth": "Аккаунт",
 				"system": "Система"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Уведомления (непрочитанных: {{count}})",
+			"unreadAria_few": "Уведомления (непрочитанных: {{count}})",
+			"unreadAria_many": "Уведомления (непрочитанных: {{count}})",
+			"unreadAria_other": "Уведомления (непрочитанных: {{count}})"
+		},
+		"recoveryStatus": "Восстановление",
+		"titlebarFallback": "Резервная строка заголовка",
+		"sidebarRecoveryAria": "Восстановление боковой панели",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "Активно: {{count}}",
+		"statusActive_few": "Активно: {{count}}",
+		"statusActive_many": "Активно: {{count}}",
+		"statusActive_other": "Активно: {{count}}"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +285,101 @@
 				"backendDescription": "Произошла непредвиденная ошибка при обращении к бэкенду лаунчера.",
 				"renderDescription": "На этой странице произошла ошибка отображения. Панель заголовка и навигация остаются активными, чтобы вы могли повторить попытку или переключить раздел."
 			}
+		},
+		"unexpected": "Произошла непредвиденная ошибка.",
+		"openExternalLinkFailed": "Не удалось открыть внешнюю ссылку",
+		"unsupportedExternalUrl": "Неподдерживаемый внешний URL",
+		"browserBlockedExternalLink": "Браузер заблокировал открытие внешней ссылки",
+		"androidFilePickerUnavailable": "Выбор файлов Android недоступен.",
+		"androidFilePickerFailed": "Не удалось выбрать файл.",
+		"deviceMemoryUnavailable": "Объём памяти устройства недоступен.",
+		"remoteSessionMismatch": "Несоответствие метаданных ответа на удалённую подписку",
+		"remoteCatalogMismatch": "Ответ удалённого каталога не соответствует активному узлу или сеансу",
+		"remoteSessionRetired": "Удалённый сеанс {{sessionId}} для узла {{peerId}} завершён",
+		"passwordInput": {
+			"show": "Показать пароль",
+			"hide": "Скрыть пароль"
+		},
+		"icon": {
+			"readDataUrlFailed": "Не удалось прочитать файл значка как URL данных",
+			"readFailed": "Не удалось прочитать файл значка",
+			"canvasUnavailable": "Не удалось создать 2D-контекст холста",
+			"invalidImage": "Некорректный файл изображения",
+			"mustBeImage": "Файл значка должен быть изображением",
+			"tooLarge": "Размер файла значка не должен превышать 4 МБ"
+		},
+		"archive": {
+			"readChunkFailed": "Не удалось прочитать фрагмент архива.",
+			"invalidChunk": "Некорректный фрагмент архива.",
+			"invalidEncoding": "Некорректная кодировка архива."
+		},
+		"imageCopy": {
+			"readFailed": "Не удалось прочитать изображение (HTTP {{status}})",
+			"canvasUnavailable": "2D-контекст холста недоступен",
+			"encodeFailed": "Не удалось закодировать изображение в PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Не удалось прочитать файл скина"
+		},
+		"updater": {
+			"checkFailed": "Не удалось проверить наличие обновлений.",
+			"invalidMetadata": "Получены некорректные метаданные обновления от системы обновлений.",
+			"defaultNotes": "Новая версия Ingot готова к установке.",
+			"previewInstallBlocked": "Это предварительное обновление нельзя установить. Сначала проверьте наличие обновлений.",
+			"restartRequired": "Обновление установлено. Перезапустите Ingot для завершения обновления.",
+			"mockNotes": "Улучшена анимация интерфейса, унифицированы элементы управления и исправлена общая стабильность."
+		},
+		"qrScanner": {
+			"emptyCode": "Отсканированный QR-код не содержит текста.",
+			"unavailable": "Сканер QR-кодов недоступен на этом устройстве.",
+			"failed": "Не удалось отсканировать QR-код.",
+			"unrecognized": "Получен нераспознанный ответ сканера QR-кодов.",
+			"startFailed": "Не удалось запустить сканер QR-кодов."
+		},
+		"androidHost": {
+			"bridgeFailed": "Сбой вызова моста фоновой службы Android.",
+			"disposed": "Координатор хост-службы Android уже освобождён.",
+			"multicastSyncFailed": "Не удалось синхронизировать блокировку многоадресного обнаружения Android.",
+			"multicastUnavailable": "Мост многоадресного обнаружения Android недоступен.",
+			"notificationTitleServer": "Хост сервера Ingot",
+			"notificationTitleTunnel": "Туннель Ingot активен",
+			"notificationTitleRemote": "Удалённый хост Ingot",
+			"notificationRemoteActive": "Удалённый хостинг активен",
+			"notificationServersAndTunnels": "Активны: {{servers}} и {{tunnels}}",
+			"notificationServersRunning_one": "Запущен {{count}} сервер",
+			"notificationServersRunning_few": "Запущено {{count}} сервера",
+			"notificationServersRunning_many": "Запущено {{count}} серверов",
+			"notificationServersRunning_other": "Запущено серверов: {{count}}",
+			"notificationTunnelsActive_one": "Активен {{count}} туннель",
+			"notificationTunnelsActive_few": "Активно {{count}} туннеля",
+			"notificationTunnelsActive_many": "Активно {{count}} туннелей",
+			"notificationTunnelsActive_other": "Активно туннелей: {{count}}",
+			"serverCount_one": "{{count}} сервер",
+			"serverCount_few": "{{count}} сервера",
+			"serverCount_many": "{{count}} серверов",
+			"serverCount_other": "серверов: {{count}}",
+			"tunnelCount_one": "{{count}} туннель",
+			"tunnelCount_few": "{{count}} туннеля",
+			"tunnelCount_many": "{{count}} туннелей",
+			"tunnelCount_other": "туннелей: {{count}}"
+		},
+		"customTheme": {
+			"invalidHex": "Укажите корректный HEX-цвет (#RGB, #RGBA, #RRGGBB или #RRGGBBAA).",
+			"unsupportedColor": "Используйте HEX (#rrggbb) или корректный синтаксис rgb(), hsl(), oklch() или oklab().",
+			"invalidFunctionSyntax": "Некорректный синтаксис {{fnName}}(). Проверьте каналы и необязательную альфа-компоненту.",
+			"invalidAlpha": "Некорректное значение прозрачности «{{alpha}}» в {{fnName}}(). Используйте 0–1 или 0%–100%.",
+			"invalidChannels": "Некорректные значения каналов {{fnName}}() или выход за допустимый диапазон.",
+			"colorRequired": "Необходимо указать цвет.",
+			"colorTooLong": "Значение цвета не должно превышать 64 символа.",
+			"invalidColor": "Некорректное значение цвета CSS.",
+			"emptyJson": "JSON темы не может быть пустым.",
+			"invalidJsonSyntax": "Некорректный синтаксис JSON.",
+			"invalidJson": "Некорректный JSON: {{message}}",
+			"rootPath": "корень",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +436,35 @@
 			"today": "Сегодня",
 			"yesterday": "Вчера",
 			"lastWeek": "На прошлой неделе",
-			"hoursAgoShort": "{{count}} ч. назад",
-			"daysAgoShort": "{{count}} дн. назад",
-			"weeksAgoShort": "{{count}} нед. назад",
-			"hoursAgoLong": "{{count}} ч. назад",
-			"daysAgoLong": "{{count}} дн. назад",
-			"weeksAgoLong": "{{count}} нед. назад",
-			"weekAgoLong": "{{count}} нед. назад"
+			"justNow": "Только что",
+			"minutesAgoShort_one": "{{formattedCount}} мин. назад",
+			"minutesAgoShort_few": "{{formattedCount}} мин. назад",
+			"minutesAgoShort_many": "{{formattedCount}} мин. назад",
+			"minutesAgoShort_other": "{{formattedCount}} мин. назад",
+			"hoursAgoShort_one": "{{count}} ч. назад",
+			"hoursAgoShort_few": "{{count}} ч. назад",
+			"hoursAgoShort_many": "{{count}} ч. назад",
+			"hoursAgoShort_other": "{{count}} ч. назад",
+			"daysAgoShort_one": "{{count}} дн. назад",
+			"daysAgoShort_few": "{{count}} дн. назад",
+			"daysAgoShort_many": "{{count}} дн. назад",
+			"daysAgoShort_other": "{{count}} дн. назад",
+			"weeksAgoShort_one": "{{count}} нед. назад",
+			"weeksAgoShort_few": "{{count}} нед. назад",
+			"weeksAgoShort_many": "{{count}} нед. назад",
+			"weeksAgoShort_other": "{{count}} нед. назад",
+			"hoursAgoLong_one": "{{count}} ч. назад",
+			"hoursAgoLong_few": "{{count}} ч. назад",
+			"hoursAgoLong_many": "{{count}} ч. назад",
+			"hoursAgoLong_other": "{{count}} ч. назад",
+			"daysAgoLong_one": "{{count}} дн. назад",
+			"daysAgoLong_few": "{{count}} дн. назад",
+			"daysAgoLong_many": "{{count}} дн. назад",
+			"daysAgoLong_other": "{{count}} дн. назад",
+			"weeksAgoLong_one": "{{count}} нед. назад",
+			"weeksAgoLong_few": "{{count}} нед. назад",
+			"weeksAgoLong_many": "{{count}} нед. назад",
+			"weeksAgoLong_other": "{{count}} нед. назад"
 		},
 		"allInstancesHeading": "Все экземпляры",
 		"noMatchesTitle": "Нет экземпляров, подходящих под фильтры",
@@ -302,7 +475,8 @@
 			"cycleTagTitle": "Нажмите, чтобы сменить цвет тега",
 			"cycleTagAria": "Сменить цвет тега для {{name}}",
 			"played": "Сыграно: {{playtime}}",
-			"neverPlayed": "Ещё не запускался"
+			"neverPlayed": "Ещё не запускался",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Играть как",
@@ -312,7 +486,10 @@
 			"launchAnother": "Запустить ещё",
 			"stopAll": "Остановить всё ({{count}})",
 			"manageProcessesAria": "Выберите запущенный процесс для остановки",
-			"runningProcessesTitle": "Запущенные процессы ({{count}})"
+			"runningProcessesTitle": "Запущенные процессы ({{count}})",
+			"playingAsNamed": "Играет как {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Закрыть контекстное меню экземпляра",
@@ -378,7 +555,40 @@
 			"deleting": "Удаление...",
 			"confirmAction": "Удалить экземпляр"
 		},
-		"ungroupedHeading": "Без группы"
+		"ungroupedHeading": "Без группы",
+		"loaders": {
+			"vanilla": "Ванильный",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft (ванильный)",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Пре-релиз",
+			"snapshot": "Снапшот",
+			"beta": "Бета",
+			"alpha": "Альфа",
+			"release": "Релиз"
+		},
+		"create": {
+			"loaderVersionRequired": "Необходимо выбрать версию загрузчика",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Не удалось обработать значок",
+			"submitError": "Не удалось создать экземпляр"
+		},
+		"import": {
+			"submitError": "Не удалось импортировать экземпляр"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Назад к игре",
@@ -445,7 +655,13 @@
 			"jumpToLatest": "К последним строкам",
 			"copied": "Лог скопирован в буфер обмена",
 			"copyError": "Не удалось скопировать лог",
-			"shareError": "Не удалось поделиться логом"
+			"shareError": "Не удалось поделиться логом",
+			"uploaded": "Лог загружен:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +673,9 @@
 			"filters": {
 				"all": "Все",
 				"enabled": "Включённые",
-				"disabled": "Выключенные"
+				"disabled": "Выключенные",
+				"modJar": "JAR-файл мода",
+				"packZip": "ZIP-архив набора"
 			},
 			"loading": "Загрузка контента...",
 			"loadError": "Не удалось загрузить контент: {{error}}",
@@ -497,7 +715,6 @@
 			"checkUpdates": "Проверить обновления",
 			"openFolder": "Открыть папку",
 			"updatesAvailable": "Доступны обновления",
-			"updatesDescription": "Доступны обновления для {{count}} элемент(ов).",
 			"updateCurrentLabel": "Текущая",
 			"updateLatestLabel": "Новая",
 			"applyingUpdates": "Применение обновлений...",
@@ -516,7 +733,34 @@
 			"openFolderError": "Не удалось открыть папку контента",
 			"selectAllFiltered": "Выбрать все видимые",
 			"clearSelection": "Снять выделение",
-			"confirmDeleteItem": "Удалить {{name}} с диска?"
+			"confirmDeleteItem": "Удалить {{name}} с диска?",
+			"importLocalSuccess": "Импортирован файл {{name}}",
+			"importLocalError": "Не удалось импортировать файл",
+			"importLocalFile": "Импортировать файл…",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Отслеживается",
+				"identified": "Определено",
+				"local": "Локальный",
+				"manual": "Вручную",
+				"unknown": "Неизвестно"
+			},
+			"channels": {
+				"release": "Релиз",
+				"beta": "Бета",
+				"alpha": "Альфа",
+				"snapshot": "Снапшот",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Категория «{{category}}» пока пуста.",
+			"updatesDescription_one": "Доступно обновление для {{count}} элемента.",
+			"updatesDescription_few": "Доступны обновления для {{count}} элементов.",
+			"updatesDescription_many": "Доступны обновления для {{count}} элементов.",
+			"updatesDescription_other": "Доступны обновления (элементов: {{count}})."
 		},
 		"worlds": {
 			"loadingBackups": "Загрузка резервных копий...",
@@ -533,7 +777,7 @@
 			"quickPlay": "Быстрый вход",
 			"resetDimension": "Сбросить измерение",
 			"openFolder": "Открыть папку",
-			"resetDimensionLabel": "Сбросить {{dimension}}",
+			"resetDimensionLabel": "Сбросить измерение:",
 			"dimensionNether": "Незер",
 			"dimensionTheEnd": "Край",
 			"confirmDeleteDimension": "Удалить данные измерения {{dimension}}? Это действие нельзя отменить.",
@@ -593,7 +837,12 @@
 		"channels": {
 			"Release": "Релиз",
 			"Beta": "Бета",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Релиз",
+			"beta": "Бета",
+			"alpha": "Альфа",
+			"snapshot": "Снапшот",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Производительность",
@@ -602,7 +851,7 @@
 			"Space": "Космос",
 			"RPG": "RPG",
 			"Quests": "Квесты",
-			"Rust Engine": "Rust Engine",
+			"Rust Engine": "Движок Rust",
 			"Vulkan": "Vulkan",
 			"Kitchen Sink": "Всё подряд",
 			"Endgame": "Эндгейм",
@@ -631,7 +880,6 @@
 		},
 		"searchPlaceholder": "Поиск проектов...",
 		"byAuthor": "от {{author}}",
-		"downloadsCount": "{{downloads}} загрузок",
 		"backToModpacksAria": "Назад к сборкам",
 		"chooseVersion": "Выбрать версию",
 		"installTitle": "Установить {{name}}",
@@ -651,7 +899,62 @@
 			"shaderPanorama": "Панорама с шейдерами",
 			"worldSpawn": "Обзор спавна мира",
 			"telemetry": "Телеметрия производительности"
-		}
+		},
+		"openOriginal": "Открыть оригинал",
+		"loadError": "Не удалось загрузить проекты.",
+		"noResults": "Подходящие проекты не найдены.",
+		"clearFilters": "Сбросить фильтры",
+		"allVersions": "Все версии",
+		"importLocalSuccess": "Импортирована сборка {{name}}",
+		"importLocalError": "Не удалось импортировать архив сборки",
+		"importLocal": "Импорт сборки",
+		"targetInstance": "Целевой экземпляр",
+		"source": "Источник",
+		"version": "Версия Minecraft",
+		"loader": "Загрузчик",
+		"allLoaders": "Все загрузчики",
+		"sort": "Сортировка",
+		"aggregateLimit": "Режим «Все источники» объединяет Modrinth и CurseForge. Результаты смешиваются в выбранном порядке каждого источника, поэтому общая сортировка приблизительна.",
+		"noVersions": "Доступные выпуски отсутствуют.",
+		"versions": "Версии",
+		"releaseUnavailable": "Загрузка недоступна",
+		"instanceName": "Название экземпляра",
+		"selectInstance": "Выберите экземпляр",
+		"nameExists": "Экземпляр с таким названием уже существует. Выберите другое имя.",
+		"createInstance": "Создать экземпляр",
+		"selectVersion": "Выберите выпуск",
+		"searchVersions": "Поиск выпусков, версий игры или загрузчиков",
+		"noMatchingVersions": "Подходящие выпуски не найдены",
+		"noCompatibleVersions": "Нет выпусков, совместимых с версией Minecraft и загрузчиком этого экземпляра.",
+		"replaceExisting": "Файл уже существует",
+		"replaceExistingDescription": "Файл с таким именем уже установлен. Заменить его?",
+		"replaceFile": "Заменить",
+		"replaceConflict": "Файл с таким именем уже существует.",
+		"installFailed": "Не удалось выполнить установку.",
+		"overview": "Обзор",
+		"galleryTitle": "Галерея",
+		"providerPage": "Открыть страницу источника",
+		"types": {
+			"modpack": "Сборка"
+		},
+		"filters": {
+			"archive": "Архив сборки"
+		},
+		"loaders": {
+			"vanilla": "Ванильный",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Вернуться к каталогу",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} загрузка",
+		"downloadsCount_few": "{{downloads}} загрузки",
+		"downloadsCount_many": "{{downloads}} загрузок",
+		"downloadsCount_other": "Загрузок: {{downloads}}"
 	},
 	"news": {
 		"title": "Новости и события",
@@ -686,7 +989,10 @@
 			"createInstance": "Создать экземпляр",
 			"viewOnMinecraftNet": "Открыть на Minecraft.net",
 			"retry": "Попробовать снова",
-			"showMore": "Показать ещё (осталось {{count}})"
+			"showMore_one": "Показать ещё (осталось {{count}})",
+			"showMore_few": "Показать ещё (осталось {{count}})",
+			"showMore_many": "Показать ещё (осталось {{count}})",
+			"showMore_other": "Показать ещё (осталось {{count}})"
 		},
 		"detail": {
 			"loading": "Загрузка полного текста...",
@@ -711,7 +1017,9 @@
 			"all": "Все миры",
 			"survival": "Выживание",
 			"creative": "Творческий",
-			"hardcore": "Хардкор"
+			"hardcore": "Хардкор",
+			"adventure": "Приключение",
+			"spectator": "Наблюдатель"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Недавние",
@@ -745,7 +1053,8 @@
 		},
 		"dimensions": {
 			"nether": "Незер",
-			"theEnd": "Край"
+			"theEnd": "Край",
+			"overworld": "Верхний мир"
 		},
 		"importDialog": {
 			"title": "Импорт архива мира",
@@ -759,7 +1068,9 @@
 			"submit": "Импортировать мир",
 			"success": "Мир импортирован",
 			"error": "Не удалось импортировать мир",
-			"noInstances": "Создайте экземпляр Java перед импортом мира."
+			"noInstances": "Создайте экземпляр Java перед импортом мира.",
+			"zipArchiveFilter": "ZIP-архив",
+			"chooseArchivePlaceholder": "Выберите .zip-архив мира"
 		},
 		"backupsDialog": {
 			"title": "Резервные копии мира",
@@ -884,7 +1195,6 @@
 				"waiting": "Ожидание вывода живой консоли…",
 				"loadFailed": "Не удалось подписаться на удалённую консоль.",
 				"streamClosed": "Поток консоли закрыт.",
-				"logGap": "[Пропущено строк лога: {{count}}]",
 				"truncated": "[обрезано]",
 				"commandsReadOnlyNotice": "Отправка удалённых команд недоступна, пока не включены действия удалённой консоли.",
 				"commandsUnsupported": "Удалённые команды консоли не поддерживаются для этого сервера.",
@@ -898,7 +1208,12 @@
 					"tooLong": "Команда консоли превышает максимальную длину.",
 					"invalidChars": "Команда консоли не может содержать переносы строк или управляющие символы.",
 					"leadingSlash": "Уберите ведущий символ '/' из команд консоли сервера."
-				}
+				},
+				"logGap_one": "[Пропущена {{count}} строка лога]",
+				"logGap_few": "[Пропущено {{count}} строки лога]",
+				"logGap_many": "[Пропущено {{count}} строк лога]",
+				"logGap_other": "[Пропущено строк лога: {{count}}]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Администрирование игроков",
@@ -941,7 +1256,7 @@
 			}
 		},
 		"count_one": "{{count}} управляемый сервер",
-		"count_other": "Управляемых серверов: {{count}}",
+		"count_other": "{{count}} управляемых серверов",
 		"addServer": "Новый сервер",
 		"start": "Запустить",
 		"wake": "Разбудить",
@@ -1036,8 +1351,545 @@
 			"command": "Команда сервера",
 			"sendCommand": "Отправить команду",
 			"commandsUnavailable": "Запустите сервер, чтобы отправлять команды.",
-			"commandFailed": "Не удалось отправить команду."
-		}
+			"commandFailed": "Не удалось отправить команду.",
+			"openConsole": "Открыть консоль",
+			"previousOutput": "Вывод предыдущего сеанса"
+		},
+		"addons": {
+			"previous": "Предыдущая страница",
+			"page": "Страница {{page}}",
+			"next": "Следующая страница",
+			"backToBrowse": "Вернуться к каталогу",
+			"projectPage": "Страница источника",
+			"installation": "Установка",
+			"release": "Выпуск",
+			"chooseRelease": "Выберите выпуск",
+			"supportedGameVersions_one": "Версия Minecraft ({{count}})",
+			"supportedGameVersions_few": "Версии Minecraft ({{count}})",
+			"supportedGameVersions_many": "Версии Minecraft ({{count}})",
+			"supportedGameVersions_other": "Версии Minecraft ({{count}})",
+			"externalDownload": "Скачать на сайте источника",
+			"stopToInstall": "Остановите сервер перед установкой дополнения.",
+			"installFailed": "Не удалось установить дополнение.",
+			"loadFailed": "Не удалось загрузить дополнения.",
+			"search": "Поиск дополнений",
+			"installedProject": "Установлено: {{name}}.",
+			"noDownload": "Нет доступного для загрузки выпуска. Проверьте наличие на странице источника.",
+			"restrictedPacks": "Некоторые выпуски можно скачать только на странице источника.",
+			"allPacks": "Все наборы",
+			"behaviorPacks": "Наборы поведения",
+			"resourcePacks": "Наборы ресурсов",
+			"relevance": "Релевантность",
+			"downloads": "Загрузки",
+			"updated": "Недавно обновлённые",
+			"newest": "Новейшие",
+			"category": "Тип набора",
+			"sort": "Сортировка",
+			"installed": "Установлено",
+			"openPackFolder": "Открыть папку «{{label}}»",
+			"actionFailed": "Не удалось выполнить действие с дополнением.",
+			"noneInstalled": "Дополнения не установлены.",
+			"browseCatalog": "Открыть каталог",
+			"activeInWorld": "Активно в мире",
+			"inactiveInWorld": "Неактивно в мире",
+			"remove": "Удалить",
+			"installedAddons": "Установленные дополнения",
+			"checkUpdates": "Проверить обновления",
+			"noUpdates": "Обновления для отслеживаемых дополнений не найдены.",
+			"noAdditionalAddons": "Дополнительные дополнения не установлены.",
+			"unknownVersion": "Неизвестная версия",
+			"enabled": "Включено",
+			"disabled": "Отключено",
+			"updateTo": "Обновить до {{version}}",
+			"ingotIntegration": "Интеграция Ingot",
+			"companion": "Компаньон Ingot",
+			"notInstalled": "Не установлено",
+			"update": "Обновить",
+			"clientRequired": "Этот мод также нужен игрокам для входа.",
+			"noCompatibleReleases": "Для этого сервера не найдено совместимых выпусков.",
+			"stars": "Звёзды",
+			"provider": "Источник",
+			"compatibleOnly": "Только совместимые",
+			"removeTitle": "Удалить {{name}}?",
+			"removeDescription": "Установленные файлы будут удалены с этого сервера.",
+			"removeFailed": "Не удалось удалить дополнение.",
+			"unsupported": "{{core}} не поддерживает управляемые дополнения.",
+			"title": "Дополнения сервера",
+			"requiresStopped": "Перед изменением дополнений необходимо остановить сервер.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Релиз",
+				"beta": "Бета",
+				"alpha": "Альфа"
+			},
+			"openBehaviorPacksFolder": "Открыть папку наборов поведения",
+			"openResourcePacksFolder": "Открыть папку наборов ресурсов"
+		},
+		"players": {
+			"online": "В сети",
+			"offline": "Не в сети",
+			"lastSeen": "Был в сети {{date}}",
+			"all": "Все игроки",
+			"access": "Доступ",
+			"search": "Поиск игроков",
+			"listFailed": "Не удалось загрузить список игроков.",
+			"onlineUnavailable": "Игроки в сети отображаются, когда сервер запущен.",
+			"noneOnline": "Сейчас нет игроков в сети.",
+			"empty": "Пока никто не подключался.",
+			"commandSent": "Команда отправлена на сервер.",
+			"commandFailed": "Не удалось отправить команду игроку.",
+			"ban": "Заблокировать",
+			"kick": "Выгнать",
+			"confirmBan": "Заблокировать игрока {{name}} на этом сервере?",
+			"confirmKick": "Отключить игрока {{name}} от этого сервера?",
+			"moderation": "Действия с игроком",
+			"gameMode": "Режим игры",
+			"heal": "Исцелить",
+			"feed": "Накормить",
+			"emptyItems": "Предметы не зафиксированы.",
+			"durability": "Прочность {{remaining}} / {{max}}",
+			"health": "Здоровье",
+			"hunger": "Голод",
+			"experience": "Уровень опыта",
+			"showOnMap": "Показать на карте",
+			"equipment": "Снаряжение",
+			"inventory": "Инвентарь",
+			"enderChest": "Сундук Края",
+			"effects": "Эффекты",
+			"live": "Текущие данные игрока",
+			"saved": "Последние сохранённые данные игрока",
+			"loadFailed": "Не удалось загрузить сведения об игроке.",
+			"bedrockNote": "Bedrock не предоставляет здесь полный инвентарь и статистику игрока.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Использовано памяти",
+			"playerHistory": "Игроки в сети",
+			"tps": "TPS",
+			"performance": "Производительность",
+			"cannotConnect": "Не удаётся подключиться к серверу",
+			"waitingForReply": "Ожидание ответа сервера…",
+			"previewLatency": "Задержка {{latency}} мс",
+			"latencyUnavailable": "Задержка недоступна",
+			"noPlayerSample": "Сервер не передал имена игроков.",
+			"noPlayersOnline": "Нет игроков в сети",
+			"previewPlayers": "В сети {{online}} из {{max}} игроков",
+			"previewConnection": "Подключение к серверу",
+			"chartLowLabel": "Мин.",
+			"chartAverageLabel": "Сред.",
+			"chartPeakLabel": "Пик",
+			"noSamples": "Ожидание данных",
+			"preview": "Предпросмотр сервера",
+			"sleepingPreview": "Сервер проснётся, когда подключится игрок.",
+			"connect": "Подключиться",
+			"previousRun": "Предыдущий запуск",
+			"statsFailed": "Не удалось загрузить метрики сервера.",
+			"statsOffline": "История производительности пока отсутствует.",
+			"storage": "Хранилище",
+			"storageFailed": "Не удалось измерить занятое место."
+		},
+		"companion": {
+			"title": "Компаньон Ingot",
+			"failed": "Не удалось загрузить или установить компаньон.",
+			"update": "Обновить компаньон",
+			"stopFirst": "Остановите сервер, чтобы установить или обновить компаньон."
+		},
+		"addresses": {
+			"refresh": "Обновить сетевые адреса",
+			"thisDevice": "Это устройство",
+			"networks": "Сетевые адреса",
+			"failed": "Не удалось определить сетевые адреса.",
+			"empty": "Сетевые адреса недоступны.",
+			"choose": "Используйте адрес сети, доступной обоим устройствам. В списке также могут быть VPN и виртуальные адаптеры.",
+			"action": "Адреса"
+		},
+		"import": {
+			"failed": "Не удалось импортировать архив сервера.",
+			"title": "Импорт архива сервера",
+			"archive": "Экспорт Ingot (.zip)",
+			"changeArchive": "Сменить файл",
+			"chooseArchive": "Выбрать ZIP",
+			"installing": "Импорт архива…",
+			"reading": "Подготовка архива…",
+			"progress": "Ход импорта",
+			"action": "Импортировать сервер"
+		},
+		"join": {
+			"title": "Подключиться к {{name}}",
+			"choose": "Выберите подходящий экземпляр Java для подключения к этому серверу.",
+			"loadFailed": "Не удалось загрузить ваши экземпляры.",
+			"accountFailed": "Не удалось загрузить активную учётную запись.",
+			"accountRequired": "Выберите активную учётную запись для запуска экземпляра.",
+			"noMatch": "Нет экземпляра Java для версии {{version}}.",
+			"createInstance": "Создать экземпляр",
+			"instance": "Клиентский экземпляр",
+			"failed": "Не удалось запустить экземпляр.",
+			"bedrockManual": "Откройте Minecraft Bedrock и добавьте этот адрес вручную."
+		},
+		"map": {
+			"title": "Карта мира",
+			"dimension": "Измерение",
+			"loadFailed": "Не удалось прочитать ландшафт мира.",
+			"noWorld": "Ландшафт мира пока недоступен. Когда сервер сгенерирует и сохранит мир, обновите карту.",
+			"tileError": "Не удалось загрузить ландшафт.",
+			"zoomOut": "Уменьшить",
+			"zoomIn": "Увеличить",
+			"recenter": "Центрировать карту",
+			"terrain": "Ландшафт мира",
+			"unexplored": "В этой области нет ландшафта. Передвиньте карту или отцентрируйте её.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Верхний мир",
+				"the_nether": "Незер",
+				"the_end": "Край",
+				"nether": "Незер",
+				"end": "Край"
+			}
+		},
+		"removal": {
+			"title": "Удалить {{name}}?",
+			"settingsTitle": "Удаление сервера",
+			"description": "Сервер будет удалён из Ingot. Его файлы и миры сохранятся, если вы не выберете их удаление.",
+			"deleteFiles": "Безвозвратно удалить файлы и миры сервера",
+			"stopFirst": "Перед удалением сервер необходимо остановить.",
+			"failed": "Не удалось удалить сервер.",
+			"action": "Удалить сервер",
+			"settingsDescription": "Проверьте, что будет удалено, перед продолжением."
+		},
+		"openSettings": "Настройки для {{name}}",
+		"storage": {
+			"worldBreakdown": "Размеры миров",
+			"empty": "Файлы сервера ещё не измерены.",
+			"deviceCapacity": "Свободно {{free}} из {{total}} на устройстве",
+			"deviceFree": "Свободно {{size}} на устройстве",
+			"worlds": "Миры",
+			"plugins": "Плагины",
+			"logs": "Логи",
+			"backups": "Резервные копии",
+			"server": "Сервер",
+			"other": "Другое",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} (копия)",
+			"configs": "Экспортировать конфигурацию",
+			"configsDescription": "Настройки, списки доступа и значок.",
+			"full": "Экспортировать полный архив",
+			"fullDescription": "Включает миры и установленные дополнения.",
+			"failed": "Не удалось выполнить перенос.",
+			"title": "Перенос",
+			"exportTitle": "Экспорт",
+			"exporting": "Экспорт…",
+			"savedArchive": "Архив сохранён в {{path}}",
+			"copyTitle": "Дублирование",
+			"copyName": "Название копии",
+			"duplicating": "Дублирование…",
+			"duplicate": "Дублировать сервер",
+			"stopFirst": "Остановите сервер, чтобы дублировать его или экспортировать миры."
+		},
+		"tunnel": {
+			"title": "Публичный доступ",
+			"stop": "Остановить туннель",
+			"start": "Запустить туннель",
+			"publicAddress": "Публичный адрес Playit",
+			"claim": "Привязать учётную запись Playit",
+			"create": "Агент Playit в сети, но у него нет туннеля. Создайте туннель для локального порта {{port}}, используя доступный агент.",
+			"target": "Убедитесь, что туннель Playit указывает на локальный порт этого сервера ({{port}}).",
+			"createLink": "Создать туннель",
+			"manage": "Управление туннелями",
+			"description": "Используйте Playit, чтобы открыть доступ к серверу за пределами локальной сети.",
+			"connecting": "Проверка состояния туннеля…",
+			"failed": "Не удалось обновить туннель Playit."
+		},
+		"versions": {
+			"title": "Ядро и версия",
+			"description": "Проверьте изменения миров и дополнений перед переключением остановленного сервера.",
+			"stopFirst": "Остановите сервер, чтобы сменить его ядро или версию.",
+			"failed": "Не удалось выполнить операцию с версией.",
+			"backup": "Доступна резервная копия версии.",
+			"check": "Проверить смену версии",
+			"backupWorlds": "Создать резервную копию миров перед сменой версии",
+			"acceptDowngrade": "Я понимаю, что миры, открытые в более новых версиях, могут стать нерабочими после отката.",
+			"confirm": "Подтвердить восстановление версии",
+			"confirmation": {
+				"recover": "Восстановить сервер из сохранённой резервной копии версии? Файлы, изменённые после создания копии, могут быть заменены.",
+				"undo": "Отменить смену версии и восстановить сервер из сохранённой резервной копии?",
+				"discard": "Удалить резервную копию версии навсегда? Вы не сможете отменить смену версии."
+			},
+			"actions": {
+				"keep": "Оставить",
+				"update": "Обновить",
+				"disable": "Отключить",
+				"add": "Добавить",
+				"skip": "Пропустить"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Выберите файл конфигурации",
+			"fileChanged": "Этот файл был изменён в другом месте. Сбросьте черновик, чтобы просмотреть последнюю версию.",
+			"saved": "Настройки сервера сохранены",
+			"fileSaveFailed": "Не удалось сохранить файл конфигурации.",
+			"configFiles": "Файлы конфигурации",
+			"fileListFailed": "Не удалось получить список файлов конфигурации.",
+			"noFiles": "Дополнительные файлы конфигурации отсутствуют.",
+			"fileLoadFailed": "Не удалось прочитать файл конфигурации.",
+			"fileDraft": "Сохраните или сбросьте этот черновик, прежде чем открывать другой файл.",
+			"iconPreviewFailed": "Не удалось отобразить предпросмотр значка.",
+			"iconDecodeFailed": "Не удалось открыть это изображение.",
+			"iconEncodeFailed": "Не удалось преобразовать значок в PNG.",
+			"iconSaveFailed": "Не удалось сохранить значок сервера.",
+			"iconPreview": "Предпросмотр значка сервера",
+			"iconPadding": "Отступ",
+			"iconFit": "Вписать целиком",
+			"iconFitHelp": "Сохранить края прямоугольного изображения.",
+			"iconSolidBackground": "Однотонный фон",
+			"iconBackgroundColor": "Цвет фона",
+			"changeIcon": "Сменить изображение",
+			"uploadIcon": "Выбрать изображение",
+			"iconFormat": "Выберите файл PNG, JPEG, WebP или GIF размером до 4 МБ.",
+			"iconSaved": "Значок сервера сохранён",
+			"serverIcon": "Значок сервера",
+			"defaultIcon": "Значок по умолчанию",
+			"iconLoadFailed": "Не удалось прочитать значок сервера.",
+			"name": "Название сервера",
+			"port": "Порт сервера",
+			"minimumMemory": "Минимум памяти (МБ)",
+			"maximumMemory": "Максимум памяти (МБ)",
+			"nameRequired": "Введите название сервера.",
+			"invalidPort": "Введите порт от 1024 до 65534.",
+			"wholeMemory": "Введите положительное целое число в МБ.",
+			"memoryOrder": "Максимум памяти должен быть не меньше минимума.",
+			"serverMissing": "Этот сервер больше не зарегистрирован.",
+			"concurrentChange": "Эти настройки были изменены в другом месте. Сбросьте черновик и проверьте текущие настройки перед повторным редактированием.",
+			"saveFailed": "Не удалось сохранить настройки сервера.",
+			"identity": "Данные и среда выполнения",
+			"otherProperties": "Прочие параметры",
+			"propertyInvalidCharacter": "Удалите нулевые символы из этого значения.",
+			"propertyBoolean": "Введите true или false.",
+			"propertySha1": "Введите 40-символьный шестнадцатеричный хеш SHA-1.",
+			"propertyUuid": "Введите UUID в формате 8-4-4-4-12.",
+			"propertyJson": "Введите корректный объект JSON.",
+			"propertyDecimal": "Введите десятичное число.",
+			"propertyWholeNumber": "Введите целое число.",
+			"propertyMinimum": "Введите {{min}} или больше.",
+			"propertyMaximum": "Введите {{max}} или меньше.",
+			"propertiesLoadFailed": "Не удалось прочитать параметры сервера.",
+			"properties": "Параметры сервера",
+			"propertiesDescription": "Изменения вступят в силу при следующем запуске сервера.",
+			"searchProperties": "Найти параметр",
+			"propertyBooleanPlaceholder": "Выберите true или false",
+			"propertyChoicePlaceholder": "Выберите значение",
+			"invalidSavedChoice": "Сохранённое значение недопустимо. Выберите один из доступных вариантов.",
+			"motdPreview": "Предпросмотр MOTD",
+			"motdEmpty": "Нет сообщения",
+			"stopToEdit": "Остановите сервер перед изменением его конфигурации.",
+			"sleepingToEdit": "Этот сервер всё ещё может проснуться автоматически. Нажмите «Остановить» выше, чтобы разблокировать редактирование.",
+			"waitToEdit": "Редактирование станет доступно после подтверждения остановки сервера. Если статус недоступен, повторите проверку.",
+			"leftoverToEdit": "Процесс сервера от предыдущего сеанса всё ещё запущен. Завершите его в окне восстановления перед редактированием.",
+			"advancedFiles": "Дополнительные файлы конфигурации",
+			"unsavedTitle": "Несохранённые настройки сервера",
+			"unsavedDescription": "Останьтесь, чтобы завершить редактирование, или сбросьте изменения и выйдите.",
+			"keepEditing": "Продолжить редактирование",
+			"discardAndLeave": "Сбросить и выйти",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Отображение сервера",
+				"players": "Игроки и доступ",
+				"gameplay": "Игровой процесс",
+				"world": "Мир",
+				"performance": "Производительность",
+				"resourcePacks": "Наборы ресурсов",
+				"network": "Сеть",
+				"remoteAccess": "Удалённый доступ",
+				"scripting": "Скрипты и диагностика",
+				"advanced": "Дополнительно"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Принимать переходы",
+				"allow-flight": "Разрешить полёты",
+				"allow-inbound-script-debugging": "Разрешить входящую отладку скриптов",
+				"allow-list": "Белый список",
+				"allow-nether": "Разрешить Незер",
+				"allow-outbound-script-debugging": "Разрешить исходящую отладку скриптов",
+				"block-network-ids-are-hashes": "Хешированные сетевые ID блоков",
+				"broadcast-console-to-ops": "Отправлять консоль операторам",
+				"broadcast-rcon-to-ops": "Отправлять RCON операторам",
+				"bug-report-link": "Ссылка для сообщений об ошибках",
+				"chat-restriction": "Ограничение чата",
+				"chat-spam-threshold-seconds": "Порог спама в чате (сек.)",
+				"client-side-chunk-generation-enabled": "Генерация чанков на клиенте",
+				"command-spam-threshold-seconds": "Порог спама командами (сек.)",
+				"compression-algorithm": "Алгоритм сжатия",
+				"compression-threshold": "Порог сжатия",
+				"content-log-file-enabled": "Включить журнал контента",
+				"default-player-permission-level": "Уровень прав игрока по умолчанию",
+				"diagnostics-capture-auto-start": "Автозапуск сбора диагностики",
+				"diagnostics-capture-max-file-size": "Макс. размер файла диагностики",
+				"diagnostics-capture-max-files": "Макс. число файлов диагностики",
+				"difficulty": "Сложность",
+				"disable-client-vibrant-visuals": "Отключить яркую графику клиента",
+				"disable-custom-skins": "Отключить пользовательские скины",
+				"disable-player-interaction": "Отключить взаимодействие игроков",
+				"enable-code-of-conduct": "Включить правила поведения",
+				"enable-command-block": "Включить командные блоки",
+				"enable-jmx-monitoring": "Включить мониторинг JMX",
+				"enable-lan-visibility": "Включить видимость в LAN",
+				"enable-query": "Включить запросы (Query)",
+				"enable-rcon": "Включить RCON",
+				"enable-status": "Показывать статус сервера",
+				"enforce-secure-profile": "Требовать защищённый профиль",
+				"enforce-whitelist": "Строго соблюдать белый список",
+				"entity-broadcast-range-percentage": "Дальность отправки сущностей (%)",
+				"force-gamemode": "Принудительный режим игры",
+				"force-inbound-debug-port": "Принудительный входящий порт отладки",
+				"function-permission-level": "Уровень прав функций",
+				"gamemode": "Режим игры",
+				"generate-structures": "Генерировать постройки",
+				"generator-settings": "Настройки генератора",
+				"hardcore": "Хардкор",
+				"hide-online-players": "Скрывать игроков в сети",
+				"initial-disabled-packs": "Изначально отключённые наборы",
+				"initial-enabled-packs": "Изначально включённые наборы",
+				"level-name": "Название мира",
+				"level-seed": "Ключ генерации мира",
+				"level-type": "Тип мира",
+				"log-ips": "Записывать IP-адреса игроков",
+				"management-server-allowed-origins": "Разрешённые источники сервера управления",
+				"management-server-enabled": "Включить сервер управления",
+				"management-server-host": "Хост сервера управления",
+				"management-server-port": "Порт сервера управления",
+				"management-server-secret": "Секретный ключ сервера управления",
+				"management-server-tls-enabled": "Включить TLS сервера управления",
+				"management-server-tls-keystore": "Хранилище ключей TLS сервера управления",
+				"management-server-tls-keystore-password": "Пароль хранилища ключей TLS",
+				"max-chained-neighbor-updates": "Макс. цепочка обновлений соседних блоков",
+				"max-players": "Макс. игроков",
+				"max-threads": "Макс. потоков",
+				"max-tick-time": "Макс. время тика",
+				"max-world-size": "Макс. размер мира",
+				"motd": "MOTD",
+				"network-compression-threshold": "Порог сетевого сжатия",
+				"online-mode": "Лицензионный режим",
+				"op-permission-level": "Уровень прав оператора",
+				"pause-when-empty-seconds": "Пауза при пустом сервере (сек.)",
+				"player-idle-timeout": "Тайм-аут бездействия игрока",
+				"player-movement-action-direction-threshold": "Порог направления движения",
+				"player-position-acceptance-threshold": "Порог принятия позиции",
+				"prevent-proxy-connections": "Блокировать подключения через прокси",
+				"previews-chat": "Предпросмотр чата",
+				"pvp": "PvP",
+				"rate-limit": "Ограничение частоты пакетов",
+				"region-file-compression": "Сжатие файлов регионов",
+				"require-resource-pack": "Требовать набор ресурсов",
+				"resource-pack": "URL набора ресурсов",
+				"resource-pack-id": "ID набора ресурсов",
+				"resource-pack-prompt": "Сообщение для набора ресурсов",
+				"resource-pack-sha1": "SHA-1 набора ресурсов",
+				"script-debugger-auto-attach": "Автоподключение отладчика скриптов",
+				"script-debugger-auto-attach-connect-address": "Адрес подключения отладчика скриптов",
+				"script-debugger-auto-attach-timeout": "Тайм-аут подключения отладчика скриптов",
+				"script-debugger-passcode": "Код доступа отладчика скриптов",
+				"script-watchdog-enable": "Включить сторожевой таймер скриптов",
+				"script-watchdog-enable-exception-handling": "Обработка исключений сторожевого таймера",
+				"script-watchdog-enable-shutdown": "Остановка сторожевым таймером скриптов",
+				"script-watchdog-hang-exception": "Исключение при зависании скриптов",
+				"script-watchdog-hang-threshold": "Порог зависания скриптов",
+				"script-watchdog-memory-limit": "Лимит памяти сторожевого таймера",
+				"script-watchdog-memory-warning": "Предупреждение о памяти сторожевого таймера",
+				"script-watchdog-slow-threshold": "Порог медленного выполнения скриптов",
+				"script-watchdog-spike-threshold": "Порог скачка нагрузки скриптов",
+				"server-authoritative-block-breaking": "Проверка разрушения блоков на сервере",
+				"server-authoritative-dismount-strict": "Строгая серверная проверка спешивания",
+				"server-authoritative-entity-interactions-strict": "Строгая серверная проверка взаимодействий",
+				"server-authoritative-movement-strict": "Строгая серверная проверка движения",
+				"server-name": "Название сервера",
+				"server-port": "Порт сервера",
+				"server-portv6": "Порт IPv6 сервера",
+				"simulation-distance": "Дальность симуляции",
+				"spawn-animals": "Появление животных",
+				"spawn-monsters": "Появление монстров",
+				"spawn-npcs": "Появление NPC",
+				"spawn-protection": "Защита области появления",
+				"status-heartbeat-interval": "Интервал сигнала статуса",
+				"sync-chunk-writes": "Синхронная запись чанков",
+				"text-filtering-config": "Конфигурация фильтрации текста",
+				"text-filtering-version": "Версия фильтрации текста",
+				"texturepack-required": "Требовать набор текстур",
+				"tick-distance": "Дальность тиков",
+				"use-native-transport": "Использовать нативный транспорт",
+				"view-distance": "Дальность прорисовки",
+				"white-list": "Белый список",
+				"query_port": "Порт запросов (Query)",
+				"rcon_password": "Пароль RCON",
+				"rcon_port": "Порт RCON"
+			},
+			"propertyOptions": {
+				"true": "Да",
+				"false": "Нет",
+				"none": "Нет",
+				"dropped": "Сброшено",
+				"disabled": "Отключено",
+				"adventure": "Приключение",
+				"creative": "Творческий",
+				"spectator": "Наблюдатель",
+				"survival": "Выживание",
+				"peaceful": "Мирная",
+				"easy": "Лёгкая",
+				"normal": "Нормальная",
+				"hard": "Сложная",
+				"visitor": "Посетитель",
+				"member": "Участник",
+				"operator": "Оператор",
+				"connect": "Подключение",
+				"listen": "Прослушивание",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Обычный",
+				"minecraft_flat": "Суперплоскость",
+				"minecraft_large_biomes": "Большие биомы",
+				"minecraft_amplified": "Расширенный"
+			}
+		},
+		"access": {
+			"updateFailed": "Не удалось обновить список доступа.",
+			"invalidName": "Введите имя пользователя Minecraft из букв, цифр или подчёркиваний.",
+			"confirmAdd": "Добавить {{name}} в этот список?",
+			"confirmRemove": "Удалить {{name}} из этого списка?",
+			"loadFailed": "Не удалось загрузить список доступа.",
+			"playerName": "Имя игрока",
+			"addPlayer": "Добавить игрока",
+			"empty": "Этот список пуст.",
+			"noMatchingPlayers": "В этом списке нет подходящих игроков.",
+			"operatorLevel": "Уровень прав {{level}}",
+			"removeNamed": "Удалить {{name}} из списка",
+			"remove": "Удалить",
+			"whitelist": "Белый список",
+			"operators": "Операторы",
+			"bans": "Блокировки",
+			"lists": "Списки доступа",
+			"listType": "Тип списка доступа",
+			"bedrockReadOnly": "Списки доступа Bedrock здесь доступны только для чтения.",
+			"waitToEdit": "Списки доступа можно редактировать после подтверждения статуса сервера и завершения смены состояния."
+		},
+		"create": {
+			"tabs": {
+				"create": "Создать новый",
+				"import": "Импортировать существующий"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
+		},
+		"count_few": "{{count}} управляемых сервера",
+		"count_many": "{{count}} управляемых серверов"
 	},
 	"skins": {
 		"title": "Скины и гардероб",
@@ -1129,7 +1981,10 @@
 		"emptyCatalogTitle": "Скины не найдены",
 		"emptyCatalogDescription": "Попробуйте изменить поисковый запрос или фильтр модели.",
 		"emptyMySkinsTitle": "Сохранённых скинов пока нет",
-		"emptyMySkinsDescription": "Ваш текущий скин и загруженные на Ely.by скины появятся здесь."
+		"emptyMySkinsDescription": "Ваш текущий скин и загруженные на Ely.by скины появятся здесь.",
+		"fallbackTitle": "Скин №{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Скриншоты",
@@ -1161,11 +2016,14 @@
 			"copySuccess": "Изображение скопировано в буфер обмена",
 			"copyError": "Не удалось скопировать изображение",
 			"delete": "Удалить",
-			"showMore": "Показать ещё (осталось {{count}})",
 			"openFolderError": "Не удалось открыть папку скриншотов",
 			"revealError": "Не удалось показать файл скриншота",
 			"deleteSuccess": "Скриншот удалён",
-			"deleteError": "Не удалось удалить скриншот"
+			"deleteError": "Не удалось удалить скриншот",
+			"showMore_one": "Показать ещё (осталось {{count}})",
+			"showMore_few": "Показать ещё (осталось {{count}})",
+			"showMore_many": "Показать ещё (осталось {{count}})",
+			"showMore_other": "Показать ещё (осталось {{count}})"
 		},
 		"deleteDialog": {
 			"title": "Удалить скриншот?",
@@ -1308,7 +2166,8 @@
 				"mutedForeground": "Приглушённый текст",
 				"border": "Цвет границ",
 				"destructive": "Опасность / Удаление"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2223,11 @@
 					"trustStoreCorruptOrUnavailable": "Хранилище доверия повреждено или нечитаемо.",
 					"inboundAccessHalted": "Входящий удалённый доступ остановлен, так как не удалось сохранить отзыв доступа. Перезапустите Ingot и проверьте хранилище перед повторным включением.",
 					"endpointBindFailed": "Не удалось привязать конечную точку удалённого транспорта."
+				},
+				"advancedToggle": "Сетевые сведения, свой ретранслятор и ID устройства",
+				"gatedReasons": {
+					"unsupportedTarget": "Режим интернета недоступен на этой платформе.",
+					"publicRelaysGated": "Публичные ретрансляторы пока ограничены до завершения проверки; укажите собственный HTTPS-ретранслятор, чтобы включить режим интернета."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2317,10 @@
 				"clearAddressesButton": "Очистить",
 				"invalidAddressesClientError": "Введите один или несколько корректных адресов host:port через запятую или с новой строки (без пробелов внутри адреса) либо нажмите «Очистить», чтобы удалить сохранённые адреса.",
 				"addressesSaved": "Резервные адреса обновлены.",
-				"addressesUpdateError": "Не удалось обновить резервные адреса."
+				"addressesUpdateError": "Не удалось обновить резервные адреса.",
+				"displayNamePlaceholder": "Имя устройства (например, Игровой ПК)",
+				"renameButton": "Переименовать",
+				"recoveryAddressesLabel": "Резервные и известные адреса"
 			},
 			"reconciliation": {
 				"title": "Сверка операций",
@@ -1524,6 +2391,11 @@
 					"cancelled": "Отменено",
 					"uncertain": "Не определено"
 				}
+			},
+			"defaultDeviceName": "Устройство {{id}}",
+			"disconnectReasons": {
+				"timeout": "Превышено время ожидания соединения",
+				"resetByPeer": "Соединение сброшено удалённым узлом"
 			}
 		},
 		"language": {
@@ -1597,7 +2469,13 @@
 		},
 		"java": {
 			"title": "Выделение памяти по умолчанию ({{ramGb}} GB)",
-			"sliderAriaLabel": "Выделенная RAM в GB"
+			"sliderAriaLabel": "Выделенная RAM в GB",
+			"memoryUnavailable": "Не удалось определить объём памяти устройства. Настройки памяти недоступны.",
+			"memorySaveError": "Не удалось сохранить настройки памяти.",
+			"deviceRamLabel": "Обнаруженная RAM устройства",
+			"androidManagedDescription": "Horizon для Android автоматически управляет памятью игры.",
+			"deviceRamSummary": "Обнаружено {{deviceGb}} ГБ RAM на устройстве. Для Java можно выделить до {{maxGb}} ГБ.",
+			"androidJavaDescription": "Применяется к экземплярам Java Edition на Android. Дополнительная RAM резервируется для ОС и графического процессора. Horizon управляет памятью автоматически."
 		},
 		"accounts": {
 			"title": "Подключённые профили",
@@ -1628,7 +2506,18 @@
 			"invalidIconUrl": "Используйте ссылку HTTPS длиной до 256 символов без учётных данных, параметров запроса и фрагмента.",
 			"discordDescription": "Показывать активный экземпляр, версию Minecraft и время в игре в Discord.",
 			"workersTitle": "Параллельные потоки загрузки",
-			"workersDescription": "Максимальное количество одновременных загрузок ресурсов Minecraft при запуске. Применяется со следующего запуска."
+			"workersDescription": "Максимальное количество одновременных загрузок ресурсов Minecraft при запуске. Применяется со следующего запуска.",
+			"instanceName": "Название экземпляра",
+			"gameVersion": "Версия Minecraft",
+			"elapsedTime": "Прошедшее время",
+			"activityDetails": "Сведения об активности",
+			"discordPreview": "Пример активности",
+			"discordPlaying": "Играет",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Статус в Discord недоступен в этой сборке.",
+			"preferencesFailed": "Не удалось обновить настройки интеграций.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2549,16 @@
 				"heightAriaLabel": "Высота окна по умолчанию",
 				"resetAriaLabel": "Сбросить разрешение окна к значению по умолчанию",
 				"presetsLabel": "Пресеты:",
-				"presetDefault": "По умолчанию"
+				"presetDefault": "По умолчанию",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "Ш",
+				"heightShort": "В",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Синхронизация игровых данных",
@@ -1713,8 +2611,8 @@
 		}
 	},
 	"uiLab": {
-		"title": "UI Design Lab",
-		"devOnlyBadge": "DEV ONLY",
+		"title": "Лаборатория дизайна UI",
+		"devOnlyBadge": "ТОЛЬКО ДЛЯ РАЗРАБОТКИ",
 		"subtitle": "Интерактивная песочница для тем, вариантов навигации, анимаций и значков активных процессов.",
 		"liveShellControls": "Управление оболочкой",
 		"navigationVariant": "Вариант навигации",
@@ -1864,8 +2762,93 @@
 				"bellPackAction": "Открыть сборки",
 				"bellAuthTitle": "Сессия Microsoft истекла",
 				"bellAuthMessage": "Обновите данные входа Alex_Craft перед запуском в сети.",
-				"bellAuthAction": "Аккаунты"
+				"bellAuthAction": "Аккаунты",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} с"
+		},
+		"controlsHeading": "Элементы управления и поля форм",
+		"buttonDefault": "По умолчанию",
+		"buttonSecondary": "Вторичная",
+		"buttonOutline": "Контурная",
+		"buttonGhost": "Прозрачная",
+		"buttonDestructive": "Опасная",
+		"buttonLink": "Ссылка",
+		"disabled": "Отключено",
+		"surfacesHeading": "Меню, наложения и анимация",
+		"tokensHeading": "Тема и типографика",
+		"controls": {
+			"iconButtonAria": "Кнопка со значком",
+			"sizeXs": "XS",
+			"sizeSmall": "Малый",
+			"sizeDefault": "Обычный",
+			"sizeLarge": "Большой",
+			"inputLabel": "Поле ввода",
+			"inputPlaceholder": "Введите значение",
+			"disabledInputLabel": "Отключённое поле",
+			"disabledInputValue": "Недоступно",
+			"passwordLabel": "Пароль",
+			"passwordPlaceholder": "Введите пароль",
+			"invalidInputLabel": "Неверное значение",
+			"invalidInputValue": "Некорректное значение",
+			"inputGroupLabel": "Группа ввода",
+			"searchPlaceholder": "Поиск",
+			"searchInputLabel": "Поле поиска",
+			"selectLabel": "Выбор",
+			"searchableSelectLabel": "Список с поиском",
+			"textareaLabel": "Текстовая область",
+			"textareaPlaceholder": "Напишите сообщение",
+			"switchLabel": "Переключатель",
+			"switchEnabled": "Включено",
+			"switchDisabled": "Отключено"
+		},
+		"surfaces": {
+			"dropdownLabel": "Выпадающее меню",
+			"actionsButton": "Действия",
+			"openItem": "Открыть",
+			"unavailableItem": "Недоступно",
+			"removeItem": "Удалить",
+			"popoverLabel": "Всплывающая карточка",
+			"popoverTitle": "Содержимое карточки",
+			"popoverDescription": "Компактная привязанная поверхность.",
+			"dialogLabel": "Диалоговое окно",
+			"dialogTitle": "Пример диалога",
+			"dialogDescription": "Диалог с заголовком, описанием и действием.",
+			"continueButton": "Продолжить",
+			"drawerLabel": "Выдвижная панель",
+			"drawerTitle": "Пример панели",
+			"drawerDescription": "Адаптивная нижняя панель.",
+			"toggleAnimation": "Переключить анимацию",
+			"animatedContent": "Анимированное содержимое",
+			"commandLabel": "Команда",
+			"commandPlaceholder": "Поиск команд",
+			"commandEmpty": "Нет результатов",
+			"commandGroup": "Примеры",
+			"commandSettings": "Настройки",
+			"scrollAreaLabel": "Область прокрутки",
+			"scrollItems": {
+				"one": "Один",
+				"two": "Два",
+				"three": "Три",
+				"four": "Четыре",
+				"five": "Пять",
+				"six": "Шесть",
+				"seven": "Семь",
+				"eight": "Восемь"
 			}
+		},
+		"tokens": {
+			"background": "Фон",
+			"card": "Карточка",
+			"popover": "Всплывающее окно",
+			"primary": "Основной",
+			"secondary": "Вторичный",
+			"muted": "Приглушённый",
+			"accent": "Акцент",
+			"destructive": "Опасный",
+			"headingSample": "Заголовок",
+			"bodySample": "Основной текст",
+			"supportingSample": "Вспомогательный текст"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2873,8 @@
 			"getStarted": "Начать",
 			"pillFast": "Быстрый нативный запуск",
 			"pillModpacks": "Сборки и миры",
-			"pillThemes": "Темы и макеты"
+			"pillThemes": "Темы и макеты",
+			"title": "Добро пожаловать в {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3107,8 @@
 		"gameplay": {
 			"title": "Параметры игры",
 			"subtitle": "Задайте объём памяти по умолчанию для новых экземпляров Minecraft.",
-			"ramLabel": "Память RAM по умолчанию"
+			"ramLabel": "Память RAM по умолчанию",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3137,8 @@
 				"pendingTitle": "Найден незавершённый вход Microsoft",
 				"pendingDescription": "Предыдущая попытка входа была прервана. Продолжите её или отбросьте, чтобы начать заново.",
 				"resume": "Продолжить вход",
-				"discard": "Отбросить"
+				"discard": "Отбросить",
+				"copyCodeAria": "Скопировать код устройства {{code}}"
 			},
 			"ely": {
 				"title": "Аккаунт Ely.by",
@@ -2238,7 +3224,6 @@
 		"import": {
 			"pastePathHint": "Вставьте полный путь к папке экземпляра в поле и нажмите «Сканировать».",
 			"launchersLabel": "Обнаруженные лаунчеры",
-			"launcherCount": "Экземпляров: {{count}}",
 			"notDetected": "Не обнаружен",
 			"customPathLabel": "Или импортируйте из своей папки",
 			"customPathPlaceholder": "Путь к папке экземпляра (например, .../instances/MyPack)",
@@ -2250,7 +3235,19 @@
 			"targetNameLabel": "Название экземпляра",
 			"moreOptions": "Дополнительные файлы для копирования",
 			"submit": "Импортировать экземпляр",
-			"successToast": "Экземпляр импортирован"
+			"successToast": "Экземпляр импортирован",
+			"copyMods": "Копировать моды",
+			"copyConfigs": "Копировать конфиги",
+			"copySaves": "Копировать миры",
+			"copyResourcePacks": "Копировать наборы ресурсов",
+			"copyOptions": "Копировать options.txt",
+			"copyServers": "Копировать список серверов",
+			"copyScreenshots": "Копировать снимки экрана",
+			"copyExtraData": "Копировать доп. данные сборки",
+			"launcherCount_one": "{{count}} экземпляр",
+			"launcherCount_few": "{{count}} экземпляра",
+			"launcherCount_many": "{{count}} экземпляров",
+			"launcherCount_other": "Экземпляров: {{count}}"
 		},
 		"newPage": {
 			"tabs": {
@@ -2266,8 +3263,8 @@
 		"title": "Minecraft: Bedrock Edition",
 		"installed": "Установлено",
 		"notInstalled": "Не установлено",
-		"editionPreview": "Preview",
-		"editionRetail": "Retail",
+		"editionPreview": "Предварительная версия",
+		"editionRetail": "Обычная версия",
 		"subtitle": "Запускайте и управляйте установкой Bedrock Edition для Windows.",
 		"openWorlds": "Открыть миры",
 		"readyToPlay": "Готово к игре",
@@ -2275,8 +3272,8 @@
 		"play": "Играть",
 		"msStoreEdition": "Издание Microsoft Store",
 		"installStore": "Установить из Microsoft Store",
-		"editionPreviewShort": "Preview",
-		"editionRetailShort": "Retail",
+		"editionPreviewShort": "Превью",
+		"editionRetailShort": "Обычная",
 		"selectAria": "Выбрать Minecraft: Bedrock Edition",
 		"actionsAria": "Действия с Bedrock Edition",
 		"installFromStore": "Установить из Store",
@@ -2326,7 +3323,29 @@
 		"noMatchingVersions": "Подходящие версии не найдены",
 		"loaderVersionNotNeeded": "Версия загрузчика",
 		"searchLoaderVersion": "Поиск версий загрузчика...",
-		"notRequiredForLoader": "Не требуется для {{loader}}"
+		"notRequiredForLoader": "Не требуется для {{loader}}",
+		"groups": {
+			"snapshots": "Снапшоты",
+			"older": "Старые версии",
+			"releases": "Релизы",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Снапшот",
+			"old_beta": "Старая бета",
+			"old_alpha": "Старая альфа",
+			"pre_release": "Пре-релиз",
+			"release": "Релиз"
+		},
+		"pinnedHorizonNotice": "Экземпляры Horizon закреплены за своим выпуском. Создайте новый экземпляр Horizon для другой версии.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "последняя",
+			"recommended": "рекомендуемая",
+			"auto": "авто"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Экземпляр успешно экспортирован.",
@@ -2351,7 +3370,6 @@
 		"summaryPlaceholder": "Краткое описание сборки",
 		"includedContent": "Включённый контент",
 		"includedContentDesc": "Переключайте целые категории или отдельные файлы ниже.",
-		"selectedSummary": "Файлов: {{count}} · {{size}}",
 		"partial": "частично",
 		"sections": {
 			"mods": "Моды",
@@ -2376,9 +3394,17 @@
 		},
 		"completeTitle": "Экспорт завершён",
 		"completeStats": "Всего файлов: {{total}} · Разрешено: {{resolved}} · Встроено: {{embedded}}",
-		"stickySummary": "Готово к экспорту файлов: {{count}} ({{size}})",
 		"exporting": "Экспорт...",
-		"exportButton": "Экспортировать экземпляр"
+		"exportButton": "Экспортировать экземпляр",
+		"selectedSummary_one": "{{count}} файл · {{size}}",
+		"selectedSummary_few": "{{count}} файла · {{size}}",
+		"selectedSummary_many": "{{count}} файлов · {{size}}",
+		"selectedSummary_other": "Файлов: {{count}} · {{size}}",
+		"stickySummary_one": "Готово к экспорту: {{count}} файл ({{size}})",
+		"stickySummary_few": "Готово к экспорту: {{count}} файла ({{size}})",
+		"stickySummary_many": "Готово к экспорту: {{count}} файлов ({{size}})",
+		"stickySummary_other": "Готово к экспорту файлов: {{count}} ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3417,12 @@
 			"description": "Настройте лимиты RAM, исполняемый файл Java и аргументы JVM.",
 			"overrideLabel": "Переопределить глобальную память",
 			"minRam": "Минимум RAM",
-			"maxRam": "Максимум RAM"
+			"maxRam": "Максимум RAM",
+			"androidRenderer": "Рендерер Android",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — старый MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Недопустимый файл иконки",
@@ -2429,7 +3460,14 @@
 			"exportedCategory": "{{label}} экспортировано в общие данные",
 			"exportError": "Ошибка экспорта",
 			"inheritedSummary": "Используется глобальное значение (включено {{count}} из 5 категорий)",
-			"overrideLabel": "Переопределить глобальные настройки синхронизации"
+			"overrideLabel": "Переопределить глобальные настройки синхронизации",
+			"categories": {
+				"options": "Настройки",
+				"servers": "Серверы",
+				"resourcePacks": "Наборы ресурсов",
+				"commandHistory": "История команд",
+				"creativeHotbars": "Панели творчества"
+			}
 		},
 		"unsavedChanges": "Есть несохранённые изменения",
 		"versionCard": {
@@ -2446,5 +3484,29 @@
 			"overrideLabel": "Переопределить глобальные настройки окна"
 		},
 		"runningReadOnly": "Этот экземпляр сейчас запущен. Остановите его, чтобы изменить настройки."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} Б",
+			"kb": "{{value}} КБ",
+			"mb": "{{value}} МБ",
+			"gb": "{{value}} ГБ",
+			"tb": "{{value}} ТБ"
+		},
+		"duration": {
+			"minutes": "{{value}} мин",
+			"hours": "{{value}} ч",
+			"hoursMinutes": "{{hours}} ч {{minutes}} мин"
+		},
+		"memory": {
+			"mb": "{{value}} МБ",
+			"gb": "{{value}} ГБ",
+			"gbWithMb": "{{gb}} ГБ ({{mb}} МБ)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

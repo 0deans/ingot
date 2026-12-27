@@ -25,10 +25,7 @@ const AddonRequestState = ({
 		return (
 			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-card p-3">
 				<p role="alert" className="min-w-0 flex-1 text-sm wrap-anywhere text-destructive">
-					{getApiErrorMessage(
-						error,
-						t("servers.addons.loadFailed", { defaultValue: "Could not load add-ons." }),
-					)}
+					{getApiErrorMessage(error, t("servers.addons.loadFailed"))}
 				</p>
 				<Button type="button" variant="outline" onClick={retry}>
 					{t("common.retry")}
@@ -53,9 +50,7 @@ const AddonRequestState = ({
 		return (
 			<div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card/40 p-5 text-center">
 				<Package aria-hidden className="size-5 text-muted-foreground" />
-				<p className="text-sm text-muted-foreground">
-					{emptyMessage ?? t("common.noResults", { defaultValue: "No results found." })}
-				</p>
+				<p className="text-sm text-muted-foreground">{emptyMessage ?? t("common.noResults")}</p>
 				{emptyAction}
 			</div>
 		)

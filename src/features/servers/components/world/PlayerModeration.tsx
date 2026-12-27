@@ -5,6 +5,7 @@ import { serverConfigKeys } from "@/features/servers/api/serverConfigApi"
 import { serverWorldDataKeys } from "@/features/servers/api/serverPlayersAndMapApi"
 import { useSendServerCommand } from "@/features/servers/api/serversApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatWorldGameMode } from "@/shared/i18n/domainLabels"
 import { Button } from "@/shared/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 import { toast } from "@/shared/ui/sonner"
@@ -36,42 +37,25 @@ const PlayerModeration = ({ serverId, name }: PlayerModerationProps) => {
 		try {
 			await send.mutateAsync({ serverId, command })
 			setConfirm(null)
-			toast.success(
-				t("servers.players.commandSent", { defaultValue: "Command sent to the server." }),
-			)
+			toast.success(t("servers.players.commandSent"))
 			void queryClient.invalidateQueries({ queryKey: [...serverWorldDataKeys.all, serverId] })
 			void queryClient.invalidateQueries({
 				queryKey: serverConfigKeys.accessList(serverId, "bans"),
 			})
 		} catch (error: unknown) {
-			toast.error(
-				getApiErrorMessage(
-					error,
-					t("servers.players.commandFailed", {
-						defaultValue: "Could not send the player command.",
-					}),
-				),
-			)
+			toast.error(getApiErrorMessage(error, t("servers.players.commandFailed")))
 		}
 	}
 
-	const actionLabel =
-		confirm === "ban"
-			? t("servers.players.ban", { defaultValue: "Ban" })
-			: t("servers.players.kick", { defaultValue: "Kick" })
+	const actionLabel = confirm === "ban" ? t("servers.players.ban") : t("servers.players.kick")
 	const confirmation =
 		confirm === "ban"
-			? t("servers.players.confirmBan", { defaultValue: "Ban {{name}} from this server?", name })
-			: t("servers.players.confirmKick", {
-					defaultValue: "Disconnect {{name}} from this server?",
-					name,
-				})
+			? t("servers.players.confirmBan", { name })
+			: t("servers.players.confirmKick", { name })
 
 	return (
 		<section className="flex min-w-0 flex-col gap-2 border-t border-border pt-3">
-			<h3 className="text-sm font-medium">
-				{t("servers.players.moderation", { defaultValue: "Player actions" })}
-			</h3>
+			<h3 className="text-sm font-medium">{t("servers.players.moderation")}</h3>
 			<div className="flex flex-wrap gap-2">
 				<Select<GameMode>
 					value={null}
@@ -82,16 +66,14 @@ const PlayerModeration = ({ serverId, name }: PlayerModerationProps) => {
 						}
 					}}
 				>
-					<SelectTrigger aria-label={t("servers.players.gameMode", { defaultValue: "Game mode" })}>
-						<SelectValue
-							placeholder={t("servers.players.gameMode", { defaultValue: "Game mode" })}
-						/>
+					<SelectTrigger aria-label={t("servers.players.gameMode")}>
+						<SelectValue placeholder={t("servers.players.gameMode")} />
 					</SelectTrigger>
 					<SelectContent>
 						{GAME_MODES.map((mode) => {
 							return (
-								<SelectItem key={mode} value={mode} className="capitalize">
-									{mode}
+								<SelectItem key={mode} value={mode}>
+									{formatWorldGameMode(mode, t)}
 								</SelectItem>
 							)
 						})}
@@ -105,7 +87,7 @@ const PlayerModeration = ({ serverId, name }: PlayerModerationProps) => {
 						void run(`effect give ${name} minecraft:instant_health 1 10 true`)
 					}}
 				>
-					{t("servers.players.heal", { defaultValue: "Heal" })}
+					{t("servers.players.heal")}
 				</Button>
 				<Button
 					type="button"
@@ -115,7 +97,7 @@ const PlayerModeration = ({ serverId, name }: PlayerModerationProps) => {
 						void run(`effect give ${name} minecraft:saturation 1 10 true`)
 					}}
 				>
-					{t("servers.players.feed", { defaultValue: "Feed" })}
+					{t("servers.players.feed")}
 				</Button>
 				<Button
 					type="button"
@@ -125,7 +107,7 @@ const PlayerModeration = ({ serverId, name }: PlayerModerationProps) => {
 						setConfirm("kick")
 					}}
 				>
-					{t("servers.players.kick", { defaultValue: "Kick" })}
+					{t("servers.players.kick")}
 				</Button>
 				<Button
 					type="button"
@@ -135,7 +117,7 @@ const PlayerModeration = ({ serverId, name }: PlayerModerationProps) => {
 						setConfirm("ban")
 					}}
 				>
-					{t("servers.players.ban", { defaultValue: "Ban" })}
+					{t("servers.players.ban")}
 				</Button>
 			</div>
 			{confirm && (

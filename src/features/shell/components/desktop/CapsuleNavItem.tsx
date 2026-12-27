@@ -14,7 +14,7 @@ const CapsuleNavItem = ({ item, isActive }: CapsuleNavItemProps) => {
 	const Icon = item.icon
 	const label = t(item.labelKey)
 	const shortLabel = t(item.shortLabelKey)
-	const badgeText = item.badgeKey ? t(item.badgeKey) : item.badge
+	const badgeText = item.badgeKey ? t(item.badgeKey) : undefined
 
 	return (
 		<Link

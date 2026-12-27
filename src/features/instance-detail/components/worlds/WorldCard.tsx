@@ -7,7 +7,9 @@ import { useLaunchInstance } from "@/features/play/api/instancesApi"
 import { useInstanceRuntimeStore } from "@/features/play/hooks/useInstanceRuntime"
 import { formatRelativeTimestamp } from "@/features/play/instanceModel"
 import { useOpenWorldFolder, useResetWorldDimension } from "@/features/worlds/api/worldsApi"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
@@ -35,6 +37,7 @@ const WorldCard = ({
 	isRunning,
 }: WorldCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const launchMutation = useLaunchInstance()
 	const openFolderMutation = useOpenWorldFolder()
 	const resetDimensionMutation = useResetWorldDimension()
@@ -54,7 +57,7 @@ const WorldCard = ({
 		Number.isFinite(world.lastPlayed) &&
 		world.lastPlayed > 0
 	const lastPlayedLabel = hasLastPlayed
-		? formatRelativeTimestamp(world.lastPlayed)
+		? formatRelativeTimestamp(world.lastPlayed, t("instanceDetail.worlds.neverPlayed"), t, locale)
 		: t("instanceDetail.worlds.neverPlayed")
 
 	const handleToggleBackups = () => {
@@ -86,7 +89,7 @@ const WorldCard = ({
 				onError: (err) => {
 					useInstanceRuntimeStore.getState().clearLaunchProgress(instanceId)
 					toast.error(t("instanceDetail.launchError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.launchError")),
 					})
 				},
 			},
@@ -104,7 +107,7 @@ const WorldCard = ({
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.worlds.resetError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.worlds.resetError")),
 					})
 				},
 			},
@@ -211,7 +214,7 @@ const WorldCard = ({
 				<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
 					<div className="flex flex-wrap items-center gap-2">
 						<span className="text-xs font-medium text-foreground">
-							{t("instanceDetail.worlds.resetDimension")}:
+							{t("instanceDetail.worlds.resetDimensionLabel")}
 						</span>
 						<Button
 							type="button"

@@ -1,4 +1,5 @@
 import type { WorldSummary } from "@/bindings"
+import { compareLocaleStrings } from "@/shared/i18n/formatters"
 
 export type WorldSortOption =
 	| "lastPlayed-desc"
@@ -70,9 +71,9 @@ export const sortWorlds = (
 			case "lastPlayed-asc":
 				return (a.lastPlayed ?? 0) - (b.lastPlayed ?? 0)
 			case "name-asc":
-				return a.displayName.localeCompare(b.displayName)
+				return compareLocaleStrings(a.displayName, b.displayName)
 			case "name-desc":
-				return b.displayName.localeCompare(a.displayName)
+				return compareLocaleStrings(b.displayName, a.displayName)
 			case "size-desc":
 				return b.sizeBytes - a.sizeBytes
 			case "size-asc":

@@ -47,6 +47,8 @@ import { useRemotePeers } from "@/features/settings/api/remoteApi"
 import { extractApiError, getApiErrorMessage } from "@/shared/api/apiError"
 import DetailHeader from "@/shared/components/DetailHeader"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
 import {
@@ -83,17 +85,6 @@ interface TrackedRemoteActionState {
 }
 
 const serversRoute = getRouteApi("/servers")
-
-const formatLastContact = (unixMs: number, language: string | undefined): string => {
-	try {
-		return new Intl.DateTimeFormat(language, {
-			dateStyle: "medium",
-			timeStyle: "short",
-		}).format(new Date(unixMs))
-	} catch {
-		return new Date(unixMs).toISOString()
-	}
-}
 
 const getPathLabelKey = (
 	pathKind: RemotePathKind,
@@ -157,7 +148,8 @@ const RemoteActiveSessionWorkspace = ({
 	onNavigateTab,
 	onDisconnect,
 }: RemoteActiveSessionWorkspaceProps) => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const serversQuery = useRemoteServersList(peer.peerId, sessionId)
 	const actionPending = useIsRemoteActionPending(peer.peerId, serverId)
 	const runActionMutation = useRunRemoteAction(peer.peerId, sessionId, serverId)
@@ -290,7 +282,7 @@ const RemoteActiveSessionWorkspace = ({
 	const lastContactText =
 		peer.lastContactUnixMs !== null
 			? t("settings.remote.devices.lastContact", {
-					time: formatLastContact(peer.lastContactUnixMs, i18n.resolvedLanguage),
+					time: formatDateTime(peer.lastContactUnixMs, locale),
 				})
 			: t("settings.remote.devices.lastContactNever")
 
@@ -625,8 +617,10 @@ const RemoteActiveSessionWorkspace = ({
 					</span>
 					<div className="min-w-0 flex-1">
 						<h1 className="text-base font-semibold wrap-anywhere">{activeSummary.displayName}</h1>
-						<p className="text-xs wrap-anywhere text-muted-foreground">
-							{hostName} · <span>{t(getPathLabelKey(session.pathKind))}</span>
+						<p className="flex flex-wrap items-center gap-x-1.5 text-xs wrap-anywhere text-muted-foreground">
+							<span>{hostName}</span>
+							<span aria-hidden="true">·</span>
+							<span>{t(getPathLabelKey(session.pathKind))}</span>
 						</p>
 					</div>
 				</div>
@@ -804,7 +798,7 @@ const RemoteActiveSessionWorkspace = ({
 											onNavigateTab("console")
 										}}
 									>
-										{t("servers.console.openConsole", { defaultValue: "Open console" })}
+										{t("servers.console.openConsole")}
 										<ArrowUpRight aria-hidden="true" />
 									</Button>
 								)}
@@ -843,7 +837,8 @@ const RemoteActiveSessionWorkspace = ({
 }
 
 const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps) => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const search = serversRoute.useSearch()
 	const navigate = serversRoute.useNavigate()
 	const peersQuery = useRemotePeers()
@@ -958,7 +953,7 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 		const lastContactText =
 			pairedPeer.lastContactUnixMs !== null
 				? t("settings.remote.devices.lastContact", {
-						time: formatLastContact(pairedPeer.lastContactUnixMs, i18n.resolvedLanguage),
+						time: formatDateTime(pairedPeer.lastContactUnixMs, locale),
 					})
 				: t("settings.remote.devices.lastContactNever")
 
@@ -970,7 +965,7 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 						<div>
 							<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
 							<p className="text-xs wrap-anywhere text-muted-foreground">
-								{hostName} · {lastContactText}
+								{t("common.metaPair", { first: hostName, second: lastContactText })}
 							</p>
 						</div>
 					</div>

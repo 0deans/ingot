@@ -28,16 +28,11 @@ const ServerCompanionSettings = ({ serverId, status }: ServerCompanionSettingsPr
 	const error = companion.error ?? install.error
 
 	return (
-		<SettingsSection title={t("servers.companion.title", { defaultValue: "Ingot Companion" })}>
+		<SettingsSection title={t("servers.companion.title")}>
 			{companion.isPending && <p role="status">{t("common.loading")}</p>}
 			{error && (
 				<p role="alert" className="text-xs text-destructive">
-					{getApiErrorMessage(
-						error,
-						t("servers.companion.failed", {
-							defaultValue: "Could not load or install the companion.",
-						}),
-					)}
+					{getApiErrorMessage(error, t("servers.companion.failed"))}
 				</p>
 			)}
 			{companion.isError && (
@@ -53,7 +48,10 @@ const ServerCompanionSettings = ({ serverId, status }: ServerCompanionSettingsPr
 			)}
 			{installed && (
 				<p className="text-sm">
-					{installed} · {companion.data?.enabled ? t("common.enabled") : t("common.disabled")}
+					{t("common.metaPair", {
+						first: installed,
+						second: companion.data?.enabled ? t("common.enabled") : t("common.disabled"),
+					})}
 				</p>
 			)}
 			{canInstall && (
@@ -64,17 +62,11 @@ const ServerCompanionSettings = ({ serverId, status }: ServerCompanionSettingsPr
 						install.mutate(serverId)
 					}}
 				>
-					{updateAvailable
-						? t("servers.companion.update", { defaultValue: "Update companion" })
-						: t("common.install")}
+					{updateAvailable ? t("servers.companion.update") : t("common.install")}
 				</Button>
 			)}
 			{canInstall && status !== "stopped" && (
-				<p className="text-xs text-muted-foreground">
-					{t("servers.companion.stopFirst", {
-						defaultValue: "Stop the server to install or update the companion.",
-					})}
-				</p>
+				<p className="text-xs text-muted-foreground">{t("servers.companion.stopFirst")}</p>
 			)}
 		</SettingsSection>
 	)

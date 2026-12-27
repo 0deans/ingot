@@ -41,9 +41,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 	const dirty = draft !== null && draft.content !== draft.baseline
 	const content = draft?.content ?? file.data
 	const canSave = editable && dirty && !saving
-	const chooseFileLabel = t("servers.settings.selectFile", {
-		defaultValue: "Select a configuration file",
-	})
+	const chooseFileLabel = t("servers.settings.selectFile")
 
 	const save = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
@@ -58,26 +56,14 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 		try {
 			const latest = await file.refetch({ throwOnError: true })
 			if (latest.data !== draft.baseline) {
-				setError(
-					t("servers.settings.fileChanged", {
-						defaultValue:
-							"This file changed elsewhere. Discard your draft to review the latest version.",
-					}),
-				)
+				setError(t("servers.settings.fileChanged"))
 				return
 			}
 			await write.mutateAsync({ serverId, path, content: draft.content })
 			setDraft(null)
-			toast.success(t("servers.settings.saved", { defaultValue: "Server settings saved" }))
+			toast.success(t("servers.settings.saved"))
 		} catch (failure: unknown) {
-			setError(
-				getApiErrorMessage(
-					failure,
-					t("servers.settings.fileSaveFailed", {
-						defaultValue: "Could not save the configuration file.",
-					}),
-				),
-			)
+			setError(getApiErrorMessage(failure, t("servers.settings.fileSaveFailed")))
 		} finally {
 			inFlight.current = false
 			setSaving(false)
@@ -85,9 +71,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 	}
 
 	return (
-		<SettingsSection
-			title={t("servers.settings.configFiles", { defaultValue: "Configuration files" })}
-		>
+		<SettingsSection title={t("servers.settings.configFiles")}>
 			{files.isPending && (
 				<p role="status" className="text-xs text-muted-foreground">
 					{t("common.loading")}
@@ -96,12 +80,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 			{files.isError && (
 				<div className="flex flex-wrap items-center gap-2">
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							files.error,
-							t("servers.settings.fileListFailed", {
-								defaultValue: "Could not list configuration files.",
-							}),
-						)}
+						{getApiErrorMessage(files.error, t("servers.settings.fileListFailed"))}
 					</p>
 					<Button
 						type="button"
@@ -115,9 +94,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 				</div>
 			)}
 			{files.isSuccess && available.length === 0 && (
-				<p className="text-xs text-muted-foreground">
-					{t("servers.settings.noFiles", { defaultValue: "No additional configuration files." })}
-				</p>
+				<p className="text-xs text-muted-foreground">{t("servers.settings.noFiles")}</p>
 			)}
 			{available.length > 0 && (
 				<Select
@@ -160,12 +137,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 			{path && file.isError && (
 				<div className="flex flex-wrap items-center gap-2">
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							file.error,
-							t("servers.settings.fileLoadFailed", {
-								defaultValue: "Could not read the configuration file.",
-							}),
-						)}
+						{getApiErrorMessage(file.error, t("servers.settings.fileLoadFailed"))}
 					</p>
 					<Button
 						type="button"
@@ -203,11 +175,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 						}}
 					/>
 					{dirty && (
-						<p className="text-xs text-muted-foreground">
-							{t("servers.settings.fileDraft", {
-								defaultValue: "Save or discard this draft before opening another file.",
-							})}
-						</p>
+						<p className="text-xs text-muted-foreground">{t("servers.settings.fileDraft")}</p>
 					)}
 					{error && (
 						<p role="alert" className="text-xs text-destructive">

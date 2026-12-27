@@ -1,4 +1,6 @@
 import { motion } from "motion/react"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import ToastGlyph, {
 	TOAST_GLASS_SURFACE_CLASS,
@@ -34,6 +36,7 @@ const ProgressToastCard = ({
 	indeterminate = false,
 	onDismiss,
 }: ProgressToastCardProps) => {
+	const locale = useAppLocale()
 	const clampedValue = clampProgressValue(value)
 	const dashOffset = PROGRESS_RING_CIRCUMFERENCE * (1 - clampedValue / 100)
 	const toneStyle = TONE_STYLES.loading
@@ -86,7 +89,9 @@ const ProgressToastCard = ({
 							</p>
 							{!indeterminate ? (
 								<span className="shrink-0 rounded-full bg-primary/14 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-primary tabular-nums">
-									{Math.round(clampedValue)}%
+									{formatPercent(Math.round(clampedValue) / 100, locale, {
+										maximumFractionDigits: 0,
+									})}
 								</span>
 							) : null}
 						</div>

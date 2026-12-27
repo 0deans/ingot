@@ -36,11 +36,11 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 	const pending = remove.isPending || toggle.isPending
 	const canManage = canChange && !pending
 	const actionError = toggle.error ?? openFolder.error
-	const behaviorLabel = t("servers.addons.behaviorPacks", { defaultValue: "Behavior packs" })
-	const resourceLabel = t("servers.addons.resourcePacks", { defaultValue: "Resource packs" })
+	const behaviorLabel = t("servers.addons.behaviorPacks")
+	const resourceLabel = t("servers.addons.resourcePacks")
 	const locations = [
-		{ folder: "behavior_packs", label: behaviorLabel },
-		{ folder: "resource_packs", label: resourceLabel },
+		{ folder: "behavior_packs", label: t("servers.addons.openBehaviorPacksFolder") },
+		{ folder: "resource_packs", label: t("servers.addons.openResourcePacksFolder") },
 	]
 
 	const togglePack = (pack: BedrockPackInfo) => {
@@ -67,9 +67,7 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 	return (
 		<div className="flex min-w-0 flex-col gap-3">
 			<div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-				<h3 className="text-sm font-semibold">
-					{t("servers.addons.installed", { defaultValue: "Installed" })}
-				</h3>
+				<h3 className="text-sm font-semibold">{t("servers.addons.installed")}</h3>
 				{!isAndroid && (
 					<div className="flex flex-wrap gap-2">
 						{locations.map(({ folder, label }) => {
@@ -84,10 +82,7 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 									}}
 									className="min-h-11 pointer-fine:min-h-0"
 								>
-									{t("servers.addons.openPackFolder", {
-										defaultValue: "Open {{label}} folder",
-										label,
-									})}
+									{label}
 								</Button>
 							)
 						})}
@@ -97,22 +92,17 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 
 			{actionError && (
 				<p role="alert" className="text-sm wrap-anywhere text-destructive">
-					{getApiErrorMessage(
-						actionError,
-						t("servers.addons.actionFailed", { defaultValue: "The add-on action failed." }),
-					)}
+					{getApiErrorMessage(actionError, t("servers.addons.actionFailed"))}
 				</p>
 			)}
 			<AddonRequestState
 				pending={installed.isPending}
 				error={installed.error}
 				empty={installed.isSuccess && userPacks.length === 0}
-				emptyMessage={t("servers.addons.noneInstalled", {
-					defaultValue: "No add-ons are installed.",
-				})}
+				emptyMessage={t("servers.addons.noneInstalled")}
 				emptyAction={
 					<Button type="button" variant="outline" onClick={onBrowse}>
-						{t("servers.addons.browseCatalog", { defaultValue: "Browse catalog" })}
+						{t("servers.addons.browseCatalog")}
 					</Button>
 				}
 				retry={() => {
@@ -124,9 +114,17 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 					{userPacks.map((pack) => {
 						const kind = pack.packType === "behavior" ? behaviorLabel : resourceLabel
 						const state = pack.enabled
-							? t("servers.addons.activeInWorld", { defaultValue: "Active in world" })
-							: t("servers.addons.inactiveInWorld", { defaultValue: "Inactive in world" })
-						const metadata = [kind, pack.version, state].filter(Boolean).join(" · ")
+							? t("servers.addons.activeInWorld")
+							: t("servers.addons.inactiveInWorld")
+						const metadataParts = [kind, pack.version, state].filter((part): part is string => {
+							return Boolean(part)
+						})
+						const metadata =
+							metadataParts.length === 0
+								? ""
+								: metadataParts.reduce((acc, part) => {
+										return t("common.metaPair", { first: acc, second: part })
+									})
 						return (
 							<AddonRow
 								key={`${pack.packType}:${pack.folderName}`}
@@ -156,7 +154,7 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 											}}
 											className="min-h-11 pointer-fine:min-h-0"
 										>
-											{t("servers.addons.remove", { defaultValue: "Remove" })}
+											{t("servers.addons.remove")}
 										</Button>
 									</>
 								}

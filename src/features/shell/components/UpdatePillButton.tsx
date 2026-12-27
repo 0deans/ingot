@@ -50,7 +50,7 @@ const UpdatePillButton = ({
 					>
 						<Sparkles className="size-3.5 shrink-0" />
 						<span className={size === "md" ? "xs:inline hidden" : "hidden sm:inline"}>
-							v{version}
+							{t("common.versionPrefixed", { version })}
 						</span>
 					</button>
 				</motion.div>

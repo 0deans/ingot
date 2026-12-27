@@ -5,6 +5,9 @@ import InstanceIcon from "@/features/play/components/InstanceIcon"
 import type { SelectedLaunchTarget } from "@/features/play/hooks/useSelectedLaunchTarget"
 import { getColorTagDefinition } from "@/features/play/instanceModel"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { formatProcessPhase } from "@/shared/i18n/domainLabels"
+import { formatNumber, formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 interface LaunchBarIdentityProps {
@@ -18,6 +21,7 @@ const STATUS_SWAP_TRANSITION: Transition = { duration: 0.15, ease: "easeOut" }
 
 const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const isBedrock = target.kind === "bedrock"
 	const targetId = isBedrock ? "bedrock" : target.instance.id
@@ -33,7 +37,9 @@ const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 		progress?.percentage !== null && progress?.percentage !== undefined
 			? Math.min(100, Math.max(0, Math.round(progress.percentage)))
 			: null
-	const phaseLabel = progress?.detail || progress?.phase || t("play.launchBar.verifying")
+	const phaseLabel =
+		progress?.detail ||
+		(progress?.phase ? formatProcessPhase(progress.phase, t) : t("play.launchBar.verifying"))
 
 	const content = (
 		<>
@@ -73,7 +79,7 @@ const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 								className="inline-flex shrink-0 items-center gap-1 rounded-md border border-primary/30 bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] leading-none whitespace-nowrap text-primary"
 							>
 								<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-								{runningCount}×
+								{t("units.multiplier", { count: formatNumber(runningCount, locale) })}
 							</motion.span>
 						) : null}
 					</AnimatePresence>
@@ -89,8 +95,14 @@ const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 								transition={STATUS_SWAP_TRANSITION}
 								className="block truncate font-medium text-foreground/90"
 							>
-								{phaseLabel}
-								{progressPct !== null ? ` • ${progressPct}%` : ""}
+								{progressPct !== null
+									? t("common.metaPair", {
+											first: phaseLabel,
+											second: formatPercent(progressPct / 100, locale, {
+												maximumFractionDigits: 0,
+											}),
+										})
+									: phaseLabel}
 							</motion.span>
 						) : (
 							<motion.span
@@ -101,9 +113,16 @@ const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 								transition={STATUS_SWAP_TRANSITION}
 								className="block truncate"
 							>
-								{t("play.launchBar.playingAs")}{" "}
-								<span className="font-medium text-foreground">{username}</span>
-								{isBedrock ? " • Bedrock Edition" : null}
+								{isBedrock ? (
+									t("play.launchBar.bedrockEditionSuffix", {
+										label: t("play.launchBar.playingAsNamed", { username }),
+									})
+								) : (
+									<>
+										{t("play.launchBar.playingAs")}{" "}
+										<span className="font-medium text-foreground">{username}</span>
+									</>
+								)}
 							</motion.span>
 						)}
 					</AnimatePresence>

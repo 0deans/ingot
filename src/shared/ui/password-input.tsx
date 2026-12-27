@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from "lucide-react"
 import { type ComponentProps, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
 
@@ -10,15 +11,19 @@ interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"> {
 
 const PasswordInput = ({
 	className,
-	showLabel = "Show password",
-	hideLabel = "Hide password",
+	showLabel,
+	hideLabel,
 	disabled,
 	ref,
 	...props
 }: PasswordInputProps) => {
+	const { t } = useTranslation()
+
 	const [isVisible, setIsVisible] = useState(false)
 
-	const toggleLabel = isVisible ? hideLabel : showLabel
+	const resolvedShowLabel = showLabel ?? t("errors.passwordInput.show")
+	const resolvedHideLabel = hideLabel ?? t("errors.passwordInput.hide")
+	const toggleLabel = isVisible ? resolvedHideLabel : resolvedShowLabel
 
 	return (
 		<div className="relative">

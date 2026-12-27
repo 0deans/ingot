@@ -111,10 +111,21 @@ const WelcomeLogoStep = ({ onStart, onSkip }: WelcomeLogoStepProps) => {
 				className="flex flex-col items-center gap-2.5"
 			>
 				<h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground/85 sm:text-5xl">
-					{t("onboarding.welcome.titlePrefix")}
-					<span className="bg-linear-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent">
-						Ingot
-					</span>
+					{t("onboarding.welcome.title", { appName: "\u0000" })
+						.split("\u0000")
+						.map((segment, index, all) => {
+							if (index === all.length - 1) {
+								return segment
+							}
+							return (
+								<span key={index}>
+									{segment}
+									<span className="bg-linear-to-r from-amber-300 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+										Ingot
+									</span>
+								</span>
+							)
+						})}
 				</h1>
 
 				<p className="max-w-md text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">

@@ -8,7 +8,9 @@ import {
 } from "@/features/servers/api/serverTransferAndTunnelApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatBytes } from "@/shared/i18n/formatters"
+import { i18n } from "@/shared/i18n/i18n"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -23,16 +25,16 @@ const readChunk = (chunk: Blob): Promise<string> => {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader()
 		reader.onerror = () => {
-			reject(reader.error ?? new Error("Could not read archive chunk."))
+			reject(reader.error ?? new Error(i18n.t("errors.archive.readChunkFailed")))
 		}
 		reader.onload = () => {
 			if (typeof reader.result !== "string") {
-				reject(new Error("Invalid archive chunk."))
+				reject(new Error(i18n.t("errors.archive.invalidChunk")))
 				return
 			}
 			const separator = reader.result.indexOf(",")
 			if (separator < 0) {
-				reject(new Error("Invalid archive encoding."))
+				reject(new Error(i18n.t("errors.archive.invalidEncoding")))
 				return
 			}
 			resolve(reader.result.slice(separator + 1))
@@ -43,6 +45,7 @@ const readChunk = (chunk: Blob): Promise<string> => {
 
 const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const fileId = useId()
 	const upload = useImportServerUploadChunk()
 	const importServer = useImportServer()
@@ -106,12 +109,7 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 			if (session.signal.aborted) {
 				return
 			}
-			setError(
-				getApiErrorMessage(
-					failure,
-					t("servers.import.failed", { defaultValue: "Could not import the server archive." }),
-				),
-			)
+			setError(getApiErrorMessage(failure, t("servers.import.failed")))
 		} finally {
 			inFlight.current = false
 			if (!session.signal.aborted) {
@@ -135,13 +133,10 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 					</span>
 					<div className="min-w-0 flex-1 basis-36">
 						<h2 className="text-sm font-semibold wrap-anywhere">
-							{archive?.name ??
-								t("servers.import.title", { defaultValue: "Import server archive" })}
+							{archive?.name ?? t("servers.import.title")}
 						</h2>
 						<p className="text-xs text-muted-foreground">
-							{archive
-								? formatBytes(archive.size)
-								: t("servers.import.archive", { defaultValue: "Ingot export (.zip)" })}
+							{archive ? formatBytes(archive.size, locale, t) : t("servers.import.archive")}
 						</p>
 					</div>
 					<Button
@@ -154,16 +149,14 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 						className="pointer-coarse:min-h-11"
 					>
 						<FolderOpen aria-hidden="true" />
-						{archive
-							? t("servers.import.changeArchive", { defaultValue: "Change file" })
-							: t("servers.import.chooseArchive", { defaultValue: "Choose ZIP" })}
+						{archive ? t("servers.import.changeArchive") : t("servers.import.chooseArchive")}
 					</Button>
 				</div>
 				<input
 					id={fileId}
 					ref={fileInput}
 					type="file"
-					aria-label={t("servers.import.archive", { defaultValue: "Ingot export (.zip)" })}
+					aria-label={t("servers.import.archive")}
 					accept=".zip,application/zip"
 					disabled={pending}
 					className="hidden"
@@ -182,15 +175,13 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 			<AnimatedCollapse show={pending}>
 				<div className="grid gap-1.5">
 					<p role="status" className="text-xs text-muted-foreground">
-						{progress === 100
-							? t("servers.import.installing", { defaultValue: "Importing archive…" })
-							: t("servers.import.reading", { defaultValue: "Preparing archive…" })}
+						{progress === 100 ? t("servers.import.installing") : t("servers.import.reading")}
 					</p>
 					<progress
 						className="h-2 w-full accent-primary"
 						max={100}
 						value={progress}
-						aria-label={t("servers.import.progress", { defaultValue: "Import progress" })}
+						aria-label={t("servers.import.progress")}
 					/>
 				</div>
 			</AnimatedCollapse>
@@ -210,7 +201,7 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 					className="pointer-coarse:min-h-11"
 				>
 					{pending && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
-					{t("servers.import.action", { defaultValue: "Import server" })}
+					{t("servers.import.action")}
 				</Button>
 			</div>
 		</form>

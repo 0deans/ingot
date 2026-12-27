@@ -5,6 +5,8 @@ import { toast } from "sonner"
 import { useShallow } from "zustand/react/shallow"
 import CustomThemeColorField from "@/features/settings/components/CustomThemeColorField"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatRem } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import {
@@ -36,6 +38,7 @@ const SEED_PRESETS: readonly { id: SeedPresetId; labelKey: SeedPresetLabelKey }[
 
 const CustomThemeEditor = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const {
 		customTheme,
 		setCustomTheme,
@@ -252,7 +255,7 @@ const CustomThemeEditor = () => {
 							{t("settings.customTheme.cornerRadius")}
 						</label>
 						<span className="font-mono text-[11px] font-semibold text-primary">
-							{customTheme.radiusRem.toFixed(2)}rem
+							{formatRem(customTheme.radiusRem, locale)}
 						</span>
 					</div>
 					<input
@@ -287,7 +290,7 @@ const CustomThemeEditor = () => {
 											: "border-border bg-foreground/4 text-muted-foreground hover:text-foreground",
 									)}
 								>
-									{radiusValue}rem
+									{formatRem(radiusValue, locale, radiusValue === 0 ? 0 : undefined)}
 								</button>
 							)
 						})}

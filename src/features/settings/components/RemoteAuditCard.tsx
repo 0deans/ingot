@@ -5,19 +5,10 @@ import type { RemoteAuditEntry, RemoteAuditOutcome } from "@/bindings"
 import { useLocalRemoteAudit } from "@/features/settings/api/remoteApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
-
-const formatTimestamp = (unixMs: number, language: string | undefined): string => {
-	try {
-		return new Intl.DateTimeFormat(language, {
-			dateStyle: "medium",
-			timeStyle: "short",
-		}).format(new Date(unixMs))
-	} catch {
-		return new Date(unixMs).toISOString()
-	}
-}
 
 const getOutcomeBadgeClassName = (outcome: RemoteAuditOutcome): string => {
 	switch (outcome) {
@@ -40,7 +31,8 @@ const getOutcomeBadgeClassName = (outcome: RemoteAuditOutcome): string => {
 }
 
 const RemoteAuditCard = () => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const auditQuery = useLocalRemoteAudit()
 
 	const [expanded, setExpanded] = useState(false)
@@ -105,7 +97,7 @@ const RemoteAuditCard = () => {
 		return (
 			<div className="grid gap-2">
 				{entries.map((entry) => {
-					const timestampText = formatTimestamp(entry.lastSeenUnixMs, i18n.resolvedLanguage)
+					const timestampText = formatDateTime(entry.lastSeenUnixMs, locale)
 					const actionLabel = t(`servers.remote.actions.${entry.actionCategory}`)
 					const outcomeLabel = t(`settings.remote.audit.outcomes.${entry.outcome}`)
 					const repeatText = t("settings.remote.audit.repeatCount", {
@@ -137,11 +129,11 @@ const RemoteAuditCard = () => {
 							</div>
 							<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
 								<span className="min-w-0 break-all">
-									{t("settings.remote.audit.peerLabel")}:{" "}
+									{t("common.labelColon", { label: t("settings.remote.audit.peerLabel") })}{" "}
 									<code className="font-mono text-foreground">{entry.peerId}</code>
 								</span>
 								<span className="min-w-0 break-all">
-									{t("settings.remote.audit.serverLabel")}:{" "}
+									{t("common.labelColon", { label: t("settings.remote.audit.serverLabel") })}{" "}
 									<code className="font-mono text-foreground">{serverDisplay}</code>
 								</span>
 							</div>
@@ -197,11 +189,7 @@ const RemoteAuditCard = () => {
 							aria-hidden="true"
 							className={cn("size-3.5 shrink-0 transition-transform", expanded && "rotate-180")}
 						/>
-						<span>
-							{expanded
-								? t("common.hide", { defaultValue: "Hide" })
-								: t("common.show", { defaultValue: "Show" })}
-						</span>
+						<span>{expanded ? t("common.hide") : t("common.show")}</span>
 					</Button>
 				</div>
 			</SettingsSectionCard.Header>

@@ -95,7 +95,10 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 	const versionPillToneClass = getVersionPillToneClass()
 	const signInLabel = t("accounts.empty.signIn")
 	const accountTitle = activeAccount
-		? `${activeAccount.username} (${t(ACCOUNT_TYPE_LABEL_KEYS[activeAccount.type])})`
+		? t("shell.accountWithType", {
+				username: activeAccount.username,
+				accountType: t(ACCOUNT_TYPE_LABEL_KEYS[activeAccount.type]),
+			})
 		: signInLabel
 	const accountLabel = activeAccount ? activeAccount.username : signInLabel
 
@@ -147,7 +150,7 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 								className="inline-flex items-center gap-1 font-semibold text-primary"
 							>
 								<Sparkles className="size-2.5 shrink-0" />
-								<span>v{availableUpdate.version}</span>
+								<span>{t("common.versionPrefixed", { version: availableUpdate.version })}</span>
 							</motion.span>
 						) : (
 							<motion.span
@@ -157,7 +160,7 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 								exit={{ opacity: 0, y: -3 }}
 								transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
 							>
-								v{APP_VERSION}
+								{t("common.versionPrefixed", { version: APP_VERSION })}
 							</motion.span>
 						)}
 					</AnimatePresence>

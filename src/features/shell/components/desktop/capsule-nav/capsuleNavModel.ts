@@ -49,7 +49,7 @@ export const buildNavGroupSections = (
 		}
 
 		const hasBadge = groupItems.some((item) => {
-			return Boolean(item.badge || item.badgeKey)
+			return Boolean(item.badgeKey)
 		})
 		const isActive = groupItems.some((item) => {
 			return isNavItemActive(currentPath, item.path)

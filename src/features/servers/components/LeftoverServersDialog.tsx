@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { LeftoverServer } from "@/bindings"
 import { useLeftoverServers, useStopLeftoverServer } from "@/features/shell/api/appApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isTauriRuntime } from "@/shared/lib/tauriCommands"
 import { Button } from "@/shared/ui/button"
 import {
@@ -19,7 +21,8 @@ const getProcessKey = ({ serverId, pid, startedAt }: LeftoverServer): string => 
 }
 
 const ServerRecoveryDialog = () => {
-	const { i18n, t } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const leftovers = useLeftoverServers()
 	const stopServer = useStopLeftoverServer()
 
@@ -38,13 +41,6 @@ const ServerRecoveryDialog = () => {
 		return getProcessKey(server) === confirmationKey
 	})
 	const isOpen = visibleServers.length > 0 || isStopping || hasStoppedServer || stopError !== null
-	const locale = i18n.resolvedLanguage
-	const dateFormatter = useMemo(() => {
-		return new Intl.DateTimeFormat(locale, {
-			dateStyle: "medium",
-			timeStyle: "short",
-		})
-	}, [locale])
 
 	const dismiss = () => {
 		if (stopInFlight.current) {
@@ -78,12 +74,7 @@ const ServerRecoveryDialog = () => {
 			})
 			if (!matchesConfirmedProcess) {
 				setConfirmationKey(null)
-				setStopError(
-					t("servers.recovery.processChanged", {
-						defaultValue:
-							"That process is no longer running. Review the updated list before stopping another process.",
-					}),
-				)
+				setStopError(t("servers.recovery.processChanged"))
 				return
 			}
 
@@ -94,12 +85,7 @@ const ServerRecoveryDialog = () => {
 			setConfirmationKey(null)
 			setHasStoppedServer(true)
 		} catch (error: unknown) {
-			setStopError(
-				getApiErrorMessage(
-					error,
-					t("servers.recovery.stopFailed", { defaultValue: "Could not stop the server." }),
-				),
-			)
+			setStopError(getApiErrorMessage(error, t("servers.recovery.stopFailed")))
 		} finally {
 			stopInFlight.current = false
 			setIsStopping(false)
@@ -120,15 +106,8 @@ const ServerRecoveryDialog = () => {
 				className="max-h-[calc(100dvh-var(--ingot-titlebar-height,0px)-2rem)] overscroll-contain sm:max-w-lg"
 			>
 				<DialogHeader>
-					<DialogTitle>
-						{t("servers.recovery.title", { defaultValue: "Servers from the previous session" })}
-					</DialogTitle>
-					<DialogDescription>
-						{t("servers.recovery.description", {
-							defaultValue:
-								"These servers are running without a console connection. You can leave them running or stop them individually.",
-						})}
-					</DialogDescription>
+					<DialogTitle>{t("servers.recovery.title")}</DialogTitle>
+					<DialogDescription>{t("servers.recovery.description")}</DialogDescription>
 				</DialogHeader>
 
 				{visibleServers.length > 0 ? (
@@ -148,8 +127,7 @@ const ServerRecoveryDialog = () => {
 										{hasStartTime ? (
 											<p className="text-xs text-muted-foreground">
 												{t("servers.recovery.runningSince", {
-													defaultValue: "Running since {{time}}",
-													time: dateFormatter.format(startedAt),
+													time: formatDateTime(startedAt, locale),
 												})}
 											</p>
 										) : null}
@@ -160,7 +138,6 @@ const ServerRecoveryDialog = () => {
 										variant="outline"
 										disabled={isStopping}
 										aria-label={t("servers.recovery.stopNamed", {
-											defaultValue: "Stop {{name}}",
 											name: server.name,
 										})}
 										onClick={() => {
@@ -180,8 +157,6 @@ const ServerRecoveryDialog = () => {
 					<section className="flex flex-col gap-3 rounded-lg border border-destructive/30 p-3">
 						<p aria-live="polite">
 							{t("servers.recovery.confirmDescription", {
-								defaultValue:
-									"Stop {{name}} now? Ingot must terminate its processes. Unsaved world changes may be lost.",
 								name: target.name,
 							})}
 						</p>
@@ -206,9 +181,7 @@ const ServerRecoveryDialog = () => {
 									void stopConfirmedServer(target)
 								}}
 							>
-								{isStopping
-									? t("servers.recovery.stopping", { defaultValue: "Stopping…" })
-									: t("servers.recovery.confirmStop", { defaultValue: "Stop server" })}
+								{isStopping ? t("servers.recovery.stopping") : t("servers.recovery.confirmStop")}
 							</Button>
 						</div>
 					</section>
@@ -222,15 +195,15 @@ const ServerRecoveryDialog = () => {
 
 				{visibleServers.length === 0 && hasStoppedServer ? (
 					<p role="status" className="text-sm text-muted-foreground">
-						{t("servers.recovery.stopped", { defaultValue: "The selected servers have stopped." })}
+						{t("servers.recovery.stopped")}
 					</p>
 				) : null}
 
 				<DialogFooter>
 					<Button type="button" variant="outline" disabled={isStopping} onClick={dismiss}>
 						{visibleServers.length > 0
-							? t("servers.recovery.leaveRunning", { defaultValue: "Leave running" })
-							: t("servers.recovery.done", { defaultValue: "Done" })}
+							? t("servers.recovery.leaveRunning")
+							: t("servers.recovery.done")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -16,6 +16,10 @@ import {
 	type SortByOption,
 	type TagFilter,
 } from "@/features/play/types"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
+import { compareLocaleStrings } from "@/shared/i18n/formatters"
+import { i18n } from "@/shared/i18n/i18n"
+import { useAppLocale } from "@/shared/i18n/locale"
 
 export type { EngineFilter, GroupByOption, InstanceSection, SortByOption, TagFilter }
 
@@ -28,11 +32,15 @@ interface FilterOptions {
 	groupBy: GroupByOption
 }
 
-const sortInstances = (items: InstanceConfig[], sortBy: SortByOption): InstanceConfig[] => {
+const sortInstances = (
+	items: InstanceConfig[],
+	sortBy: SortByOption,
+	locale: string,
+): InstanceConfig[] => {
 	const copy = [...items]
 	copy.sort((a, b) => {
 		if (sortBy === "name") {
-			return a.name.localeCompare(b.name)
+			return compareLocaleStrings(a.name, b.name, locale)
 		}
 		if (sortBy === "playtime") {
 			return b.totalPlayTimeSeconds - a.totalPlayTimeSeconds
@@ -58,6 +66,7 @@ export const useFilteredInstances = ({
 	groupBy,
 }: FilterOptions): InstanceSection[] => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const filteredAndSorted = useMemo(() => {
 		const trimmed = query.trim().toLowerCase()
@@ -82,13 +91,14 @@ export const useFilteredInstances = ({
 			const matchesVersion = inst.gameVersion.toLowerCase().includes(trimmed)
 			const matchesLoader =
 				inst.loader.toLowerCase().includes(trimmed) ||
-				getLoaderLabel(inst.loader).toLowerCase().includes(trimmed)
+				getLoaderLabel(inst.loader).toLowerCase().includes(trimmed) ||
+				formatLoaderLabel(inst.loader, t).toLowerCase().includes(trimmed)
 			const matchesGroup = (inst.group ?? "").toLowerCase().includes(trimmed)
 			return matchesName || matchesVersion || matchesLoader || matchesGroup
 		})
 
-		return sortInstances(filtered, sortBy)
-	}, [engine, instances, query, sortBy, tag])
+		return sortInstances(filtered, sortBy, locale)
+	}, [engine, instances, locale, query, sortBy, t, tag])
 
 	return useMemo((): InstanceSection[] => {
 		if (groupBy === "none") {
@@ -123,7 +133,7 @@ export const useFilteredInstances = ({
 				if (b === ungroupedKey) {
 					return -1
 				}
-				return a.localeCompare(b)
+				return compareLocaleStrings(a, b, locale)
 			})
 
 			return keys.map((key) => {
@@ -192,7 +202,7 @@ export const useFilteredInstances = ({
 		}
 
 		return tagSections
-	}, [filteredAndSorted, groupBy, t])
+	}, [filteredAndSorted, groupBy, locale, t])
 }
 
 export const shouldShowBedrockCard = (
@@ -210,11 +220,21 @@ export const shouldShowBedrockCard = (
 	if (normalizedQuery.length === 0) {
 		return true
 	}
+	const localizedTerms = [
+		i18n.t("bedrock.editionRetail"),
+		i18n.t("bedrock.editionRetailShort"),
+		i18n.t("bedrock.editionPreview"),
+		i18n.t("bedrock.editionPreviewShort"),
+	]
+	const matchesLocalized = localizedTerms.some((term) => {
+		return term.toLowerCase().includes(normalizedQuery)
+	})
 	return (
 		"minecraft".includes(normalizedQuery) ||
 		"bedrock".includes(normalizedQuery) ||
 		"retail".includes(normalizedQuery) ||
-		"preview".includes(normalizedQuery)
+		"preview".includes(normalizedQuery) ||
+		matchesLocalized
 	)
 }
 

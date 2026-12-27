@@ -16,7 +16,7 @@ const LogUploadedBanner = () => {
 					<span className="min-w-0 break-all text-emerald-700 dark:text-emerald-300">
 						{share.bannerCopied
 							? t("instanceDetail.logs.uploadedAndCopied")
-							: t("instanceDetail.logs.uploaded", { defaultValue: "Log uploaded:" })}{" "}
+							: t("instanceDetail.logs.uploaded")}{" "}
 						<span className="font-mono underline">{share.bannerUrl}</span>
 					</span>
 					<div className="flex shrink-0 items-center gap-2">

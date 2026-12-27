@@ -4,6 +4,8 @@ import { type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { getAddonPageUrl } from "@/features/servers/components/addons/addonModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatList } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 
@@ -43,6 +45,7 @@ const AddonProjectDetails = ({
 	install,
 }: AddonProjectDetailsProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const labelId = useId()
 	const titleId = useId()
 	const headingRef = useRef<HTMLHeadingElement>(null)
@@ -74,7 +77,7 @@ const AddonProjectDetails = ({
 						className="justify-self-start text-muted-foreground"
 					>
 						<ArrowLeft aria-hidden />
-						{t("servers.addons.backToBrowse", { defaultValue: "Back to browse" })}
+						{t("servers.addons.backToBrowse")}
 					</Button>
 					{safePageUrl && (
 						<a
@@ -83,7 +86,7 @@ const AddonProjectDetails = ({
 							target="_blank"
 							rel="noreferrer"
 						>
-							{t("servers.addons.projectPage", { defaultValue: "Provider page" })}
+							{t("servers.addons.projectPage")}
 							<ArrowUpRight aria-hidden className="size-3.5" />
 						</a>
 					)}
@@ -113,24 +116,18 @@ const AddonProjectDetails = ({
 			</div>
 			<div className="grid min-w-0 items-start gap-3 @4xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
 				<div className="grid min-w-0 gap-3 rounded-2xl border border-border bg-card/65 p-4">
-					<h4 className="text-sm font-semibold">
-						{t("servers.addons.installation", { defaultValue: "Installation" })}
-					</h4>
+					<h4 className="text-sm font-semibold">{t("servers.addons.installation")}</h4>
 					{releases.length > 0 && (
 						<div className="grid min-w-0 gap-1.5">
 							<span id={labelId} className="text-xs font-medium">
-								{t("servers.addons.release", { defaultValue: "Release" })}
+								{t("servers.addons.release")}
 							</span>
 							<Select<string> value={chosenId} disabled={pending} onValueChange={setChosenId}>
 								<SelectTrigger
 									aria-labelledby={labelId}
 									className="min-h-11 w-full min-w-0 pointer-fine:min-h-0"
 								>
-									<SelectValue
-										placeholder={t("servers.addons.chooseRelease", {
-											defaultValue: "Choose a release",
-										})}
-									>
+									<SelectValue placeholder={t("servers.addons.chooseRelease")}>
 										{chosen?.label}
 									</SelectValue>
 								</SelectTrigger>
@@ -154,11 +151,10 @@ const AddonProjectDetails = ({
 						<details className="rounded-lg border border-border bg-background/40 px-2.5 py-2 text-xs text-muted-foreground">
 							<summary className="cursor-pointer font-medium text-foreground">
 								{t("servers.addons.supportedGameVersions", {
-									defaultValue: "Minecraft versions ({{count}})",
 									count: chosen.gameVersions.length,
 								})}
 							</summary>
-							<p className="mt-2 wrap-anywhere">{chosen.gameVersions.join(", ")}</p>
+							<p className="mt-2 wrap-anywhere">{formatList(chosen.gameVersions, locale)}</p>
 						</details>
 					)}
 					{externalDownload && !chosen?.available && (
@@ -168,29 +164,20 @@ const AddonProjectDetails = ({
 							target="_blank"
 							rel="noreferrer"
 						>
-							{t("servers.addons.externalDownload", {
-								defaultValue: "Download on the provider site",
-							})}
+							{t("servers.addons.externalDownload")}
 						</a>
 					)}
 
 					{!canChange && (
 						<p className="flex items-start gap-2 rounded-lg bg-muted/35 p-2.5 text-xs text-muted-foreground">
 							<LockKeyhole aria-hidden className="size-4 shrink-0" />
-							{t("servers.addons.stopToInstall", {
-								defaultValue: "Stop the server before installing an add-on.",
-							})}
+							{t("servers.addons.stopToInstall")}
 						</p>
 					)}
 
 					{error && (
 						<p role="alert" className="text-sm wrap-anywhere text-destructive">
-							{getApiErrorMessage(
-								error,
-								t("servers.addons.installFailed", {
-									defaultValue: "The add-on could not be installed.",
-								}),
-							)}
+							{getApiErrorMessage(error, t("servers.addons.installFailed"))}
 						</p>
 					)}
 					<Button

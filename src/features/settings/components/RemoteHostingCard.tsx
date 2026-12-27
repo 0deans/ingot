@@ -30,6 +30,17 @@ const UNAVAILABLE_REASON_KEYS = {
 	endpointBindFailed: "settings.remote.hosting.unavailableReasons.endpointBindFailed",
 } as const satisfies Record<RemoteHostUnavailableReason["code"], string>
 
+const GATED_REASON_KEYS: Record<
+	string,
+	| "settings.remote.hosting.gatedReasons.unsupportedTarget"
+	| "settings.remote.hosting.gatedReasons.publicRelaysGated"
+> = {
+	"Internet mode is gated on this target.":
+		"settings.remote.hosting.gatedReasons.unsupportedTarget",
+	"Public relays remain gated until verified; configure a custom HTTPS relay URL to enable Internet mode.":
+		"settings.remote.hosting.gatedReasons.publicRelaysGated",
+}
+
 const RemoteHostingCard = () => {
 	const { t } = useTranslation()
 	const settingsQuery = useRemoteSettings()
@@ -149,11 +160,13 @@ const RemoteHostingCard = () => {
 			return null
 		}
 		if (!settings.internetSupported && settings.internetGatedReason) {
+			const gatedReasonKey = GATED_REASON_KEYS[settings.internetGatedReason]
+			const resolvedReason = gatedReasonKey ? t(gatedReasonKey) : settings.internetGatedReason
 			return (
 				<div className="mt-2 grid gap-1.5">
 					<p className="text-[11px] text-muted-foreground">
 						{t("settings.remote.hosting.internetGatedNotice", {
-							reason: settings.internetGatedReason,
+							reason: resolvedReason,
 						})}
 					</p>
 					{!settings.publicInternetSupported && (
@@ -376,11 +389,7 @@ const RemoteHostingCard = () => {
 					}}
 					className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-foreground/2 px-3.5 py-2.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
 				>
-					<span>
-						{t("settings.remote.hosting.advancedToggle", {
-							defaultValue: "Network details, custom relay & device ID",
-						})}
-					</span>
+					<span>{t("settings.remote.hosting.advancedToggle")}</span>
 					<ChevronDown
 						aria-hidden="true"
 						className={cn("size-4 shrink-0 transition-transform", showAdvanced && "rotate-180")}

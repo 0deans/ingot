@@ -12,6 +12,8 @@ import {
 	type WorldSortOption,
 } from "@/features/worlds/worldsModel"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -21,6 +23,7 @@ const ALL_INSTANCES_VALUE = "__all__"
 
 const WorldsHeader = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const navigate = useNavigate({ from: "/worlds" })
 	const search = useSearch({ from: "/worlds" })
 	const { data: worlds = [], isFetching, refetch } = useAllWorlds()
@@ -61,8 +64,14 @@ const WorldsHeader = () => {
 			})
 		: undefined
 	const selectedInstanceLabel = selectedInstance
-		? `${selectedInstance.name} (${countsByInstance.get(selectedInstance.id) ?? 0})`
-		: `${t("worlds.allInstances")} (${worlds.length})`
+		? t("common.valueWithCount", {
+				label: selectedInstance.name,
+				count: formatNumber(countsByInstance.get(selectedInstance.id) ?? 0, locale),
+			})
+		: t("common.valueWithCount", {
+				label: t("worlds.allInstances"),
+				count: formatNumber(worlds.length, locale),
+			})
 
 	const handleSearchChange = useCallback(
 		(nextQuery: string) => {
@@ -189,13 +198,19 @@ const WorldsHeader = () => {
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value={ALL_INSTANCES_VALUE}>
-							{t("worlds.allInstances")} ({worlds.length})
+							{t("common.valueWithCount", {
+								label: t("worlds.allInstances"),
+								count: formatNumber(worlds.length, locale),
+							})}
 						</SelectItem>
 						{instances.map((instance) => {
 							const count = countsByInstance.get(instance.id) ?? 0
 							return (
 								<SelectItem key={instance.id} value={instance.id}>
-									{instance.name} ({count})
+									{t("common.valueWithCount", {
+										label: instance.name,
+										count: formatNumber(count, locale),
+									})}
 								</SelectItem>
 							)
 						})}

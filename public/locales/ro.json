@@ -50,7 +50,29 @@
 		"saveChanges": "Salvează modificările",
 		"none": "Niciunul",
 		"showLess": "Arată mai puțin",
-		"browse": "Răsfoiește"
+		"browse": "Răsfoiește",
+		"previous": "Înapoi",
+		"next": "Înainte",
+		"hide": "Ascunde",
+		"show": "Arată",
+		"cancelling": "Se anulează…",
+		"justNow": "Chiar acum",
+		"never": "Niciodată",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Eroare"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Inactiv",
-		"statusActive": "{{count}} active",
 		"collapseSidebar": "Restrânge bara laterală",
 		"expandSidebar": "Extinde bara laterală",
 		"collapseSidebarAria": "Restrânge bara laterală",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Închide procesele active",
-			"dismissAria": "Închide panoul de procese"
+			"dismissAria": "Închide panoul de procese",
+			"waitingForPlayers": "Se așteaptă jucători",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Se pregătește...",
+				"installing": "Se instalează...",
+				"starting": "Se pornește...",
+				"downloading": "Se descarcă...",
+				"verifying": "Se verifică...",
+				"stopping": "Se oprește..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Notificări",
 			"centerAria": "Centru de notificări",
 			"dismissToastAria": "Respinge notificarea",
-			"unreadAria": "Notificări ({{count}} necitite)",
 			"newCount": "{{count}} noi",
 			"readAll": "Marchează tot ca citit",
 			"clearAllAriaLabel": "Șterge toate notificările",
@@ -188,9 +222,15 @@
 			"dismissItemAria": "Respinge {{title}}",
 			"timeAgo": {
 				"justNow": "Chiar acum",
-				"minutesAgo": "acum {{count}}m",
-				"hoursAgo": "acum {{count}}h",
-				"daysAgo": "acum {{count}}z"
+				"minutesAgo_one": "acum {{count}} min",
+				"minutesAgo_few": "acum {{count}} min",
+				"minutesAgo_other": "acum {{count}} min",
+				"hoursAgo_one": "acum {{count}} h",
+				"hoursAgo_few": "acum {{count}} h",
+				"hoursAgo_other": "acum {{count}} h",
+				"daysAgo_one": "acum {{count}} z",
+				"daysAgo_few": "acum {{count}} z",
+				"daysAgo_other": "acum {{count}} z"
 			},
 			"categories": {
 				"instance": "Instanță",
@@ -198,8 +238,19 @@
 				"download": "Descărcare",
 				"auth": "Cont",
 				"system": "Sistem"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Notificări ({{count}} necitită)",
+			"unreadAria_few": "Notificări ({{count}} necitite)",
+			"unreadAria_other": "Notificări ({{count}} necitite)"
+		},
+		"recoveryStatus": "Recuperare",
+		"titlebarFallback": "Bară de titlu de rezervă",
+		"sidebarRecoveryAria": "Recuperare bară laterală",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} activ",
+		"statusActive_few": "{{count}} active",
+		"statusActive_other": "{{count}} active"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +280,97 @@
 				"backendDescription": "A apărut o eroare neașteptată în timpul comunicării cu backend-ul lansatorului.",
 				"renderDescription": "Această pagină a întâmpinat o eroare de randare. Bara de titlu și navigarea rămân active pentru a putea reîncerca sau schimba pagina."
 			}
+		},
+		"unexpected": "A apărut o eroare neașteptată.",
+		"openExternalLinkFailed": "Nu s-a putut deschide linkul extern",
+		"unsupportedExternalUrl": "URL extern neacceptat",
+		"browserBlockedExternalLink": "Browserul a blocat deschiderea linkului extern",
+		"androidFilePickerUnavailable": "Selectorul de fișiere Android nu este disponibil.",
+		"androidFilePickerFailed": "Nu s-a putut selecta fișierul.",
+		"deviceMemoryUnavailable": "Capacitatea de memorie a dispozitivului nu este disponibilă.",
+		"remoteSessionMismatch": "Nepotrivire de metadate în răspunsul abonării la distanță",
+		"remoteCatalogMismatch": "Răspunsul catalogului la distanță nu corespunde dispozitivului/sesiunii active",
+		"remoteSessionRetired": "Sesiunea la distanță {{sessionId}} pentru dispozitivul {{peerId}} a fost retrasă",
+		"passwordInput": {
+			"show": "Arată parola",
+			"hide": "Ascunde parola"
+		},
+		"icon": {
+			"readDataUrlFailed": "Nu s-a putut citi fișierul pictogramei ca URL de date",
+			"readFailed": "Nu s-a putut citi fișierul pictogramei",
+			"canvasUnavailable": "Nu s-a putut crea contextul canvas 2D",
+			"invalidImage": "Fișier de imagine invalid",
+			"mustBeImage": "Fișierul pictogramei trebuie să fie o imagine",
+			"tooLarge": "Fișierul pictogramei trebuie să aibă cel mult 4 MB"
+		},
+		"archive": {
+			"readChunkFailed": "Nu s-a putut citi fragmentul din arhivă.",
+			"invalidChunk": "Fragment de arhivă invalid.",
+			"invalidEncoding": "Codificare de arhivă invalidă."
+		},
+		"imageCopy": {
+			"readFailed": "Nu s-a putut citi imaginea (HTTP {{status}})",
+			"canvasUnavailable": "Contextul canvas 2D nu este disponibil",
+			"encodeFailed": "Nu s-a putut codifica imaginea ca PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Nu s-a putut citi fișierul skinului"
+		},
+		"updater": {
+			"checkFailed": "Nu s-au putut verifica actualizările.",
+			"invalidMetadata": "S-au primit metadate de actualizare invalide de la actualizator.",
+			"defaultNotes": "O nouă versiune de Ingot este gata de instalare.",
+			"previewInstallBlocked": "Această actualizare de previzualizare nu poate fi instalată. Verifică mai întâi actualizările.",
+			"restartRequired": "Actualizare instalată. Repornește Ingot pentru a finaliza actualizarea.",
+			"mockNotes": "Animații îmbunătățite ale interfeței, controale UI unificate și remedieri generale de stabilitate."
+		},
+		"qrScanner": {
+			"emptyCode": "Codul QR scanat nu conținea text.",
+			"unavailable": "Scanerul QR nu este disponibil pe acest dispozitiv.",
+			"failed": "Scanarea codului QR a eșuat.",
+			"unrecognized": "S-a primit un răspuns de scanare QR nerecunoscut.",
+			"startFailed": "Nu s-a putut porni scanerul QR."
+		},
+		"androidHost": {
+			"bridgeFailed": "Apelul punții serviciului de prim-plan Android a eșuat.",
+			"disposed": "Coordonatorul serviciului gazdă Android a fost închis.",
+			"multicastSyncFailed": "Nu s-a putut sincroniza blocarea de descoperire multicast Android.",
+			"multicastUnavailable": "Puntea de descoperire multicast Android nu este disponibilă.",
+			"notificationTitleServer": "Gazdă server Ingot",
+			"notificationTitleTunnel": "Tunel Ingot activ",
+			"notificationTitleRemote": "Gazdă la distanță Ingot",
+			"notificationRemoteActive": "Găzduire la distanță activă",
+			"notificationServersAndTunnels": "{{servers}} și {{tunnels}} active",
+			"notificationServersRunning_one": "{{count}} server rulează",
+			"notificationServersRunning_few": "{{count}} servere rulează",
+			"notificationServersRunning_other": "{{count}} servere rulează",
+			"notificationTunnelsActive_one": "{{count}} tunel activ",
+			"notificationTunnelsActive_few": "{{count}} tuneluri active",
+			"notificationTunnelsActive_other": "{{count}} tuneluri active",
+			"serverCount_one": "{{count}} server",
+			"serverCount_few": "{{count}} servere",
+			"serverCount_other": "{{count}} servere",
+			"tunnelCount_one": "{{count}} tunel",
+			"tunnelCount_few": "{{count}} tuneluri",
+			"tunnelCount_other": "{{count}} tuneluri"
+		},
+		"customTheme": {
+			"invalidHex": "Folosește o culoare hexazecimală validă (#RGB, #RGBA, #RRGGBB sau #RRGGBBAA).",
+			"unsupportedColor": "Folosește hexazecimal (#rrggbb) sau sintaxa de culoare validă rgb(), hsl(), oklch() ori oklab().",
+			"invalidFunctionSyntax": "Sintaxă {{fnName}}() invalidă. Verifică canalele și alfa opțional.",
+			"invalidAlpha": "Valoare alfa invalidă „{{alpha}}” în {{fnName}}(). Folosește 0–1 sau 0%–100%.",
+			"invalidChannels": "Valori de canal invalide în {{fnName}}() sau componente în afara intervalului.",
+			"colorRequired": "Valoarea culorii este obligatorie.",
+			"colorTooLong": "Valoarea culorii trebuie să aibă cel mult 64 de caractere.",
+			"invalidColor": "Valoare de culoare CSS invalidă.",
+			"emptyJson": "JSON-ul temei nu poate fi gol.",
+			"invalidJsonSyntax": "Sintaxă JSON invalidă.",
+			"invalidJson": "JSON invalid: {{message}}",
+			"rootPath": "rădăcină",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +427,28 @@
 			"today": "Astăzi",
 			"yesterday": "Ieri",
 			"lastWeek": "Săptămâna trecută",
-			"hoursAgoShort": "acum {{count}}h",
-			"daysAgoShort": "acum {{count}}z",
-			"weeksAgoShort": "acum {{count}} săpt.",
-			"hoursAgoLong": "acum {{count}} ore",
-			"daysAgoLong": "acum {{count}} zile",
-			"weeksAgoLong": "acum {{count}} săptămâni",
-			"weekAgoLong": "acum {{count}} săptămână"
+			"justNow": "Chiar acum",
+			"minutesAgoShort_one": "acum {{formattedCount}} min",
+			"minutesAgoShort_few": "acum {{formattedCount}} min",
+			"minutesAgoShort_other": "acum {{formattedCount}} min",
+			"hoursAgoShort_one": "acum {{count}} h",
+			"hoursAgoShort_few": "acum {{count}} h",
+			"hoursAgoShort_other": "acum {{count}} h",
+			"daysAgoShort_one": "acum {{count}} z",
+			"daysAgoShort_few": "acum {{count}} z",
+			"daysAgoShort_other": "acum {{count}} z",
+			"weeksAgoShort_one": "acum {{count}} săpt.",
+			"weeksAgoShort_few": "acum {{count}} săpt.",
+			"weeksAgoShort_other": "acum {{count}} săpt.",
+			"hoursAgoLong_one": "acum {{count}} oră",
+			"hoursAgoLong_few": "acum {{count}} ore",
+			"hoursAgoLong_other": "acum {{count}} ore",
+			"daysAgoLong_one": "acum {{count}} zi",
+			"daysAgoLong_few": "acum {{count}} zile",
+			"daysAgoLong_other": "acum {{count}} zile",
+			"weeksAgoLong_one": "acum {{count}} săptămână",
+			"weeksAgoLong_few": "acum {{count}} săptămâni",
+			"weeksAgoLong_other": "acum {{count}} săptămâni"
 		},
 		"allInstancesHeading": "Toate instanțele",
 		"noMatchesTitle": "Nicio instanță nu corespunde filtrelor",
@@ -302,7 +459,8 @@
 			"cycleTagTitle": "Apasă pentru a schimba culoarea etichetei",
 			"cycleTagAria": "Schimbă culoarea etichetei pentru {{name}}",
 			"played": "{{playtime}} jucat",
-			"neverPlayed": "Jucat niciodată"
+			"neverPlayed": "Jucat niciodată",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Joci ca",
@@ -312,7 +470,10 @@
 			"launchAnother": "Lansează alta",
 			"stopAll": "Oprește tot ({{count}})",
 			"manageProcessesAria": "Selectează procesul activ de oprit",
-			"runningProcessesTitle": "Procese active ({{count}})"
+			"runningProcessesTitle": "Procese active ({{count}})",
+			"playingAsNamed": "Joci ca {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Închide meniul contextual al instanței",
@@ -378,7 +539,40 @@
 			"deleting": "Se șterge...",
 			"confirmAction": "Șterge instanța"
 		},
-		"ungroupedHeading": "Negrupate"
+		"ungroupedHeading": "Negrupate",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Pre-lansare",
+			"snapshot": "Snapshot",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"release": "Lansare"
+		},
+		"create": {
+			"loaderVersionRequired": "Versiunea încărcătorului este obligatorie",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Nu s-a putut procesa pictograma",
+			"submitError": "Nu s-a putut crea instanța"
+		},
+		"import": {
+			"submitError": "Nu s-a putut importa instanța"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Înapoi la Joacă",
@@ -445,7 +639,13 @@
 			"jumpToLatest": "Sari la cele mai recente",
 			"copied": "Jurnal copiat în clipboard",
 			"copyError": "Nu s-a putut copia jurnalul",
-			"shareError": "Nu s-a putut partaja jurnalul"
+			"shareError": "Nu s-a putut partaja jurnalul",
+			"uploaded": "Jurnal încărcat:",
+			"levels": {
+				"info": "INFO",
+				"warn": "AVERT.",
+				"error": "EROARE"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +657,9 @@
 			"filters": {
 				"all": "Toate",
 				"enabled": "Activate",
-				"disabled": "Dezactivate"
+				"disabled": "Dezactivate",
+				"modJar": "JAR de mod",
+				"packZip": "ZIP de pachet"
 			},
 			"loading": "Se încarcă conținutul...",
 			"loadError": "Nu s-a putut încărca conținutul: {{error}}",
@@ -497,7 +699,6 @@
 			"checkUpdates": "Verifică actualizările",
 			"openFolder": "Deschide folderul",
 			"updatesAvailable": "Actualizări disponibile",
-			"updatesDescription": "{{count}} element(e) au actualizări disponibile.",
 			"updateCurrentLabel": "Actuală",
 			"updateLatestLabel": "Nouă",
 			"applyingUpdates": "Se aplică actualizările...",
@@ -516,7 +717,33 @@
 			"openFolderError": "Nu s-a putut deschide folderul de conținut",
 			"selectAllFiltered": "Selectează tot ce este vizibil",
 			"clearSelection": "Șterge selecția",
-			"confirmDeleteItem": "Ștergi {{name}} de pe disc?"
+			"confirmDeleteItem": "Ștergi {{name}} de pe disc?",
+			"importLocalSuccess": "S-a importat {{name}}",
+			"importLocalError": "Nu s-a putut importa fișierul",
+			"importLocalFile": "Importă fișier...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Urmărit",
+				"identified": "Identificat",
+				"local": "Local",
+				"manual": "Manual",
+				"unknown": "Necunoscut"
+			},
+			"channels": {
+				"release": "Lansare",
+				"beta": "Beta",
+				"alpha": "Alfa",
+				"snapshot": "Snapshot",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Nu există încă {{category}} instalate.",
+			"updatesDescription_one": "{{count}} element are o actualizare disponibilă.",
+			"updatesDescription_few": "{{count}} elemente au actualizări disponibile.",
+			"updatesDescription_other": "{{count}} elemente au actualizări disponibile."
 		},
 		"worlds": {
 			"loadingBackups": "Se încarcă copiile de rezervă...",
@@ -533,7 +760,7 @@
 			"quickPlay": "Joc rapid",
 			"resetDimension": "Resetează dimensiunea",
 			"openFolder": "Deschide folderul",
-			"resetDimensionLabel": "Resetează {{dimension}}",
+			"resetDimensionLabel": "Resetează dimensiunea:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Ștergi datele dimensiunii {{dimension}}? Această acțiune nu poate fi anulată.",
@@ -593,7 +820,12 @@
 		"channels": {
 			"Release": "Lansare",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Lansare",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"snapshot": "Snapshot",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Performanță",
@@ -631,7 +863,6 @@
 		},
 		"searchPlaceholder": "Caută proiecte...",
 		"byAuthor": "de {{author}}",
-		"downloadsCount": "{{downloads}} descărcări",
 		"backToModpacksAria": "Înapoi la Modpack-uri",
 		"chooseVersion": "Alege versiunea",
 		"installTitle": "Instalează {{name}}",
@@ -651,7 +882,61 @@
 			"shaderPanorama": "Panoramă shader",
 			"worldSpawn": "Prezentare spawn lume",
 			"telemetry": "Telemetrie performanță"
-		}
+		},
+		"openOriginal": "Deschide originalul",
+		"loadError": "Nu s-au putut încărca proiectele.",
+		"noResults": "Niciun proiect potrivit.",
+		"clearFilters": "Șterge filtrele",
+		"allVersions": "Toate versiunile",
+		"importLocalSuccess": "S-a importat modpack-ul {{name}}",
+		"importLocalError": "Nu s-a putut importa arhiva modpack-ului",
+		"importLocal": "Importă pachet",
+		"targetInstance": "Instanță țintă",
+		"source": "Sursă",
+		"version": "Versiune Minecraft",
+		"loader": "Încărcător",
+		"allLoaders": "Toate încărcătoarele",
+		"sort": "Sortează",
+		"aggregateLimit": "Toate sursele combină Modrinth și CurseForge. Rezultatele sunt amestecate folosind ordinea selectată a fiecărui furnizor, așa că ordonarea între furnizori este aproximativă.",
+		"noVersions": "Nicio lansare disponibilă.",
+		"versions": "Versiuni",
+		"releaseUnavailable": "Descărcare indisponibilă",
+		"instanceName": "Nume instanță",
+		"selectInstance": "Selectează o instanță",
+		"nameExists": "Există deja o instanță cu acest nume. Alege alt nume.",
+		"createInstance": "Creează o instanță",
+		"selectVersion": "Selectează o lansare",
+		"searchVersions": "Caută lansări, versiuni de joc sau încărcătoare",
+		"noMatchingVersions": "Nicio lansare potrivită",
+		"noCompatibleVersions": "Nicio lansare nu corespunde versiunii Minecraft și încărcătorului acestei instanțe.",
+		"replaceExisting": "Fișierul există deja",
+		"replaceExistingDescription": "Un fișier cu acest nume este deja instalat. Îl înlocuiești?",
+		"replaceFile": "Înlocuiește",
+		"replaceConflict": "Există deja un fișier cu acest nume.",
+		"installFailed": "Instalarea a eșuat.",
+		"overview": "Prezentare generală",
+		"galleryTitle": "Galerie",
+		"providerPage": "Deschide pagina furnizorului",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Arhivă modpack"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Înapoi la răsfoire",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} descărcare",
+		"downloadsCount_few": "{{downloads}} descărcări",
+		"downloadsCount_other": "{{downloads}} descărcări"
 	},
 	"news": {
 		"title": "Știri și evenimente",
@@ -686,7 +971,9 @@
 			"createInstance": "Creează instanță",
 			"viewOnMinecraftNet": "Vezi pe Minecraft.net",
 			"retry": "Încearcă din nou",
-			"showMore": "Arată mai mult ({{count}} rămase)"
+			"showMore_one": "Arată mai mult ({{count}} rămas)",
+			"showMore_few": "Arată mai mult ({{count}} rămase)",
+			"showMore_other": "Arată mai mult ({{count}} rămase)"
 		},
 		"detail": {
 			"loading": "Se încarcă conținutul complet...",
@@ -711,7 +998,9 @@
 			"all": "Toate lumile",
 			"survival": "Supraviețuire",
 			"creative": "Creativ",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Aventură",
+			"spectator": "Spectator"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Jucate recent",
@@ -745,7 +1034,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Lumea de suprafață"
 		},
 		"importDialog": {
 			"title": "Importă arhivă de lume",
@@ -759,7 +1049,9 @@
 			"submit": "Importă lume",
 			"success": "Lumea a fost importată",
 			"error": "Nu s-a putut importa lumea",
-			"noInstances": "Creează o instanță Java înainte de a importa o lume."
+			"noInstances": "Creează o instanță Java înainte de a importa o lume.",
+			"zipArchiveFilter": "Arhivă ZIP",
+			"chooseArchivePlaceholder": "Alege o arhivă de lume .zip"
 		},
 		"backupsDialog": {
 			"title": "Copii de rezervă ale lumii",
@@ -884,7 +1176,6 @@
 				"waiting": "Se așteaptă ieșirea consolei live…",
 				"loadFailed": "Nu s-a putut abona la consola de la distanță.",
 				"streamClosed": "Fluxul consolei s-a închis.",
-				"logGap": "[S-au pierdut {{count}} linii de jurnal]",
 				"truncated": "[trunchiat]",
 				"commandsReadOnlyNotice": "Trimiterea comenzilor la distanță este indisponibilă până când acțiunile consolei la distanță sunt activate.",
 				"commandsUnsupported": "Comenzile în consola la distanță nu sunt suportate pentru acest server.",
@@ -898,7 +1189,11 @@
 					"tooLong": "Comanda depășește lungimea maximă.",
 					"invalidChars": "Comanda nu poate conține întreruperi de linie sau caractere de control.",
 					"leadingSlash": "Elimină caracterul '/' de la începutul comenzilor din consola serverului."
-				}
+				},
+				"logGap_one": "[S-a omis {{count}} linie de jurnal]",
+				"logGap_few": "[S-au omis {{count}} linii de jurnal]",
+				"logGap_other": "[S-au omis {{count}} linii de jurnal]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Administrare jucători",
@@ -941,6 +1236,7 @@
 			}
 		},
 		"count_one": "{{count}} server gestionat",
+		"count_few": "{{count}} servere gestionate",
 		"count_other": "{{count}} servere gestionate",
 		"addServer": "Server nou",
 		"start": "Pornește",
@@ -1036,7 +1332,541 @@
 			"command": "Comandă server",
 			"sendCommand": "Trimite comanda",
 			"commandsUnavailable": "Pornește serverul pentru a trimite comenzi.",
-			"commandFailed": "Nu s-a putut trimite comanda."
+			"commandFailed": "Nu s-a putut trimite comanda.",
+			"openConsole": "Deschide consola",
+			"previousOutput": "Ieșirea sesiunii anterioare"
+		},
+		"addons": {
+			"previous": "Pagina anterioară",
+			"page": "Pagina {{page}}",
+			"next": "Pagina următoare",
+			"backToBrowse": "Înapoi la răsfoire",
+			"projectPage": "Pagina furnizorului",
+			"installation": "Instalare",
+			"release": "Lansare",
+			"chooseRelease": "Alege o lansare",
+			"supportedGameVersions_one": "Versiune Minecraft ({{count}})",
+			"supportedGameVersions_few": "Versiuni Minecraft ({{count}})",
+			"supportedGameVersions_other": "Versiuni Minecraft ({{count}})",
+			"externalDownload": "Descarcă de pe site-ul furnizorului",
+			"stopToInstall": "Oprește serverul înainte de a instala un add-on.",
+			"installFailed": "Add-on-ul nu a putut fi instalat.",
+			"loadFailed": "Nu s-au putut încărca add-on-urile.",
+			"search": "Caută add-on-uri",
+			"installedProject": "S-a instalat {{name}}.",
+			"noDownload": "Nu există nicio lansare descărcabilă. Verifică disponibilitatea pe pagina furnizorului.",
+			"restrictedPacks": "Unele lansări pot fi descărcate doar de pe pagina furnizorului.",
+			"allPacks": "Toate pachetele",
+			"behaviorPacks": "Pachete de comportament",
+			"resourcePacks": "Pachete de resurse",
+			"relevance": "Relevanță",
+			"downloads": "Descărcări",
+			"updated": "Actualizate recent",
+			"newest": "Cele mai noi",
+			"category": "Tip pachet",
+			"sort": "Sortează",
+			"installed": "Instalate",
+			"openPackFolder": "Deschide folderul {{label}}",
+			"actionFailed": "Acțiunea asupra add-on-ului a eșuat.",
+			"noneInstalled": "Niciun add-on instalat.",
+			"browseCatalog": "Răsfoiește catalogul",
+			"activeInWorld": "Activ în lume",
+			"inactiveInWorld": "Inactiv în lume",
+			"remove": "Elimină",
+			"installedAddons": "Add-on-uri instalate",
+			"checkUpdates": "Verifică actualizările",
+			"noUpdates": "Nu s-au găsit actualizări pentru add-on-urile urmărite.",
+			"noAdditionalAddons": "Nu există add-on-uri suplimentare instalate.",
+			"unknownVersion": "Versiune necunoscută",
+			"enabled": "Activat",
+			"disabled": "Dezactivat",
+			"updateTo": "Actualizează la {{version}}",
+			"ingotIntegration": "Integrare Ingot",
+			"companion": "Companion Ingot",
+			"notInstalled": "Neinstalat",
+			"update": "Actualizează",
+			"clientRequired": "Jucătorii au nevoie și de acest mod pentru a se alătura.",
+			"noCompatibleReleases": "Nu s-au găsit lansări compatibile pentru acest server.",
+			"stars": "Stele",
+			"provider": "Furnizor",
+			"compatibleOnly": "Doar compatibile",
+			"removeTitle": "Elimini {{name}}?",
+			"removeDescription": "Aceasta elimină fișierele instalate de pe acest server.",
+			"removeFailed": "Add-on-ul nu a putut fi eliminat.",
+			"unsupported": "{{core}} nu acceptă add-on-uri gestionate.",
+			"title": "Add-on-uri server",
+			"requiresStopped": "Serverul trebuie oprit înainte de a modifica add-on-urile.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Lansare",
+				"beta": "Beta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Deschide folderul pachetelor de comportament",
+			"openResourcePacksFolder": "Deschide folderul pachetelor de resurse"
+		},
+		"players": {
+			"online": "Online",
+			"offline": "Offline",
+			"lastSeen": "Văzut ultima dată {{date}}",
+			"all": "Toți jucătorii",
+			"access": "Acces",
+			"search": "Caută jucători",
+			"listFailed": "Nu s-a putut încărca lista de jucători.",
+			"onlineUnavailable": "Jucătorii online sunt afișați când serverul rulează.",
+			"noneOnline": "Niciun jucător nu este online.",
+			"empty": "Niciun jucător nu s-a alăturat încă.",
+			"commandSent": "Comanda a fost trimisă la server.",
+			"commandFailed": "Nu s-a putut trimite comanda jucătorului.",
+			"ban": "Interzice",
+			"kick": "Dă afară",
+			"confirmBan": "Interzici jucătorul {{name}} pe acest server?",
+			"confirmKick": "Deconectezi jucătorul {{name}} de la acest server?",
+			"moderation": "Acțiuni jucător",
+			"gameMode": "Mod de joc",
+			"heal": "Vindecă",
+			"feed": "Hrănește",
+			"emptyItems": "Niciun obiect înregistrat.",
+			"durability": "Durabilitate {{remaining}} / {{max}}",
+			"health": "Viață",
+			"hunger": "Foame",
+			"experience": "Nivel de experiență",
+			"showOnMap": "Arată pe hartă",
+			"equipment": "Echipament",
+			"inventory": "Inventar",
+			"enderChest": "Cufăr din End",
+			"effects": "Efecte de stare",
+			"live": "Date live despre jucător",
+			"saved": "Ultimele date salvate ale jucătorului",
+			"loadFailed": "Nu s-au putut încărca detaliile jucătorului.",
+			"bedrockNote": "Bedrock nu oferă aici inventarul complet sau statisticile jucătorului.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Memorie utilizată",
+			"playerHistory": "Jucători online",
+			"tps": "TPS",
+			"performance": "Performanță",
+			"cannotConnect": "Nu se poate conecta la server",
+			"waitingForReply": "Se așteaptă răspunsul serverului…",
+			"previewLatency": "Latență {{latency}} ms",
+			"latencyUnavailable": "Latență indisponibilă",
+			"noPlayerSample": "Serverul nu a partajat numele jucătorilor.",
+			"noPlayersOnline": "Niciun jucător online",
+			"previewPlayers": "{{online}} din {{max}} jucători online",
+			"previewConnection": "Conexiune server",
+			"chartLowLabel": "Min.",
+			"chartAverageLabel": "Med.",
+			"chartPeakLabel": "Max.",
+			"noSamples": "Se așteaptă eșantioane",
+			"preview": "Previzualizare server",
+			"sleepingPreview": "Serverul se trezește când se conectează un jucător.",
+			"connect": "Conectează",
+			"previousRun": "Rularea anterioară",
+			"statsFailed": "Nu s-au putut încărca statisticile serverului.",
+			"statsOffline": "Niciun istoric de performanță încă.",
+			"storage": "Stocare",
+			"storageFailed": "Nu s-a putut măsura stocarea."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Nu s-a putut încărca sau instala companionul.",
+			"update": "Actualizează companionul",
+			"stopFirst": "Oprește serverul pentru a instala sau actualiza companionul."
+		},
+		"addresses": {
+			"refresh": "Reîmprospătează adresele de rețea",
+			"thisDevice": "Acest dispozitiv",
+			"networks": "Adrese de rețea",
+			"failed": "Nu s-au putut descoperi adresele de rețea.",
+			"empty": "Nu este disponibilă nicio adresă de rețea.",
+			"choose": "Folosește o adresă dintr-o rețea accesibilă ambelor dispozitive. Pot apărea și adaptoare VPN sau virtuale.",
+			"action": "Adrese"
+		},
+		"import": {
+			"failed": "Nu s-a putut importa arhiva serverului.",
+			"title": "Importă arhiva serverului",
+			"archive": "Export Ingot (.zip)",
+			"changeArchive": "Schimbă fișierul",
+			"chooseArchive": "Alege ZIP",
+			"installing": "Se importă arhiva…",
+			"reading": "Se pregătește arhiva…",
+			"progress": "Progres import",
+			"action": "Importă serverul"
+		},
+		"join": {
+			"title": "Alătură-te la {{name}}",
+			"choose": "Alege o instanță Java potrivită pentru a te conecta la acest server.",
+			"loadFailed": "Nu s-au putut încărca instanțele tale.",
+			"accountFailed": "Nu s-a putut încărca contul tău activ.",
+			"accountRequired": "Selectează un cont activ pentru a lansa o instanță.",
+			"noMatch": "Nicio instanță Java nu corespunde cu {{version}}.",
+			"createInstance": "Creează instanță",
+			"instance": "Instanță client",
+			"failed": "Nu s-a putut lansa instanța.",
+			"bedrockManual": "Deschide Minecraft Bedrock și adaugă manual această adresă."
+		},
+		"map": {
+			"title": "Harta lumii",
+			"dimension": "Dimensiune",
+			"loadFailed": "Nu s-a putut citi terenul lumii.",
+			"noWorld": "Nu este disponibil încă niciun teren al lumii. După ce serverul generează și salvează terenul, reîmprospătează harta.",
+			"tileError": "Nu s-a putut încărca terenul.",
+			"zoomOut": "Micșorează",
+			"zoomIn": "Mărește",
+			"recenter": "Recentrează harta",
+			"terrain": "Terenul lumii",
+			"unexplored": "Niciun teren în cadru. Mută harta sau recentreaz-o.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Lumea de suprafață",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Elimini {{name}}?",
+			"settingsTitle": "Eliminare server",
+			"description": "Aceasta elimină serverul din Ingot. Fișierele și lumile lui sunt păstrate dacă nu alegi să le ștergi.",
+			"deleteFiles": "Șterge definitiv fișierele și lumile serverului",
+			"stopFirst": "Serverul trebuie oprit înainte de eliminare.",
+			"failed": "Nu s-a putut elimina serverul.",
+			"action": "Elimină serverul",
+			"settingsDescription": "Verifică ce va fi eliminat înainte de a continua."
+		},
+		"openSettings": "Setări pentru {{name}}",
+		"storage": {
+			"worldBreakdown": "Dimensiuni lumi",
+			"empty": "Niciun fișier de server măsurat încă.",
+			"deviceCapacity": "{{free}} liberi din {{total}} pe dispozitiv",
+			"deviceFree": "{{size}} liberi pe dispozitiv",
+			"worlds": "Lumi",
+			"plugins": "Pluginuri",
+			"logs": "Jurnale",
+			"backups": "Copii de rezervă",
+			"server": "Server",
+			"other": "Altele",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "Copie {{name}}",
+			"configs": "Exportă configurația",
+			"configsDescription": "Setări, liste de acces și pictogramă.",
+			"full": "Exportă arhiva completă",
+			"fullDescription": "Include lumile și add-on-urile instalate.",
+			"failed": "Transferul a eșuat.",
+			"title": "Transfer",
+			"exportTitle": "Export",
+			"exporting": "Se exportă…",
+			"savedArchive": "Arhiva a fost salvată în {{path}}",
+			"copyTitle": "Duplică",
+			"copyName": "Nume copie",
+			"duplicating": "Se duplică…",
+			"duplicate": "Duplică serverul",
+			"stopFirst": "Oprește serverul pentru a-l duplica sau pentru a-i exporta lumile."
+		},
+		"tunnel": {
+			"title": "Partajare publică",
+			"stop": "Oprește tunelul",
+			"start": "Pornește tunelul",
+			"publicAddress": "Adresă publică Playit",
+			"claim": "Asociază contul tău Playit",
+			"create": "Agentul Playit este online, dar nu are niciun tunel. Creează unul pentru portul local {{port}} folosind un agent atribuibil.",
+			"target": "Verifică dacă tunelul Playit indică spre portul local al acestui server ({{port}}).",
+			"createLink": "Creează tunel",
+			"manage": "Gestionează tunelurile",
+			"description": "Folosește Playit pentru a partaja serverul în afara rețelei tale locale.",
+			"connecting": "Se verifică starea tunelului…",
+			"failed": "Nu s-a putut actualiza tunelul Playit."
+		},
+		"versions": {
+			"title": "Nucleu și versiune",
+			"description": "Revizuiește modificările aduse lumilor și add-on-urilor înainte de a schimba un server oprit.",
+			"stopFirst": "Oprește serverul pentru a-i schimba nucleul sau versiunea.",
+			"failed": "Operațiunea de schimbare a versiunii a eșuat.",
+			"backup": "Este disponibilă o copie de rezervă a versiunii.",
+			"check": "Revizuiește schimbarea versiunii",
+			"backupWorlds": "Fă copie de rezervă lumilor înainte de a schimba versiunea",
+			"acceptDowngrade": "Înțeleg că lumile deschise în versiuni mai noi pot deveni inutilizabile după trecerea la o versiune anterioară.",
+			"confirm": "Confirmă acțiunea de recuperare a versiunii",
+			"confirmation": {
+				"recover": "Recuperezi serverul din copia de rezervă a versiunii salvate? Fișierele curente modificate după copie pot fi înlocuite.",
+				"undo": "Anulezi schimbarea versiunii și restaurezi serverul din copia de rezervă salvată?",
+				"discard": "Ștergi definitiv copia de rezervă a versiunii? Nu vei mai putea anula schimbarea versiunii."
+			},
+			"actions": {
+				"keep": "Păstrează",
+				"update": "Actualizează",
+				"disable": "Dezactivează",
+				"add": "Adaugă",
+				"skip": "Omite"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Selectează un fișier de configurare",
+			"fileChanged": "Acest fișier a fost modificat în altă parte. Renunță la schiță pentru a vedea cea mai recentă versiune.",
+			"saved": "Setările serverului au fost salvate",
+			"fileSaveFailed": "Nu s-a putut salva fișierul de configurare.",
+			"configFiles": "Fișiere de configurare",
+			"fileListFailed": "Nu s-au putut afișa fișierele de configurare.",
+			"noFiles": "Nu există fișiere de configurare suplimentare.",
+			"fileLoadFailed": "Nu s-a putut citi fișierul de configurare.",
+			"fileDraft": "Salvează sau renunță la această schiță înainte de a deschide alt fișier.",
+			"iconPreviewFailed": "Nu s-a putut randa previzualizarea pictogramei.",
+			"iconDecodeFailed": "Nu s-a putut deschide această imagine.",
+			"iconEncodeFailed": "Nu s-a putut converti pictograma în PNG.",
+			"iconSaveFailed": "Nu s-a putut salva pictograma serverului.",
+			"iconPreview": "Previzualizare pictogramă server",
+			"iconPadding": "Margine interioară",
+			"iconFit": "Încadrează întreaga imagine",
+			"iconFitHelp": "Păstrează marginile unei imagini dreptunghiulare.",
+			"iconSolidBackground": "Fundal uniform",
+			"iconBackgroundColor": "Culoare de fundal",
+			"changeIcon": "Schimbă imaginea",
+			"uploadIcon": "Alege o imagine",
+			"iconFormat": "Alege un PNG, JPEG, WebP sau GIF de până la 4 MB.",
+			"iconSaved": "Pictograma serverului a fost salvată",
+			"serverIcon": "Pictogramă server",
+			"defaultIcon": "Pictogramă implicită",
+			"iconLoadFailed": "Nu s-a putut citi pictograma serverului.",
+			"name": "Nume server",
+			"port": "Port server",
+			"minimumMemory": "Memorie minimă (MB)",
+			"maximumMemory": "Memorie maximă (MB)",
+			"nameRequired": "Introdu un nume pentru server.",
+			"invalidPort": "Introdu un port între 1024 și 65534.",
+			"wholeMemory": "Introdu un număr întreg pozitiv în MB.",
+			"memoryOrder": "Memoria maximă trebuie să fie cel puțin egală cu cea minimă.",
+			"serverMissing": "Acest server nu mai este înregistrat.",
+			"concurrentChange": "Aceste setări au fost modificate în altă parte. Renunță la schiță și verifică setările curente înainte de a edita din nou.",
+			"saveFailed": "Nu s-au putut salva setările serverului.",
+			"identity": "Identitate și mediu de rulare",
+			"otherProperties": "Alte proprietăți",
+			"propertyInvalidCharacter": "Elimină caracterele null din această valoare.",
+			"propertyBoolean": "Introdu true sau false.",
+			"propertySha1": "Introdu un hash SHA-1 hexazecimal de 40 de caractere.",
+			"propertyUuid": "Introdu un UUID în format 8-4-4-4-12.",
+			"propertyJson": "Introdu un obiect JSON valid.",
+			"propertyDecimal": "Introdu un număr zecimal.",
+			"propertyWholeNumber": "Introdu un număr întreg.",
+			"propertyMinimum": "Introdu {{min}} sau mai mult.",
+			"propertyMaximum": "Introdu {{max}} sau mai puțin.",
+			"propertiesLoadFailed": "Nu s-au putut citi proprietățile serverului.",
+			"properties": "Proprietățile serverului",
+			"propertiesDescription": "Modificările intră în vigoare la următoarea pornire a serverului.",
+			"searchProperties": "Găsește o proprietate",
+			"propertyBooleanPlaceholder": "Alege true sau false",
+			"propertyChoicePlaceholder": "Alege o valoare",
+			"invalidSavedChoice": "Valoarea salvată este invalidă. Alege o opțiune disponibilă.",
+			"motdPreview": "Previzualizare MOTD",
+			"motdEmpty": "Niciun mesaj",
+			"stopToEdit": "Oprește serverul înainte de a-i edita configurația.",
+			"sleepingToEdit": "Acest server se poate trezi în continuare automat. Folosește Oprește de mai sus pentru a debloca editarea configurației.",
+			"waitToEdit": "Editarea este disponibilă după confirmarea opririi serverului. Dacă starea nu este disponibilă, reîncearcă verificarea stării.",
+			"leftoverToEdit": "Un proces al serverului din sesiunea anterioară încă rulează. Rezolvă-l în fereastra de recuperare înainte de a edita.",
+			"advancedFiles": "Fișiere de configurare avansate",
+			"unsavedTitle": "Setări nesalvate ale serverului",
+			"unsavedDescription": "Rămâi pentru a termina editarea sau renunță la modificări și părăsește pagina.",
+			"keepEditing": "Continuă editarea",
+			"discardAndLeave": "Renunță și ieși",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Listare server",
+				"players": "Jucători și acces",
+				"gameplay": "Mod de joc",
+				"world": "Lume",
+				"performance": "Performanță",
+				"resourcePacks": "Pachete de resurse",
+				"network": "Rețea",
+				"remoteAccess": "Acces la distanță",
+				"scripting": "Scripturi și diagnostic",
+				"advanced": "Avansat"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Acceptă transferuri",
+				"allow-flight": "Permite zborul",
+				"allow-inbound-script-debugging": "Permite depanarea scripturilor de intrare",
+				"allow-list": "Listă albă",
+				"allow-nether": "Permite Nether",
+				"allow-outbound-script-debugging": "Permite depanarea scripturilor de ieșire",
+				"block-network-ids-are-hashes": "Folosește hash-uri pentru ID-urile de rețea ale blocurilor",
+				"broadcast-console-to-ops": "Transmite consola operatorilor",
+				"broadcast-rcon-to-ops": "Transmite RCON operatorilor",
+				"bug-report-link": "Link pentru raportarea erorilor",
+				"chat-restriction": "Restricție chat",
+				"chat-spam-threshold-seconds": "Prag spam chat (secunde)",
+				"client-side-chunk-generation-enabled": "Generare chunk-uri pe client",
+				"command-spam-threshold-seconds": "Prag spam comenzi (secunde)",
+				"compression-algorithm": "Algoritm de compresie",
+				"compression-threshold": "Prag de compresie",
+				"content-log-file-enabled": "Activează fișierul jurnal de conținut",
+				"default-player-permission-level": "Nivel implicit de permisiuni pentru jucător",
+				"diagnostics-capture-auto-start": "Pornire automată captură diagnostic",
+				"diagnostics-capture-max-file-size": "Dimensiune maximă fișier diagnostic",
+				"diagnostics-capture-max-files": "Număr maxim fișiere diagnostic",
+				"difficulty": "Dificultate",
+				"disable-client-vibrant-visuals": "Dezactivează efectele vizuale vibrante ale clientului",
+				"disable-custom-skins": "Dezactivează skinurile personalizate",
+				"disable-player-interaction": "Dezactivează interacțiunea dintre jucători",
+				"enable-code-of-conduct": "Activează codul de conduită",
+				"enable-command-block": "Activează blocurile de comandă",
+				"enable-jmx-monitoring": "Activează monitorizarea JMX",
+				"enable-lan-visibility": "Activează vizibilitatea LAN",
+				"enable-query": "Activează interogarea",
+				"enable-rcon": "Activează RCON",
+				"enable-status": "Afișează starea serverului",
+				"enforce-secure-profile": "Impune profil securizat",
+				"enforce-whitelist": "Impune lista albă",
+				"entity-broadcast-range-percentage": "Rază de transmitere a entităților (%)",
+				"force-gamemode": "Forțează modul de joc",
+				"force-inbound-debug-port": "Forțează portul de depanare de intrare",
+				"function-permission-level": "Nivel de permisiuni pentru funcții",
+				"gamemode": "Mod de joc",
+				"generate-structures": "Generează structuri",
+				"generator-settings": "Setări generator",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Ascunde jucătorii online",
+				"initial-disabled-packs": "Pachete dezactivate inițial",
+				"initial-enabled-packs": "Pachete activate inițial",
+				"level-name": "Nume lume",
+				"level-seed": "Seed lume",
+				"level-type": "Tip lume",
+				"log-ips": "Înregistrează adresele IP ale jucătorilor",
+				"management-server-allowed-origins": "Origini permise pentru serverul de administrare",
+				"management-server-enabled": "Activează serverul de administrare",
+				"management-server-host": "Gazdă server de administrare",
+				"management-server-port": "Port server de administrare",
+				"management-server-secret": "Secret server de administrare",
+				"management-server-tls-enabled": "Activează TLS pentru serverul de administrare",
+				"management-server-tls-keystore": "Depozit de chei TLS pentru serverul de administrare",
+				"management-server-tls-keystore-password": "Parola depozitului de chei TLS pentru serverul de administrare",
+				"max-chained-neighbor-updates": "Număr max. de actualizări în lanț ale vecinilor",
+				"max-players": "Max. jucători",
+				"max-threads": "Max. fire de execuție",
+				"max-tick-time": "Timp max. tick",
+				"max-world-size": "Dimensiune max. lume",
+				"motd": "MOTD",
+				"network-compression-threshold": "Prag de compresie rețea",
+				"online-mode": "Mod online",
+				"op-permission-level": "Nivel de permisiuni operator",
+				"pause-when-empty-seconds": "Pauză când este gol (secunde)",
+				"player-idle-timeout": "Limită de inactivitate jucător",
+				"player-movement-action-direction-threshold": "Prag direcție mișcare",
+				"player-position-acceptance-threshold": "Prag acceptare poziție",
+				"prevent-proxy-connections": "Împiedică conexiunile prin proxy",
+				"previews-chat": "Previzualizări chat",
+				"pvp": "PvP",
+				"rate-limit": "Limită de rată",
+				"region-file-compression": "Compresie fișiere regiune",
+				"require-resource-pack": "Solicită pachet de resurse",
+				"resource-pack": "URL pachet de resurse",
+				"resource-pack-id": "ID pachet de resurse",
+				"resource-pack-prompt": "Mesaj pachet de resurse",
+				"resource-pack-sha1": "SHA-1 pachet de resurse",
+				"script-debugger-auto-attach": "Atașare automată depanator scripturi",
+				"script-debugger-auto-attach-connect-address": "Adresă de conectare depanator scripturi",
+				"script-debugger-auto-attach-timeout": "Limită de timp atașare depanator scripturi",
+				"script-debugger-passcode": "Cod de acces depanator scripturi",
+				"script-watchdog-enable": "Activează supravegherea scripturilor",
+				"script-watchdog-enable-exception-handling": "Gestionare excepții supraveghere scripturi",
+				"script-watchdog-enable-shutdown": "Oprire supraveghere scripturi",
+				"script-watchdog-hang-exception": "Excepție blocare supraveghere scripturi",
+				"script-watchdog-hang-threshold": "Prag blocare supraveghere scripturi",
+				"script-watchdog-memory-limit": "Limită memorie supraveghere scripturi",
+				"script-watchdog-memory-warning": "Avertizare memorie supraveghere scripturi",
+				"script-watchdog-slow-threshold": "Prag încetinire supraveghere scripturi",
+				"script-watchdog-spike-threshold": "Prag vârf de sarcină supraveghere scripturi",
+				"server-authoritative-block-breaking": "Spargere blocuri autoritară de către server",
+				"server-authoritative-dismount-strict": "Coborâre strictă autoritară de către server",
+				"server-authoritative-entity-interactions-strict": "Interacțiuni stricte cu entități autoritare de către server",
+				"server-authoritative-movement-strict": "Mișcare strictă autoritară de către server",
+				"server-name": "Nume server",
+				"server-port": "Port server",
+				"server-portv6": "Port IPv6 server",
+				"simulation-distance": "Distanță de simulare",
+				"spawn-animals": "Apariție animale",
+				"spawn-monsters": "Apariție monștri",
+				"spawn-npcs": "Apariție NPC-uri",
+				"spawn-protection": "Protecție spawn",
+				"status-heartbeat-interval": "Interval semnal stare",
+				"sync-chunk-writes": "Sincronizează scrierile chunk-urilor",
+				"text-filtering-config": "Configurație filtrare text",
+				"text-filtering-version": "Versiune filtrare text",
+				"texturepack-required": "Solicită pachet de texturi",
+				"tick-distance": "Distanță tick",
+				"use-native-transport": "Folosește transport nativ",
+				"view-distance": "Distanță de vizualizare",
+				"white-list": "Listă albă",
+				"query_port": "Port interogare",
+				"rcon_password": "Parolă RCON",
+				"rcon_port": "Port RCON"
+			},
+			"propertyOptions": {
+				"true": "Adevărat",
+				"false": "Fals",
+				"none": "Niciunul",
+				"dropped": "Eliminat",
+				"disabled": "Dezactivat",
+				"adventure": "Aventură",
+				"creative": "Creativ",
+				"spectator": "Spectator",
+				"survival": "Supraviețuire",
+				"peaceful": "Pașnic",
+				"easy": "Ușor",
+				"normal": "Normal",
+				"hard": "Greu",
+				"visitor": "Vizitator",
+				"member": "Membru",
+				"operator": "Operator",
+				"connect": "Conectare",
+				"listen": "Ascultare",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Implicit",
+				"minecraft_flat": "Superplat",
+				"minecraft_large_biomes": "Biomuri mari",
+				"minecraft_amplified": "Amplificat"
+			}
+		},
+		"access": {
+			"updateFailed": "Nu s-a putut actualiza lista de acces.",
+			"invalidName": "Introdu un nume de utilizator Minecraft folosind litere, cifre sau caractere underscore.",
+			"confirmAdd": "Adaugi {{name}} în această listă?",
+			"confirmRemove": "Elimini {{name}} din această listă?",
+			"loadFailed": "Nu s-a putut încărca lista de acces.",
+			"playerName": "Nume jucător",
+			"addPlayer": "Adaugă jucător",
+			"empty": "Această listă este goală.",
+			"noMatchingPlayers": "Niciun jucător potrivit în această listă.",
+			"operatorLevel": "Nivel de permisiuni {{level}}",
+			"removeNamed": "Elimină {{name}} din listă",
+			"remove": "Elimină",
+			"whitelist": "Listă albă",
+			"operators": "Operatori",
+			"bans": "Interdicții",
+			"lists": "Liste de acces",
+			"listType": "Tip listă de acces",
+			"bedrockReadOnly": "Listele de acces Bedrock sunt doar pentru citire aici.",
+			"waitToEdit": "Listele de acces pot fi editate după confirmarea stării serverului și finalizarea schimbării stării."
+		},
+		"create": {
+			"tabs": {
+				"create": "Creează nou",
+				"import": "Importă existent"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1959,10 @@
 		"emptyCatalogTitle": "Niciun skin găsit",
 		"emptyCatalogDescription": "Încearcă să ajustezi căutarea sau filtrul de model.",
 		"emptyMySkinsTitle": "Niciun skin salvat încă",
-		"emptyMySkinsDescription": "Skin-ul contului tău activ și încărcările Ely.by vor apărea aici."
+		"emptyMySkinsDescription": "Skin-ul contului tău activ și încărcările Ely.by vor apărea aici.",
+		"fallbackTitle": "Skin #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Capturi de ecran",
@@ -1161,11 +1994,13 @@
 			"copySuccess": "Imagine copiată în clipboard",
 			"copyError": "Nu s-a putut copia imaginea",
 			"delete": "Șterge",
-			"showMore": "Arată mai mult ({{count}} rămase)",
 			"openFolderError": "Nu s-a putut deschide folderul cu capturi",
 			"revealError": "Nu s-a putut afișa fișierul capturii",
 			"deleteSuccess": "Captură de ecran ștearsă",
-			"deleteError": "Nu s-a putut șterge captura de ecran"
+			"deleteError": "Nu s-a putut șterge captura de ecran",
+			"showMore_one": "Arată mai mult ({{count}} rămasă)",
+			"showMore_few": "Arată mai mult ({{count}} rămase)",
+			"showMore_other": "Arată mai mult ({{count}} rămase)"
 		},
 		"deleteDialog": {
 			"title": "Ștergi captura de ecran?",
@@ -1308,7 +2143,8 @@
 				"mutedForeground": "Text estompat",
 				"border": "Culoare margine",
 				"destructive": "Pericol / Distructiv"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2200,11 @@
 					"trustStoreCorruptOrUnavailable": "Depozitul de încredere la distanță este corupt sau ilizibil.",
 					"inboundAccessHalted": "Accesul la distanță de intrare a fost oprit deoarece o revocare nu a putut fi salvată. Repornește Ingot și verifică stocarea înainte de reactivare.",
 					"endpointBindFailed": "Nu s-a putut lega punctul final de transport la distanță."
+				},
+				"advancedToggle": "Detalii de rețea, releu personalizat și ID dispozitiv",
+				"gatedReasons": {
+					"unsupportedTarget": "Modul Internet este restricționat pe această țintă.",
+					"publicRelaysGated": "Releele publice rămân restricționate până la verificare; configurează un URL de releu HTTPS personalizat pentru a activa modul Internet."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2294,10 @@
 				"clearAddressesButton": "Șterge",
 				"invalidAddressesClientError": "Introdu una sau mai multe intrări valide host:port separate prin virgulă sau linie nouă (fără spații albe în interiorul unei adrese), sau apasă Șterge pentru a elimina adresele salvate.",
 				"addressesSaved": "Adresele de recuperare au fost actualizate.",
-				"addressesUpdateError": "Nu s-au putut actualiza adresele de recuperare."
+				"addressesUpdateError": "Nu s-au putut actualiza adresele de recuperare.",
+				"displayNamePlaceholder": "Nume dispozitiv (ex. PC de gaming)",
+				"renameButton": "Redenumește",
+				"recoveryAddressesLabel": "Adrese de rezervă și cunoscute"
 			},
 			"reconciliation": {
 				"title": "Reconciliere operațiuni",
@@ -1524,6 +2368,11 @@
 					"cancelled": "Anulat",
 					"uncertain": "Incert"
 				}
+			},
+			"defaultDeviceName": "Dispozitiv {{id}}",
+			"disconnectReasons": {
+				"timeout": "Conexiunea a expirat",
+				"resetByPeer": "Conexiune resetată de celălalt dispozitiv"
 			}
 		},
 		"language": {
@@ -1597,7 +2446,13 @@
 		},
 		"java": {
 			"title": "Alocare implicită de memorie ({{ramGb}} GB)",
-			"sliderAriaLabel": "RAM alocat în GB"
+			"sliderAriaLabel": "RAM alocat în GB",
+			"memoryUnavailable": "Nu s-a putut detecta memoria dispozitivului. Setările de memorie nu sunt disponibile.",
+			"memorySaveError": "Nu s-au putut salva setările de memorie.",
+			"deviceRamLabel": "RAM detectat pe dispozitiv",
+			"androidManagedDescription": "Horizon Android gestionează automat memoria jocului.",
+			"deviceRamSummary": "S-au detectat {{deviceGb}} GB RAM pe dispozitiv. Până la {{maxGb}} GB pot fi alocați pentru Java.",
+			"androidJavaDescription": "Se aplică instanțelor Java Edition pe Android. Memoria RAM suplimentară este rezervată pentru sistemul de operare și GPU. Horizon gestionează memoria automat."
 		},
 		"accounts": {
 			"title": "Profiluri conectate",
@@ -1628,7 +2483,18 @@
 			"invalidIconUrl": "Folosește un link de imagine HTTPS de cel mult 256 de caractere, fără date de autentificare, interogare sau fragment.",
 			"discordDescription": "Afișează instanța activă, versiunea Minecraft și timpul scurs pe Discord.",
 			"workersTitle": "Worker-i concurenți pentru resurse",
-			"workersDescription": "Numărul maxim de descărcări simultane de resurse Minecraft per lansare. Se aplică la următoarea lansare."
+			"workersDescription": "Numărul maxim de descărcări simultane de resurse Minecraft per lansare. Se aplică la următoarea lansare.",
+			"instanceName": "Nume instanță",
+			"gameVersion": "Versiune Minecraft",
+			"elapsedTime": "Timp scurs",
+			"activityDetails": "Detalii activitate",
+			"discordPreview": "Exemplu de activitate",
+			"discordPlaying": "Se joacă",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Prezența Discord nu este disponibilă în această versiune.",
+			"preferencesFailed": "Nu s-au putut actualiza setările de integrare.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2526,16 @@
 				"heightAriaLabel": "Înălțime implicită fereastră",
 				"resetAriaLabel": "Resetează rezoluția ferestrei la implicit",
 				"presetsLabel": "Presetări:",
-				"presetDefault": "Implicit"
+				"presetDefault": "Implicit",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "L",
+				"heightShort": "Î",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Sincronizare date joc",
@@ -1864,8 +2739,93 @@
 				"bellPackAction": "Deschide Pachete",
 				"bellAuthTitle": "Sesiunea Microsoft a expirat",
 				"bellAuthMessage": "Reîmprospătează acreditările Alex_Craft înainte de lansarea online.",
-				"bellAuthAction": "Conturi"
+				"bellAuthAction": "Conturi",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} s"
+		},
+		"controlsHeading": "Controale și câmpuri de formular",
+		"buttonDefault": "Implicit",
+		"buttonSecondary": "Secundar",
+		"buttonOutline": "Contur",
+		"buttonGhost": "Transparent",
+		"buttonDestructive": "Distructiv",
+		"buttonLink": "Link",
+		"disabled": "Dezactivat",
+		"surfacesHeading": "Meniuri, suprapuneri și mișcare",
+		"tokensHeading": "Temă și tipografie",
+		"controls": {
+			"iconButtonAria": "Buton cu pictogramă",
+			"sizeXs": "XS",
+			"sizeSmall": "Mic",
+			"sizeDefault": "Implicit",
+			"sizeLarge": "Mare",
+			"inputLabel": "Câmp de text",
+			"inputPlaceholder": "Introdu o valoare",
+			"disabledInputLabel": "Câmp dezactivat",
+			"disabledInputValue": "Indisponibil",
+			"passwordLabel": "Parolă",
+			"passwordPlaceholder": "Introdu o parolă",
+			"invalidInputLabel": "Câmp invalid",
+			"invalidInputValue": "Valoare invalidă",
+			"inputGroupLabel": "Grup de câmpuri",
+			"searchPlaceholder": "Caută",
+			"searchInputLabel": "Câmp de căutare",
+			"selectLabel": "Selectare",
+			"searchableSelectLabel": "Selectare cu căutare",
+			"textareaLabel": "Zonă de text",
+			"textareaPlaceholder": "Scrie un mesaj",
+			"switchLabel": "Comutator",
+			"switchEnabled": "Activat",
+			"switchDisabled": "Dezactivat"
+		},
+		"surfaces": {
+			"dropdownLabel": "Meniu derulant",
+			"actionsButton": "Acțiuni",
+			"openItem": "Deschide",
+			"unavailableItem": "Indisponibil",
+			"removeItem": "Elimină",
+			"popoverLabel": "Fereastră flotantă",
+			"popoverTitle": "Conținut fereastră flotantă",
+			"popoverDescription": "O mică suprafață ancorată.",
+			"dialogLabel": "Dialog",
+			"dialogTitle": "Exemplu de dialog",
+			"dialogDescription": "Un dialog cu titlu, descriere și acțiune.",
+			"continueButton": "Continuă",
+			"drawerLabel": "Panou glisant",
+			"drawerTitle": "Exemplu de panou glisant",
+			"drawerDescription": "O suprafață inferioară responsivă.",
+			"toggleAnimation": "Comută animația",
+			"animatedContent": "Conținut animat",
+			"commandLabel": "Comandă",
+			"commandPlaceholder": "Caută comenzi",
+			"commandEmpty": "Niciun rezultat",
+			"commandGroup": "Exemple",
+			"commandSettings": "Setări",
+			"scrollAreaLabel": "Zonă derulabilă",
+			"scrollItems": {
+				"one": "Unu",
+				"two": "Doi",
+				"three": "Trei",
+				"four": "Patru",
+				"five": "Cinci",
+				"six": "Șase",
+				"seven": "Șapte",
+				"eight": "Opt"
 			}
+		},
+		"tokens": {
+			"background": "Fundal",
+			"card": "Card",
+			"popover": "Fereastră flotantă",
+			"primary": "Principal",
+			"secondary": "Secundar",
+			"muted": "Estompat",
+			"accent": "Accent",
+			"destructive": "Distructiv",
+			"headingSample": "Titlu",
+			"bodySample": "Text principal",
+			"supportingSample": "Text ajutător"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2850,8 @@
 			"getStarted": "Începe",
 			"pillFast": "Lansări native rapide",
 			"pillModpacks": "Modpack-uri și lumi",
-			"pillThemes": "Teme și aspecte personalizate"
+			"pillThemes": "Teme și aspecte personalizate",
+			"title": "Bun venit în {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3084,8 @@
 		"gameplay": {
 			"title": "Setări implicite joc",
 			"subtitle": "Setează alocarea implicită de memorie pentru instanțele noi Minecraft.",
-			"ramLabel": "Alocare implicită RAM"
+			"ramLabel": "Alocare implicită RAM",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3114,8 @@
 				"pendingTitle": "A fost găsită o conectare Microsoft în așteptare",
 				"pendingDescription": "O încercare anterioară de conectare a fost întreruptă. Reia de unde ai rămas sau renunță la ea pentru a începe din nou.",
 				"resume": "Reia conectarea",
-				"discard": "Renunță"
+				"discard": "Renunță",
+				"copyCodeAria": "Copiază codul dispozitivului {{code}}"
 			},
 			"ely": {
 				"title": "Cont Ely.by",
@@ -2238,7 +3201,6 @@
 		"import": {
 			"pastePathHint": "Lipește calea completă a folderului instanței în câmp și apasă Scanează.",
 			"launchersLabel": "Lansatoare detectate",
-			"launcherCount": "{{count}} instanțe",
 			"notDetected": "Nedetectat",
 			"customPathLabel": "Sau importă dintr-un folder personalizat",
 			"customPathPlaceholder": "Calea către folderul instanței (ex. .../instances/MyPack)",
@@ -2250,7 +3212,18 @@
 			"targetNameLabel": "Nume instanță",
 			"moreOptions": "Fișiere suplimentare de copiat",
 			"submit": "Importă instanța",
-			"successToast": "Instanță importată"
+			"successToast": "Instanță importată",
+			"copyMods": "Copiază modurile",
+			"copyConfigs": "Copiază configurațiile",
+			"copySaves": "Copiază lumile",
+			"copyResourcePacks": "Copiază pachetele de resurse",
+			"copyOptions": "Copiază options.txt",
+			"copyServers": "Copiază lista de servere",
+			"copyScreenshots": "Copiază capturile de ecran",
+			"copyExtraData": "Copiază datele suplimentare ale pachetului",
+			"launcherCount_one": "{{count}} instanță",
+			"launcherCount_few": "{{count}} instanțe",
+			"launcherCount_other": "{{count}} instanțe"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3299,29 @@
 		"noMatchingVersions": "Nicio versiune corespunzătoare",
 		"loaderVersionNotNeeded": "Versiune încărcător",
 		"searchLoaderVersion": "Caută versiuni de încărcător...",
-		"notRequiredForLoader": "Nu este necesară pentru {{loader}}"
+		"notRequiredForLoader": "Nu este necesară pentru {{loader}}",
+		"groups": {
+			"snapshots": "Snapshot-uri",
+			"older": "Versiuni mai vechi",
+			"releases": "Lansări",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Snapshot",
+			"old_beta": "Beta veche",
+			"old_alpha": "Alfa veche",
+			"pre_release": "Pre-lansare",
+			"release": "Lansare"
+		},
+		"pinnedHorizonNotice": "Instanțele Horizon sunt fixate la lansarea lor. Creează o nouă instanță Horizon pentru a folosi o altă lansare.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "cea mai recentă",
+			"recommended": "recomandată",
+			"auto": "auto"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Instanța a fost exportată cu succes.",
@@ -2351,7 +3346,6 @@
 		"summaryPlaceholder": "Scurtă descriere a acestui pachet",
 		"includedContent": "Conținut inclus",
 		"includedContentDesc": "Comută categorii întregi sau ajustează fișiere individuale mai jos.",
-		"selectedSummary": "{{count}} fișiere · {{size}}",
 		"partial": "parțial",
 		"sections": {
 			"mods": "Moduri",
@@ -2376,9 +3370,15 @@
 		},
 		"completeTitle": "Export finalizat",
 		"completeStats": "Total fișiere: {{total}} · Rezolvate: {{resolved}} · Încorporate: {{embedded}}",
-		"stickySummary": "Pregătit pentru exportul a {{count}} fișiere ({{size}})",
 		"exporting": "Se exportă...",
-		"exportButton": "Exportă instanța"
+		"exportButton": "Exportă instanța",
+		"selectedSummary_one": "{{count}} fișier · {{size}}",
+		"selectedSummary_few": "{{count}} fișiere · {{size}}",
+		"selectedSummary_other": "{{count}} fișiere · {{size}}",
+		"stickySummary_one": "Pregătit pentru export: {{count}} fișier ({{size}})",
+		"stickySummary_few": "Pregătit pentru export: {{count}} fișiere ({{size}})",
+		"stickySummary_other": "Pregătit pentru export: {{count}} fișiere ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3391,12 @@
 			"description": "Configurează limitele RAM ale instanței, executabilul Java și argumentele JVM.",
 			"overrideLabel": "Suprascrie memoria globală",
 			"minRam": "RAM minim",
-			"maxRam": "RAM maxim"
+			"maxRam": "RAM maxim",
+			"androidRenderer": "Motor de randare Android",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — MC mai vechi)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Fișier pictogramă invalid",
@@ -2429,7 +3434,14 @@
 			"exportedCategory": "{{label}} exportat la partajat",
 			"exportError": "Exportul a eșuat",
 			"inheritedSummary": "Se folosește valoarea globală implicită ({{count}} din 5 categorii activate)",
-			"overrideLabel": "Suprascrie setările globale de sincronizare"
+			"overrideLabel": "Suprascrie setările globale de sincronizare",
+			"categories": {
+				"options": "Opțiuni",
+				"servers": "Servere",
+				"resourcePacks": "Pachete de resurse",
+				"commandHistory": "Istoric comenzi",
+				"creativeHotbars": "Bare rapide creative"
+			}
 		},
 		"unsavedChanges": "Ai modificări nesalvate",
 		"versionCard": {
@@ -2446,5 +3458,29 @@
 			"overrideLabel": "Suprascrie setările globale ale ferestrei"
 		},
 		"runningReadOnly": "Această instanță rulează momentan. Oprește-o pentru a modifica setările."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} min",
+			"hours": "{{value}} h",
+			"hoursMinutes": "{{hours}} h {{minutes}} min"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

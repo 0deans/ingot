@@ -80,7 +80,7 @@ const MobileMoreSheet = ({
 								const Icon = item.icon
 								const isActive = isNavItemActive(currentPath, item.path)
 								const isLastOddItem = items.length % 2 === 1 && index === items.length - 1
-								const badgeText = item.badgeKey ? t(item.badgeKey) : item.badge
+								const badgeText = item.badgeKey ? t(item.badgeKey) : undefined
 								return (
 									<Link
 										key={item.path}

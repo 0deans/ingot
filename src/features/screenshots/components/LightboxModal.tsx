@@ -7,18 +7,11 @@ import { useRevealScreenshotFile } from "@/features/screenshots/api/screenshotsA
 import { useCopyScreenshotImage } from "@/features/screenshots/hooks/useCopyScreenshotImage"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import ImageLightbox from "@/shared/components/ImageLightbox"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatBytes, formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
-
-const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
-	year: "numeric",
-	month: "short",
-	day: "numeric",
-	hour: "2-digit",
-	minute: "2-digit",
-})
 
 interface LightboxModalProps {
 	screenshot: ScreenshotInfo | null
@@ -42,6 +35,7 @@ const LightboxModal = ({
 	onRequestDelete,
 }: LightboxModalProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const reveal = useRevealScreenshotFile()
 	const copy = useCopyScreenshotImage()
 	const isAndroid = isAndroidApp()
@@ -136,7 +130,16 @@ const LightboxModal = ({
 			actions={actions}
 			footer={
 				screenshot
-					? `${formatBytes(screenshot.fileSizeBytes)} · ${DATE_FORMATTER.format(new Date(screenshot.modifiedAt || screenshot.createdAt))}`
+					? t("common.metaPair", {
+							first: formatBytes(screenshot.fileSizeBytes, locale, t),
+							second: formatDateTime(screenshot.modifiedAt || screenshot.createdAt, locale, {
+								year: "numeric",
+								month: "short",
+								day: "numeric",
+								hour: "2-digit",
+								minute: "2-digit",
+							}),
+						})
 					: null
 			}
 			onClose={onClose}

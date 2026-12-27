@@ -8,10 +8,16 @@ import { cn } from "@/shared/lib/utils"
 import { Input } from "@/shared/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 
-const ANDROID_RENDERERS: ReadonlyArray<{ value: AndroidRenderer; label: string }> = [
-	{ value: "opengles3_ltw", label: "LTW (OpenGL ES 3.2 — MC 1.17+)" },
-	{ value: "opengles2", label: "GL4ES 1.1.4 (OpenGL ES 2 — Older MC)" },
-]
+const ANDROID_RENDERER_LABEL_KEYS: Record<
+	AndroidRenderer,
+	| "instanceSettings.memory.androidRenderers.opengles3_ltw"
+	| "instanceSettings.memory.androidRenderers.opengles2"
+> = {
+	opengles3_ltw: "instanceSettings.memory.androidRenderers.opengles3_ltw",
+	opengles2: "instanceSettings.memory.androidRenderers.opengles2",
+}
+
+const ANDROID_RENDERERS: readonly AndroidRenderer[] = ["opengles3_ltw", "opengles2"]
 
 interface AdvancedJavaSectionProps {
 	javaPath: string
@@ -37,10 +43,7 @@ const AdvancedJavaSection = ({
 
 	const [isOpen, setIsOpen] = useState(false)
 
-	const selectedRenderer = ANDROID_RENDERERS.find((item) => {
-		return item.value === androidRenderer
-	})
-	const selectedRendererLabel = selectedRenderer?.label ?? ANDROID_RENDERERS[0].label
+	const selectedRendererLabel = t(ANDROID_RENDERER_LABEL_KEYS[androidRenderer])
 
 	return (
 		<div className="mt-4 border-t border-border/60 pt-3">
@@ -67,9 +70,7 @@ const AdvancedJavaSection = ({
 								htmlFor="instance-android-renderer"
 								className="text-xs font-medium text-foreground"
 							>
-								{t("instanceSettings.memory.androidRenderer", {
-									defaultValue: "Android renderer",
-								})}
+								{t("instanceSettings.memory.androidRenderer")}
 							</label>
 							<Select
 								value={androidRenderer}
@@ -86,8 +87,8 @@ const AdvancedJavaSection = ({
 								<SelectContent>
 									{ANDROID_RENDERERS.map((renderer) => {
 										return (
-											<SelectItem key={renderer.value} value={renderer.value}>
-												{renderer.label}
+											<SelectItem key={renderer} value={renderer}>
+												{t(ANDROID_RENDERER_LABEL_KEYS[renderer])}
 											</SelectItem>
 										)
 									})}

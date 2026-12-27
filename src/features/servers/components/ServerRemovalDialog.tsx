@@ -63,15 +63,8 @@ const ServerRemovalDialog = ({ server, status, onClose, onRemoved }: ServerRemov
 				showCloseButton={!removal.isPending}
 			>
 				<DialogHeader>
-					<DialogTitle>
-						{t("servers.removal.title", { name: server.name, defaultValue: "Remove {{name}}?" })}
-					</DialogTitle>
-					<DialogDescription>
-						{t("servers.removal.description", {
-							defaultValue:
-								"This removes the server from Ingot. Its files and worlds are kept unless you choose to delete them.",
-						})}
-					</DialogDescription>
+					<DialogTitle>{t("servers.removal.title", { name: server.name })}</DialogTitle>
+					<DialogDescription>{t("servers.removal.description")}</DialogDescription>
 				</DialogHeader>
 				<label className="flex min-h-11 items-start gap-2 rounded-lg border border-border p-3">
 					<input
@@ -83,26 +76,11 @@ const ServerRemovalDialog = ({ server, status, onClose, onRemoved }: ServerRemov
 							setDeleteFiles(event.currentTarget.checked)
 						}}
 					/>
-					<span>
-						{t("servers.removal.deleteFiles", {
-							defaultValue: "Permanently delete server files and worlds",
-						})}
-					</span>
+					<span>{t("servers.removal.deleteFiles")}</span>
 				</label>
-				{status !== "stopped" && (
-					<p role="status">
-						{t("servers.removal.stopFirst", {
-							defaultValue: "The server must be stopped before removal.",
-						})}
-					</p>
-				)}
+				{status !== "stopped" && <p role="status">{t("servers.removal.stopFirst")}</p>}
 				{removal.isError && (
-					<p role="alert">
-						{getApiErrorMessage(
-							removal.error,
-							t("servers.removal.failed", { defaultValue: "Could not remove the server." }),
-						)}
-					</p>
+					<p role="alert">{getApiErrorMessage(removal.error, t("servers.removal.failed"))}</p>
 				)}
 				<div className="flex flex-wrap justify-end gap-2">
 					<Button type="button" variant="outline" onClick={close} disabled={removal.isPending}>
@@ -116,7 +94,7 @@ const ServerRemovalDialog = ({ server, status, onClose, onRemoved }: ServerRemov
 							void confirm()
 						}}
 					>
-						{t("servers.removal.action", { defaultValue: "Remove server" })}
+						{t("servers.removal.action")}
 					</Button>
 				</div>
 			</DialogContent>

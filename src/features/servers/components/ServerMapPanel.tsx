@@ -70,14 +70,12 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 	return (
 		<section
 			className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3 @sm:p-4"
-			aria-label={t("servers.tabs.map", { defaultValue: "Map" })}
+			aria-label={t("servers.tabs.map")}
 		>
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div className="flex items-center gap-2">
 					<Map aria-hidden="true" className="size-4 shrink-0 text-primary" />
-					<h2 className="text-sm font-semibold">
-						{t("servers.map.title", { defaultValue: "World map" })}
-					</h2>
+					<h2 className="text-sm font-semibold">{t("servers.map.title")}</h2>
 				</div>
 				<div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
 					{dimension && (
@@ -90,16 +88,16 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 							}}
 						>
 							<SelectTrigger
-								aria-label={t("servers.map.dimension", { defaultValue: "Dimension" })}
+								aria-label={t("servers.map.dimension")}
 								className="min-h-11 max-w-full min-w-0 pointer-fine:min-h-0"
 							>
-								<SelectValue>{formatWorldId(dimension.id)}</SelectValue>
+								<SelectValue>{formatWorldId(dimension.id, t)}</SelectValue>
 							</SelectTrigger>
 							<SelectContent>
 								{availableDimensions.map((option) => {
 									return (
 										<SelectItem key={option.id} value={option.id}>
-											{formatWorldId(option.id)}
+											{formatWorldId(option.id, t)}
 										</SelectItem>
 									)
 								})}
@@ -128,18 +126,12 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 			)}
 			{dimensions.isError && (
 				<p role="alert" className="text-sm wrap-anywhere text-destructive">
-					{getApiErrorMessage(
-						dimensions.error,
-						t("servers.map.loadFailed", { defaultValue: "Could not read world terrain." }),
-					)}
+					{getApiErrorMessage(dimensions.error, t("servers.map.loadFailed"))}
 				</p>
 			)}
 			{dimensions.isSuccess && !dimension && (
 				<p className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground">
-					{t("servers.map.noWorld", {
-						defaultValue:
-							"No world terrain is available yet. Once the server generates and saves terrain, refresh the map.",
-					})}
+					{t("servers.map.noWorld")}
 				</p>
 			)}
 			{dimension && (

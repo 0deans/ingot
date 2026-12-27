@@ -17,6 +17,7 @@ import {
 	useIsInstanceLaunching,
 	useIsInstanceRunning,
 } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import NotFoundView from "@/shared/components/errors/NotFoundView"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import RouteNavTabs, { type RouteNavTabItem } from "@/shared/components/motion/RouteNavTabs"
@@ -36,8 +37,11 @@ interface InstanceTabItem {
 		| "/instances/$instanceId/settings"
 	suffix: InstanceTabSuffix
 	matchSuffixes: readonly string[]
-	labelKey: string
-	defaultLabel: string
+	labelKey:
+		| "instanceDetail.tabs.content"
+		| "instanceDetail.tabs.worlds"
+		| "instanceDetail.tabs.logs"
+		| "instanceDetail.tabs.settings"
 	icon: LucideIcon
 }
 
@@ -47,7 +51,6 @@ const INSTANCE_TABS: readonly InstanceTabItem[] = [
 		suffix: "mods",
 		matchSuffixes: ["mods"],
 		labelKey: "instanceDetail.tabs.content",
-		defaultLabel: "Content",
 		icon: Package,
 	},
 	{
@@ -55,7 +58,6 @@ const INSTANCE_TABS: readonly InstanceTabItem[] = [
 		suffix: "worlds",
 		matchSuffixes: ["worlds"],
 		labelKey: "instanceDetail.tabs.worlds",
-		defaultLabel: "Worlds",
 		icon: Globe2,
 	},
 	{
@@ -63,7 +65,6 @@ const INSTANCE_TABS: readonly InstanceTabItem[] = [
 		suffix: "logs",
 		matchSuffixes: ["logs"],
 		labelKey: "instanceDetail.tabs.logs",
-		defaultLabel: "Logs",
 		icon: Terminal,
 	},
 	{
@@ -71,7 +72,6 @@ const INSTANCE_TABS: readonly InstanceTabItem[] = [
 		suffix: "settings",
 		matchSuffixes: ["settings", "version", "export"],
 		labelKey: "instanceDetail.tabs.settings",
-		defaultLabel: "Settings",
 		icon: Settings,
 	},
 ]
@@ -120,7 +120,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 		openFolderMutation.mutate(instanceId, {
 			onError: (err) => {
 				toast.error(t("instanceDetail.openFolderError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceDetail.openFolderError")),
 				})
 			},
 		})
@@ -136,7 +136,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 					},
 					onError: (err) => {
 						toast.error(t("instanceDetail.shortcutError"), {
-							description: String(err),
+							description: getApiErrorMessage(err, t("instanceDetail.shortcutError")),
 						})
 					},
 				},
@@ -152,7 +152,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 		duplicateMutation.mutate(
 			{
 				instanceId,
-				name: `${instance.name} (Copy)`,
+				name: t("play.contextMenu.copySuffix", { name: instance.name }),
 				includeWorlds: true,
 			},
 			{
@@ -161,7 +161,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.duplicateError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.duplicateError")),
 					})
 				},
 			},
@@ -176,7 +176,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 			},
 			onError: (err) => {
 				toast.error(t("instanceDetail.deleteError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceDetail.deleteError")),
 				})
 			},
 		})
@@ -192,7 +192,7 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 			})
 			return {
 				key: tab.suffix,
-				label: t(tab.labelKey, tab.defaultLabel),
+				label: t(tab.labelKey),
 				icon: tab.icon,
 				isActive,
 				link: { to: tab.to, params: { instanceId } },

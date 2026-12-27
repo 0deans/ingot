@@ -165,7 +165,10 @@ const CustomThemeColorField = ({
 					<button
 						type="button"
 						onClick={handleClearDraft}
-						aria-label={`${revertLabel} ${fieldLabel}`}
+						aria-label={t("settings.customTheme.revertFieldAria", {
+							action: revertLabel,
+							field: fieldLabel,
+						})}
 						title={t("settings.customTheme.revertTitle")}
 						className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
 					>

@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next"
 import type { ScreenshotInfo } from "@/bindings"
 import { formatRelativeTimestamp } from "@/features/play/instanceModel"
 import { useScreenshotThumbnail } from "@/features/screenshots/api/screenshotsApi"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatBytes } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
 import {
@@ -35,6 +36,7 @@ const ScreenshotCard = ({
 	onRequestDelete,
 }: ScreenshotCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const isAndroid = isAndroidApp()
 	const needsThumbnail = !screenshot.thumbnailPath
 
@@ -81,7 +83,7 @@ const ScreenshotCard = ({
 	const imageUrl = resolvedPath ? convertFileSrc(resolvedPath) : ""
 	const hasError = imageUrl.length > 0 && failedUrl === imageUrl
 	const timestampSecs = Math.floor((screenshot.modifiedAt || screenshot.createdAt) / 1000)
-	const capturedLabel = formatRelativeTimestamp(timestampSecs)
+	const capturedLabel = formatRelativeTimestamp(timestampSecs, t("common.never"), t, locale)
 
 	let previewContent = (
 		<img
@@ -188,7 +190,10 @@ const ScreenshotCard = ({
 						<span className="truncate">{screenshot.instanceName}</span>
 					</span>
 					<span className="shrink-0 tabular-nums">
-						{formatBytes(screenshot.fileSizeBytes)} · {capturedLabel}
+						{t("common.metaPair", {
+							first: formatBytes(screenshot.fileSizeBytes, locale, t),
+							second: capturedLabel,
+						})}
 					</span>
 				</div>
 			</div>

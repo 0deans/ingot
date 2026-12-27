@@ -52,19 +52,15 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 	const currentEdit = savedEdit?.output === iconSource ? savedEdit : undefined
 	const editorSource = source ?? currentEdit?.source ?? iconSource
 	const uploadLabel = editorSource
-		? t("servers.settings.changeIcon", { defaultValue: "Change image" })
-		: t("servers.settings.uploadIcon", { defaultValue: "Choose an image" })
+		? t("servers.settings.changeIcon")
+		: t("servers.settings.uploadIcon")
 
 	const selectFile = (file: File) => {
 		if (!editable || inFlight.current) {
 			return
 		}
 		if (!SUPPORTED_IMAGES.has(file.type) || file.size === 0 || file.size > MAX_ICON_BYTES) {
-			setError(
-				t("servers.settings.iconFormat", {
-					defaultValue: "Choose a PNG, JPEG, WebP, or GIF up to 4 MB.",
-				}),
-			)
+			setError(t("servers.settings.iconFormat"))
 			return
 		}
 
@@ -93,7 +89,7 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 				return previous + 1
 			})
 			setSource(undefined)
-			toast.success(t("servers.settings.iconSaved", { defaultValue: "Server icon saved" }))
+			toast.success(t("servers.settings.iconSaved"))
 		} finally {
 			inFlight.current = false
 		}
@@ -116,10 +112,7 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 	)
 
 	return (
-		<SettingsSection
-			action={imageAction}
-			title={t("servers.settings.serverIcon", { defaultValue: "Server icon" })}
-		>
+		<SettingsSection action={imageAction} title={t("servers.settings.serverIcon")}>
 			{editorSource ? (
 				<ServerIconEditor
 					key={`${revision}:${iconSource ?? ""}`}
@@ -141,7 +134,7 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 			) : (
 				<div className="flex items-center gap-2 text-sm text-muted-foreground">
 					<Server aria-hidden="true" className="size-4 shrink-0" />
-					{t("servers.settings.defaultIcon", { defaultValue: "Default icon" })}
+					{t("servers.settings.defaultIcon")}
 				</div>
 			)}
 			<input
@@ -166,12 +159,7 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 			{icon.isError && (
 				<div className="flex flex-wrap items-center gap-2">
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							icon.error,
-							t("servers.settings.iconLoadFailed", {
-								defaultValue: "Could not read the server icon.",
-							}),
-						)}
+						{getApiErrorMessage(icon.error, t("servers.settings.iconLoadFailed"))}
 					</p>
 					<Button
 						type="button"

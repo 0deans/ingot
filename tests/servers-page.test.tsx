@@ -415,7 +415,7 @@ test("keeps the last performance history and console output available after stop
 	})
 	renderServers("/servers?server=alpha")
 
-	expect(await screen.findByText("3/20")).toBeTruthy()
+	expect(await screen.findByText("3 / 20")).toBeTruthy()
 	const overviewHeadings = screen.getAllByRole("heading", {
 		name: /^(Connect|Console|Server preview|Performance|Storage)$/,
 	})

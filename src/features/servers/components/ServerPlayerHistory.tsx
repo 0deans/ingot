@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next"
 import ServerMetricChart from "@/features/servers/components/ServerMetricChart"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 
 interface ServerPlayerHistoryProps {
 	capacity?: number
@@ -7,17 +9,16 @@ interface ServerPlayerHistoryProps {
 }
 
 const ServerPlayerHistory = ({ capacity = 1, values = [] }: ServerPlayerHistoryProps) => {
-	const { t, i18n } = useTranslation()
-
-	const number = new Intl.NumberFormat(i18n.resolvedLanguage)
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	return (
 		<ServerMetricChart
-			label={t("servers.overview.playerHistory", { defaultValue: "Players online" })}
+			label={t("servers.overview.playerHistory")}
 			values={values}
 			max={Math.max(1, capacity, ...values)}
 			format={(value) => {
-				return number.format(value)
+				return formatNumber(value, locale)
 			}}
 		/>
 	)

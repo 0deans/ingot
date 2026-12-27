@@ -50,7 +50,29 @@
 		"saveChanges": "保存更改",
 		"none": "无",
 		"showLess": "收起",
-		"browse": "浏览"
+		"browse": "浏览",
+		"previous": "上一步",
+		"next": "下一步",
+		"hide": "隐藏",
+		"show": "显示",
+		"cancelling": "正在取消…",
+		"justNow": "刚刚",
+		"never": "从不",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}}（{{detail}}）",
+		"pairColon": "{{label}}：{{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}}（{{count}}）",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}}（{{percent}}）",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}：",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "错误"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot 启动器",
 		"statusIdle": "空闲",
-		"statusActive": "{{count}} 个活动",
 		"collapseSidebar": "折叠侧边栏",
 		"expandSidebar": "展开侧边栏",
 		"collapseSidebarAria": "折叠侧边栏轨道",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "关闭活动进程",
-			"dismissAria": "收起进程浮窗"
+			"dismissAria": "收起进程浮窗",
+			"waitingForPlayers": "等待玩家加入",
+			"installingPack": "整合包",
+			"phaseLabels": {
+				"preparing": "正在准备...",
+				"installing": "正在安装...",
+				"starting": "正在启动...",
+				"downloading": "正在下载...",
+				"verifying": "正在校验...",
+				"stopping": "正在停止..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "通知",
 			"centerAria": "通知中心",
 			"dismissToastAria": "忽略通知",
-			"unreadAria": "通知（{{count}} 条未读）",
 			"newCount": "{{count}} 条新通知",
 			"readAll": "全部已读",
 			"clearAllAriaLabel": "清除所有通知",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "忽略 {{title}}",
 			"timeAgo": {
 				"justNow": "刚刚",
-				"minutesAgo": "{{count}} 分钟前",
-				"hoursAgo": "{{count}} 小时前",
-				"daysAgo": "{{count}} 天前"
+				"minutesAgo_one": "{{count}} 分钟前",
+				"minutesAgo_other": "{{count}} 分钟前",
+				"hoursAgo_one": "{{count}} 小时前",
+				"hoursAgo_other": "{{count}} 小时前",
+				"daysAgo_one": "{{count}} 天前",
+				"daysAgo_other": "{{count}} 天前"
 			},
 			"categories": {
 				"instance": "实例",
@@ -198,8 +235,17 @@
 				"download": "下载",
 				"auth": "账户",
 				"system": "系统"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "通知（{{count}} 条未读）",
+			"unreadAria_other": "通知（{{count}} 条未读）"
+		},
+		"recoveryStatus": "恢复",
+		"titlebarFallback": "备用标题栏",
+		"sidebarRecoveryAria": "侧边栏恢复",
+		"accountWithType": "{{username}}（{{accountType}}）",
+		"statusActive_one": "{{count}} 个活动",
+		"statusActive_other": "{{count}} 个活动"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "与启动器后端通信时发生意外错误。",
 				"renderDescription": "此页面遇到渲染错误。标题栏和导航仍可使用，你可以重试或切换视图。"
 			}
+		},
+		"unexpected": "发生意外错误。",
+		"openExternalLinkFailed": "无法打开外部链接",
+		"unsupportedExternalUrl": "不支持的外部 URL",
+		"browserBlockedExternalLink": "浏览器已阻止打开外部链接",
+		"androidFilePickerUnavailable": "Android 文件选择器不可用。",
+		"androidFilePickerFailed": "无法选择文件。",
+		"deviceMemoryUnavailable": "设备内存容量不可用。",
+		"remoteSessionMismatch": "远程订阅响应元数据不匹配",
+		"remoteCatalogMismatch": "远程目录响应与当前对端或会话不匹配",
+		"remoteSessionRetired": "对端 {{peerId}} 的远程会话 {{sessionId}} 已停用",
+		"passwordInput": {
+			"show": "显示密码",
+			"hide": "隐藏密码"
+		},
+		"icon": {
+			"readDataUrlFailed": "无法将图标文件读取为 data URL",
+			"readFailed": "无法读取图标文件",
+			"canvasUnavailable": "无法创建 2D 画布上下文",
+			"invalidImage": "无效的图片文件",
+			"mustBeImage": "图标文件必须是图片",
+			"tooLarge": "图标文件不能超过 4 MB"
+		},
+		"archive": {
+			"readChunkFailed": "无法读取压缩包分块。",
+			"invalidChunk": "无效的压缩包分块。",
+			"invalidEncoding": "无效的压缩包编码。"
+		},
+		"imageCopy": {
+			"readFailed": "无法读取图片（HTTP {{status}}）",
+			"canvasUnavailable": "2D 画布上下文不可用",
+			"encodeFailed": "无法将图片编码为 PNG"
+		},
+		"skinUpload": {
+			"readFailed": "无法读取皮肤文件"
+		},
+		"updater": {
+			"checkFailed": "无法检查更新。",
+			"invalidMetadata": "从更新器收到无效的更新元数据。",
+			"defaultNotes": "新版本的 Ingot 已准备好安装。",
+			"previewInstallBlocked": "无法安装此预览更新，请先检查更新。",
+			"restartRequired": "更新已安装，请重启 Ingot 以完成更新。",
+			"mockNotes": "改进了界面动画，统一了 UI 控件，并修复了常规稳定性问题。"
+		},
+		"qrScanner": {
+			"emptyCode": "扫描的二维码不包含文本。",
+			"unavailable": "此设备上二维码扫描器不可用。",
+			"failed": "二维码扫描失败。",
+			"unrecognized": "收到无法识别的二维码扫描响应。",
+			"startFailed": "无法启动二维码扫描器。"
+		},
+		"androidHost": {
+			"bridgeFailed": "Android 前台服务桥接调用失败。",
+			"disposed": "Android 托管服务协调器已释放。",
+			"multicastSyncFailed": "无法同步 Android 组播发现锁。",
+			"multicastUnavailable": "Android 组播发现桥接不可用。",
+			"notificationTitleServer": "Ingot 服务器托管",
+			"notificationTitleTunnel": "Ingot 隧道运行中",
+			"notificationTitleRemote": "Ingot 远程托管",
+			"notificationRemoteActive": "远程托管运行中",
+			"notificationServersAndTunnels": "{{servers}}与{{tunnels}}运行中",
+			"notificationServersRunning_one": "正在运行 {{count}} 个服务器",
+			"notificationServersRunning_other": "正在运行 {{count}} 个服务器",
+			"notificationTunnelsActive_one": "已启用 {{count}} 条隧道",
+			"notificationTunnelsActive_other": "已启用 {{count}} 条隧道",
+			"serverCount_one": "{{count}} 个服务器",
+			"serverCount_other": "{{count}} 个服务器",
+			"tunnelCount_one": "{{count}} 条隧道",
+			"tunnelCount_other": "{{count}} 条隧道"
+		},
+		"customTheme": {
+			"invalidHex": "请使用有效的十六进制颜色（#RGB、#RGBA、#RRGGBB 或 #RRGGBBAA）。",
+			"unsupportedColor": "请使用十六进制（#rrggbb）或有效的 rgb()、hsl()、oklch()、oklab() 颜色语法。",
+			"invalidFunctionSyntax": "{{fnName}}() 语法无效，请检查通道及可选的透明度。",
+			"invalidAlpha": "{{fnName}}() 中的透明度值“{{alpha}}”无效，请使用 0–1 或 0%–100%。",
+			"invalidChannels": "{{fnName}}() 通道值无效或分量超出范围。",
+			"colorRequired": "必须填写颜色值。",
+			"colorTooLong": "颜色值不能超过 64 个字符。",
+			"invalidColor": "无效的 CSS 颜色值。",
+			"emptyJson": "主题 JSON 不能为空。",
+			"invalidJsonSyntax": "无效的 JSON 语法。",
+			"invalidJson": "无效的 JSON：{{message}}",
+			"rootPath": "根路径",
+			"issueLine": "{{path}}：{{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}}（{{hotkey}}）"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "今天",
 			"yesterday": "昨天",
 			"lastWeek": "上周",
-			"hoursAgoShort": "{{count}} 小时前",
-			"daysAgoShort": "{{count}} 天前",
-			"weeksAgoShort": "{{count}} 周前",
-			"hoursAgoLong": "{{count}} 小时前",
-			"daysAgoLong": "{{count}} 天前",
-			"weeksAgoLong": "{{count}} 周前",
-			"weekAgoLong": "{{count}} 周前"
+			"justNow": "刚刚",
+			"minutesAgoShort_one": "{{formattedCount}} 分钟前",
+			"minutesAgoShort_other": "{{formattedCount}} 分钟前",
+			"hoursAgoShort_one": "{{count}} 小时前",
+			"hoursAgoShort_other": "{{count}} 小时前",
+			"daysAgoShort_one": "{{count}} 天前",
+			"daysAgoShort_other": "{{count}} 天前",
+			"weeksAgoShort_one": "{{count}} 周前",
+			"weeksAgoShort_other": "{{count}} 周前",
+			"hoursAgoLong_one": "{{count}} 小时前",
+			"hoursAgoLong_other": "{{count}} 小时前",
+			"daysAgoLong_one": "{{count}} 天前",
+			"daysAgoLong_other": "{{count}} 天前",
+			"weeksAgoLong_one": "{{count}} 周前",
+			"weeksAgoLong_other": "{{count}} 周前"
 		},
 		"allInstancesHeading": "全部实例",
 		"noMatchesTitle": "没有符合筛选条件的实例",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "点击循环切换颜色标签",
 			"cycleTagAria": "切换 {{name}} 的颜色标签",
 			"played": "已游玩 {{playtime}}",
-			"neverPlayed": "从未游玩"
+			"neverPlayed": "从未游玩",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "当前账户",
@@ -312,7 +454,10 @@
 			"launchAnother": "再开一个",
 			"stopAll": "全部停止（{{count}}）",
 			"manageProcessesAria": "选择要停止的运行中进程",
-			"runningProcessesTitle": "运行中的进程（{{count}}）"
+			"runningProcessesTitle": "运行中的进程（{{count}}）",
+			"playingAsNamed": "当前游玩身份：{{username}}",
+			"bedrockEditionSuffix": "{{label}} • 基岩版",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "关闭实例右键菜单",
@@ -378,7 +523,40 @@
 			"deleting": "正在删除...",
 			"confirmAction": "删除实例"
 		},
-		"ungroupedHeading": "未分组"
+		"ungroupedHeading": "未分组",
+		"loaders": {
+			"vanilla": "原版",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft 原版",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "基岩版"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "预发布版",
+			"snapshot": "快照",
+			"beta": "测试版",
+			"alpha": "Alpha 版",
+			"release": "正式版"
+		},
+		"create": {
+			"loaderVersionRequired": "必须指定加载器版本",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "无法处理图标",
+			"submitError": "无法创建实例"
+		},
+		"import": {
+			"submitError": "无法导入实例"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "返回游玩",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "跳转到最新",
 			"copied": "日志已复制到剪贴板",
 			"copyError": "复制日志失败",
-			"shareError": "分享日志失败"
+			"shareError": "分享日志失败",
+			"uploaded": "日志已上传：",
+			"levels": {
+				"info": "信息",
+				"warn": "警告",
+				"error": "错误"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "全部",
 				"enabled": "已启用",
-				"disabled": "已禁用"
+				"disabled": "已禁用",
+				"modJar": "模组 JAR",
+				"packZip": "整合包 ZIP"
 			},
 			"loading": "正在加载内容...",
 			"loadError": "加载内容失败：{{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "检查更新",
 			"openFolder": "打开文件夹",
 			"updatesAvailable": "有可用更新",
-			"updatesDescription": "有 {{count}} 个项目可更新。",
 			"updateCurrentLabel": "当前",
 			"updateLatestLabel": "最新",
 			"applyingUpdates": "正在应用更新...",
@@ -516,7 +701,32 @@
 			"openFolderError": "打开内容文件夹失败",
 			"selectAllFiltered": "全选可见项",
 			"clearSelection": "清除选择",
-			"confirmDeleteItem": "从磁盘删除 {{name}}？"
+			"confirmDeleteItem": "从磁盘删除 {{name}}？",
+			"importLocalSuccess": "已导入 {{name}}",
+			"importLocalError": "无法导入文件",
+			"importLocalFile": "导入文件...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "已跟踪",
+				"identified": "已识别",
+				"local": "本地",
+				"manual": "手动",
+				"unknown": "未知"
+			},
+			"channels": {
+				"release": "正式版",
+				"beta": "测试版",
+				"alpha": "Alpha 版",
+				"snapshot": "快照",
+				"lts": "LTS"
+			},
+			"emptyCategory": "尚未安装{{category}}。",
+			"updatesDescription_one": "有 {{count}} 个项目可更新。",
+			"updatesDescription_other": "有 {{count}} 个项目可更新。"
 		},
 		"worlds": {
 			"loadingBackups": "正在加载备份...",
@@ -533,7 +743,7 @@
 			"quickPlay": "快速游玩",
 			"resetDimension": "重置维度",
 			"openFolder": "打开文件夹",
-			"resetDimensionLabel": "重置{{dimension}}",
+			"resetDimensionLabel": "重置维度：",
 			"dimensionNether": "下界",
 			"dimensionTheEnd": "末地",
 			"confirmDeleteDimension": "确定删除{{dimension}}维度数据？此操作无法撤销。",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "正式版",
 			"Beta": "测试版",
-			"LTS": "长期支持"
+			"LTS": "长期支持",
+			"release": "正式版",
+			"beta": "测试版",
+			"alpha": "Alpha 版",
+			"snapshot": "快照",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "性能",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "搜索项目...",
 		"byAuthor": "作者：{{author}}",
-		"downloadsCount": "{{downloads}} 次下载",
 		"backToModpacksAria": "返回整合包",
 		"chooseVersion": "选择版本",
 		"installTitle": "安装 {{name}}",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "光影全景",
 			"worldSpawn": "世界出生点展示",
 			"telemetry": "性能遥测"
-		}
+		},
+		"openOriginal": "打开原网页",
+		"loadError": "无法加载项目。",
+		"noResults": "没有匹配的项目。",
+		"clearFilters": "清除筛选",
+		"allVersions": "所有版本",
+		"importLocalSuccess": "已导入整合包 {{name}}",
+		"importLocalError": "无法导入整合包压缩包",
+		"importLocal": "导入整合包",
+		"targetInstance": "目标实例",
+		"source": "来源",
+		"version": "Minecraft 版本",
+		"loader": "加载器",
+		"allLoaders": "所有加载器",
+		"sort": "排序",
+		"aggregateLimit": "“全部来源”会合并 Modrinth 和 CurseForge 的结果。各来源按各自所选排序混合展示，因此跨来源排序为近似顺序。",
+		"noVersions": "暂无可用发布版本。",
+		"versions": "版本",
+		"releaseUnavailable": "暂不可下载",
+		"instanceName": "实例名称",
+		"selectInstance": "选择一个实例",
+		"nameExists": "已存在同名实例，请更换其他名称。",
+		"createInstance": "创建实例",
+		"selectVersion": "选择一个发布版本",
+		"searchVersions": "搜索发布版本、游戏版本或加载器",
+		"noMatchingVersions": "没有匹配的发布版本",
+		"noCompatibleVersions": "没有与此实例的 Minecraft 版本和加载器匹配的发布版本。",
+		"replaceExisting": "文件已存在",
+		"replaceExistingDescription": "已安装同名文件。是否替换？",
+		"replaceFile": "替换",
+		"replaceConflict": "已存在同名文件。",
+		"installFailed": "安装失败。",
+		"overview": "概览",
+		"galleryTitle": "图库",
+		"providerPage": "打开来源页面",
+		"types": {
+			"modpack": "整合包"
+		},
+		"filters": {
+			"archive": "整合包压缩包"
+		},
+		"loaders": {
+			"vanilla": "原版",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "返回浏览",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}：{{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} 次下载",
+		"downloadsCount_other": "{{downloads}} 次下载"
 	},
 	"news": {
 		"title": "新闻与动态",
@@ -686,7 +953,8 @@
 			"createInstance": "创建实例",
 			"viewOnMinecraftNet": "在 Minecraft.net 上查看",
 			"retry": "重试",
-			"showMore": "加载更多（剩余 {{count}} 条）"
+			"showMore_one": "加载更多（剩余 {{count}} 条）",
+			"showMore_other": "加载更多（剩余 {{count}} 条）"
 		},
 		"detail": {
 			"loading": "正在加载完整内容...",
@@ -711,7 +979,9 @@
 			"all": "全部存档",
 			"survival": "生存",
 			"creative": "创造",
-			"hardcore": "极限"
+			"hardcore": "极限",
+			"adventure": "冒险",
+			"spectator": "旁观"
 		},
 		"sorts": {
 			"lastPlayedDesc": "最近游玩",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "下界",
-			"theEnd": "末地"
+			"theEnd": "末地",
+			"overworld": "主世界"
 		},
 		"importDialog": {
 			"title": "导入存档压缩包",
@@ -759,7 +1030,9 @@
 			"submit": "导入存档",
 			"success": "存档已导入",
 			"error": "导入存档失败",
-			"noInstances": "导入存档前请先创建一个 Java 实例。"
+			"noInstances": "导入存档前请先创建一个 Java 实例。",
+			"zipArchiveFilter": "ZIP 压缩包",
+			"chooseArchivePlaceholder": "选择 .zip 世界压缩包"
 		},
 		"backupsDialog": {
 			"title": "存档备份",
@@ -884,7 +1157,6 @@
 				"waiting": "等待实时控制台输出…",
 				"loadFailed": "无法订阅远程控制台。",
 				"streamClosed": "控制台流已关闭。",
-				"logGap": "[已丢弃 {{count}} 行日志]",
 				"truncated": "[已截断]",
 				"commandsReadOnlyNotice": "在启用远程控制台操作前，无法提交远程命令。",
 				"commandsUnsupported": "此服务器不支持远程控制台命令。",
@@ -898,7 +1170,10 @@
 					"tooLong": "控制台命令超出最大长度。",
 					"invalidChars": "控制台命令不能包含换行符或控制字符。",
 					"leadingSlash": "请移除服务器控制台命令开头的“/”。"
-				}
+				},
+				"logGap_one": "[已丢弃 {{count}} 行日志]",
+				"logGap_other": "[已丢弃 {{count}} 行日志]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "玩家管理",
@@ -1036,7 +1311,540 @@
 			"command": "服务器命令",
 			"sendCommand": "发送命令",
 			"commandsUnavailable": "请先启动服务器以发送命令。",
-			"commandFailed": "无法发送命令。"
+			"commandFailed": "无法发送命令。",
+			"openConsole": "打开控制台",
+			"previousOutput": "上一会话输出"
+		},
+		"addons": {
+			"previous": "上一页",
+			"page": "第 {{page}} 页",
+			"next": "下一页",
+			"backToBrowse": "返回浏览",
+			"projectPage": "来源页面",
+			"installation": "安装",
+			"release": "发布版本",
+			"chooseRelease": "选择发布版本",
+			"supportedGameVersions_one": "Minecraft 版本（{{count}}）",
+			"supportedGameVersions_other": "Minecraft 版本（{{count}}）",
+			"externalDownload": "前往来源网站下载",
+			"stopToInstall": "请在安装附加包前先停止服务器。",
+			"installFailed": "无法安装该附加包。",
+			"loadFailed": "无法加载附加包。",
+			"search": "搜索附加包",
+			"installedProject": "已安装 {{name}}。",
+			"noDownload": "暂无可下载的发布版本，请前往来源页面查看可用性。",
+			"restrictedPacks": "部分发布版本仅支持在来源页面下载。",
+			"allPacks": "全部包",
+			"behaviorPacks": "行为包",
+			"resourcePacks": "资源包",
+			"relevance": "相关性",
+			"downloads": "下载量",
+			"updated": "最近更新",
+			"newest": "最新发布",
+			"category": "包类型",
+			"sort": "排序",
+			"installed": "已安装",
+			"openPackFolder": "打开{{label}}文件夹",
+			"actionFailed": "附加包操作失败。",
+			"noneInstalled": "尚未安装任何附加包。",
+			"browseCatalog": "浏览目录",
+			"activeInWorld": "已在世界中启用",
+			"inactiveInWorld": "未在世界中启用",
+			"remove": "移除",
+			"installedAddons": "已安装的附加包",
+			"checkUpdates": "检查更新",
+			"noUpdates": "未找到受跟踪附加包的更新。",
+			"noAdditionalAddons": "未安装其他附加包。",
+			"unknownVersion": "未知版本",
+			"enabled": "已启用",
+			"disabled": "已禁用",
+			"updateTo": "更新至 {{version}}",
+			"ingotIntegration": "Ingot 集成",
+			"companion": "Ingot 伴侣组件",
+			"notInstalled": "未安装",
+			"update": "更新",
+			"clientRequired": "玩家也需要安装此模组才能加入。",
+			"noCompatibleReleases": "未找到适用于此服务器的兼容发布版本。",
+			"stars": "星标",
+			"provider": "来源",
+			"compatibleOnly": "仅显示兼容项",
+			"removeTitle": "移除 {{name}}？",
+			"removeDescription": "这将从此服务器移除已安装的文件。",
+			"removeFailed": "无法移除该附加包。",
+			"unsupported": "{{core}} 不支持托管附加包。",
+			"title": "服务器附加包",
+			"requiresStopped": "更改附加包前必须先停止服务器。",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "正式版",
+				"beta": "测试版",
+				"alpha": "Alpha 版"
+			},
+			"openBehaviorPacksFolder": "打开行为包文件夹",
+			"openResourcePacksFolder": "打开资源包文件夹"
+		},
+		"players": {
+			"online": "在线",
+			"offline": "离线",
+			"lastSeen": "上次在线：{{date}}",
+			"all": "全部玩家",
+			"access": "访问权限",
+			"search": "搜索玩家",
+			"listFailed": "无法加载玩家列表。",
+			"onlineUnavailable": "服务器运行时将显示在线玩家。",
+			"noneOnline": "当前没有在线玩家。",
+			"empty": "尚无玩家加入过。",
+			"commandSent": "命令已发送至服务器。",
+			"commandFailed": "无法发送玩家命令。",
+			"ban": "封禁",
+			"kick": "踢出",
+			"confirmBan": "从此服务器封禁 {{name}}？",
+			"confirmKick": "将 {{name}} 断开连接？",
+			"moderation": "玩家操作",
+			"gameMode": "游戏模式",
+			"heal": "治疗",
+			"feed": "喂食",
+			"emptyItems": "未记录任何物品。",
+			"durability": "耐久度 {{remaining}} / {{max}}",
+			"health": "生命值",
+			"hunger": "饥饿值",
+			"experience": "经验等级",
+			"showOnMap": "在地图上显示",
+			"equipment": "装备",
+			"inventory": "背包",
+			"enderChest": "末影箱",
+			"effects": "状态效果",
+			"live": "实时玩家数据",
+			"saved": "上次保存的玩家数据",
+			"loadFailed": "无法加载玩家详情。",
+			"bedrockNote": "基岩版在此不提供完整的玩家背包或统计数据。",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "已用内存",
+			"playerHistory": "在线玩家",
+			"tps": "TPS",
+			"performance": "性能",
+			"cannotConnect": "无法连接到服务器",
+			"waitingForReply": "正在等待服务器响应…",
+			"previewLatency": "延迟 {{latency}} ms",
+			"latencyUnavailable": "延迟不可用",
+			"noPlayerSample": "服务器未共享玩家名称。",
+			"noPlayersOnline": "当前无在线玩家",
+			"previewPlayers": "在线玩家 {{online}} / {{max}}",
+			"previewConnection": "服务器连接",
+			"chartLowLabel": "最低",
+			"chartAverageLabel": "平均",
+			"chartPeakLabel": "峰值",
+			"noSamples": "等待采样数据",
+			"preview": "服务器预览",
+			"sleepingPreview": "有玩家连接时服务器会自动唤醒。",
+			"connect": "连接",
+			"previousRun": "上次运行",
+			"statsFailed": "无法加载服务器指标。",
+			"statsOffline": "暂无性能历史记录。",
+			"storage": "存储空间",
+			"storageFailed": "无法统计存储空间。"
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "无法加载或安装伴侣组件。",
+			"update": "更新伴侣组件",
+			"stopFirst": "请停止服务器以安装或更新伴侣组件。"
+		},
+		"addresses": {
+			"refresh": "刷新网络地址",
+			"thisDevice": "此设备",
+			"networks": "网络地址",
+			"failed": "无法检测网络地址。",
+			"empty": "没有可用的网络地址。",
+			"choose": "请使用两台设备都能访问的网络地址。VPN 和虚拟适配器也可能会显示在此处。",
+			"action": "地址"
+		},
+		"import": {
+			"failed": "无法导入服务器压缩包。",
+			"title": "导入服务器压缩包",
+			"archive": "Ingot 导出文件（.zip）",
+			"changeArchive": "更换文件",
+			"chooseArchive": "选择 ZIP",
+			"installing": "正在导入压缩包…",
+			"reading": "正在准备压缩包…",
+			"progress": "导入进度",
+			"action": "导入服务器"
+		},
+		"join": {
+			"title": "加入 {{name}}",
+			"choose": "选择一个匹配的 Java 实例以连接到此服务器。",
+			"loadFailed": "无法加载你的实例。",
+			"accountFailed": "无法加载你的当前账户。",
+			"accountRequired": "请选择一个活动账户以启动实例。",
+			"noMatch": "没有匹配 {{version}} 的 Java 实例。",
+			"createInstance": "创建实例",
+			"instance": "客户端实例",
+			"failed": "无法启动实例。",
+			"bedrockManual": "请打开 Minecraft 基岩版并手动添加此地址。"
+		},
+		"map": {
+			"title": "世界地图",
+			"dimension": "维度",
+			"loadFailed": "无法读取世界地形。",
+			"noWorld": "暂无可用世界地形。待服务器生成并保存地形后，请刷新地图。",
+			"tileError": "无法加载地形。",
+			"zoomOut": "缩小",
+			"zoomIn": "放大",
+			"recenter": "地图居中",
+			"terrain": "世界地形",
+			"unexplored": "当前视野内无地形。请移动或居中地图。",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "主世界",
+				"the_nether": "下界",
+				"the_end": "末地",
+				"nether": "下界",
+				"end": "末地"
+			}
+		},
+		"removal": {
+			"title": "移除 {{name}}？",
+			"settingsTitle": "移除服务器",
+			"description": "这将从 Ingot 移除该服务器。除非你选择删除，否则其文件和世界会保留。",
+			"deleteFiles": "永久删除服务器文件和世界",
+			"stopFirst": "移除前必须先停止服务器。",
+			"failed": "无法移除服务器。",
+			"action": "移除服务器",
+			"settingsDescription": "继续前请确认将要移除的内容。"
+		},
+		"openSettings": "{{name}} 的设置",
+		"storage": {
+			"worldBreakdown": "世界大小",
+			"empty": "尚未统计任何服务器文件。",
+			"deviceCapacity": "设备可用空间 {{free}}，共 {{total}}",
+			"deviceFree": "设备可用空间 {{size}}",
+			"worlds": "世界",
+			"plugins": "插件",
+			"logs": "日志",
+			"backups": "备份",
+			"server": "服务器",
+			"other": "其他",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} 副本",
+			"configs": "导出配置",
+			"configsDescription": "包含设置、访问列表和图标。",
+			"full": "导出完整压缩包",
+			"fullDescription": "包含世界和已安装的附加包。",
+			"failed": "传输失败。",
+			"title": "迁移与导出",
+			"exportTitle": "导出",
+			"exporting": "正在导出…",
+			"savedArchive": "压缩包已保存至 {{path}}",
+			"copyTitle": "复制副本",
+			"copyName": "副本名称",
+			"duplicating": "正在复制…",
+			"duplicate": "复制服务器",
+			"stopFirst": "请停止服务器以复制它或导出其世界。"
+		},
+		"tunnel": {
+			"title": "公网共享",
+			"stop": "停止隧道",
+			"start": "启动隧道",
+			"publicAddress": "Playit 公网地址",
+			"claim": "绑定你的 Playit 账户",
+			"create": "Playit 代理已在线，但尚未创建隧道。请使用可分配的代理为本地端口 {{port}} 创建隧道。",
+			"target": "请确认 Playit 隧道指向此服务器的本地端口（{{port}}）。",
+			"createLink": "创建隧道",
+			"manage": "管理隧道",
+			"description": "使用 Playit 将服务器共享到局域网之外。",
+			"connecting": "正在检查隧道状态…",
+			"failed": "无法更新 Playit 隧道。"
+		},
+		"versions": {
+			"title": "核心与版本",
+			"description": "切换已停止服务器的核心或版本前，请检查对世界和附加包的影响。",
+			"stopFirst": "请停止服务器以更换核心或版本。",
+			"failed": "版本操作失败。",
+			"backup": "存在可用的版本备份。",
+			"check": "查看版本变更",
+			"backupWorlds": "更改版本前备份世界",
+			"acceptDowngrade": "我了解在较新版本中打开过的世界在降级后可能无法使用。",
+			"confirm": "确认版本恢复操作",
+			"confirmation": {
+				"recover": "从已保存的版本备份中恢复服务器？备份后更改的当前文件可能会被替换。",
+				"undo": "撤销版本更改并从已保存的备份恢复服务器？",
+				"discard": "永久丢弃版本备份？此后将无法撤销此次版本更改。"
+			},
+			"actions": {
+				"keep": "保留",
+				"update": "更新",
+				"disable": "禁用",
+				"add": "添加",
+				"skip": "跳过"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "选择一个配置文件",
+			"fileChanged": "此文件已在别处被修改。请放弃草稿以查看最新版本。",
+			"saved": "服务器设置已保存",
+			"fileSaveFailed": "无法保存配置文件。",
+			"configFiles": "配置文件",
+			"fileListFailed": "无法列出配置文件。",
+			"noFiles": "没有其他配置文件。",
+			"fileLoadFailed": "无法读取配置文件。",
+			"fileDraft": "打开其他文件前，请先保存或放弃当前草稿。",
+			"iconPreviewFailed": "无法渲染图标预览。",
+			"iconDecodeFailed": "无法打开此图片。",
+			"iconEncodeFailed": "无法将图标转换为 PNG。",
+			"iconSaveFailed": "无法保存服务器图标。",
+			"iconPreview": "服务器图标预览",
+			"iconPadding": "边距",
+			"iconFit": "完整适应图片",
+			"iconFitHelp": "保留矩形图片的边缘。",
+			"iconSolidBackground": "纯色背景",
+			"iconBackgroundColor": "背景颜色",
+			"changeIcon": "更换图片",
+			"uploadIcon": "选择图片",
+			"iconFormat": "请选择不超过 4 MB 的 PNG、JPEG、WebP 或 GIF 图片。",
+			"iconSaved": "服务器图标已保存",
+			"serverIcon": "服务器图标",
+			"defaultIcon": "默认图标",
+			"iconLoadFailed": "无法读取服务器图标。",
+			"name": "服务器名称",
+			"port": "服务器端口",
+			"minimumMemory": "最小内存（MB）",
+			"maximumMemory": "最大内存（MB）",
+			"nameRequired": "请输入服务器名称。",
+			"invalidPort": "请输入 1024 到 65534 之间的端口号。",
+			"wholeMemory": "请输入以 MB 为单位的正整数。",
+			"memoryOrder": "最大内存不得小于最小内存。",
+			"serverMissing": "此服务器已不再注册。",
+			"concurrentChange": "这些设置已在别处被修改。请放弃草稿并在重新编辑前查看当前设置。",
+			"saveFailed": "无法保存服务器设置。",
+			"identity": "标识与运行环境",
+			"otherProperties": "其他属性",
+			"propertyInvalidCharacter": "请移除此值中的空字符。",
+			"propertyBoolean": "请输入 true 或 false。",
+			"propertySha1": "请输入 40 位十六进制 SHA-1 哈希值。",
+			"propertyUuid": "请输入 8-4-4-4-12 格式的 UUID。",
+			"propertyJson": "请输入有效的 JSON 对象。",
+			"propertyDecimal": "请输入小数。",
+			"propertyWholeNumber": "请输入整数。",
+			"propertyMinimum": "请输入 {{min}} 或更大值。",
+			"propertyMaximum": "请输入 {{max}} 或更小值。",
+			"propertiesLoadFailed": "无法读取服务器属性。",
+			"properties": "服务器属性",
+			"propertiesDescription": "更改将在下次启动服务器时生效。",
+			"searchProperties": "查找属性",
+			"propertyBooleanPlaceholder": "选择 true 或 false",
+			"propertyChoicePlaceholder": "选择一个值",
+			"invalidSavedChoice": "已保存的值无效，请选择可用选项。",
+			"motdPreview": "MOTD 预览",
+			"motdEmpty": "无消息",
+			"stopToEdit": "请先停止服务器再编辑其配置。",
+			"sleepingToEdit": "此服务器仍可自动唤醒。请先点击上方“停止”以解锁配置编辑。",
+			"waitToEdit": "确认服务器已停止后即可编辑。若状态不可用，请重试状态检查。",
+			"leftoverToEdit": "上一会话的服务器进程仍在运行。请在编辑前于恢复提示中处理它。",
+			"advancedFiles": "高级配置文件",
+			"unsavedTitle": "有未保存的服务器设置",
+			"unsavedDescription": "留下来继续编辑，或放弃更改并离开。",
+			"keepEditing": "继续编辑",
+			"discardAndLeave": "放弃并离开",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "服务器列表展示",
+				"players": "玩家与访问",
+				"gameplay": "游戏玩法",
+				"world": "世界",
+				"performance": "性能",
+				"resourcePacks": "资源包",
+				"network": "网络",
+				"remoteAccess": "远程访问",
+				"scripting": "脚本与诊断",
+				"advanced": "高级"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "接受跨服传送",
+				"allow-flight": "允许飞行",
+				"allow-inbound-script-debugging": "允许入站脚本调试",
+				"allow-list": "白名单",
+				"allow-nether": "允许下界",
+				"allow-outbound-script-debugging": "允许出站脚本调试",
+				"block-network-ids-are-hashes": "使用哈希方块网络 ID",
+				"broadcast-console-to-ops": "向管理员广播控制台输出",
+				"broadcast-rcon-to-ops": "向管理员广播 RCON 输出",
+				"bug-report-link": "漏洞反馈链接",
+				"chat-restriction": "聊天限制",
+				"chat-spam-threshold-seconds": "聊天刷屏阈值（秒）",
+				"client-side-chunk-generation-enabled": "客户端区块生成",
+				"command-spam-threshold-seconds": "命令刷屏阈值（秒）",
+				"compression-algorithm": "压缩算法",
+				"compression-threshold": "压缩阈值",
+				"content-log-file-enabled": "启用内容日志文件",
+				"default-player-permission-level": "默认玩家权限等级",
+				"diagnostics-capture-auto-start": "自动启动诊断捕获",
+				"diagnostics-capture-max-file-size": "最大诊断文件大小",
+				"diagnostics-capture-max-files": "最大诊断文件数量",
+				"difficulty": "难度",
+				"disable-client-vibrant-visuals": "禁用客户端绚丽视觉效果",
+				"disable-custom-skins": "禁用自定义皮肤",
+				"disable-player-interaction": "禁用玩家交互",
+				"enable-code-of-conduct": "启用行为准则",
+				"enable-command-block": "启用命令方块",
+				"enable-jmx-monitoring": "启用 JMX 监控",
+				"enable-lan-visibility": "启用局域网可见性",
+				"enable-query": "启用 query 查询",
+				"enable-rcon": "启用 RCON",
+				"enable-status": "显示服务器状态",
+				"enforce-secure-profile": "强制启用安全资料",
+				"enforce-whitelist": "强制启用白名单",
+				"entity-broadcast-range-percentage": "实体广播范围（%）",
+				"force-gamemode": "强制游戏模式",
+				"force-inbound-debug-port": "强制入站调试端口",
+				"function-permission-level": "函数权限等级",
+				"gamemode": "游戏模式",
+				"generate-structures": "生成结构",
+				"generator-settings": "生成器设置",
+				"hardcore": "极限模式",
+				"hide-online-players": "隐藏在线玩家",
+				"initial-disabled-packs": "初始禁用的包",
+				"initial-enabled-packs": "初始启用的包",
+				"level-name": "世界名称",
+				"level-seed": "世界种子",
+				"level-type": "世界类型",
+				"log-ips": "记录玩家 IP 地址",
+				"management-server-allowed-origins": "管理服务器允许的来源",
+				"management-server-enabled": "启用管理服务器",
+				"management-server-host": "管理服务器主机",
+				"management-server-port": "管理服务器端口",
+				"management-server-secret": "管理服务器密钥",
+				"management-server-tls-enabled": "启用管理服务器 TLS",
+				"management-server-tls-keystore": "管理服务器 TLS 密钥库",
+				"management-server-tls-keystore-password": "管理服务器 TLS 密钥库密码",
+				"max-chained-neighbor-updates": "最大连锁邻接更新数",
+				"max-players": "最大玩家数",
+				"max-threads": "最大线程数",
+				"max-tick-time": "最大刻时间",
+				"max-world-size": "最大世界尺寸",
+				"motd": "MOTD",
+				"network-compression-threshold": "网络压缩阈值",
+				"online-mode": "正版验证模式",
+				"op-permission-level": "管理员权限等级",
+				"pause-when-empty-seconds": "无人时暂停（秒）",
+				"player-idle-timeout": "玩家空闲超时",
+				"player-movement-action-direction-threshold": "移动方向阈值",
+				"player-position-acceptance-threshold": "位置接受阈值",
+				"prevent-proxy-connections": "阻止代理连接",
+				"previews-chat": "聊天预览",
+				"pvp": "PvP",
+				"rate-limit": "速率限制",
+				"region-file-compression": "区域文件压缩",
+				"require-resource-pack": "要求使用资源包",
+				"resource-pack": "资源包 URL",
+				"resource-pack-id": "资源包 ID",
+				"resource-pack-prompt": "资源包提示文本",
+				"resource-pack-sha1": "资源包 SHA-1",
+				"script-debugger-auto-attach": "脚本调试器自动附加",
+				"script-debugger-auto-attach-connect-address": "脚本调试器连接地址",
+				"script-debugger-auto-attach-timeout": "脚本调试器附加超时",
+				"script-debugger-passcode": "脚本调试器口令",
+				"script-watchdog-enable": "启用脚本看门狗",
+				"script-watchdog-enable-exception-handling": "脚本看门狗异常处理",
+				"script-watchdog-enable-shutdown": "脚本看门狗关闭",
+				"script-watchdog-hang-exception": "脚本看门狗卡死异常",
+				"script-watchdog-hang-threshold": "脚本看门狗卡死阈值",
+				"script-watchdog-memory-limit": "脚本看门狗内存上限",
+				"script-watchdog-memory-warning": "脚本看门狗内存警告",
+				"script-watchdog-slow-threshold": "脚本看门狗慢响应阈值",
+				"script-watchdog-spike-threshold": "脚本看门狗尖峰阈值",
+				"server-authoritative-block-breaking": "服务器权威方块破坏校验",
+				"server-authoritative-dismount-strict": "严格服务器权威下骑校验",
+				"server-authoritative-entity-interactions-strict": "严格服务器权威实体交互校验",
+				"server-authoritative-movement-strict": "严格服务器权威移动校验",
+				"server-name": "服务器名称",
+				"server-port": "服务器端口",
+				"server-portv6": "服务器 IPv6 端口",
+				"simulation-distance": "模拟距离",
+				"spawn-animals": "生成动物",
+				"spawn-monsters": "生成怪物",
+				"spawn-npcs": "生成 NPC",
+				"spawn-protection": "出生点保护",
+				"status-heartbeat-interval": "状态心跳间隔",
+				"sync-chunk-writes": "同步写入区块",
+				"text-filtering-config": "文本过滤配置",
+				"text-filtering-version": "文本过滤版本",
+				"texturepack-required": "要求使用材质包",
+				"tick-distance": "刻距离",
+				"use-native-transport": "使用原生传输",
+				"view-distance": "视距",
+				"white-list": "白名单",
+				"query_port": "query 查询端口",
+				"rcon_password": "RCON 密码",
+				"rcon_port": "RCON 端口"
+			},
+			"propertyOptions": {
+				"true": "是（true）",
+				"false": "否（false）",
+				"none": "无",
+				"dropped": "丢弃",
+				"disabled": "已禁用",
+				"adventure": "冒险",
+				"creative": "创造",
+				"spectator": "旁观",
+				"survival": "生存",
+				"peaceful": "和平",
+				"easy": "简单",
+				"normal": "普通",
+				"hard": "困难",
+				"visitor": "访客",
+				"member": "成员",
+				"operator": "管理员",
+				"connect": "连接",
+				"listen": "监听",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "默认",
+				"minecraft_flat": "超平坦",
+				"minecraft_large_biomes": "巨型生物群系",
+				"minecraft_amplified": "放大化"
+			}
+		},
+		"access": {
+			"updateFailed": "无法更新访问列表。",
+			"invalidName": "请输入仅包含字母、数字或下划线的 Minecraft 用户名。",
+			"confirmAdd": "将 {{name}} 添加到此列表？",
+			"confirmRemove": "将 {{name}} 从此列表移除？",
+			"loadFailed": "无法加载访问列表。",
+			"playerName": "玩家名称",
+			"addPlayer": "添加玩家",
+			"empty": "此列表为空。",
+			"noMatchingPlayers": "此列表中没有匹配的玩家。",
+			"operatorLevel": "权限等级 {{level}}",
+			"removeNamed": "从列表中移除 {{name}}",
+			"remove": "移除",
+			"whitelist": "白名单",
+			"operators": "管理员",
+			"bans": "封禁列表",
+			"lists": "访问列表",
+			"listType": "访问列表类型",
+			"bedrockReadOnly": "基岩版访问列表在此为只读。",
+			"waitToEdit": "在确认服务器状态并完成状态切换后，即可编辑访问列表。"
+		},
+		"create": {
+			"tabs": {
+				"create": "新建",
+				"import": "导入现有"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "未找到皮肤",
 		"emptyCatalogDescription": "请尝试调整搜索词或模型筛选条件。",
 		"emptyMySkinsTitle": "暂无保存的皮肤",
-		"emptyMySkinsDescription": "你当前账户的皮肤和 Ely.by 上传记录将显示在这里。"
+		"emptyMySkinsDescription": "你当前账户的皮肤和 Ely.by 上传记录将显示在这里。",
+		"fallbackTitle": "皮肤 #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "截图",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "图片已复制到剪贴板",
 			"copyError": "复制图片失败",
 			"delete": "删除",
-			"showMore": "加载更多（剩余 {{count}} 张）",
 			"openFolderError": "打开截图文件夹失败",
 			"revealError": "定位截图文件失败",
 			"deleteSuccess": "截图已删除",
-			"deleteError": "删除截图失败"
+			"deleteError": "删除截图失败",
+			"showMore_one": "加载更多（剩余 {{count}} 张）",
+			"showMore_other": "加载更多（剩余 {{count}} 张）"
 		},
 		"deleteDialog": {
 			"title": "删除截图？",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "次要文字",
 				"border": "边框颜色",
 				"destructive": "危险 / 破坏性"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "远程信任存储已损坏或无法读取。",
 					"inboundAccessHalted": "由于撤销操作无法保存，入站远程访问已暂停。请重启 Ingot 并检查存储后再重新启用。",
 					"endpointBindFailed": "绑定远程传输端点失败。"
+				},
+				"advancedToggle": "网络详情、自定义中继与设备 ID",
+				"gatedReasons": {
+					"unsupportedTarget": "互联网模式在此目标平台上受限。",
+					"publicRelaysGated": "公共中继在验证前仍受限制；请配置自定义 HTTPS 中继 URL 以启用互联网模式。"
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "清除",
 				"invalidAddressesClientError": "请输入一个或多个以逗号或换行分隔的有效 host:port 条目（地址内部不得含空白字符），或点击“清除”移除已保存地址。",
 				"addressesSaved": "恢复地址已更新。",
-				"addressesUpdateError": "无法更新恢复地址。"
+				"addressesUpdateError": "无法更新恢复地址。",
+				"displayNamePlaceholder": "设备名称（例如：游戏电脑）",
+				"renameButton": "重命名",
+				"recoveryAddressesLabel": "备用与已知地址"
 			},
 			"reconciliation": {
 				"title": "操作对账",
@@ -1524,6 +2345,11 @@
 					"cancelled": "已取消",
 					"uncertain": "不确定"
 				}
+			},
+			"defaultDeviceName": "设备 {{id}}",
+			"disconnectReasons": {
+				"timeout": "连接超时",
+				"resetByPeer": "连接被对端重置"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "默认内存分配（{{ramGb}} GB）",
-			"sliderAriaLabel": "已分配 RAM（GB）"
+			"sliderAriaLabel": "已分配 RAM（GB）",
+			"memoryUnavailable": "无法检测设备内存，内存设置不可用。",
+			"memorySaveError": "无法保存内存设置。",
+			"deviceRamLabel": "检测到的设备 RAM",
+			"androidManagedDescription": "Horizon Android 会自动管理游戏内存。",
+			"deviceRamSummary": "检测到 {{deviceGb}} GB 设备 RAM，最多可为 Java 分配 {{maxGb}} GB。",
+			"androidJavaDescription": "适用于 Android 上的 Java 版实例。额外 RAM 将预留给操作系统和 GPU。Horizon 会自动管理内存。"
 		},
 		"accounts": {
 			"title": "已连接的配置文件",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "请使用不超过 256 个字符且不含凭据、查询参数或片段的 HTTPS 图片链接。",
 			"discordDescription": "在 Discord 上显示当前游玩的实例、Minecraft 版本和游玩时长。",
 			"workersTitle": "并发资源下载数",
-			"workersDescription": "每次启动时同时下载 Minecraft 资源的最大线程数。将于下次启动时生效。"
+			"workersDescription": "每次启动时同时下载 Minecraft 资源的最大线程数。将于下次启动时生效。",
+			"instanceName": "实例名称",
+			"gameVersion": "Minecraft 版本",
+			"elapsedTime": "已游玩时间",
+			"activityDetails": "活动详情",
+			"discordPreview": "活动示例",
+			"discordPlaying": "正在游玩",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "此构建版本中 Discord 状态不可用。",
+			"preferencesFailed": "无法更新集成设置。",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "默认窗口高度",
 				"resetAriaLabel": "重置窗口分辨率为默认值",
 				"presetsLabel": "预设：",
-				"presetDefault": "默认"
+				"presetDefault": "默认",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "宽",
+				"heightShort": "高",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "游戏数据同步",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "打开整合包",
 				"bellAuthTitle": "Microsoft 会话已过期",
 				"bellAuthMessage": "联机启动前请先刷新 Alex_Craft 凭据。",
-				"bellAuthAction": "账户"
+				"bellAuthAction": "账户",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} 秒"
+		},
+		"controlsHeading": "控件与表单字段",
+		"buttonDefault": "默认",
+		"buttonSecondary": "次要",
+		"buttonOutline": "描边",
+		"buttonGhost": "幽灵",
+		"buttonDestructive": "危险",
+		"buttonLink": "链接",
+		"disabled": "禁用",
+		"surfacesHeading": "菜单、浮层与动效",
+		"tokensHeading": "主题与排版",
+		"controls": {
+			"iconButtonAria": "图标按钮",
+			"sizeXs": "XS",
+			"sizeSmall": "小",
+			"sizeDefault": "默认",
+			"sizeLarge": "大",
+			"inputLabel": "输入框",
+			"inputPlaceholder": "请输入内容",
+			"disabledInputLabel": "禁用输入框",
+			"disabledInputValue": "不可用",
+			"passwordLabel": "密码",
+			"passwordPlaceholder": "请输入密码",
+			"invalidInputLabel": "无效输入框",
+			"invalidInputValue": "无效值",
+			"inputGroupLabel": "输入组",
+			"searchPlaceholder": "搜索",
+			"searchInputLabel": "搜索输入框",
+			"selectLabel": "下拉选择",
+			"searchableSelectLabel": "可搜索下拉选择",
+			"textareaLabel": "多行文本框",
+			"textareaPlaceholder": "请输入消息",
+			"switchLabel": "开关",
+			"switchEnabled": "已启用",
+			"switchDisabled": "已禁用"
+		},
+		"surfaces": {
+			"dropdownLabel": "下拉菜单",
+			"actionsButton": "操作",
+			"openItem": "打开",
+			"unavailableItem": "不可用",
+			"removeItem": "移除",
+			"popoverLabel": "气泡卡片",
+			"popoverTitle": "气泡卡片内容",
+			"popoverDescription": "小型锚定浮层表面。",
+			"dialogLabel": "对话框",
+			"dialogTitle": "对话框示例",
+			"dialogDescription": "包含标题、描述和操作按钮的对话框。",
+			"continueButton": "继续",
+			"drawerLabel": "抽屉面板",
+			"drawerTitle": "抽屉面板示例",
+			"drawerDescription": "响应式底部弹层。",
+			"toggleAnimation": "切换动画",
+			"animatedContent": "动画内容",
+			"commandLabel": "命令",
+			"commandPlaceholder": "搜索命令",
+			"commandEmpty": "无结果",
+			"commandGroup": "示例",
+			"commandSettings": "设置",
+			"scrollAreaLabel": "滚动区域",
+			"scrollItems": {
+				"one": "一",
+				"two": "二",
+				"three": "三",
+				"four": "四",
+				"five": "五",
+				"six": "六",
+				"seven": "七",
+				"eight": "八"
 			}
+		},
+		"tokens": {
+			"background": "背景",
+			"card": "卡片",
+			"popover": "气泡卡片",
+			"primary": "主色",
+			"secondary": "次色",
+			"muted": "柔和",
+			"accent": "强调色",
+			"destructive": "危险色",
+			"headingSample": "标题",
+			"bodySample": "正文文本",
+			"supportingSample": "辅助文本"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "开始使用",
 			"pillFast": "极速原生启动",
 			"pillModpacks": "整合包与存档",
-			"pillThemes": "自定义主题与布局"
+			"pillThemes": "自定义主题与布局",
+			"title": "欢迎使用 {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "游戏默认设置",
 			"subtitle": "为新建 Minecraft 实例设置默认内存分配。",
-			"ramLabel": "默认 RAM 分配"
+			"ramLabel": "默认 RAM 分配",
+			"deviceRamLine": "{{label}}：{{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "发现未完成的 Microsoft 登录",
 				"pendingDescription": "先前的登录尝试已中断。你可以继续完成，或将其放弃并重新开始。",
 				"resume": "继续登录",
-				"discard": "放弃"
+				"discard": "放弃",
+				"copyCodeAria": "复制设备代码 {{code}}"
 			},
 			"ely": {
 				"title": "Ely.by 账户",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "将完整的实例文件夹路径粘贴到输入框中，然后点击“扫描”。",
 			"launchersLabel": "检测到的启动器",
-			"launcherCount": "{{count}} 个实例",
 			"notDetected": "未检测到",
 			"customPathLabel": "或从自定义文件夹导入",
 			"customPathPlaceholder": "实例文件夹路径（如 .../instances/MyPack）",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "实例名称",
 			"moreOptions": "要复制的其他文件",
 			"submit": "导入实例",
-			"successToast": "实例已导入"
+			"successToast": "实例已导入",
+			"copyMods": "复制模组",
+			"copyConfigs": "复制配置",
+			"copySaves": "复制世界",
+			"copyResourcePacks": "复制资源包",
+			"copyOptions": "复制 options.txt",
+			"copyServers": "复制服务器列表",
+			"copyScreenshots": "复制截图",
+			"copyExtraData": "复制额外整合包数据",
+			"launcherCount_one": "{{count}} 个实例",
+			"launcherCount_other": "{{count}} 个实例"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "没有匹配的版本",
 		"loaderVersionNotNeeded": "加载器版本",
 		"searchLoaderVersion": "搜索加载器版本...",
-		"notRequiredForLoader": "{{loader}} 无需此项"
+		"notRequiredForLoader": "{{loader}} 无需此项",
+		"groups": {
+			"snapshots": "快照",
+			"older": "较旧版本",
+			"releases": "正式版",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "快照",
+			"old_beta": "旧 Beta 版",
+			"old_alpha": "旧 Alpha 版",
+			"pre_release": "预发布版",
+			"release": "正式版"
+		},
+		"pinnedHorizonNotice": "Horizon 实例已固定到其发布版本。如需使用其他版本，请创建新的 Horizon 实例。",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}}（{{loaderVersion}}）",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "最新",
+			"recommended": "推荐",
+			"auto": "自动"
+		}
 	},
 	"instanceExport": {
 		"successToast": "实例导出成功。",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "此整合包的简短描述",
 		"includedContent": "包含内容",
 		"includedContentDesc": "在下方切换整个分类或微调单个文件。",
-		"selectedSummary": "{{count}} 个文件 · {{size}}",
 		"partial": "部分",
 		"sections": {
 			"mods": "模组",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "导出完成",
 		"completeStats": "总文件数：{{total}} · 已解析：{{resolved}} · 已嵌入：{{embedded}}",
-		"stickySummary": "准备导出 {{count}} 个文件（{{size}}）",
 		"exporting": "正在导出...",
-		"exportButton": "导出实例"
+		"exportButton": "导出实例",
+		"selectedSummary_one": "{{count}} 个文件 · {{size}}",
+		"selectedSummary_other": "{{count}} 个文件 · {{size}}",
+		"stickySummary_one": "准备导出 {{count}} 个文件（{{size}}）",
+		"stickySummary_other": "准备导出 {{count}} 个文件（{{size}}）",
+		"shareTitle": "{{name}}（{{version}}）"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "配置实例 RAM 限制、Java 可执行文件和 JVM 参数。",
 			"overrideLabel": "覆盖全局内存设置",
 			"minRam": "最小 RAM",
-			"maxRam": "最大 RAM"
+			"maxRam": "最大 RAM",
+			"androidRenderer": "Android 渲染器",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW（OpenGL ES 3.2 — MC 1.17+）",
+				"opengles2": "GL4ES 1.1.4（OpenGL ES 2 — 较旧 MC）"
+			}
 		},
 		"identity": {
 			"invalidIcon": "图标文件无效",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "已将{{label}}导出至共享",
 			"exportError": "导出失败",
 			"inheritedSummary": "使用全局默认（已启用 {{count}} / 5 个分类）",
-			"overrideLabel": "覆盖全局同步设置"
+			"overrideLabel": "覆盖全局同步设置",
+			"categories": {
+				"options": "选项",
+				"servers": "服务器",
+				"resourcePacks": "资源包",
+				"commandHistory": "命令历史",
+				"creativeHotbars": "创造模式快捷栏"
+			}
 		},
 		"unsavedChanges": "你有未保存的更改",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "覆盖全局窗口设置"
 		},
 		"runningReadOnly": "此实例正在运行。请先停止实例以修改设置。"
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} 分钟",
+			"hours": "{{value}} 小时",
+			"hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB（{{mb}} MB）"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

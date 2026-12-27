@@ -1,4 +1,6 @@
 import { Loader2 } from "lucide-react"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { resolveInstallProgressPct } from "@/shared/stores/useContentInstallStore"
 
@@ -10,6 +12,7 @@ interface InstallProgressCardProps {
 }
 
 const InstallProgressCard = ({ detail, percentage, hint, className }: InstallProgressCardProps) => {
+	const locale = useAppLocale()
 	const progressPct = resolveInstallProgressPct(percentage)
 
 	return (
@@ -28,7 +31,7 @@ const InstallProgressCard = ({ detail, percentage, hint, className }: InstallPro
 				</div>
 				{progressPct !== null ? (
 					<span className="shrink-0 rounded-full border border-primary/25 bg-primary/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary tabular-nums">
-						{progressPct}%
+						{formatPercent(progressPct / 100, locale, { maximumFractionDigits: 0 })}
 					</span>
 				) : null}
 			</div>

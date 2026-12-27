@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next"
 import { z } from "zod"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
@@ -81,25 +82,26 @@ export const hasUnreadByLevel = (
 export const formatNotificationTimeAgo = (
 	timestampMs: number,
 	nowMs: number = Date.now(),
+	t: TFunction = i18n.t,
 ): string => {
 	const diffSeconds = Math.max(0, Math.floor((nowMs - timestampMs) / 1000))
 	if (diffSeconds < 45) {
-		return i18n.t("shell.notifications.timeAgo.justNow")
+		return t("shell.notifications.timeAgo.justNow")
 	}
 	const diffMinutes = Math.floor(diffSeconds / 60)
 	if (diffMinutes < 60) {
-		return i18n.t("shell.notifications.timeAgo.minutesAgo", {
+		return t("shell.notifications.timeAgo.minutesAgo", {
 			count: diffMinutes,
 		})
 	}
 	const diffHours = Math.floor(diffMinutes / 60)
 	if (diffHours < 24) {
-		return i18n.t("shell.notifications.timeAgo.hoursAgo", {
+		return t("shell.notifications.timeAgo.hoursAgo", {
 			count: diffHours,
 		})
 	}
 	const diffDays = Math.floor(diffHours / 24)
-	return i18n.t("shell.notifications.timeAgo.daysAgo", {
+	return t("shell.notifications.timeAgo.daysAgo", {
 		count: diffDays,
 	})
 }

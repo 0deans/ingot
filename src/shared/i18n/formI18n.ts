@@ -40,6 +40,32 @@ export const extractFirstFormError = (errors: ReadonlyArray<unknown>): string | 
 	return null
 }
 
+const FORM_ERROR_KEYS = {
+	"accounts.auth.ely.usernameRequired": true,
+	"accounts.auth.ely.passwordRequired": true,
+	"accounts.auth.offline.usernameTooShort": true,
+	"accounts.auth.offline.usernameTooLong": true,
+	"accounts.auth.offline.usernameInvalidChars": true,
+	"accounts.auth.offline.usernameExists": true,
+	"instances.validation.nameRequired": true,
+	"instances.validation.nameTooLong": true,
+	"instances.validation.nameExists": true,
+	"instances.validation.gameVersionRequired": true,
+	"instances.validation.importSourceRequired": true,
+	"instances.validation.minRamTooLow": true,
+	"instances.validation.maxRamTooLow": true,
+	"instances.validation.minRamExceedsMax": true,
+	"instances.validation.windowWidthTooSmall": true,
+	"instances.validation.windowHeightTooSmall": true,
+	"play.create.loaderVersionRequired": true,
+} as const satisfies Partial<Record<ParseKeys, true>>
+
+type FormErrorKey = keyof typeof FORM_ERROR_KEYS
+
+const isFormErrorKey = (key: string): key is FormErrorKey => {
+	return Object.hasOwn(FORM_ERROR_KEYS, key)
+}
+
 export const resolveFormError = (t: TFunction, errors: ReadonlyArray<unknown>): string | null => {
 	const raw = extractFirstFormError(errors)
 	if (raw === null) {
@@ -55,9 +81,10 @@ export const resolveFormError = (t: TFunction, errors: ReadonlyArray<unknown>): 
 				"key" in parsed &&
 				typeof parsed.key === "string" &&
 				"params" in parsed &&
-				isI18nMessageParams(parsed.params)
+				isI18nMessageParams(parsed.params) &&
+				isFormErrorKey(parsed.key)
 			) {
-				return t(parsed.key, { ...parsed.params, defaultValue: parsed.key })
+				return t(parsed.key, parsed.params)
 			}
 		} catch {
 			return raw
@@ -66,5 +93,9 @@ export const resolveFormError = (t: TFunction, errors: ReadonlyArray<unknown>): 
 		return raw
 	}
 
-	return t(raw, { defaultValue: raw })
+	if (isFormErrorKey(raw)) {
+		return t(raw)
+	}
+
+	return raw
 }

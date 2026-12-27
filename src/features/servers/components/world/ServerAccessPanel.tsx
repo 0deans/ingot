@@ -65,12 +65,7 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 			}
 			setChange(null)
 		} catch (cause: unknown) {
-			setError(
-				getApiErrorMessage(
-					cause,
-					t("servers.access.updateFailed", { defaultValue: "Could not update the access list." }),
-				),
-			)
+			setError(getApiErrorMessage(cause, t("servers.access.updateFailed")))
 			void roster.refetch()
 		}
 	}
@@ -82,11 +77,7 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 			return
 		}
 		if (!isJavaPlayerName(name)) {
-			setError(
-				t("servers.access.invalidName", {
-					defaultValue: "Enter a Minecraft username using letters, digits, or underscores.",
-				}),
-			)
+			setError(t("servers.access.invalidName"))
 			return
 		}
 		setError(null)
@@ -98,11 +89,9 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 			<p className="grow text-sm wrap-anywhere">
 				{change.action === "add"
 					? t("servers.access.confirmAdd", {
-							defaultValue: "Add {{name}} to this list?",
 							name: change.name,
 						})
 					: t("servers.access.confirmRemove", {
-							defaultValue: "Remove {{name}} from this list?",
 							name: change.name,
 						})}
 			</p>
@@ -140,10 +129,7 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 			{roster.isError && (
 				<div className="flex flex-wrap items-center gap-2">
 					<p role="alert" className="text-sm wrap-anywhere text-destructive">
-						{getApiErrorMessage(
-							roster.error,
-							t("servers.access.loadFailed", { defaultValue: "Could not load the access list." }),
-						)}
+						{getApiErrorMessage(roster.error, t("servers.access.loadFailed"))}
 					</p>
 					<Button
 						type="button"
@@ -161,8 +147,8 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 				<form className="flex min-w-0 flex-wrap gap-2" onSubmit={handleSubmit}>
 					<Input
 						className="w-auto min-w-32 flex-1"
-						aria-label={t("servers.access.playerName", { defaultValue: "Player name" })}
-						placeholder={t("servers.access.playerName", { defaultValue: "Player name" })}
+						aria-label={t("servers.access.playerName")}
+						placeholder={t("servers.access.playerName")}
 						value={draft}
 						disabled={pending || change !== null}
 						onChange={(event) => {
@@ -170,22 +156,16 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 						}}
 					/>
 					<Button type="submit" disabled={pending || change !== null || draft.trim().length === 0}>
-						{t("servers.access.addPlayer", { defaultValue: "Add player" })}
+						{t("servers.access.addPlayer")}
 					</Button>
 				</form>
 			)}
 			{change?.action === "add" && confirmation}
 			{roster.isSuccess && roster.data.length === 0 && (
-				<p className="text-sm text-muted-foreground">
-					{t("servers.access.empty", { defaultValue: "This list is empty." })}
-				</p>
+				<p className="text-sm text-muted-foreground">{t("servers.access.empty")}</p>
 			)}
 			{roster.isSuccess && roster.data.length > 0 && entries.length === 0 && (
-				<p className="text-sm text-muted-foreground">
-					{t("servers.access.noMatchingPlayers", {
-						defaultValue: "No matching players in this list.",
-					})}
-				</p>
+				<p className="text-sm text-muted-foreground">{t("servers.access.noMatchingPlayers")}</p>
 			)}
 			{entries.length > 0 && (
 				<ul className="divide-y divide-border rounded-xl border border-border bg-background/45">
@@ -202,7 +182,6 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 									{entry.level !== null && (
 										<p className="text-xs text-muted-foreground">
 											{t("servers.access.operatorLevel", {
-												defaultValue: "Permission level {{level}}",
 												level: entry.level,
 											})}
 										</p>
@@ -215,7 +194,6 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 										size="sm"
 										variant="outline"
 										aria-label={t("servers.access.removeNamed", {
-											defaultValue: "Remove {{name}} from the list",
 											name: entry.name,
 										})}
 										disabled={pending || change !== null}
@@ -224,7 +202,7 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 											setChange({ action: "remove", name: entry.name, rowKey })
 										}}
 									>
-										{t("servers.access.remove", { defaultValue: "Remove" })}
+										{t("servers.access.remove")}
 									</Button>
 								)}
 								{confirmingRemoval && <div className="w-full">{confirmation}</div>}
@@ -251,9 +229,9 @@ const ServerAccessPanel = ({ server, status, search }: ServerAccessPanelProps) =
 	const editable =
 		!bedrock && (status === "stopped" || status === "sleeping" || status === "running")
 	const labels: Record<AccessListKind, string> = {
-		whitelist: t("servers.access.whitelist", { defaultValue: "Allowlist" }),
-		ops: t("servers.access.operators", { defaultValue: "Operators" }),
-		bans: t("servers.access.bans", { defaultValue: "Bans" }),
+		whitelist: t("servers.access.whitelist"),
+		ops: t("servers.access.operators"),
+		bans: t("servers.access.bans"),
 	}
 	const options: AccessListKind[] = ["whitelist", "ops"]
 	if (!bedrock) {
@@ -261,14 +239,9 @@ const ServerAccessPanel = ({ server, status, search }: ServerAccessPanelProps) =
 	}
 	const SelectedIcon = accessIcons[kind]
 	return (
-		<section
-			className="flex min-w-0 flex-col gap-3"
-			aria-label={t("servers.players.access", { defaultValue: "Access" })}
-		>
+		<section className="flex min-w-0 flex-col gap-3" aria-label={t("servers.players.access")}>
 			<div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-				<h3 className="mr-auto text-sm font-semibold">
-					{t("servers.access.lists", { defaultValue: "Access lists" })}
-				</h3>
+				<h3 className="mr-auto text-sm font-semibold">{t("servers.access.lists")}</h3>
 				<Select<AccessListKind>
 					value={kind}
 					items={labels}
@@ -278,9 +251,7 @@ const ServerAccessPanel = ({ server, status, search }: ServerAccessPanelProps) =
 						}
 					}}
 				>
-					<SelectTrigger
-						aria-label={t("servers.access.listType", { defaultValue: "Access list type" })}
-					>
+					<SelectTrigger aria-label={t("servers.access.listType")}>
 						<SelectValue>
 							<SelectedIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
 							{labels[kind]}
@@ -303,14 +274,7 @@ const ServerAccessPanel = ({ server, status, search }: ServerAccessPanelProps) =
 			</div>
 			{!editable && (
 				<p className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground">
-					{bedrock
-						? t("servers.access.bedrockReadOnly", {
-								defaultValue: "Bedrock access lists are read-only here.",
-							})
-						: t("servers.access.waitToEdit", {
-								defaultValue:
-									"Access lists can be edited once the server status is confirmed and it finishes changing state.",
-							})}
+					{bedrock ? t("servers.access.bedrockReadOnly") : t("servers.access.waitToEdit")}
 				</p>
 			)}
 			<AccessList key={kind} server={server} kind={kind} editable={editable} search={search} />

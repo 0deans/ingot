@@ -38,7 +38,7 @@ export const createInstanceFormSchema = (existingInstanceNames: ReadonlySet<stri
 				ctx.addIssue({
 					code: "custom",
 					path: ["loaderVersion"],
-					message: "Loader version is required",
+					message: i18nMessage("play.create.loaderVersionRequired"),
 				})
 			}
 		})

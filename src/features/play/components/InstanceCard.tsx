@@ -12,12 +12,9 @@ import {
 	useInstanceRuntimeStore,
 	useRunningInstanceList,
 } from "@/features/play/hooks/useInstanceRuntime"
-import {
-	getColorTagDefinition,
-	getLoaderEngine,
-	getLoaderLabel,
-} from "@/features/play/instanceModel"
+import { getColorTagDefinition, getLoaderEngine } from "@/features/play/instanceModel"
 import { ENGINE_LABEL_KEYS, type InstanceEngine } from "@/features/play/types"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 
 interface InstanceCardProps {
 	instance: InstanceConfig
@@ -89,7 +86,7 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 	const isLaunching = progress !== null
 	const tagStyle = getColorTagDefinition(instance.colorTag)
 	const engine = getLoaderEngine(instance.loader)
-	const loaderLabel = getLoaderLabel(instance.loader)
+	const loaderLabel = formatLoaderLabel(instance.loader, t)
 
 	const preloadDetails = () => {
 		void router.preloadRoute({
@@ -130,7 +127,9 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 					{isRunning ? (
 						<span className="flex h-4 items-center gap-1 rounded border border-primary/30 bg-primary/20 px-1.5 font-mono text-[9px] leading-none text-primary uppercase">
 							<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-							{runningCount > 1 ? `${runningCount}× • ${uptime}` : uptime}
+							{runningCount > 1
+								? t("play.launchBar.runningMultiple", { count: runningCount, uptime })
+								: uptime}
 						</span>
 					) : null}
 					<InstanceCardMenu
@@ -147,7 +146,7 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 					{t(ENGINE_LABEL_KEYS[engine])}
 				</PlayCard.Badge>
 				<PlayCard.Subtitle>
-					{loaderLabel} • {instance.gameVersion}
+					{t("common.metaPair", { first: loaderLabel, second: instance.gameVersion })}
 				</PlayCard.Subtitle>
 			</PlayCard.Meta>
 

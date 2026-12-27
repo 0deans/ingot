@@ -35,11 +35,13 @@ import {
 	formatPlaytimeSeconds,
 	getColorTagDefinition,
 	getLoaderEngine,
-	getLoaderLabel,
 } from "@/features/play/instanceModel"
 import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import DetailHeader from "@/shared/components/DetailHeader"
+import { formatEngineLabel, formatLoaderLabel } from "@/shared/i18n/domainLabels"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -64,6 +66,7 @@ interface InstanceHeaderActionsProps {
 
 const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActionsProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const isRunning = useIsInstanceRunning(instance.id)
 	const isLaunching = useIsInstanceLaunching(instance.id)
 	const progress = useInstanceLaunchProgress(instance.id)
@@ -129,8 +132,12 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 			>
 				<Loader2 className="size-3.5 animate-spin" />
 				<span>
-					{t("common.cancel")}
-					{progressPct !== null ? ` · ${progressPct}%` : ""}
+					{progressPct !== null
+						? t("common.progressWithPercent", {
+								label: t("common.cancel"),
+								percent: formatPercent(progressPct / 100, locale, { maximumFractionDigits: 0 }),
+							})
+						: t("common.cancel")}
 				</span>
 				<X className="size-3.5" />
 			</Button>
@@ -208,15 +215,16 @@ const InstanceHeader = ({
 	onDelete,
 }: InstanceHeaderProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const navigate = useNavigate()
 	const breakpoint = useBreakpoint()
 	const isMobile = breakpoint === "mobile"
 	const isAndroid = isAndroidApp()
 
 	const tagMeta = getColorTagDefinition(instance.colorTag)
-	const loaderLabel = getLoaderLabel(instance.loader)
-	const engineLabel = getLoaderEngine(instance.loader)
-	const playtimeLabel = formatPlaytimeSeconds(instance.totalPlayTimeSeconds)
+	const loaderLabel = formatLoaderLabel(instance.loader, t)
+	const engineLabel = formatEngineLabel(getLoaderEngine(instance.loader), t)
+	const playtimeLabel = formatPlaytimeSeconds(instance.totalPlayTimeSeconds, t, locale)
 
 	return (
 		<DetailHeader>

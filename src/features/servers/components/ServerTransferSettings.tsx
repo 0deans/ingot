@@ -31,7 +31,6 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 	const copyName =
 		name ??
 		t("servers.transfer.defaultCopyName", {
-			defaultValue: "{{name}} copy",
 			name: server.name,
 		})
 	const stopped = status === "stopped"
@@ -39,17 +38,13 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 	const exports = [
 		{
 			mode: "configs",
-			label: t("servers.transfer.configs", { defaultValue: "Export configuration" }),
-			description: t("servers.transfer.configsDescription", {
-				defaultValue: "Settings, access lists, and icon.",
-			}),
+			label: t("servers.transfer.configs"),
+			description: t("servers.transfer.configsDescription"),
 		},
 		{
 			mode: "full",
-			label: t("servers.transfer.full", { defaultValue: "Export full archive" }),
-			description: t("servers.transfer.fullDescription", {
-				defaultValue: "Includes worlds and installed add-ons.",
-			}),
+			label: t("servers.transfer.full"),
+			description: t("servers.transfer.fullDescription"),
 		},
 	] satisfies { mode: ExportMode; label: string; description: string }[]
 	const exportArchive = (mode: ExportMode) => {
@@ -70,12 +65,7 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 						try {
 							shareFile(exportedPath, "application/zip", title)
 						} catch (error: unknown) {
-							toast.error(
-								getApiErrorMessage(
-									error,
-									t("servers.transfer.failed", { defaultValue: "The transfer failed." }),
-								),
-							)
+							toast.error(getApiErrorMessage(error, t("servers.transfer.failed")))
 						}
 					},
 				},
@@ -84,12 +74,12 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 	}
 
 	return (
-		<SettingsSection title={t("servers.transfer.title", { defaultValue: "Transfer" })}>
+		<SettingsSection title={t("servers.transfer.title")}>
 			<div className="grid min-w-0 gap-3 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 				<div className="grid min-w-0 content-start gap-3 rounded-xl border border-border bg-background/35 p-3 @lg:p-4">
 					<h4 className="flex items-center gap-2 text-sm font-medium">
 						<Archive aria-hidden="true" className="size-4 text-muted-foreground" />
-						{t("servers.transfer.exportTitle", { defaultValue: "Export" })}
+						{t("servers.transfer.exportTitle")}
 					</h4>
 					<div className="min-w-0 divide-y divide-border">
 						{exports.map(({ mode, label, description }) => {
@@ -114,9 +104,7 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 											aria-hidden="true"
 											className={exporting ? "motion-safe:animate-spin" : undefined}
 										/>
-										{exporting
-											? t("servers.transfer.exporting", { defaultValue: "Exporting…" })
-											: label}
+										{exporting ? t("servers.transfer.exporting") : label}
 									</Button>
 									<p className="text-xs text-muted-foreground">{description}</p>
 								</div>
@@ -126,17 +114,13 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 					<AnimatedCollapse show={Boolean(archive.data)}>
 						<p role="status" className="text-xs wrap-anywhere text-muted-foreground">
 							{t("servers.transfer.savedArchive", {
-								defaultValue: "Archive saved to {{path}}",
 								path: archive.data,
 							})}
 						</p>
 					</AnimatedCollapse>
 					{archive.error && (
 						<p role="alert" className="text-xs text-destructive">
-							{getApiErrorMessage(
-								archive.error,
-								t("servers.transfer.failed", { defaultValue: "The transfer failed." }),
-							)}
+							{getApiErrorMessage(archive.error, t("servers.transfer.failed"))}
 						</p>
 					)}
 				</div>
@@ -159,12 +143,12 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 				>
 					<h4 className="flex items-center gap-2 text-sm font-medium">
 						<CopyPlus aria-hidden="true" className="size-4 text-muted-foreground" />
-						{t("servers.transfer.copyTitle", { defaultValue: "Duplicate" })}
+						{t("servers.transfer.copyTitle")}
 					</h4>
 					<div className="grid min-w-0 gap-3">
 						<div className="grid min-w-0 gap-1.5">
 							<label htmlFor={nameId} className="text-xs font-medium">
-								{t("servers.transfer.copyName", { defaultValue: "Copy name" })}
+								{t("servers.transfer.copyName")}
 							</label>
 							<Input
 								id={nameId}
@@ -186,26 +170,19 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 								<LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
 							)}
 							{duplicate.isPending
-								? t("servers.transfer.duplicating", { defaultValue: "Duplicating…" })
-								: t("servers.transfer.duplicate", { defaultValue: "Duplicate server" })}
+								? t("servers.transfer.duplicating")
+								: t("servers.transfer.duplicate")}
 						</Button>
 					</div>
 					{duplicate.error && (
 						<p role="alert" className="text-xs text-destructive">
-							{getApiErrorMessage(
-								duplicate.error,
-								t("servers.transfer.failed", { defaultValue: "The transfer failed." }),
-							)}
+							{getApiErrorMessage(duplicate.error, t("servers.transfer.failed"))}
 						</p>
 					)}
 				</form>
 			</div>
 			{!stopped && (
-				<p className="text-xs text-muted-foreground">
-					{t("servers.transfer.stopFirst", {
-						defaultValue: "Stop the server to duplicate it or export its worlds.",
-					})}
-				</p>
+				<p className="text-xs text-muted-foreground">{t("servers.transfer.stopFirst")}</p>
 			)}
 		</SettingsSection>
 	)

@@ -21,7 +21,7 @@ const ContentListEmptyState = () => {
 	const isFilteredEmpty = list.totalItemCount > 0
 	const emptyTitle = isFilteredEmpty
 		? t("instanceDetail.content.emptyFilteredTitle", {
-				category: categoryCopy.label.toLowerCase(),
+				category: categoryCopy.label,
 			})
 		: categoryCopy.title
 	const emptyDescription = isFilteredEmpty

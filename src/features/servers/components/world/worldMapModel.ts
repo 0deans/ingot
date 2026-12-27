@@ -1,4 +1,7 @@
+import type { TFunction } from "i18next"
 import type { MapRegion } from "@/bindings"
+import { formatDimensionName } from "@/shared/i18n/domainLabels"
+import { i18n } from "@/shared/i18n/i18n"
 
 export interface ServerMapFocus {
 	dimension: string
@@ -83,7 +86,6 @@ export const moveAndZoomMap = (
 	}
 }
 
-export const formatWorldId = (id: string): string => {
-	const name = id.startsWith("minecraft:") ? id.substring("minecraft:".length) : id
-	return name.replaceAll("_", " ")
+export const formatWorldId = (id: string, t: TFunction = i18n.t): string => {
+	return formatDimensionName(id, t)
 }

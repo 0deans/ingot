@@ -50,7 +50,29 @@
 		"saveChanges": "Változtatások mentése",
 		"none": "Nincs",
 		"showLess": "Kevesebb megjelenítése",
-		"browse": "Tallózás"
+		"browse": "Tallózás",
+		"previous": "Előző",
+		"next": "Következő",
+		"hide": "Elrejtés",
+		"show": "Megjelenítés",
+		"cancelling": "Megszakítás…",
+		"justNow": "Épp most",
+		"never": "Soha",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Hiba"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Tétlen",
-		"statusActive": "{{count}} aktív",
 		"collapseSidebar": "Oldalsáv összecsukása",
 		"expandSidebar": "Oldalsáv kibontása",
 		"collapseSidebarAria": "Oldalsáv összecsukása",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Aktív folyamatok bezárása",
-			"dismissAria": "Folyamatok ablakának elvetése"
+			"dismissAria": "Folyamatok ablakának elvetése",
+			"waitingForPlayers": "Várakozás játékosokra",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Előkészítés...",
+				"installing": "Telepítés...",
+				"starting": "Indítás...",
+				"downloading": "Letöltés...",
+				"verifying": "Ellenőrzés...",
+				"stopping": "Leállítás..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Értesítések",
 			"centerAria": "Értesítési központ",
 			"dismissToastAria": "Értesítés elvetése",
-			"unreadAria": "Értesítések ({{count}} olvasatlan)",
 			"newCount": "{{count}} új",
 			"readAll": "Összes olvasása",
 			"clearAllAriaLabel": "Összes értesítés törlése",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "{{title}} elvetése",
 			"timeAgo": {
 				"justNow": "Éppen most",
-				"minutesAgo": "{{count}} perce",
-				"hoursAgo": "{{count}} órája",
-				"daysAgo": "{{count}} napja"
+				"minutesAgo_one": "{{count}} perce",
+				"minutesAgo_other": "{{count}} perce",
+				"hoursAgo_one": "{{count}} órája",
+				"hoursAgo_other": "{{count}} órája",
+				"daysAgo_one": "{{count}} napja",
+				"daysAgo_other": "{{count}} napja"
 			},
 			"categories": {
 				"instance": "Példány",
@@ -198,8 +235,17 @@
 				"download": "Letöltés",
 				"auth": "Fiók",
 				"system": "Rendszer"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Értesítések ({{count}} olvasatlan)",
+			"unreadAria_other": "Értesítések ({{count}} olvasatlan)"
+		},
+		"recoveryStatus": "Helyreállítás",
+		"titlebarFallback": "Tartalék címsor",
+		"sidebarRecoveryAria": "Oldalsáv-helyreállítás",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} aktív",
+		"statusActive_other": "{{count}} aktív"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Váratlan hiba történt a launcher háttérszolgáltatásával való kommunikáció során.",
 				"renderDescription": "Az oldal megjelenítési hibába ütközött. A címsor és a navigáció továbbra is aktív, így újrapróbálhatod vagy nézetet válthatsz."
 			}
+		},
+		"unexpected": "Váratlan hiba történt.",
+		"openExternalLinkFailed": "Nem sikerült megnyitni a külső hivatkozást",
+		"unsupportedExternalUrl": "Nem támogatott külső URL",
+		"browserBlockedExternalLink": "A böngésző blokkolta a külső hivatkozás megnyitását",
+		"androidFilePickerUnavailable": "Az Android fájlválasztó nem érhető el.",
+		"androidFilePickerFailed": "Nem sikerült kiválasztani a fájlt.",
+		"deviceMemoryUnavailable": "Az eszköz memóriakapacitása nem érhető el.",
+		"remoteSessionMismatch": "A távoli feliratkozási válasz metaadatai nem egyeznek",
+		"remoteCatalogMismatch": "A távoli katalógusválasz nem egyezett az aktív partnerrel/munkamenettel",
+		"remoteSessionRetired": "A(z) {{sessionId}} távoli munkamenet a(z) {{peerId}} partnerhez nyugdíjazva lett",
+		"passwordInput": {
+			"show": "Jelszó megjelenítése",
+			"hide": "Jelszó elrejtése"
+		},
+		"icon": {
+			"readDataUrlFailed": "Nem sikerült adat-URL-ként beolvasni az ikonfájlt",
+			"readFailed": "Nem sikerült beolvasni az ikonfájlt",
+			"canvasUnavailable": "Nem sikerült létrehozni a 2D rajzvászon-kontextust",
+			"invalidImage": "Érvénytelen képfájl",
+			"mustBeImage": "Az ikonfájlnak képnek kell lennie",
+			"tooLarge": "Az ikonfájl legfeljebb 4 MB lehet"
+		},
+		"archive": {
+			"readChunkFailed": "Nem sikerült beolvasni az archívum darabját.",
+			"invalidChunk": "Érvénytelen archívumdarab.",
+			"invalidEncoding": "Érvénytelen archívumkódolás."
+		},
+		"imageCopy": {
+			"readFailed": "Nem sikerült beolvasni a képet (HTTP {{status}})",
+			"canvasUnavailable": "A 2D rajzvászon-kontextus nem érhető el",
+			"encodeFailed": "Nem sikerült PNG formátumba kódolni a képet"
+		},
+		"skinUpload": {
+			"readFailed": "Nem sikerült beolvasni a skinfájlt"
+		},
+		"updater": {
+			"checkFailed": "Nem sikerült frissítéseket keresni.",
+			"invalidMetadata": "Érvénytelen frissítési metaadat érkezett a frissítőtől.",
+			"defaultNotes": "Az Ingot új verziója telepítésre kész.",
+			"previewInstallBlocked": "Ez az előzetes frissítés nem telepíthető. Előbb keress frissítéseket.",
+			"restartRequired": "A frissítés telepítve. Indítsd újra az Ingotot a befejezéshez.",
+			"mockNotes": "Fejlesztett felületanimációk, egységesített vezérlők és általános stabilitási javítások."
+		},
+		"qrScanner": {
+			"emptyCode": "A beolvasott QR-kód nem tartalmazott szöveget.",
+			"unavailable": "A QR-olvasó nem érhető el ezen az eszközön.",
+			"failed": "A QR-kód beolvasása nem sikerült.",
+			"unrecognized": "Ismeretlen QR-beolvasási válasz érkezett.",
+			"startFailed": "Nem sikerült elindítani a QR-olvasót."
+		},
+		"androidHost": {
+			"bridgeFailed": "Az Android előtérszolgáltatás-híd hívása nem sikerült.",
+			"disposed": "Az Android hosztszolgáltatás-koordinátor megszüntetésre került.",
+			"multicastSyncFailed": "Nem sikerült szinkronizálni az Android multicast-felfedezési zárolást.",
+			"multicastUnavailable": "Az Android multicast-felfedezési híd nem érhető el.",
+			"notificationTitleServer": "Ingot szerverhoszt",
+			"notificationTitleTunnel": "Ingot alagút aktív",
+			"notificationTitleRemote": "Ingot távoli hoszt",
+			"notificationRemoteActive": "Távoli hosztolás aktív",
+			"notificationServersAndTunnels": "{{servers}} és {{tunnels}} aktív",
+			"notificationServersRunning_one": "{{count}} szerver fut",
+			"notificationServersRunning_other": "{{count}} szerver fut",
+			"notificationTunnelsActive_one": "{{count}} alagút aktív",
+			"notificationTunnelsActive_other": "{{count}} alagút aktív",
+			"serverCount_one": "{{count}} szerver",
+			"serverCount_other": "{{count}} szerver",
+			"tunnelCount_one": "{{count}} alagút",
+			"tunnelCount_other": "{{count}} alagút"
+		},
+		"customTheme": {
+			"invalidHex": "Használj érvényes hexadecimális színt (#RGB, #RGBA, #RRGGBB vagy #RRGGBBAA).",
+			"unsupportedColor": "Használj hexadecimális (#rrggbb) vagy érvényes rgb(), hsl(), oklch() vagy oklab() színformátumot.",
+			"invalidFunctionSyntax": "Érvénytelen {{fnName}}() szintaxis. Ellenőrizd a csatornákat és az opcionális alfa értéket.",
+			"invalidAlpha": "Érvénytelen alfa érték (\"{{alpha}}\") a(z) {{fnName}}() függvényben. Használj 0–1 vagy 0%–100% közötti értéket.",
+			"invalidChannels": "Érvénytelen {{fnName}}() csatornaértékek vagy tartományon kívüli összetevők.",
+			"colorRequired": "A színérték megadása kötelező.",
+			"colorTooLong": "A színérték legfeljebb 64 karakter hosszú lehet.",
+			"invalidColor": "Érvénytelen CSS színérték.",
+			"emptyJson": "A téma JSON-ja nem lehet üres.",
+			"invalidJsonSyntax": "Érvénytelen JSON szintaxis.",
+			"invalidJson": "Érvénytelen JSON: {{message}}",
+			"rootPath": "gyökér",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Ma",
 			"yesterday": "Tegnap",
 			"lastWeek": "Múlt héten",
-			"hoursAgoShort": "{{count}} órája",
-			"daysAgoShort": "{{count}} napja",
-			"weeksAgoShort": "{{count}} hete",
-			"hoursAgoLong": "{{count}} órával ezelőtt",
-			"daysAgoLong": "{{count}} nappal ezelőtt",
-			"weeksAgoLong": "{{count}} héttel ezelőtt",
-			"weekAgoLong": "{{count}} héttel ezelőtt"
+			"justNow": "Épp most",
+			"minutesAgoShort_one": "{{formattedCount}} p",
+			"minutesAgoShort_other": "{{formattedCount}} p",
+			"hoursAgoShort_one": "{{count}} ó",
+			"hoursAgoShort_other": "{{count}} ó",
+			"daysAgoShort_one": "{{count}} n",
+			"daysAgoShort_other": "{{count}} n",
+			"weeksAgoShort_one": "{{count}} h",
+			"weeksAgoShort_other": "{{count}} h",
+			"hoursAgoLong_one": "{{count}} órája",
+			"hoursAgoLong_other": "{{count}} órája",
+			"daysAgoLong_one": "{{count}} napja",
+			"daysAgoLong_other": "{{count}} napja",
+			"weeksAgoLong_one": "{{count}} hete",
+			"weeksAgoLong_other": "{{count}} hete"
 		},
 		"allInstancesHeading": "Összes példány",
 		"noMatchesTitle": "Egyetlen példány sem felel meg a szűrőknek",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Kattints a színcímke váltásához",
 			"cycleTagAria": "Színcímke váltása ennél: {{name}}",
 			"played": "{{playtime}} játszva",
-			"neverPlayed": "Még nem játszott"
+			"neverPlayed": "Még nem játszott",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Játékosként:",
@@ -312,7 +454,10 @@
 			"launchAnother": "Újabb indítása",
 			"stopAll": "Összes leállítása ({{count}})",
 			"manageProcessesAria": "Válassz egy futó folyamatot a leállításhoz",
-			"runningProcessesTitle": "Futó folyamatok ({{count}})"
+			"runningProcessesTitle": "Futó folyamatok ({{count}})",
+			"playingAsNamed": "Játék mint {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Példány helyi menüjének bezárása",
@@ -378,7 +523,40 @@
 			"deleting": "Törlés...",
 			"confirmAction": "Példány törlése"
 		},
-		"ungroupedHeading": "Csoportosítatlan"
+		"ungroupedHeading": "Csoportosítatlan",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Előzetes kiadás",
+			"snapshot": "Snapshot",
+			"beta": "Béta",
+			"alpha": "Alfa",
+			"release": "Kiadás"
+		},
+		"create": {
+			"loaderVersionRequired": "A betöltő verziója kötelező",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Nem sikerült feldolgozni az ikont",
+			"submitError": "Nem sikerült létrehozni a példányt"
+		},
+		"import": {
+			"submitError": "Nem sikerült importálni a példányt"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Vissza a Játékhoz",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Ugrás a legfrissebbre",
 			"copied": "Napló a vágólapra másolva",
 			"copyError": "A napló másolása nem sikerült",
-			"shareError": "A napló megosztása nem sikerült"
+			"shareError": "A napló megosztása nem sikerült",
+			"uploaded": "Napló feltöltve:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Összes",
 				"enabled": "Engedélyezve",
-				"disabled": "Letiltva"
+				"disabled": "Letiltva",
+				"modJar": "Mod JAR",
+				"packZip": "Csomag ZIP"
 			},
 			"loading": "Tartalom betöltése...",
 			"loadError": "A tartalom betöltése nem sikerült: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Frissítések keresése",
 			"openFolder": "Mappa megnyitása",
 			"updatesAvailable": "Frissítések érhetők el",
-			"updatesDescription": "{{count}} elemhez érhető el frissítés.",
 			"updateCurrentLabel": "Jelenlegi",
 			"updateLatestLabel": "Új",
 			"applyingUpdates": "Frissítések alkalmazása...",
@@ -516,7 +701,32 @@
 			"openFolderError": "A tartalommappa megnyitása nem sikerült",
 			"selectAllFiltered": "Összes látható kijelölése",
 			"clearSelection": "Kijelölés törlése",
-			"confirmDeleteItem": "Törlöd a(z) {{name}} elemet a lemezről?"
+			"confirmDeleteItem": "Törlöd a(z) {{name}} elemet a lemezről?",
+			"importLocalSuccess": "Importálva: {{name}}",
+			"importLocalError": "Nem sikerült importálni a fájlt",
+			"importLocalFile": "Fájl importálása...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Követett",
+				"identified": "Azonosított",
+				"local": "Helyi",
+				"manual": "Manuális",
+				"unknown": "Ismeretlen"
+			},
+			"channels": {
+				"release": "Kiadás",
+				"beta": "Béta",
+				"alpha": "Alfa",
+				"snapshot": "Snapshot",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Még nincs telepített {{category}}.",
+			"updatesDescription_one": "{{count}} elemhez érhető el frissítés.",
+			"updatesDescription_other": "{{count}} elemhez érhető el frissítés."
 		},
 		"worlds": {
 			"loadingBackups": "Biztonsági mentések betöltése...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Gyors játék",
 			"resetDimension": "Dimenzió visszaállítása",
 			"openFolder": "Mappa megnyitása",
-			"resetDimensionLabel": "{{dimension}} visszaállítása",
+			"resetDimensionLabel": "Dimenzió visszaállítása:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Törlöd a(z) {{dimension}} dimenzió adatait? Ez nem vonható vissza.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Kiadás",
 			"Beta": "Béta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Kiadás",
+			"beta": "Béta",
+			"alpha": "Alfa",
+			"snapshot": "Snapshot",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Teljesítmény",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Projektek keresése...",
 		"byAuthor": "készítette: {{author}}",
-		"downloadsCount": "{{downloads}} letöltés",
 		"backToModpacksAria": "Vissza a Modpackokhoz",
 		"chooseVersion": "Verzió kiválasztása",
 		"installTitle": "{{name}} telepítése",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Shader panoráma",
 			"worldSpawn": "Világ spawn bemutató",
 			"telemetry": "Teljesítmény-telemetria"
-		}
+		},
+		"openOriginal": "Eredeti megnyitása",
+		"loadError": "Nem sikerült betölteni a projekteket.",
+		"noResults": "Nincs megfelelő projekt.",
+		"clearFilters": "Szűrők törlése",
+		"allVersions": "Összes verzió",
+		"importLocalSuccess": "Modpack importálva: {{name}}",
+		"importLocalError": "Nem sikerült importálni a modpack archívumát",
+		"importLocal": "Csomag importálása",
+		"targetInstance": "Célpéldány",
+		"source": "Forrás",
+		"version": "Minecraft verzió",
+		"loader": "Betöltő",
+		"allLoaders": "Összes betöltő",
+		"sort": "Rendezés",
+		"aggregateLimit": "Az Összes forrás egyesíti a Modrinth és a CurseForge találatait. Az eredmények az egyes szolgáltatóknál választott sorrend szerint keverednek, ezért a szolgáltatók közötti sorrend közelítő jellegű.",
+		"noVersions": "Nincs elérhető kiadás.",
+		"versions": "Verziók",
+		"releaseUnavailable": "A letöltés nem érhető el",
+		"instanceName": "Példány neve",
+		"selectInstance": "Válassz egy példányt",
+		"nameExists": "Már létezik ilyen nevű példány. Válassz másik nevet.",
+		"createInstance": "Példány létrehozása",
+		"selectVersion": "Válassz egy kiadást",
+		"searchVersions": "Keresés kiadások, játékverziók vagy betöltők között",
+		"noMatchingVersions": "Nincs megfelelő kiadás",
+		"noCompatibleVersions": "Egyik kiadás sem egyezik a példány Minecraft verziójával és betöltőjével.",
+		"replaceExisting": "A fájl már létezik",
+		"replaceExistingDescription": "Már telepítve van egy ilyen nevű fájl. Lecseréled?",
+		"replaceFile": "Csere",
+		"replaceConflict": "Már létezik ilyen nevű fájl.",
+		"installFailed": "A telepítés nem sikerült.",
+		"overview": "Áttekintés",
+		"galleryTitle": "Galéria",
+		"providerPage": "Szolgáltató oldalának megnyitása",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Modpack archívum"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Vissza a böngészéshez",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} letöltés",
+		"downloadsCount_other": "{{downloads}} letöltés"
 	},
 	"news": {
 		"title": "Hírek és események",
@@ -686,7 +953,8 @@
 			"createInstance": "Példány létrehozása",
 			"viewOnMinecraftNet": "Megtekintés a Minecraft.net-en",
 			"retry": "Újrapróbálás",
-			"showMore": "Több megjelenítése (még {{count}})"
+			"showMore_one": "Továbbiak megjelenítése ({{count}} maradt)",
+			"showMore_other": "Továbbiak megjelenítése ({{count}} maradt)"
 		},
 		"detail": {
 			"loading": "Teljes tartalom betöltése...",
@@ -711,7 +979,9 @@
 			"all": "Összes világ",
 			"survival": "Túlélő",
 			"creative": "Kreatív",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Kaland",
+			"spectator": "Néző"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Legutóbb játszott",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Overworld"
 		},
 		"importDialog": {
 			"title": "Világarchívum importálása",
@@ -759,7 +1030,9 @@
 			"submit": "Világ importálása",
 			"success": "Világ importálva",
 			"error": "A világ importálása nem sikerült",
-			"noInstances": "Világ importálása előtt hozz létre egy Java példányt."
+			"noInstances": "Világ importálása előtt hozz létre egy Java példányt.",
+			"zipArchiveFilter": "ZIP archívum",
+			"chooseArchivePlaceholder": "Válassz egy .zip világarchívumot"
 		},
 		"backupsDialog": {
 			"title": "Világ biztonsági mentései",
@@ -884,7 +1157,6 @@
 				"waiting": "Várakozás az élő konzol kimenetére…",
 				"loadFailed": "Nem sikerült feliratkozni a távoli konzolra.",
 				"streamClosed": "A konzolfolyam bezárult.",
-				"logGap": "[{{count}} naplósor kimaradt]",
 				"truncated": "[levágva]",
 				"commandsReadOnlyNotice": "A távoli parancsküldés nem érhető el, amíg a távoli konzolműveletek nincsenek engedélyezve.",
 				"commandsUnsupported": "A távoli konzolparancsok nem támogatottak ezen a szerveren.",
@@ -898,7 +1170,10 @@
 					"tooLong": "A konzolparancs meghaladja a maximális hosszt.",
 					"invalidChars": "A konzolparancs nem tartalmazhat sortörést vagy vezérlőkaraktereket.",
 					"leadingSlash": "Távolítsd el a kezdő '/' jelet a szerver konzolparancsokból."
-				}
+				},
+				"logGap_one": "[{{count}} naplósor kihagyva]",
+				"logGap_other": "[{{count}} naplósor kihagyva]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Játékos-adminisztráció",
@@ -1036,7 +1311,540 @@
 			"command": "Szerverparancs",
 			"sendCommand": "Parancs küldése",
 			"commandsUnavailable": "Indítsd el a szervert parancsok küldéséhez.",
-			"commandFailed": "Nem sikerült elküldeni a parancsot."
+			"commandFailed": "Nem sikerült elküldeni a parancsot.",
+			"openConsole": "Konzol megnyitása",
+			"previousOutput": "Előző munkamenet kimenete"
+		},
+		"addons": {
+			"previous": "Előző oldal",
+			"page": "{{page}}. oldal",
+			"next": "Következő oldal",
+			"backToBrowse": "Vissza a böngészéshez",
+			"projectPage": "Szolgáltató oldala",
+			"installation": "Telepítés",
+			"release": "Kiadás",
+			"chooseRelease": "Válassz egy kiadást",
+			"supportedGameVersions_one": "Minecraft verzió ({{count}})",
+			"supportedGameVersions_other": "Minecraft verziók ({{count}})",
+			"externalDownload": "Letöltés a szolgáltató oldalán",
+			"stopToInstall": "Állítsd le a szervert a bővítmény telepítése előtt.",
+			"installFailed": "A bővítményt nem sikerült telepíteni.",
+			"loadFailed": "Nem sikerült betölteni a bővítményeket.",
+			"search": "Bővítmények keresése",
+			"installedProject": "Telepítve: {{name}}.",
+			"noDownload": "Nincs letölthető kiadás. Ellenőrizd az elérhetőséget a szolgáltató oldalán.",
+			"restrictedPacks": "Egyes kiadások csak a szolgáltató oldalán tölthetők le.",
+			"allPacks": "Összes csomag",
+			"behaviorPacks": "Viselkedéscsomagok",
+			"resourcePacks": "Erőforráscsomagok",
+			"relevance": "Relevancia",
+			"downloads": "Letöltések",
+			"updated": "Nemrég frissítve",
+			"newest": "Legújabb",
+			"category": "Csomag típusa",
+			"sort": "Rendezés",
+			"installed": "Telepítve",
+			"openPackFolder": "{{label}} mappa megnyitása",
+			"actionFailed": "A bővítményművelet nem sikerült.",
+			"noneInstalled": "Nincs telepített bővítmény.",
+			"browseCatalog": "Katalógus böngészése",
+			"activeInWorld": "Aktív a világban",
+			"inactiveInWorld": "Inaktív a világban",
+			"remove": "Eltávolítás",
+			"installedAddons": "Telepített bővítmények",
+			"checkUpdates": "Frissítések keresése",
+			"noUpdates": "Nem találhatók frissítések a követett bővítményekhez.",
+			"noAdditionalAddons": "Nincs további telepített bővítmény.",
+			"unknownVersion": "Ismeretlen verzió",
+			"enabled": "Engedélyezve",
+			"disabled": "Letiltva",
+			"updateTo": "Frissítés erre: {{version}}",
+			"ingotIntegration": "Ingot integráció",
+			"companion": "Ingot kísérőbővítmény",
+			"notInstalled": "Nincs telepítve",
+			"update": "Frissítés",
+			"clientRequired": "A csatlakozáshoz a játékosoknak is szükségük van erre a modra.",
+			"noCompatibleReleases": "Nem találhatók kompatibilis kiadások ehhez a szerverhez.",
+			"stars": "Csillagok",
+			"provider": "Szolgáltató",
+			"compatibleOnly": "Csak kompatibilis",
+			"removeTitle": "Eltávolítod a(z) {{name}} bővítményt?",
+			"removeDescription": "Ez eltávolítja a telepített fájlokat erről a szerverről.",
+			"removeFailed": "A bővítményt nem sikerült eltávolítani.",
+			"unsupported": "A(z) {{core}} nem támogatja a kezelt bővítményeket.",
+			"title": "Szerverbővítmények",
+			"requiresStopped": "A bővítmények módosítása előtt a szervert le kell állítani.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Kiadás",
+				"beta": "Béta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Viselkedéscsomagok mappa megnyitása",
+			"openResourcePacksFolder": "Erőforráscsomagok mappa megnyitása"
+		},
+		"players": {
+			"online": "Elérhető",
+			"offline": "Offline",
+			"lastSeen": "Utoljára látva: {{date}}",
+			"all": "Összes játékos",
+			"access": "Hozzáférés",
+			"search": "Játékosok keresése",
+			"listFailed": "Nem sikerült betölteni a játékoslistát.",
+			"onlineUnavailable": "Az élő játékosok a szerver futása közben jelennek meg.",
+			"noneOnline": "Nincs elérhető játékos.",
+			"empty": "Még nem csatlakozott játékos.",
+			"commandSent": "Parancs elküldve a szervernek.",
+			"commandFailed": "Nem sikerült elküldeni a játékosparancsot.",
+			"ban": "Kitiltás",
+			"kick": "Kirúgás",
+			"confirmBan": "Kitiltod a(z) {{name}} játékost erről a szerverről?",
+			"confirmKick": "Lecsatlakoztatod a(z) {{name}} játékost erről a szerverről?",
+			"moderation": "Játékosműveletek",
+			"gameMode": "Játékmód",
+			"heal": "Gyógyítás",
+			"feed": "Etetés",
+			"emptyItems": "Nincs rögzített tárgy.",
+			"durability": "Tartósság {{remaining}} / {{max}}",
+			"health": "Életerő",
+			"hunger": "Éhség",
+			"experience": "Tapasztalati szint",
+			"showOnMap": "Megjelenítés a térképen",
+			"equipment": "Felszerelés",
+			"inventory": "Felszereléstár",
+			"enderChest": "Ender láda",
+			"effects": "Állapothatások",
+			"live": "Élő játékosadatok",
+			"saved": "Utoljára mentett játékosadatok",
+			"loadFailed": "Nem sikerült betölteni a játékos részleteit.",
+			"bedrockNote": "A Bedrock itt nem biztosít teljes játékos-eszköztárat vagy statisztikát.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Használt memória",
+			"playerHistory": "Elérhető játékosok",
+			"tps": "TPS",
+			"performance": "Teljesítmény",
+			"cannotConnect": "Nem lehet csatlakozni a szerverhez",
+			"waitingForReply": "Várakozás a szerver válaszára…",
+			"previewLatency": "{{latency}} ms késleltetés",
+			"latencyUnavailable": "A késleltetés nem érhető el",
+			"noPlayerSample": "A szerver nem osztotta meg a játékosneveket.",
+			"noPlayersOnline": "Nincs elérhető játékos",
+			"previewPlayers": "{{online}} / {{max}} játékos elérhető",
+			"previewConnection": "Szerverkapcsolat",
+			"chartLowLabel": "Min.",
+			"chartAverageLabel": "Átl.",
+			"chartPeakLabel": "Csúcs",
+			"noSamples": "Várakozás mintákra",
+			"preview": "Szerver előnézet",
+			"sleepingPreview": "A szerver felébred, amikor egy játékos csatlakozik.",
+			"connect": "Csatlakozás",
+			"previousRun": "Előző futás",
+			"statsFailed": "Nem sikerült betölteni a szervermetrikákat.",
+			"statsOffline": "Még nincs teljesítményelőzmény.",
+			"storage": "Tárhely",
+			"storageFailed": "Nem sikerült lemérni a tárhelyet."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Nem sikerült betölteni vagy telepíteni a Companion bővítményt.",
+			"update": "Companion frissítése",
+			"stopFirst": "Állítsd le a szervert a Companion telepítéséhez vagy frissítéséhez."
+		},
+		"addresses": {
+			"refresh": "Hálózati címek frissítése",
+			"thisDevice": "Ez az eszköz",
+			"networks": "Hálózati címek",
+			"failed": "Nem sikerült felderíteni a hálózati címeket.",
+			"empty": "Nincs elérhető hálózati cím.",
+			"choose": "Használj olyan címet egy hálózaton, amelyet mindkét eszköz elér. VPN-ek és virtuális adapterek is megjelenhetnek.",
+			"action": "Címek"
+		},
+		"import": {
+			"failed": "Nem sikerült importálni a szerverarchívumot.",
+			"title": "Szerverarchívum importálása",
+			"archive": "Ingot export (.zip)",
+			"changeArchive": "Fájl cseréje",
+			"chooseArchive": "ZIP kiválasztása",
+			"installing": "Archívum importálása…",
+			"reading": "Archívum előkészítése…",
+			"progress": "Importálás folyamata",
+			"action": "Szerver importálása"
+		},
+		"join": {
+			"title": "Csatlakozás: {{name}}",
+			"choose": "Válassz egy megfelelő Java példányt a szerverhez való csatlakozáshoz.",
+			"loadFailed": "Nem sikerült betölteni a példányokat.",
+			"accountFailed": "Nem sikerült betölteni az aktív fiókot.",
+			"accountRequired": "Válassz egy aktív fiókot a példány indításához.",
+			"noMatch": "Egyik Java példány sem egyezik a(z) {{version}} verzióval.",
+			"createInstance": "Példány létrehozása",
+			"instance": "Klienspéldány",
+			"failed": "Nem sikerült elindítani a példányt.",
+			"bedrockManual": "Nyisd meg a Minecraft Bedrockot, és add hozzá ezt a címet manuálisan."
+		},
+		"map": {
+			"title": "Világtérkép",
+			"dimension": "Dimenzió",
+			"loadFailed": "Nem sikerült beolvasni a világ terepét.",
+			"noWorld": "Még nem érhető el világterep. Miután a szerver legenerálta és elmentette a terepet, frissítsd a térképet.",
+			"tileError": "Nem sikerült betölteni a terepet.",
+			"zoomOut": "Kicsinyítés",
+			"zoomIn": "Nagyítás",
+			"recenter": "Térkép középre igazítása",
+			"terrain": "Világterep",
+			"unexplored": "Nincs terep a nézetben. Mozgasd a térképet, vagy igazítsd középre.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Overworld",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Eltávolítod a(z) {{name}} szervert?",
+			"settingsTitle": "Szerver eltávolítása",
+			"description": "Ez eltávolítja a szervert az Ingotból. A fájljai és világai megmaradnak, hacsak nem választod a törlésüket.",
+			"deleteFiles": "A szerver fájljainak és világainak végleges törlése",
+			"stopFirst": "Eltávolítás előtt a szervert le kell állítani.",
+			"failed": "Nem sikerült eltávolítani a szervert.",
+			"action": "Szerver eltávolítása",
+			"settingsDescription": "Folytatás előtt tekintsd át, mi kerül eltávolításra."
+		},
+		"openSettings": "{{name}} beállításai",
+		"storage": {
+			"worldBreakdown": "Világméretek",
+			"empty": "Még nincs lemért szerverfájl.",
+			"deviceCapacity": "{{free}} szabad / {{total}} az eszközön",
+			"deviceFree": "{{size}} szabad az eszközön",
+			"worlds": "Világok",
+			"plugins": "Bővítmények",
+			"logs": "Naplók",
+			"backups": "Biztonsági mentések",
+			"server": "Szerver",
+			"other": "Egyéb",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} másolat",
+			"configs": "Konfiguráció exportálása",
+			"configsDescription": "Beállítások, hozzáférési listák és ikon.",
+			"full": "Teljes archívum exportálása",
+			"fullDescription": "Tartalmazza a világokat és a telepített bővítményeket.",
+			"failed": "Az átvitel nem sikerült.",
+			"title": "Átvitel",
+			"exportTitle": "Exportálás",
+			"exporting": "Exportálás…",
+			"savedArchive": "Archívum mentve ide: {{path}}",
+			"copyTitle": "Duplikálás",
+			"copyName": "Másolat neve",
+			"duplicating": "Duplikálás…",
+			"duplicate": "Szerver duplikálása",
+			"stopFirst": "Állítsd le a szervert a duplikáláshoz vagy a világok exportálásához."
+		},
+		"tunnel": {
+			"title": "Nyilvános megosztás",
+			"stop": "Alagút leállítása",
+			"start": "Alagút indítása",
+			"publicAddress": "Playit nyilvános cím",
+			"claim": "Kapcsold össze a Playit fiókodat",
+			"create": "A Playit ügynök elérhető, de nincs alagútja. Hozz létre egyet a(z) {{port}} helyi porthoz egy hozzárendelhető ügynökkel.",
+			"target": "Ellenőrizd, hogy a Playit alagút a szerver helyi portjára ({{port}}) mutat-e.",
+			"createLink": "Alagút létrehozása",
+			"manage": "Alagutak kezelése",
+			"description": "Használd a Playitet a szerver megosztásához a helyi hálózaton kívül.",
+			"connecting": "Alagút állapotának ellenőrzése…",
+			"failed": "Nem sikerült frissíteni a Playit alagutat."
+		},
+		"versions": {
+			"title": "Mag és verzió",
+			"description": "Tekintsd át a világokban és bővítményekben bekövetkező változásokat egy leállított szerver átállítása előtt.",
+			"stopFirst": "Állítsd le a szervert a mag vagy a verzió módosításához.",
+			"failed": "A verzióművelet nem sikerült.",
+			"backup": "Elérhető egy verzióbiztonsági mentés.",
+			"check": "Verzióváltás áttekintése",
+			"backupWorlds": "Világok biztonsági mentése verzióváltás előtt",
+			"acceptDowngrade": "Megértettem, hogy az újabb verziókban megnyitott világok visszalépés után használhatatlanná válhatnak.",
+			"confirm": "Verzió-helyreállítási művelet megerősítése",
+			"confirmation": {
+				"recover": "Helyreállítod a szervert a mentett verzióbiztonsági mentésből? A mentés után módosult jelenlegi fájlok felülíródhatnak.",
+				"undo": "Visszavonod a verzióváltást, és visszaállítod a szervert a mentett biztonsági mentésből?",
+				"discard": "Véglegesen elveted a verzióbiztonsági mentést? A verzióváltást nem fogod tudni visszavonni."
+			},
+			"actions": {
+				"keep": "Megtartás",
+				"update": "Frissítés",
+				"disable": "Letiltás",
+				"add": "Hozzáadás",
+				"skip": "Kihagyás"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Válassz egy konfigurációs fájlt",
+			"fileChanged": "Ez a fájl máshol módosult. Vesd el a piszkozatot a legfrissebb verzió megtekintéséhez.",
+			"saved": "Szerverbeállítások mentve",
+			"fileSaveFailed": "Nem sikerült menteni a konfigurációs fájlt.",
+			"configFiles": "Konfigurációs fájlok",
+			"fileListFailed": "Nem sikerült listázni a konfigurációs fájlokat.",
+			"noFiles": "Nincs további konfigurációs fájl.",
+			"fileLoadFailed": "Nem sikerült beolvasni a konfigurációs fájlt.",
+			"fileDraft": "Mentsd vagy vesd el ezt a piszkozatot egy másik fájl megnyitása előtt.",
+			"iconPreviewFailed": "Nem sikerült megjeleníteni az ikon előnézetét.",
+			"iconDecodeFailed": "Nem sikerült megnyitni ezt a képet.",
+			"iconEncodeFailed": "Nem sikerült PNG formátumba konvertálni az ikont.",
+			"iconSaveFailed": "Nem sikerült menteni a szerver ikont.",
+			"iconPreview": "Szerverikon előnézete",
+			"iconPadding": "Belső margó",
+			"iconFit": "Teljes kép illesztése",
+			"iconFitHelp": "Megőrzi a téglalap alakú kép széleit.",
+			"iconSolidBackground": "Egyszínű háttér",
+			"iconBackgroundColor": "Háttérszín",
+			"changeIcon": "Kép cseréje",
+			"uploadIcon": "Kép kiválasztása",
+			"iconFormat": "Válassz egy legfeljebb 4 MB méretű PNG, JPEG, WebP vagy GIF fájlt.",
+			"iconSaved": "Szerverikon mentve",
+			"serverIcon": "Szerverikon",
+			"defaultIcon": "Alapértelmezett ikon",
+			"iconLoadFailed": "Nem sikerült beolvasni a szerverikont.",
+			"name": "Szerver neve",
+			"port": "Szerverport",
+			"minimumMemory": "Minimális memória (MB)",
+			"maximumMemory": "Maximális memória (MB)",
+			"nameRequired": "Adj meg egy szervernevet.",
+			"invalidPort": "Adj meg egy 1024 és 65534 közötti portot.",
+			"wholeMemory": "Adj meg egy pozitív egész számot MB-ban.",
+			"memoryOrder": "A maximális memóriának legalább a minimálissal egyenlőnek kell lennie.",
+			"serverMissing": "Ez a szerver már nincs regisztrálva.",
+			"concurrentChange": "Ezek a beállítások máshol módosultak. Vesd el a piszkozatot, és tekintsd át az aktuális beállításokat az újbóli szerkesztés előtt.",
+			"saveFailed": "Nem sikerült menteni a szerverbeállításokat.",
+			"identity": "Azonosító és futtatókörnyezet",
+			"otherProperties": "Egyéb tulajdonságok",
+			"propertyInvalidCharacter": "Távolítsd el a null karaktereket ebből az értékből.",
+			"propertyBoolean": "Adj meg true vagy false értéket.",
+			"propertySha1": "Adj meg egy 40 karakteres hexadecimális SHA-1 lenyomatot.",
+			"propertyUuid": "Adj meg egy 8-4-4-4-12 formátumú UUID-t.",
+			"propertyJson": "Adj meg egy érvényes JSON objektumot.",
+			"propertyDecimal": "Adj meg egy tizedes számot.",
+			"propertyWholeNumber": "Adj meg egy egész számot.",
+			"propertyMinimum": "Adj meg legalább {{min}} értéket.",
+			"propertyMaximum": "Adj meg legfeljebb {{max}} értéket.",
+			"propertiesLoadFailed": "Nem sikerült beolvasni a szerver tulajdonságait.",
+			"properties": "Szervertulajdonságok",
+			"propertiesDescription": "A módosítások a szerver következő indításakor lépnek életbe.",
+			"searchProperties": "Tulajdonság keresése",
+			"propertyBooleanPlaceholder": "Válassz true vagy false értéket",
+			"propertyChoicePlaceholder": "Válassz egy értéket",
+			"invalidSavedChoice": "A mentett érték érvénytelen. Válassz egy elérhető lehetőséget.",
+			"motdPreview": "MOTD előnézet",
+			"motdEmpty": "Nincs üzenet",
+			"stopToEdit": "Állítsd le a szervert a konfiguráció szerkesztése előtt.",
+			"sleepingToEdit": "Ez a szerver még automatikusan felébredhet. A konfiguráció szerkesztésének feloldásához használd a fenti Leállítás gombot.",
+			"waitToEdit": "A szerkesztés akkor válik elérhetővé, ha a szerver leállása megerősítésre került. Ha az állapot nem érhető el, próbáld újra az állapotellenőrzést.",
+			"leftoverToEdit": "Az előző munkamenetből még fut egy szerverfolyamat. Szerkesztés előtt oldd meg a helyreállítási ablakban.",
+			"advancedFiles": "Haladó konfigurációs fájlok",
+			"unsavedTitle": "Nem mentett szerverbeállítások",
+			"unsavedDescription": "Maradj a szerkesztés befejezéséhez, vagy vesd el a módosításokat és lépj ki.",
+			"keepEditing": "Szerkesztés folytatása",
+			"discardAndLeave": "Elvetés és kilépés",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Szerverlistázás",
+				"players": "Játékosok és hozzáférés",
+				"gameplay": "Játékmenet",
+				"world": "Világ",
+				"performance": "Teljesítmény",
+				"resourcePacks": "Erőforráscsomagok",
+				"network": "Hálózat",
+				"remoteAccess": "Távoli hozzáférés",
+				"scripting": "Szkriptek és diagnosztika",
+				"advanced": "Haladó"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Átirányítások elfogadása",
+				"allow-flight": "Repülés engedélyezése",
+				"allow-inbound-script-debugging": "Bejövő szkript-hibakeresés engedélyezése",
+				"allow-list": "Engedélylista",
+				"allow-nether": "Nether engedélyezése",
+				"allow-outbound-script-debugging": "Kimenő szkript-hibakeresés engedélyezése",
+				"block-network-ids-are-hashes": "Hash-alapú blokk hálózati ID-k használata",
+				"broadcast-console-to-ops": "Konzol továbbítása operátoroknak",
+				"broadcast-rcon-to-ops": "RCON továbbítása operátoroknak",
+				"bug-report-link": "Hibabejelentési hivatkozás",
+				"chat-restriction": "Csevegés korlátozása",
+				"chat-spam-threshold-seconds": "Csevegés-spam küszöb (másodperc)",
+				"client-side-chunk-generation-enabled": "Kliensoldali chunkgenerálás",
+				"command-spam-threshold-seconds": "Parancs-spam küszöb (másodperc)",
+				"compression-algorithm": "Tömörítési algoritmus",
+				"compression-threshold": "Tömörítési küszöb",
+				"content-log-file-enabled": "Tartalomnaplófájl engedélyezése",
+				"default-player-permission-level": "Alapértelmezett játékos-jogosultsági szint",
+				"diagnostics-capture-auto-start": "Diagnosztikai rögzítés automatikus indítása",
+				"diagnostics-capture-max-file-size": "Max. diagnosztikai fájlméret",
+				"diagnostics-capture-max-files": "Max. diagnosztikai fájlok száma",
+				"difficulty": "Nehézség",
+				"disable-client-vibrant-visuals": "Kliens élénk látványelemeinek letiltása",
+				"disable-custom-skins": "Egyéni kinézetek letiltása",
+				"disable-player-interaction": "Játékosok közötti interakció letiltása",
+				"enable-code-of-conduct": "Magatartási kódex engedélyezése",
+				"enable-command-block": "Parancsblokkok engedélyezése",
+				"enable-jmx-monitoring": "JMX figyelés engedélyezése",
+				"enable-lan-visibility": "LAN láthatóság engedélyezése",
+				"enable-query": "Lekérdezés (query) engedélyezése",
+				"enable-rcon": "RCON engedélyezése",
+				"enable-status": "Szerverállapot megjelenítése",
+				"enforce-secure-profile": "Biztonságos profil megkövetelése",
+				"enforce-whitelist": "Engedélylista kikényszerítése",
+				"entity-broadcast-range-percentage": "Entitások szórási távolsága (%)",
+				"force-gamemode": "Játékmód kényszerítése",
+				"force-inbound-debug-port": "Bejövő hibakeresési port kényszerítése",
+				"function-permission-level": "Függvény-jogosultsági szint",
+				"gamemode": "Játékmód",
+				"generate-structures": "Építmények generálása",
+				"generator-settings": "Generátorbeállítások",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Elérhető játékosok elrejtése",
+				"initial-disabled-packs": "Kezdetben letiltott csomagok",
+				"initial-enabled-packs": "Kezdetben engedélyezett csomagok",
+				"level-name": "Világ neve",
+				"level-seed": "Világ seed",
+				"level-type": "Világ típusa",
+				"log-ips": "Játékosok IP-címeinek naplózása",
+				"management-server-allowed-origins": "Kezelőszerver engedélyezett forrásai",
+				"management-server-enabled": "Kezelőszerver engedélyezése",
+				"management-server-host": "Kezelőszerver gazdagépe",
+				"management-server-port": "Kezelőszerver portja",
+				"management-server-secret": "Kezelőszerver titkos kulcsa",
+				"management-server-tls-enabled": "Kezelőszerver TLS engedélyezése",
+				"management-server-tls-keystore": "Kezelőszerver TLS kulcstárolója",
+				"management-server-tls-keystore-password": "Kezelőszerver TLS kulcstároló jelszava",
+				"max-chained-neighbor-updates": "Max. láncolt szomszédfrissítés",
+				"max-players": "Max. játékosszám",
+				"max-threads": "Max. szálak száma",
+				"max-tick-time": "Max. tick-idő",
+				"max-world-size": "Max. világméret",
+				"motd": "MOTD",
+				"network-compression-threshold": "Hálózati tömörítési küszöb",
+				"online-mode": "Online mód",
+				"op-permission-level": "Operátori jogosultsági szint",
+				"pause-when-empty-seconds": "Szüneteltetés üresen (másodperc)",
+				"player-idle-timeout": "Játékos tétlenségi időtúllépése",
+				"player-movement-action-direction-threshold": "Mozgásirány-küszöbérték",
+				"player-position-acceptance-threshold": "Pozíció-elfogadási küszöbérték",
+				"prevent-proxy-connections": "Proxykapcsolatok megakadályozása",
+				"previews-chat": "Csevegés előnézetei",
+				"pvp": "PvP",
+				"rate-limit": "Sebességkorlát",
+				"region-file-compression": "Régiófájl-tömörítés",
+				"require-resource-pack": "Erőforráscsomag megkövetelése",
+				"resource-pack": "Erőforráscsomag URL",
+				"resource-pack-id": "Erőforráscsomag ID",
+				"resource-pack-prompt": "Erőforráscsomag üzenete",
+				"resource-pack-sha1": "Erőforráscsomag SHA-1",
+				"script-debugger-auto-attach": "Szkript-hibakereső automatikus csatolása",
+				"script-debugger-auto-attach-connect-address": "Szkript-hibakereső csatlakozási címe",
+				"script-debugger-auto-attach-timeout": "Szkript-hibakereső csatolási időtúllépése",
+				"script-debugger-passcode": "Szkript-hibakereső belépőkódja",
+				"script-watchdog-enable": "Szkriptfelügyelő engedélyezése",
+				"script-watchdog-enable-exception-handling": "Szkriptfelügyelő kivételkezelése",
+				"script-watchdog-enable-shutdown": "Szkriptfelügyelő leállítása",
+				"script-watchdog-hang-exception": "Szkriptfelügyelő lefagyási kivétele",
+				"script-watchdog-hang-threshold": "Szkriptfelügyelő lefagyási küszöbértéke",
+				"script-watchdog-memory-limit": "Szkriptfelügyelő memóriakorlátja",
+				"script-watchdog-memory-warning": "Szkriptfelügyelő memóriafigyelmeztetése",
+				"script-watchdog-slow-threshold": "Szkriptfelügyelő lassúsági küszöbértéke",
+				"script-watchdog-spike-threshold": "Szkriptfelügyelő kiugrási küszöbértéke",
+				"server-authoritative-block-breaking": "Szerver által hitelesített blokktörés",
+				"server-authoritative-dismount-strict": "Szigorú szerver által hitelesített leszállás",
+				"server-authoritative-entity-interactions-strict": "Szigorú szerver által hitelesített entitás-interakciók",
+				"server-authoritative-movement-strict": "Szigorú szerver által hitelesített mozgás",
+				"server-name": "Szerver neve",
+				"server-port": "Szerverport",
+				"server-portv6": "Szerver IPv6 port",
+				"simulation-distance": "Szimulációs távolság",
+				"spawn-animals": "Állatok megjelenése",
+				"spawn-monsters": "Szörnyek megjelenése",
+				"spawn-npcs": "NPC-k megjelenése",
+				"spawn-protection": "Kezdőpont védelme",
+				"status-heartbeat-interval": "Állapotjelző időköz",
+				"sync-chunk-writes": "Chunk-írások szinkronizálása",
+				"text-filtering-config": "Szövegszűrés konfigurációja",
+				"text-filtering-version": "Szövegszűrés verziója",
+				"texturepack-required": "Textúracsomag megkövetelése",
+				"tick-distance": "Tick-távolság",
+				"use-native-transport": "Natív átvitel használata",
+				"view-distance": "Látótávolság",
+				"white-list": "Engedélylista",
+				"query_port": "Lekérdezési port (query)",
+				"rcon_password": "RCON jelszó",
+				"rcon_port": "RCON port"
+			},
+			"propertyOptions": {
+				"true": "Igaz",
+				"false": "Hamis",
+				"none": "Nincs",
+				"dropped": "Elvetve",
+				"disabled": "Letiltva",
+				"adventure": "Kaland",
+				"creative": "Kreatív",
+				"spectator": "Néző",
+				"survival": "Túlélő",
+				"peaceful": "Békés",
+				"easy": "Könnyű",
+				"normal": "Normál",
+				"hard": "Nehéz",
+				"visitor": "Látogató",
+				"member": "Tag",
+				"operator": "Operátor",
+				"connect": "Csatlakozás",
+				"listen": "Figyelés",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Alapértelmezett",
+				"minecraft_flat": "Szuperlapos",
+				"minecraft_large_biomes": "Nagy biomok",
+				"minecraft_amplified": "Felerősített"
+			}
+		},
+		"access": {
+			"updateFailed": "Nem sikerült frissíteni a hozzáférési listát.",
+			"invalidName": "Adj meg egy betűkből, számokból vagy alulvonásokból álló Minecraft felhasználónevet.",
+			"confirmAdd": "Hozzáadod a(z) {{name}} játékost ehhez a listához?",
+			"confirmRemove": "Eltávolítod a(z) {{name}} játékost erről a listáról?",
+			"loadFailed": "Nem sikerült betölteni a hozzáférési listát.",
+			"playerName": "Játékos neve",
+			"addPlayer": "Játékos hozzáadása",
+			"empty": "Ez a lista üres.",
+			"noMatchingPlayers": "Nincs megfelelő játékos ezen a listán.",
+			"operatorLevel": "Jogosultsági szint: {{level}}",
+			"removeNamed": "{{name}} eltávolítása a listáról",
+			"remove": "Eltávolítás",
+			"whitelist": "Engedélylista",
+			"operators": "Operátorok",
+			"bans": "Kitiltások",
+			"lists": "Hozzáférési listák",
+			"listType": "Hozzáférési lista típusa",
+			"bedrockReadOnly": "A Bedrock hozzáférési listái itt csak olvashatók.",
+			"waitToEdit": "A hozzáférési listák akkor szerkeszthetők, ha a szerver állapota megerősítésre került, és befejezte az állapotváltást."
+		},
+		"create": {
+			"tabs": {
+				"create": "Új létrehozása",
+				"import": "Meglévő importálása"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Nem találhatók skinek",
 		"emptyCatalogDescription": "Próbáld módosítani a keresést vagy a modellszűrőt.",
 		"emptyMySkinsTitle": "Még nincsenek mentett skinek",
-		"emptyMySkinsDescription": "Az aktív fiókod skinje és az Ely.by feltöltések itt jelennek meg."
+		"emptyMySkinsDescription": "Az aktív fiókod skinje és az Ely.by feltöltések itt jelennek meg.",
+		"fallbackTitle": "Kinézet #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Képernyőképek",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Kép a vágólapra másolva",
 			"copyError": "A kép másolása nem sikerült",
 			"delete": "Törlés",
-			"showMore": "Több megjelenítése (még {{count}})",
 			"openFolderError": "A képernyőképek mappájának megnyitása nem sikerült",
 			"revealError": "A képernyőkép fájl megjelenítése nem sikerült",
 			"deleteSuccess": "Képernyőkép törölve",
-			"deleteError": "A képernyőkép törlése nem sikerült"
+			"deleteError": "A képernyőkép törlése nem sikerült",
+			"showMore_one": "Továbbiak megjelenítése ({{count}} maradt)",
+			"showMore_other": "Továbbiak megjelenítése ({{count}} maradt)"
 		},
 		"deleteDialog": {
 			"title": "Törlöd a képernyőképet?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Tompított szöveg",
 				"border": "Szegélyszín",
 				"destructive": "Veszély / Törlés"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "A távoli bizalmi tár sérült vagy olvashatatlan.",
 					"inboundAccessHalted": "A bejövő távoli hozzáférés leállt, mert egy visszavonást nem sikerült menteni. Indítsd újra az Ingotot és ellenőrizd a tárhelyet újbóli engedélyezés előtt.",
 					"endpointBindFailed": "Nem sikerült lekötni a távoli átviteli végpontot."
+				},
+				"advancedToggle": "Hálózati részletek, egyéni relay és eszköz-ID",
+				"gatedReasons": {
+					"unsupportedTarget": "Az internet mód ezen a célon korlátozott.",
+					"publicRelaysGated": "A nyilvános relay-k ellenőrzésig korlátozottak maradnak; az internet mód engedélyezéséhez állíts be egyéni HTTPS relay URL-t."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Törlés",
 				"invalidAddressesClientError": "Adj meg egy vagy több érvényes host:port bejegyzést vesszővel vagy új sorral elválasztva (a címen belül szóköz nélkül), vagy kattints a Törlés gombra a mentett címek eltávolításához.",
 				"addressesSaved": "Helyreállítási címek frissítve.",
-				"addressesUpdateError": "Nem sikerült frissíteni a helyreállítási címeket."
+				"addressesUpdateError": "Nem sikerült frissíteni a helyreállítási címeket.",
+				"displayNamePlaceholder": "Eszköz neve (pl. Gamer PC)",
+				"renameButton": "Átnevezés",
+				"recoveryAddressesLabel": "Tartalék és ismert címek"
 			},
 			"reconciliation": {
 				"title": "Műveletek egyeztetése",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Megszakítva",
 					"uncertain": "Bizonytalan"
 				}
+			},
+			"defaultDeviceName": "Eszköz {{id}}",
+			"disconnectReasons": {
+				"timeout": "A kapcsolat időtúllépéssel megszakadt",
+				"resetByPeer": "A kapcsolatot a másik fél alaphelyzetbe állította"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Alapértelmezett memóriafoglalás ({{ramGb}} GB)",
-			"sliderAriaLabel": "Lefoglalt RAM GB-ban"
+			"sliderAriaLabel": "Lefoglalt RAM GB-ban",
+			"memoryUnavailable": "Nem sikerült észlelni az eszköz memóriáját. A memóriabeállítások nem érhetők el.",
+			"memorySaveError": "Nem sikerült menteni a memóriabeállításokat.",
+			"deviceRamLabel": "Észlelt eszköz-RAM",
+			"androidManagedDescription": "A Horizon Android automatikusan kezeli a játék memóriáját.",
+			"deviceRamSummary": "{{deviceGb}} GB eszköz-RAM észlelve. Legfeljebb {{maxGb}} GB rendelhető hozzá a Javához.",
+			"androidJavaDescription": "A Java Edition példányokra vonatkozik Androidon. Az operációs rendszer és a GPU számára extra RAM van fenntartva. A Horizon automatikusan kezeli a memóriát."
 		},
 		"accounts": {
 			"title": "Kapcsolt profilok",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Legfeljebb 256 karakteres HTTPS képhivatkozást használj hitelesítő adatok, lekérdezés vagy töredék nélkül.",
 			"discordDescription": "Az aktív példány, a Minecraft verzió és az eltelt játékidő megjelenítése Discordon.",
 			"workersTitle": "Párhuzamos letöltési szálak",
-			"workersDescription": "Indításonkénti maximális egyidejű Minecraft erőforrás-letöltés. A következő indításkor lép érvénybe."
+			"workersDescription": "Indításonkénti maximális egyidejű Minecraft erőforrás-letöltés. A következő indításkor lép érvénybe.",
+			"instanceName": "Példány neve",
+			"gameVersion": "Minecraft verzió",
+			"elapsedTime": "Eltelt idő",
+			"activityDetails": "Tevékenység részletei",
+			"discordPreview": "Példatevékenység",
+			"discordPlaying": "Játékban",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "A Discord jelenlét nem érhető el ebben a buildben.",
+			"preferencesFailed": "Nem sikerült frissíteni az integrációs beállításokat.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Alapértelmezett ablakmagasság",
 				"resetAriaLabel": "Ablakfelbontás visszaállítása alapértelmezettre",
 				"presetsLabel": "Előbeállítások:",
-				"presetDefault": "Alapértelmezett"
+				"presetDefault": "Alapértelmezett",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "Sz",
+				"heightShort": "M",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Játékadatok szinkronizálása",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Csomagok megnyitása",
 				"bellAuthTitle": "A Microsoft munkamenet lejárt",
 				"bellAuthMessage": "Frissítsd Alex_Craft hitelesítő adatait online indítás előtt.",
-				"bellAuthAction": "Fiókok"
+				"bellAuthAction": "Fiókok",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} mp"
+		},
+		"controlsHeading": "Vezérlők és űrlapmezők",
+		"buttonDefault": "Alapértelmezett",
+		"buttonSecondary": "Másodlagos",
+		"buttonOutline": "Körvonal",
+		"buttonGhost": "Áttetsző",
+		"buttonDestructive": "Romboló",
+		"buttonLink": "Hivatkozás",
+		"disabled": "Letiltva",
+		"surfacesHeading": "Menük, átfedések és animáció",
+		"tokensHeading": "Téma és tipográfia",
+		"controls": {
+			"iconButtonAria": "Ikongomb",
+			"sizeXs": "XS",
+			"sizeSmall": "Kicsi",
+			"sizeDefault": "Alapértelmezett",
+			"sizeLarge": "Nagy",
+			"inputLabel": "Beviteli mező",
+			"inputPlaceholder": "Adj meg egy értéket",
+			"disabledInputLabel": "Letiltott mező",
+			"disabledInputValue": "Nem érhető el",
+			"passwordLabel": "Jelszó",
+			"passwordPlaceholder": "Adj meg egy jelszót",
+			"invalidInputLabel": "Érvénytelen mező",
+			"invalidInputValue": "Érvénytelen érték",
+			"inputGroupLabel": "Beviteli csoport",
+			"searchPlaceholder": "Keresés",
+			"searchInputLabel": "Keresőmező",
+			"selectLabel": "Legördülő lista",
+			"searchableSelectLabel": "Kereshető legördülő lista",
+			"textareaLabel": "Szövegterület",
+			"textareaPlaceholder": "Írj egy üzenetet",
+			"switchLabel": "Kapcsoló",
+			"switchEnabled": "Engedélyezve",
+			"switchDisabled": "Letiltva"
+		},
+		"surfaces": {
+			"dropdownLabel": "Legördülő menü",
+			"actionsButton": "Műveletek",
+			"openItem": "Megnyitás",
+			"unavailableItem": "Nem érhető el",
+			"removeItem": "Eltávolítás",
+			"popoverLabel": "Felugró panel",
+			"popoverTitle": "Felugró tartalom",
+			"popoverDescription": "Egy kis rögzített felület.",
+			"dialogLabel": "Párbeszédablak",
+			"dialogTitle": "Párbeszédablak példa",
+			"dialogDescription": "Egy párbeszédablak címmel, leírással és művelettel.",
+			"continueButton": "Folytatás",
+			"drawerLabel": "Fiókpanel",
+			"drawerTitle": "Fiókpanel példa",
+			"drawerDescription": "Egy reszponzív alsó felület.",
+			"toggleAnimation": "Animáció váltása",
+			"animatedContent": "Animált tartalom",
+			"commandLabel": "Parancs",
+			"commandPlaceholder": "Parancsok keresése",
+			"commandEmpty": "Nincs találat",
+			"commandGroup": "Példák",
+			"commandSettings": "Beállítások",
+			"scrollAreaLabel": "Görgethető terület",
+			"scrollItems": {
+				"one": "Egy",
+				"two": "Kettő",
+				"three": "Három",
+				"four": "Négy",
+				"five": "Öt",
+				"six": "Hat",
+				"seven": "Hét",
+				"eight": "Nyolc"
 			}
+		},
+		"tokens": {
+			"background": "Háttér",
+			"card": "Kártya",
+			"popover": "Felugró panel",
+			"primary": "Elsődleges",
+			"secondary": "Másodlagos",
+			"muted": "Tompított",
+			"accent": "Kiemelő",
+			"destructive": "Romboló",
+			"headingSample": "Címsor",
+			"bodySample": "Szövegtörzs",
+			"supportingSample": "Kiegészítő szöveg"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Kezdjük",
 			"pillFast": "Gyors natív indítások",
 			"pillModpacks": "Modpackok és világok",
-			"pillThemes": "Egyéni témák és elrendezések"
+			"pillThemes": "Egyéni témák és elrendezések",
+			"title": "Üdvözlünk a(z) {{appName}} alkalmazásban"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Játék alapbeállítások",
 			"subtitle": "Állítsd be az alapértelmezett memóriafoglalást az új Minecraft példányokhoz.",
-			"ramLabel": "Alapértelmezett RAM foglalás"
+			"ramLabel": "Alapértelmezett RAM foglalás",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Függőben lévő Microsoft bejelentkezés található",
 				"pendingDescription": "Egy korábbi bejelentkezési kísérlet megszakadt. Folytasd ott, ahol abbahagytad, vagy vesd el az újrakezdéshez.",
 				"resume": "Bejelentkezés folytatása",
-				"discard": "Elvetés"
+				"discard": "Elvetés",
+				"copyCodeAria": "Eszközkód másolása: {{code}}"
 			},
 			"ely": {
 				"title": "Ely.by fiók",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Illeszd be a teljes példánymappa elérési útját a mezőbe, majd kattints a Vizsgálat gombra.",
 			"launchersLabel": "Észlelt launcherek",
-			"launcherCount": "{{count}} példány",
 			"notDetected": "Nem észlelhető",
 			"customPathLabel": "Vagy importálás egyéni mappából",
 			"customPathPlaceholder": "A példánymappa elérési útja (pl. .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Példány neve",
 			"moreOptions": "További másolandó fájlok",
 			"submit": "Példány importálása",
-			"successToast": "Példány importálva"
+			"successToast": "Példány importálva",
+			"copyMods": "Modok másolása",
+			"copyConfigs": "Konfigurációk másolása",
+			"copySaves": "Világok másolása",
+			"copyResourcePacks": "Erőforráscsomagok másolása",
+			"copyOptions": "options.txt másolása",
+			"copyServers": "Szerverlista másolása",
+			"copyScreenshots": "Képernyőképek másolása",
+			"copyExtraData": "Extra csomagadatok másolása",
+			"launcherCount_one": "{{count}} példány",
+			"launcherCount_other": "{{count}} példány"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Nincsenek egyező verziók",
 		"loaderVersionNotNeeded": "Loader verzió",
 		"searchLoaderVersion": "Loader verziók keresése...",
-		"notRequiredForLoader": "Nem szükséges ehhez: {{loader}}"
+		"notRequiredForLoader": "Nem szükséges ehhez: {{loader}}",
+		"groups": {
+			"snapshots": "Snapshotok",
+			"older": "Régebbi verziók",
+			"releases": "Kiadások",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Snapshot",
+			"old_beta": "Régi béta",
+			"old_alpha": "Régi alfa",
+			"pre_release": "Előzetes kiadás",
+			"release": "Kiadás"
+		},
+		"pinnedHorizonNotice": "A Horizon példányok a saját kiadásukhoz vannak rögzítve. Másik kiadás használatához hozz létre egy új Horizon példányt.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "legújabb",
+			"recommended": "ajánlott",
+			"auto": "auto"
+		}
 	},
 	"instanceExport": {
 		"successToast": "A példány sikeresen exportálva.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "A csomag rövid leírása",
 		"includedContent": "Belefoglalt tartalom",
 		"includedContentDesc": "Kapcsold ki/be a teljes kategóriákat, vagy válogass egyedi fájlokat lent.",
-		"selectedSummary": "{{count}} fájl · {{size}}",
 		"partial": "részleges",
 		"sections": {
 			"mods": "Modok",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Exportálás kész",
 		"completeStats": "Összes fájl: {{total}} · Feloldva: {{resolved}} · Beágyazva: {{embedded}}",
-		"stickySummary": "{{count}} fájl exportálásra kész ({{size}})",
 		"exporting": "Exportálás...",
-		"exportButton": "Példány exportálása"
+		"exportButton": "Példány exportálása",
+		"selectedSummary_one": "{{count}} fájl · {{size}}",
+		"selectedSummary_other": "{{count}} fájl · {{size}}",
+		"stickySummary_one": "{{count}} fájl exportálásra kész ({{size}})",
+		"stickySummary_other": "{{count}} fájl exportálásra kész ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "Állítsd be a példány RAM-korlátait, a Java futtatható fájlt és a JVM argumentumokat.",
 			"overrideLabel": "Globális memória felülbírálása",
 			"minRam": "Minimális RAM",
-			"maxRam": "Maximális RAM"
+			"maxRam": "Maximális RAM",
+			"androidRenderer": "Android renderelő",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — Régebbi MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Érvénytelen ikonfájl",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}} exportálva a megosztottba",
 			"exportError": "Az exportálás nem sikerült",
 			"inheritedSummary": "Globális alapértelmezett ({{count}} / 5 kategória engedélyezve)",
-			"overrideLabel": "Globális szinkronizálási beállítások felülbírálása"
+			"overrideLabel": "Globális szinkronizálási beállítások felülbírálása",
+			"categories": {
+				"options": "Beállítások",
+				"servers": "Szerverek",
+				"resourcePacks": "Erőforráscsomagok",
+				"commandHistory": "Parancselőzmények",
+				"creativeHotbars": "Kreatív gyorssávok"
+			}
 		},
 		"unsavedChanges": "Mentetlen módosításaid vannak",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Globális ablakbeállítások felülbírálása"
 		},
 		"runningReadOnly": "Ez a példány jelenleg fut. Állítsd le a beállítások módosításához."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} p",
+			"hours": "{{value}} ó",
+			"hoursMinutes": "{{hours}} ó {{minutes}} p"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

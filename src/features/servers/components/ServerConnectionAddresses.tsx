@@ -44,9 +44,7 @@ const ServerConnectionAddresses = ({ server, heading, action }: ServerConnection
 						variant="outline"
 						size="icon-sm"
 						className="pointer-coarse:size-11"
-						aria-label={t("servers.addresses.refresh", {
-							defaultValue: "Refresh network addresses",
-						})}
+						aria-label={t("servers.addresses.refresh")}
 						disabled={networks.isFetching}
 						onClick={() => {
 							void networks.refetch()
@@ -61,15 +59,10 @@ const ServerConnectionAddresses = ({ server, heading, action }: ServerConnection
 				</div>
 			</div>
 			<div className="rounded-lg border border-border bg-background/40">
-				<ServerAddress
-					name={t("servers.addresses.thisDevice", { defaultValue: "This device" })}
-					port={port}
-				/>
+				<ServerAddress name={t("servers.addresses.thisDevice")} port={port} />
 			</div>
 			<div className="flex flex-col gap-2">
-				<h3 className="text-xs font-medium">
-					{t("servers.addresses.networks", { defaultValue: "Network addresses" })}
-				</h3>
+				<h3 className="text-xs font-medium">{t("servers.addresses.networks")}</h3>
 				{networks.isPending && (
 					<p role="status" className="text-xs">
 						{t("common.loading")}
@@ -77,27 +70,15 @@ const ServerConnectionAddresses = ({ server, heading, action }: ServerConnection
 				)}
 				{networks.isError && (
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							networks.error,
-							t("servers.addresses.failed", {
-								defaultValue: "Could not discover network addresses.",
-							}),
-						)}
+						{getApiErrorMessage(networks.error, t("servers.addresses.failed"))}
 					</p>
 				)}
 				{networks.isSuccess && endpoints.length === 0 && (
-					<p className="text-xs text-muted-foreground">
-						{t("servers.addresses.empty", { defaultValue: "No network address is available." })}
-					</p>
+					<p className="text-xs text-muted-foreground">{t("servers.addresses.empty")}</p>
 				)}
 				{endpoints.length > 0 && (
 					<>
-						<p className="text-xs text-muted-foreground">
-							{t("servers.addresses.choose", {
-								defaultValue:
-									"Use an address on a network both devices can reach. VPN and virtual adapters may also appear.",
-							})}
-						</p>
+						<p className="text-xs text-muted-foreground">{t("servers.addresses.choose")}</p>
 						<div className="rounded-lg border border-border bg-background/40">
 							<ul className="custom-scrollbar scroll-fade-y-sm max-h-56 divide-y divide-border overflow-y-auto">
 								{endpoints.map(({ interfaceName, host, port: endpointPort }) => {

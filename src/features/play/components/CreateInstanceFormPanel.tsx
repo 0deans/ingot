@@ -24,12 +24,14 @@ import {
 	formatHorizonReleaseLabel,
 	getColorTagDefinition,
 	getLoaderEngine,
-	getLoaderLabel,
 } from "@/features/play/instanceModel"
 import { useBreakpoint } from "@/features/shell/hooks/useBreakpoint"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatEngineLabel, formatLoaderLabel } from "@/shared/i18n/domainLabels"
+import { compareLocaleStrings } from "@/shared/i18n/formatters"
 import { resolveFormError } from "@/shared/i18n/formI18n"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -51,6 +53,7 @@ const DEFAULT_FORM_VALUES: CreateInstanceFormValues = {
 
 const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const queryClient = useQueryClient()
 	const isAndroid = isAndroidApp()
 	const { data: horizonReleases = [] } = useHorizonReleases()
@@ -81,9 +84,9 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 			}
 		}
 		return Array.from(groups).sort((a, b) => {
-			return a.localeCompare(b)
+			return compareLocaleStrings(a, b, locale)
 		})
-	}, [instances])
+	}, [instances, locale])
 
 	const formSchema = useMemo(() => {
 		return createInstanceFormSchema(existingInstanceNames)
@@ -142,7 +145,7 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 
 				onCreated(finalInstance)
 			} catch (err: unknown) {
-				setSubmitError(getApiErrorMessage(err, "Failed to create instance"))
+				setSubmitError(getApiErrorMessage(err, t("play.create.submitError")))
 			}
 		},
 	})
@@ -243,7 +246,7 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 											field.handleChange(e.target.value)
 											setSubmitError(null)
 										}}
-										placeholder="Fabric 1.21.4"
+										placeholder={t("play.create.exampleInstancePlaceholder")}
 										maxLength={64}
 										autoFocus={!isMobile}
 									/>
@@ -314,7 +317,7 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 									: previewValues.gameVersion
 							const previewName =
 								previewValues.name.trim() ||
-								`${getLoaderLabel(previewValues.loader)} ${previewVersion || "1.21"}`
+								`${formatLoaderLabel(previewValues.loader, t)} ${previewVersion || "1.21"}`
 
 							return (
 								<>
@@ -342,8 +345,10 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 											<div className="min-w-0 flex-1">
 												<p className="truncate text-xs font-bold text-foreground">{previewName}</p>
 												<p className="truncate font-mono text-[10.5px] text-muted-foreground">
-													{getLoaderEngine(previewValues.loader)} ·{" "}
-													{getLoaderLabel(previewValues.loader)} {previewVersion || "—"}
+													{t("common.metaPair", {
+														first: formatEngineLabel(getLoaderEngine(previewValues.loader), t),
+														second: `${formatLoaderLabel(previewValues.loader, t)} ${previewVersion || "—"}`,
+													})}
 												</p>
 											</div>
 										</div>

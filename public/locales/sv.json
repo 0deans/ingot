@@ -50,7 +50,29 @@
 		"saveChanges": "Spara ändringar",
 		"none": "Ingen",
 		"showLess": "Visa mindre",
-		"browse": "Bläddra"
+		"browse": "Bläddra",
+		"previous": "Föregående",
+		"next": "Nästa",
+		"hide": "Dölj",
+		"show": "Visa",
+		"cancelling": "Avbryter…",
+		"justNow": "Just nu",
+		"never": "Aldrig",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Fel"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Inaktiv",
-		"statusActive": "{{count}} aktiva",
 		"collapseSidebar": "Fäll ihop sidopanel",
 		"expandSidebar": "Expandera sidopanel",
 		"collapseSidebarAria": "Fäll ihop sidopanel",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Stäng aktiva processer",
-			"dismissAria": "Avfärda processpanelen"
+			"dismissAria": "Avfärda processpanelen",
+			"waitingForPlayers": "Väntar på spelare",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Förbereder…",
+				"installing": "Installerar…",
+				"starting": "Startar…",
+				"downloading": "Laddar ned…",
+				"verifying": "Verifierar…",
+				"stopping": "Stoppar…"
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Aviseringar",
 			"centerAria": "Aviseringscenter",
 			"dismissToastAria": "Avfärda avisering",
-			"unreadAria": "Aviseringar ({{count}} olästa)",
 			"newCount": "{{count}} nya",
 			"readAll": "Läs alla",
 			"clearAllAriaLabel": "Rensa alla aviseringar",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "Avfärda {{title}}",
 			"timeAgo": {
 				"justNow": "Just nu",
-				"minutesAgo": "för {{count}} min sedan",
-				"hoursAgo": "för {{count}} tim sedan",
-				"daysAgo": "för {{count}} d sedan"
+				"minutesAgo_one": "för {{count}} min sedan",
+				"minutesAgo_other": "för {{count}} min sedan",
+				"hoursAgo_one": "för {{count}} tim sedan",
+				"hoursAgo_other": "för {{count}} tim sedan",
+				"daysAgo_one": "för {{count}} d sedan",
+				"daysAgo_other": "för {{count}} d sedan"
 			},
 			"categories": {
 				"instance": "Instans",
@@ -198,8 +235,17 @@
 				"download": "Nedladdning",
 				"auth": "Konto",
 				"system": "System"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Aviseringar ({{count}} oläst)",
+			"unreadAria_other": "Aviseringar ({{count}} olästa)"
+		},
+		"recoveryStatus": "Återställning",
+		"titlebarFallback": "Reservnamnlist",
+		"sidebarRecoveryAria": "Återställning av sidopanel",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} aktiv",
+		"statusActive_other": "{{count}} aktiva"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Ett oväntat fel uppstod vid kommunikation med launcherns backend.",
 				"renderDescription": "Den här sidan drabbades av ett renderingsfel. Namnlisten och navigeringen förblir aktiva så att du kan försöka igen eller byta vy."
 			}
+		},
+		"unexpected": "Ett oväntat fel inträffade.",
+		"openExternalLinkFailed": "Kunde inte öppna extern länk",
+		"unsupportedExternalUrl": "Externa URL:er av denna typ stöds inte",
+		"browserBlockedExternalLink": "Webbläsaren blockerade öppningen av den externa länken",
+		"androidFilePickerUnavailable": "Androids filväljare är inte tillgänglig.",
+		"androidFilePickerFailed": "Kunde inte välja fil.",
+		"deviceMemoryUnavailable": "Enhetens minneskapacitet är inte tillgänglig.",
+		"remoteSessionMismatch": "Metadata för svaret på fjärrprenumeration stämmer inte",
+		"remoteCatalogMismatch": "Fjärrkatalogsvaret matchade inte den aktiva klienten/sessionen",
+		"remoteSessionRetired": "Fjärrsessionen {{sessionId}} för enheten {{peerId}} har avslutats",
+		"passwordInput": {
+			"show": "Visa lösenord",
+			"hide": "Dölj lösenord"
+		},
+		"icon": {
+			"readDataUrlFailed": "Kunde inte läsa ikonfilen som data-URL",
+			"readFailed": "Kunde inte läsa ikonfilen",
+			"canvasUnavailable": "Kunde inte skapa 2D-canvas-kontext",
+			"invalidImage": "Ogiltig bildfil",
+			"mustBeImage": "Ikonfilen måste vara en bild",
+			"tooLarge": "Ikonfilen får vara högst 4 MB"
+		},
+		"archive": {
+			"readChunkFailed": "Kunde inte läsa arkivdelen.",
+			"invalidChunk": "Ogiltig arkivdel.",
+			"invalidEncoding": "Ogiltig arkivkodning."
+		},
+		"imageCopy": {
+			"readFailed": "Kunde inte läsa bilden (HTTP {{status}})",
+			"canvasUnavailable": "2D-canvas-kontext är inte tillgänglig",
+			"encodeFailed": "Kunde inte koda bilden som PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Kunde inte läsa utseendefilen"
+		},
+		"updater": {
+			"checkFailed": "Kunde inte söka efter uppdateringar.",
+			"invalidMetadata": "Tog emot ogiltiga uppdateringsmetadata från uppdateraren.",
+			"defaultNotes": "En ny version av Ingot är redo att installeras.",
+			"previewInstallBlocked": "Den här förhandsversionen kan inte installeras. Sök efter uppdateringar först.",
+			"restartRequired": "Uppdatering installerad. Starta om Ingot för att slutföra uppdateringen.",
+			"mockNotes": "Förbättrade gränssnittsanimationer, enhetliga kontroller och allmänna stabilitetsfixar."
+		},
+		"qrScanner": {
+			"emptyCode": "Den skannade QR-koden innehöll ingen text.",
+			"unavailable": "QR-skannern är inte tillgänglig på den här enheten.",
+			"failed": "QR-kodskanningen misslyckades.",
+			"unrecognized": "Tog emot ett okänt svar från QR-skannern.",
+			"startFailed": "Kunde inte starta QR-skannern."
+		},
+		"androidHost": {
+			"bridgeFailed": "Anropet till Androids förgrundstjänstbrygga misslyckades.",
+			"disposed": "Samordnaren för Androids värdtjänst har avslutats.",
+			"multicastSyncFailed": "Androids multicast-upptäcktslås kunde inte synkroniseras.",
+			"multicastUnavailable": "Androids multicast-upptäcktsbrygga är inte tillgänglig.",
+			"notificationTitleServer": "Ingot-servervärd",
+			"notificationTitleTunnel": "Ingot-tunnel aktiv",
+			"notificationTitleRemote": "Ingot-fjärrvärd",
+			"notificationRemoteActive": "Fjärrvärdskap aktivt",
+			"notificationServersAndTunnels": "{{servers}} och {{tunnels}} aktiva",
+			"notificationServersRunning_one": "{{count}} server körs",
+			"notificationServersRunning_other": "{{count}} servrar körs",
+			"notificationTunnelsActive_one": "{{count}} tunnel aktiv",
+			"notificationTunnelsActive_other": "{{count}} tunnlar aktiva",
+			"serverCount_one": "{{count}} server",
+			"serverCount_other": "{{count}} servrar",
+			"tunnelCount_one": "{{count}} tunnel",
+			"tunnelCount_other": "{{count}} tunnlar"
+		},
+		"customTheme": {
+			"invalidHex": "Använd en giltig hex-färg (#RGB, #RGBA, #RRGGBB eller #RRGGBBAA).",
+			"unsupportedColor": "Använd hex (#rrggbb) eller giltig rgb()-, hsl()-, oklch()- eller oklab()-färgsyntax.",
+			"invalidFunctionSyntax": "Ogiltig {{fnName}}()-syntax. Kontrollera kanaler och valfri alfa.",
+			"invalidAlpha": "Ogiltigt alfavärde \"{{alpha}}\" i {{fnName}}(). Använd 0–1 eller 0%–100%.",
+			"invalidChannels": "Ogiltiga kanalvärden i {{fnName}}() eller komponenter utanför intervallet.",
+			"colorRequired": "Färgvärde krävs.",
+			"colorTooLong": "Färgvärdet får vara högst 64 tecken långt.",
+			"invalidColor": "Ogiltigt CSS-färgvärde.",
+			"emptyJson": "Temats JSON kan inte vara tom.",
+			"invalidJsonSyntax": "Ogiltig JSON-syntax.",
+			"invalidJson": "Ogiltig JSON: {{message}}",
+			"rootPath": "rot",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Idag",
 			"yesterday": "Igår",
 			"lastWeek": "Förra veckan",
-			"hoursAgoShort": "{{count}} tim sedan",
-			"daysAgoShort": "{{count}} d sedan",
-			"weeksAgoShort": "{{count}} v sedan",
-			"hoursAgoLong": "{{count}} timmar sedan",
-			"daysAgoLong": "{{count}} dagar sedan",
-			"weeksAgoLong": "{{count}} veckor sedan",
-			"weekAgoLong": "{{count}} vecka sedan"
+			"justNow": "Just nu",
+			"minutesAgoShort_one": "{{formattedCount}} min sedan",
+			"minutesAgoShort_other": "{{formattedCount}} min sedan",
+			"hoursAgoShort_one": "{{count}} tim sedan",
+			"hoursAgoShort_other": "{{count}} tim sedan",
+			"daysAgoShort_one": "{{count}} d sedan",
+			"daysAgoShort_other": "{{count}} d sedan",
+			"weeksAgoShort_one": "{{count}} v sedan",
+			"weeksAgoShort_other": "{{count}} v sedan",
+			"hoursAgoLong_one": "{{count}} timme sedan",
+			"hoursAgoLong_other": "{{count}} timmar sedan",
+			"daysAgoLong_one": "{{count}} dag sedan",
+			"daysAgoLong_other": "{{count}} dagar sedan",
+			"weeksAgoLong_one": "{{count}} vecka sedan",
+			"weeksAgoLong_other": "{{count}} veckor sedan"
 		},
 		"allInstancesHeading": "Alla instanser",
 		"noMatchesTitle": "Inga instanser matchar dina filter",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Klicka för att växla färgtagg",
 			"cycleTagAria": "Växla färgtagg för {{name}}",
 			"played": "{{playtime}} spelat",
-			"neverPlayed": "Aldrig spelad"
+			"neverPlayed": "Aldrig spelad",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Spelar som",
@@ -312,7 +454,10 @@
 			"launchAnother": "Starta en till",
 			"stopAll": "Stoppa alla ({{count}})",
 			"manageProcessesAria": "Välj pågående process att stoppa",
-			"runningProcessesTitle": "Aktiva processer ({{count}})"
+			"runningProcessesTitle": "Aktiva processer ({{count}})",
+			"playingAsNamed": "Spelar som {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Stäng snabbmeny för instans",
@@ -378,7 +523,40 @@
 			"deleting": "Tar bort...",
 			"confirmAction": "Ta bort instans"
 		},
-		"ungroupedHeading": "Ogrupperade"
+		"ungroupedHeading": "Ogrupperade",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Förhandsversion",
+			"snapshot": "Ögonblicksbild",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"release": "Utgåva"
+		},
+		"create": {
+			"loaderVersionRequired": "Laddarversion krävs",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Kunde inte bearbeta ikonen",
+			"submitError": "Kunde inte skapa instansen"
+		},
+		"import": {
+			"submitError": "Kunde inte importera instansen"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Tillbaka till Spela",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Hoppa till senaste",
 			"copied": "Logg kopierad till urklipp",
 			"copyError": "Kunde inte kopiera logg",
-			"shareError": "Kunde inte dela logg"
+			"shareError": "Kunde inte dela logg",
+			"uploaded": "Logg uppladdad:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Alla",
 				"enabled": "Aktiverade",
-				"disabled": "Inaktiverade"
+				"disabled": "Inaktiverade",
+				"modJar": "Mod-JAR",
+				"packZip": "Paket-ZIP"
 			},
 			"loading": "Laddar innehåll...",
 			"loadError": "Kunde inte ladda innehåll: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Sök efter uppdateringar",
 			"openFolder": "Öppna mapp",
 			"updatesAvailable": "Uppdateringar tillgängliga",
-			"updatesDescription": "{{count}} objekt har tillgängliga uppdateringar.",
 			"updateCurrentLabel": "Nuvarande",
 			"updateLatestLabel": "Ny",
 			"applyingUpdates": "Installerar uppdateringar...",
@@ -516,7 +701,32 @@
 			"openFolderError": "Kunde inte öppna innehållsmappen",
 			"selectAllFiltered": "Markera alla synliga",
 			"clearSelection": "Rensa markering",
-			"confirmDeleteItem": "Ta bort {{name}} från disken?"
+			"confirmDeleteItem": "Ta bort {{name}} från disken?",
+			"importLocalSuccess": "Importerade {{name}}",
+			"importLocalError": "Kunde inte importera filen",
+			"importLocalFile": "Importera fil…",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Spårad",
+				"identified": "Identifierad",
+				"local": "Lokal",
+				"manual": "Manuell",
+				"unknown": "Okänd"
+			},
+			"channels": {
+				"release": "Utgåva",
+				"beta": "Beta",
+				"alpha": "Alfa",
+				"snapshot": "Ögonblicksbild",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Inga {{category}} har installerats än.",
+			"updatesDescription_one": "{{count}} objekt har en tillgänglig uppdatering.",
+			"updatesDescription_other": "{{count}} objekt har tillgängliga uppdateringar."
 		},
 		"worlds": {
 			"loadingBackups": "Laddar säkerhetskopior...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Snabbspel",
 			"resetDimension": "Återställ dimension",
 			"openFolder": "Öppna mapp",
-			"resetDimensionLabel": "Återställ {{dimension}}",
+			"resetDimensionLabel": "Återställ dimension:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Ta bort dimensionsdata för {{dimension}}? Detta kan inte ångras.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Utgåva",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Utgåva",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"snapshot": "Ögonblicksbild",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Prestanda",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Sök projekt...",
 		"byAuthor": "av {{author}}",
-		"downloadsCount": "{{downloads}} nedladdningar",
 		"backToModpacksAria": "Tillbaka till Modpacks",
 		"chooseVersion": "Välj version",
 		"installTitle": "Installera {{name}}",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Shaderpanorama",
 			"worldSpawn": "Världsspawn-visning",
 			"telemetry": "Prestandatelemetri"
-		}
+		},
+		"openOriginal": "Öppna originalet",
+		"loadError": "Kunde inte ladda projekt.",
+		"noResults": "Inga matchande projekt.",
+		"clearFilters": "Rensa filter",
+		"allVersions": "Alla versioner",
+		"importLocalSuccess": "Importerade modpack {{name}}",
+		"importLocalError": "Kunde inte importera modpack-arkiv",
+		"importLocal": "Importera paket",
+		"targetInstance": "Målinstans",
+		"source": "Källa",
+		"version": "Minecraft-version",
+		"loader": "Laddare",
+		"allLoaders": "Alla laddare",
+		"sort": "Sortera",
+		"aggregateLimit": "Alla källor kombinerar Modrinth och CurseForge. Resultaten blandas utifrån varje leverantörs valda ordning, så sorteringen mellan leverantörer är ungefärlig.",
+		"noVersions": "Inga tillgängliga versioner.",
+		"versions": "Versioner",
+		"releaseUnavailable": "Nedladdning inte tillgänglig",
+		"instanceName": "Instansnamn",
+		"selectInstance": "Välj en instans",
+		"nameExists": "En instans med det här namnet finns redan. Välj ett annat namn.",
+		"createInstance": "Skapa en instans",
+		"selectVersion": "Välj en version",
+		"searchVersions": "Sök versioner, spelversioner eller laddare",
+		"noMatchingVersions": "Inga matchande versioner",
+		"noCompatibleVersions": "Inga versioner matchar den här instansens Minecraft-version och laddare.",
+		"replaceExisting": "Filen finns redan",
+		"replaceExistingDescription": "En fil med det här namnet är redan installerad. Vill du ersätta den?",
+		"replaceFile": "Ersätt",
+		"replaceConflict": "En fil med det här namnet finns redan.",
+		"installFailed": "Installationen misslyckades.",
+		"overview": "Översikt",
+		"galleryTitle": "Galleri",
+		"providerPage": "Öppna leverantörens sida",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Modpack-arkiv"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Tillbaka till bläddring",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} nedladdning",
+		"downloadsCount_other": "{{downloads}} nedladdningar"
 	},
 	"news": {
 		"title": "Nyheter och evenemang",
@@ -686,7 +953,8 @@
 			"createInstance": "Skapa instans",
 			"viewOnMinecraftNet": "Visa på Minecraft.net",
 			"retry": "Försök igen",
-			"showMore": "Visa mer ({{count}} kvar)"
+			"showMore_one": "Visa mer ({{count}} kvar)",
+			"showMore_other": "Visa mer ({{count}} kvar)"
 		},
 		"detail": {
 			"loading": "Laddar fullständigt innehåll...",
@@ -711,7 +979,9 @@
 			"all": "Alla världar",
 			"survival": "Överlevnad",
 			"creative": "Kreativt",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Äventyr",
+			"spectator": "Åskådare"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Senast spelade",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Övervärlden"
 		},
 		"importDialog": {
 			"title": "Importera världsarkiv",
@@ -759,7 +1030,9 @@
 			"submit": "Importera värld",
 			"success": "Värld importerad",
 			"error": "Kunde inte importera värld",
-			"noInstances": "Skapa en Java-instans innan du importerar en värld."
+			"noInstances": "Skapa en Java-instans innan du importerar en värld.",
+			"zipArchiveFilter": "ZIP-arkiv",
+			"chooseArchivePlaceholder": "Välj ett .zip-världsarkiv"
 		},
 		"backupsDialog": {
 			"title": "Säkerhetskopior av värld",
@@ -884,7 +1157,6 @@
 				"waiting": "Väntar på livekonsolutdata…",
 				"loadFailed": "Kunde inte prenumerera på fjärrkonsolen.",
 				"streamClosed": "Konsolströmmen stängdes.",
-				"logGap": "[Tappade {{count}} loggrader]",
 				"truncated": "[avkortad]",
 				"commandsReadOnlyNotice": "Fjärrsändning av kommandon är inte tillgänglig tills fjärrkonsolåtgärder aktiveras.",
 				"commandsUnsupported": "Fjärrkonsolkommandon stöds inte för den här servern.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Konsolkommandot överskrider maxlängden.",
 					"invalidChars": "Konsolkommandot får inte innehålla radbrytningar eller kontrolltecken.",
 					"leadingSlash": "Ta bort inledande '/' från serverkonsolkommandon."
-				}
+				},
+				"logGap_one": "[Tappade {{count}} loggrad]",
+				"logGap_other": "[Tappade {{count}} loggrader]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Spelaradministration",
@@ -1036,7 +1311,540 @@
 			"command": "Serverkommando",
 			"sendCommand": "Skicka kommando",
 			"commandsUnavailable": "Starta servern för att skicka kommandon.",
-			"commandFailed": "Kunde inte skicka kommandot."
+			"commandFailed": "Kunde inte skicka kommandot.",
+			"openConsole": "Öppna konsol",
+			"previousOutput": "Utdata från föregående session"
+		},
+		"addons": {
+			"previous": "Föregående sida",
+			"page": "Sida {{page}}",
+			"next": "Nästa sida",
+			"backToBrowse": "Tillbaka till bläddring",
+			"projectPage": "Leverantörssida",
+			"installation": "Installation",
+			"release": "Version",
+			"chooseRelease": "Välj en version",
+			"supportedGameVersions_one": "Minecraft-version ({{count}})",
+			"supportedGameVersions_other": "Minecraft-versioner ({{count}})",
+			"externalDownload": "Ladda ned på leverantörens webbplats",
+			"stopToInstall": "Stoppa servern innan du installerar ett tillägg.",
+			"installFailed": "Tillägget kunde inte installeras.",
+			"loadFailed": "Kunde inte ladda tillägg.",
+			"search": "Sök tillägg",
+			"installedProject": "Installerade {{name}}.",
+			"noDownload": "Det finns ingen nedladdningsbar version. Kontrollera leverantörens sida för tillgänglighet.",
+			"restrictedPacks": "Vissa versioner kan bara laddas ned på leverantörens sida.",
+			"allPacks": "Alla paket",
+			"behaviorPacks": "Beteendepaket",
+			"resourcePacks": "Resurspaket",
+			"relevance": "Relevans",
+			"downloads": "Nedladdningar",
+			"updated": "Nyligen uppdaterade",
+			"newest": "Nyaste",
+			"category": "Pakettyp",
+			"sort": "Sortera",
+			"installed": "Installerade",
+			"openPackFolder": "Öppna mappen {{label}}",
+			"actionFailed": "Tilläggsåtgärden misslyckades.",
+			"noneInstalled": "Inga tillägg är installerade.",
+			"browseCatalog": "Bläddra i katalogen",
+			"activeInWorld": "Aktiv i världen",
+			"inactiveInWorld": "Inaktiv i världen",
+			"remove": "Ta bort",
+			"installedAddons": "Installerade tillägg",
+			"checkUpdates": "Sök efter uppdateringar",
+			"noUpdates": "Inga uppdateringar hittades för spårade tillägg.",
+			"noAdditionalAddons": "Inga ytterligare tillägg installerade.",
+			"unknownVersion": "Okänd version",
+			"enabled": "Aktiverad",
+			"disabled": "Inaktiverad",
+			"updateTo": "Uppdatera till {{version}}",
+			"ingotIntegration": "Ingot-integration",
+			"companion": "Ingot-kompanjon",
+			"notInstalled": "Inte installerad",
+			"update": "Uppdatera",
+			"clientRequired": "Spelare behöver också den här modden för att ansluta.",
+			"noCompatibleReleases": "Inga kompatibla versioner hittades för den här servern.",
+			"stars": "Stjärnor",
+			"provider": "Leverantör",
+			"compatibleOnly": "Endast kompatibla",
+			"removeTitle": "Ta bort {{name}}?",
+			"removeDescription": "Detta tar bort de installerade filerna från den här servern.",
+			"removeFailed": "Tillägget kunde inte tas bort.",
+			"unsupported": "{{core}} stöder inte hanterade tillägg.",
+			"title": "Servertillägg",
+			"requiresStopped": "Servern måste vara stoppad innan du kan ändra tillägg.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Utgåva",
+				"beta": "Beta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Öppna mappen för beteendepaket",
+			"openResourcePacksFolder": "Öppna mappen för resurspaket"
+		},
+		"players": {
+			"online": "Online",
+			"offline": "Offline",
+			"lastSeen": "Senast sedd {{date}}",
+			"all": "Alla spelare",
+			"access": "Åtkomst",
+			"search": "Sök spelare",
+			"listFailed": "Kunde inte ladda spelarlistan.",
+			"onlineUnavailable": "Spelare online visas när servern körs.",
+			"noneOnline": "Inga spelare är online.",
+			"empty": "Inga spelare har anslutit än.",
+			"commandSent": "Kommando skickat till servern.",
+			"commandFailed": "Kunde inte skicka spelarkommandot.",
+			"ban": "Bannlys",
+			"kick": "Sparka ut",
+			"confirmBan": "Bannlysa {{name}} från den här servern?",
+			"confirmKick": "Koppla bort {{name}} från den här servern?",
+			"moderation": "Spelaråtgärder",
+			"gameMode": "Spelläge",
+			"heal": "Läk",
+			"feed": "Mata",
+			"emptyItems": "Inga föremål registrerade.",
+			"durability": "Hållbarhet {{remaining}} / {{max}}",
+			"health": "Hälsa",
+			"hunger": "Hunger",
+			"experience": "Erfarenhetsnivå",
+			"showOnMap": "Visa på karta",
+			"equipment": "Utrustning",
+			"inventory": "Förråd",
+			"enderChest": "Enderkista",
+			"effects": "Statuseffekter",
+			"live": "Spelardata i realtid",
+			"saved": "Senast sparade spelardata",
+			"loadFailed": "Kunde inte ladda spelarinformation.",
+			"bedrockNote": "Bedrock tillhandahåller inte fullständigt spelarförråd eller statistik här.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Använt minne",
+			"playerHistory": "Spelare online",
+			"tps": "TPS",
+			"performance": "Prestanda",
+			"cannotConnect": "Kan inte ansluta till servern",
+			"waitingForReply": "Väntar på svar från servern…",
+			"previewLatency": "{{latency}} ms latens",
+			"latencyUnavailable": "Latens inte tillgänglig",
+			"noPlayerSample": "Servern delade inga spelarnamn.",
+			"noPlayersOnline": "Inga spelare online",
+			"previewPlayers": "{{online}} av {{max}} spelare online",
+			"previewConnection": "Serveranslutning",
+			"chartLowLabel": "Lägsta",
+			"chartAverageLabel": "Medel",
+			"chartPeakLabel": "Topp",
+			"noSamples": "Väntar på mätvärden",
+			"preview": "Serverförhandsvisning",
+			"sleepingPreview": "Servern vaknar när en spelare ansluter.",
+			"connect": "Anslut",
+			"previousRun": "Föregående körning",
+			"statsFailed": "Kunde inte ladda servermätvärden.",
+			"statsOffline": "Ingen prestandahistorik än.",
+			"storage": "Lagring",
+			"storageFailed": "Kunde inte mäta lagring."
+		},
+		"companion": {
+			"title": "Ingot-kompanjon",
+			"failed": "Kunde inte ladda eller installera kompanjonen.",
+			"update": "Uppdatera kompanjon",
+			"stopFirst": "Stoppa servern för att installera eller uppdatera kompanjonen."
+		},
+		"addresses": {
+			"refresh": "Uppdatera nätverksadresser",
+			"thisDevice": "Den här enheten",
+			"networks": "Nätverksadresser",
+			"failed": "Kunde inte hitta nätverksadresser.",
+			"empty": "Ingen nätverksadress är tillgänglig.",
+			"choose": "Använd en adress i ett nätverk som båda enheterna kan nå. VPN- och virtuella adaptrar kan också visas.",
+			"action": "Adresser"
+		},
+		"import": {
+			"failed": "Kunde inte importera serverarkivet.",
+			"title": "Importera serverarkiv",
+			"archive": "Ingot-export (.zip)",
+			"changeArchive": "Byt fil",
+			"chooseArchive": "Välj ZIP",
+			"installing": "Importerar arkiv…",
+			"reading": "Förbereder arkiv…",
+			"progress": "Importförlopp",
+			"action": "Importera server"
+		},
+		"join": {
+			"title": "Anslut till {{name}}",
+			"choose": "Välj en matchande Java-instans för att ansluta till den här servern.",
+			"loadFailed": "Kunde inte ladda dina instanser.",
+			"accountFailed": "Kunde inte ladda ditt aktiva konto.",
+			"accountRequired": "Välj ett aktivt konto för att starta en instans.",
+			"noMatch": "Ingen Java-instans matchar {{version}}.",
+			"createInstance": "Skapa instans",
+			"instance": "Klientinstans",
+			"failed": "Kunde inte starta instansen.",
+			"bedrockManual": "Öppna Minecraft Bedrock och lägg till den här adressen manuellt."
+		},
+		"map": {
+			"title": "Världskarta",
+			"dimension": "Dimension",
+			"loadFailed": "Kunde inte läsa världens terräng.",
+			"noWorld": "Ingen världsterräng är tillgänglig än. När servern har genererat och sparat terräng kan du uppdatera kartan.",
+			"tileError": "Kunde inte ladda terräng.",
+			"zoomOut": "Zooma ut",
+			"zoomIn": "Zooma in",
+			"recenter": "Centrera kartan igen",
+			"terrain": "Världsterräng",
+			"unexplored": "Ingen terräng i sikte. Flytta kartan eller centrera igen.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Övervärlden",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Ta bort {{name}}?",
+			"settingsTitle": "Borttagning av server",
+			"description": "Detta tar bort servern från Ingot. Dess filer och världar behålls om du inte väljer att radera dem.",
+			"deleteFiles": "Radera serverfiler och världar permanent",
+			"stopFirst": "Servern måste vara stoppad före borttagning.",
+			"failed": "Kunde inte ta bort servern.",
+			"action": "Ta bort server",
+			"settingsDescription": "Granska vad som kommer att tas bort innan du fortsätter."
+		},
+		"openSettings": "Inställningar för {{name}}",
+		"storage": {
+			"worldBreakdown": "Världsstorlekar",
+			"empty": "Inga serverfiler har mätts än.",
+			"deviceCapacity": "{{free}} ledigt av {{total}} på enheten",
+			"deviceFree": "{{size}} ledigt på enheten",
+			"worlds": "Världar",
+			"plugins": "Plugins",
+			"logs": "Loggar",
+			"backups": "Säkerhetskopior",
+			"server": "Server",
+			"other": "Övrigt",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} (kopia)",
+			"configs": "Exportera konfiguration",
+			"configsDescription": "Inställningar, åtkomstlistor och ikon.",
+			"full": "Exportera fullständigt arkiv",
+			"fullDescription": "Inkluderar världar och installerade tillägg.",
+			"failed": "Överföringen misslyckades.",
+			"title": "Överföring",
+			"exportTitle": "Exportera",
+			"exporting": "Exporterar…",
+			"savedArchive": "Arkiv sparat i {{path}}",
+			"copyTitle": "Duplicera",
+			"copyName": "Kopians namn",
+			"duplicating": "Duplicerar…",
+			"duplicate": "Duplicera server",
+			"stopFirst": "Stoppa servern för att duplicera den eller exportera dess världar."
+		},
+		"tunnel": {
+			"title": "Publik delning",
+			"stop": "Stoppa tunnel",
+			"start": "Starta tunnel",
+			"publicAddress": "Publik Playit-adress",
+			"claim": "Länka ditt Playit-konto",
+			"create": "Playit-agenten är online men saknar tunnel. Skapa en för lokal port {{port}} med en tillgänglig agent.",
+			"target": "Kontrollera att Playit-tunneln pekar på den här serverns lokala port ({{port}}).",
+			"createLink": "Skapa tunnel",
+			"manage": "Hantera tunnlar",
+			"description": "Använd Playit för att dela servern utanför ditt lokala nätverk.",
+			"connecting": "Kontrollerar tunnelstatus…",
+			"failed": "Kunde inte uppdatera Playit-tunneln."
+		},
+		"versions": {
+			"title": "Kärna och version",
+			"description": "Granska ändringar i världar och tillägg innan du byter en stoppad server.",
+			"stopFirst": "Stoppa servern för att byta kärna eller version.",
+			"failed": "Versionsåtgärden misslyckades.",
+			"backup": "En versionssäkerhetskopia är tillgänglig.",
+			"check": "Granska versionsbyte",
+			"backupWorlds": "Säkerhetskopiera världar före versionsbyte",
+			"acceptDowngrade": "Jag förstår att världar som öppnats i nyare versioner kan bli oanvändbara efter nedgradering.",
+			"confirm": "Bekräfta åtgärd för versionsåterställning",
+			"confirmation": {
+				"recover": "Återställa servern från den sparade versionssäkerhetskopian? Aktuella filer som ändrats efter säkerhetskopieringen kan ersättas.",
+				"undo": "Ångra versionsbytet och återställa servern från den sparade säkerhetskopian?",
+				"discard": "Slänga versionssäkerhetskopian permanent? Du kommer inte att kunna ångra versionsbytet."
+			},
+			"actions": {
+				"keep": "Behåll",
+				"update": "Uppdatera",
+				"disable": "Inaktivera",
+				"add": "Lägg till",
+				"skip": "Hoppa över"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Välj en konfigurationsfil",
+			"fileChanged": "Den här filen har ändrats någon annanstans. Släng ditt utkast för att granska den senaste versionen.",
+			"saved": "Serverinställningar sparade",
+			"fileSaveFailed": "Kunde inte spara konfigurationsfilen.",
+			"configFiles": "Konfigurationsfiler",
+			"fileListFailed": "Kunde inte lista konfigurationsfiler.",
+			"noFiles": "Inga ytterligare konfigurationsfiler.",
+			"fileLoadFailed": "Kunde inte läsa konfigurationsfilen.",
+			"fileDraft": "Spara eller släng det här utkastet innan du öppnar en annan fil.",
+			"iconPreviewFailed": "Kunde inte rendera ikonförhandsvisningen.",
+			"iconDecodeFailed": "Kunde inte öppna den här bilden.",
+			"iconEncodeFailed": "Kunde inte konvertera ikonen till PNG.",
+			"iconSaveFailed": "Kunde inte spara serverikonen.",
+			"iconPreview": "Förhandsvisning av serverikon",
+			"iconPadding": "Utfyllnad",
+			"iconFit": "Anpassa hela bilden",
+			"iconFitHelp": "Behåll kanterna på en rektangulär bild.",
+			"iconSolidBackground": "Enfärgad bakgrund",
+			"iconBackgroundColor": "Bakgrundsfärg",
+			"changeIcon": "Byt bild",
+			"uploadIcon": "Välj en bild",
+			"iconFormat": "Välj en PNG, JPEG, WebP eller GIF på upp till 4 MB.",
+			"iconSaved": "Serverikon sparad",
+			"serverIcon": "Serverikon",
+			"defaultIcon": "Standardikon",
+			"iconLoadFailed": "Kunde inte läsa serverikonen.",
+			"name": "Servernamn",
+			"port": "Serverport",
+			"minimumMemory": "Minsta minne (MB)",
+			"maximumMemory": "Maximalt minne (MB)",
+			"nameRequired": "Ange ett servernamn.",
+			"invalidPort": "Ange en port mellan 1024 och 65534.",
+			"wholeMemory": "Ange ett positivt heltal i MB.",
+			"memoryOrder": "Maximalt minne måste vara minst lika stort som det minsta.",
+			"serverMissing": "Den här servern är inte längre registrerad.",
+			"concurrentChange": "De här inställningarna ändrades någon annanstans. Släng ditt utkast och granska de aktuella inställningarna innan du redigerar igen.",
+			"saveFailed": "Kunde inte spara serverinställningarna.",
+			"identity": "Identitet och körmiljö",
+			"otherProperties": "Övriga egenskaper",
+			"propertyInvalidCharacter": "Ta bort null-tecken från det här värdet.",
+			"propertyBoolean": "Ange true eller false.",
+			"propertySha1": "Ange en 40-teckens hexadecimal SHA-1-hash.",
+			"propertyUuid": "Ange ett UUID i formatet 8-4-4-4-12.",
+			"propertyJson": "Ange ett giltigt JSON-objekt.",
+			"propertyDecimal": "Ange ett decimaltal.",
+			"propertyWholeNumber": "Ange ett heltal.",
+			"propertyMinimum": "Ange {{min}} eller mer.",
+			"propertyMaximum": "Ange {{max}} eller mindre.",
+			"propertiesLoadFailed": "Kunde inte läsa serveregenskaper.",
+			"properties": "Serveregenskaper",
+			"propertiesDescription": "Ändringarna träder i kraft nästa gång du startar servern.",
+			"searchProperties": "Hitta en egenskap",
+			"propertyBooleanPlaceholder": "Välj true eller false",
+			"propertyChoicePlaceholder": "Välj ett värde",
+			"invalidSavedChoice": "Det sparade värdet är ogiltigt. Välj ett tillgängligt alternativ.",
+			"motdPreview": "Förhandsvisning av MOTD",
+			"motdEmpty": "Inget meddelande",
+			"stopToEdit": "Stoppa servern innan du redigerar dess konfiguration.",
+			"sleepingToEdit": "Den här servern kan fortfarande vakna automatiskt. Använd Stoppa ovan för att låsa upp konfigurationsredigeringen.",
+			"waitToEdit": "Redigering är tillgänglig när servern har bekräftats stoppad. Om status inte är tillgänglig, försök kontrollera status igen.",
+			"leftoverToEdit": "En serverprocess från föregående session körs fortfarande. Lös det i återställningsrutan innan du redigerar.",
+			"advancedFiles": "Avancerade konfigurationsfiler",
+			"unsavedTitle": "Osparade serverinställningar",
+			"unsavedDescription": "Stanna för att slutföra redigeringen eller släng dina ändringar och lämna sidan.",
+			"keepEditing": "Fortsätt redigera",
+			"discardAndLeave": "Släng och lämna",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Servervisning",
+				"players": "Spelare och åtkomst",
+				"gameplay": "Spelupplägg",
+				"world": "Värld",
+				"performance": "Prestanda",
+				"resourcePacks": "Resurspaket",
+				"network": "Nätverk",
+				"remoteAccess": "Fjärråtkomst",
+				"scripting": "Skript och diagnostik",
+				"advanced": "Avancerat"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Acceptera överföringar",
+				"allow-flight": "Tillåt flygning",
+				"allow-inbound-script-debugging": "Tillåt inkommande skriptfelsökning",
+				"allow-list": "Tillåtelselista",
+				"allow-nether": "Tillåt Nether",
+				"allow-outbound-script-debugging": "Tillåt utgående skriptfelsökning",
+				"block-network-ids-are-hashes": "Använd hashade blocknätverks-ID:n",
+				"broadcast-console-to-ops": "Skicka konsol till operatörer",
+				"broadcast-rcon-to-ops": "Skicka RCON till operatörer",
+				"bug-report-link": "Länk för felrapporter",
+				"chat-restriction": "Chattbegränsning",
+				"chat-spam-threshold-seconds": "Tröskel för chattspam (sekunder)",
+				"client-side-chunk-generation-enabled": "Chunkgenerering på klientsidan",
+				"command-spam-threshold-seconds": "Tröskel för kommandospam (sekunder)",
+				"compression-algorithm": "Komprimeringsalgoritm",
+				"compression-threshold": "Komprimeringströskel",
+				"content-log-file-enabled": "Aktivera innehållsloggfil",
+				"default-player-permission-level": "Standardbehörighetsnivå för spelare",
+				"diagnostics-capture-auto-start": "Autostarta diagnostikinsamling",
+				"diagnostics-capture-max-file-size": "Max filstorlek för diagnostik",
+				"diagnostics-capture-max-files": "Max antal diagnostikfiler",
+				"difficulty": "Svårighetsgrad",
+				"disable-client-vibrant-visuals": "Inaktivera klientens livfulla grafik",
+				"disable-custom-skins": "Inaktivera anpassade utseenden",
+				"disable-player-interaction": "Inaktivera spelarinteraktion",
+				"enable-code-of-conduct": "Aktivera uppförandekod",
+				"enable-command-block": "Aktivera kommandoblock",
+				"enable-jmx-monitoring": "Aktivera JMX-övervakning",
+				"enable-lan-visibility": "Aktivera LAN-synlighet",
+				"enable-query": "Aktivera förfrågningar (Query)",
+				"enable-rcon": "Aktivera RCON",
+				"enable-status": "Visa serverstatus",
+				"enforce-secure-profile": "Kräv säker profil",
+				"enforce-whitelist": "Tvinga tillåtelselista",
+				"entity-broadcast-range-percentage": "Entitetssändningsräckvidd (%)",
+				"force-gamemode": "Tvinga spelläge",
+				"force-inbound-debug-port": "Tvinga inkommande felsökningsport",
+				"function-permission-level": "Behörighetsnivå för funktioner",
+				"gamemode": "Spelläge",
+				"generate-structures": "Generera strukturer",
+				"generator-settings": "Generatorinställningar",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Dölj spelare online",
+				"initial-disabled-packs": "Initialt inaktiverade paket",
+				"initial-enabled-packs": "Initialt aktiverade paket",
+				"level-name": "Världsnamn",
+				"level-seed": "Världsfrö",
+				"level-type": "Världstyp",
+				"log-ips": "Logga spelares IP-adresser",
+				"management-server-allowed-origins": "Tillåtna ursprung för hanteringsserver",
+				"management-server-enabled": "Aktivera hanteringsserver",
+				"management-server-host": "Värd för hanteringsserver",
+				"management-server-port": "Port för hanteringsserver",
+				"management-server-secret": "Hemlighet för hanteringsserver",
+				"management-server-tls-enabled": "Aktivera TLS för hanteringsserver",
+				"management-server-tls-keystore": "TLS-nyckellager för hanteringsserver",
+				"management-server-tls-keystore-password": "Lösenord för TLS-nyckellager",
+				"max-chained-neighbor-updates": "Max kedjade grannuppdateringar",
+				"max-players": "Max spelare",
+				"max-threads": "Max trådar",
+				"max-tick-time": "Max ticktid",
+				"max-world-size": "Max världsstorlek",
+				"motd": "MOTD",
+				"network-compression-threshold": "Nätverkskomprimeringströskel",
+				"online-mode": "Onlineläge",
+				"op-permission-level": "Operatörsbehörighetsnivå",
+				"pause-when-empty-seconds": "Pausa när tom (sekunder)",
+				"player-idle-timeout": "Tidsgräns för inaktiv spelare",
+				"player-movement-action-direction-threshold": "Tröskel för rörelseriktning",
+				"player-position-acceptance-threshold": "Tröskel för positionsacceptans",
+				"prevent-proxy-connections": "Förhindra proxyanslutningar",
+				"previews-chat": "Chattförhandsvisningar",
+				"pvp": "PvP",
+				"rate-limit": "Hastighetsbegränsning",
+				"region-file-compression": "Komprimering av regionfiler",
+				"require-resource-pack": "Kräv resurspaket",
+				"resource-pack": "URL för resurspaket",
+				"resource-pack-id": "Resurspakets-ID",
+				"resource-pack-prompt": "Uppmaning för resurspaket",
+				"resource-pack-sha1": "SHA-1 för resurspaket",
+				"script-debugger-auto-attach": "Automatisk anslutning av skriptfelsökare",
+				"script-debugger-auto-attach-connect-address": "Anslutningsadress för skriptfelsökare",
+				"script-debugger-auto-attach-timeout": "Tidsgräns för skriptfelsökare",
+				"script-debugger-passcode": "Lösenkod för skriptfelsökare",
+				"script-watchdog-enable": "Aktivera skriptövervakare",
+				"script-watchdog-enable-exception-handling": "Undantagshantering för skriptövervakare",
+				"script-watchdog-enable-shutdown": "Avstängning av skriptövervakare",
+				"script-watchdog-hang-exception": "Hängningsundantag för skriptövervakare",
+				"script-watchdog-hang-threshold": "Hängningströskel för skriptövervakare",
+				"script-watchdog-memory-limit": "Minnesgräns för skriptövervakare",
+				"script-watchdog-memory-warning": "Minnesvarning för skriptövervakare",
+				"script-watchdog-slow-threshold": "Långsamhetströskel för skriptövervakare",
+				"script-watchdog-spike-threshold": "Topptröskel för skriptövervakare",
+				"server-authoritative-block-breaking": "Serverauktoritativ blockbrytning",
+				"server-authoritative-dismount-strict": "Strikt serverauktoritativ avstigning",
+				"server-authoritative-entity-interactions-strict": "Strikta serverauktoritativa entitetsinteraktioner",
+				"server-authoritative-movement-strict": "Strikt serverauktoritativ rörelse",
+				"server-name": "Servernamn",
+				"server-port": "Serverport",
+				"server-portv6": "IPv6-serverport",
+				"simulation-distance": "Simuleringsavstånd",
+				"spawn-animals": "Skapa djur",
+				"spawn-monsters": "Skapa monster",
+				"spawn-npcs": "Skapa NPC:er",
+				"spawn-protection": "Spawn-skydd",
+				"status-heartbeat-interval": "Intervall för statuspuls",
+				"sync-chunk-writes": "Synkrona chunkskrivningar",
+				"text-filtering-config": "Konfiguration för textfiltrering",
+				"text-filtering-version": "Version av textfiltrering",
+				"texturepack-required": "Kräv texturpaket",
+				"tick-distance": "Tick-avstånd",
+				"use-native-transport": "Använd inbyggd transport",
+				"view-distance": "Siktavstånd",
+				"white-list": "Tillåtelselista",
+				"query_port": "Förfrågningsport (Query)",
+				"rcon_password": "RCON-lösenord",
+				"rcon_port": "RCON-port"
+			},
+			"propertyOptions": {
+				"true": "Sant",
+				"false": "Falskt",
+				"none": "Ingen",
+				"dropped": "Avvisad",
+				"disabled": "Inaktiverad",
+				"adventure": "Äventyr",
+				"creative": "Kreativt",
+				"spectator": "Åskådare",
+				"survival": "Överlevnad",
+				"peaceful": "Fridfullt",
+				"easy": "Lätt",
+				"normal": "Normal",
+				"hard": "Svårt",
+				"visitor": "Besökare",
+				"member": "Medlem",
+				"operator": "Operatör",
+				"connect": "Anslut",
+				"listen": "Lyssna",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Standard",
+				"minecraft_flat": "Superplatt",
+				"minecraft_large_biomes": "Stora biomer",
+				"minecraft_amplified": "Förstärkt"
+			}
+		},
+		"access": {
+			"updateFailed": "Kunde inte uppdatera åtkomstlistan.",
+			"invalidName": "Ange ett Minecraft-användarnamn med bokstäver, siffror eller understreck.",
+			"confirmAdd": "Lägga till {{name}} i den här listan?",
+			"confirmRemove": "Ta bort {{name}} från den här listan?",
+			"loadFailed": "Kunde inte ladda åtkomstlistan.",
+			"playerName": "Spelarnamn",
+			"addPlayer": "Lägg till spelare",
+			"empty": "Den här listan är tom.",
+			"noMatchingPlayers": "Inga matchande spelare i den här listan.",
+			"operatorLevel": "Behörighetsnivå {{level}}",
+			"removeNamed": "Ta bort {{name}} från listan",
+			"remove": "Ta bort",
+			"whitelist": "Tillåtelselista",
+			"operators": "Operatörer",
+			"bans": "Bannlysningar",
+			"lists": "Åtkomstlistor",
+			"listType": "Typ av åtkomstlista",
+			"bedrockReadOnly": "Åtkomstlistor för Bedrock är skrivskyddade här.",
+			"waitToEdit": "Åtkomstlistor kan redigeras när serverns status har bekräftats och statusbytet är klart."
+		},
+		"create": {
+			"tabs": {
+				"create": "Skapa ny",
+				"import": "Importera befintlig"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Inga skins hittades",
 		"emptyCatalogDescription": "Försök att justera sökfrågan eller modellfiltret.",
 		"emptyMySkinsTitle": "Inga sparade skins ännu",
-		"emptyMySkinsDescription": "Ditt aktiva kontos skin och Ely.by-uppladdningar visas här."
+		"emptyMySkinsDescription": "Ditt aktiva kontos skin och Ely.by-uppladdningar visas här.",
+		"fallbackTitle": "Utseende #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "utseende"
 	},
 	"screenshots": {
 		"title": "Skärmdumpar",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Bild kopierad till urklipp",
 			"copyError": "Kunde inte kopiera bild",
 			"delete": "Ta bort",
-			"showMore": "Visa mer ({{count}} kvar)",
 			"openFolderError": "Kunde inte öppna skärmdumpsmappen",
 			"revealError": "Kunde inte visa skärmdumpsfilen",
 			"deleteSuccess": "Skärmdump borttagen",
-			"deleteError": "Kunde inte ta bort skärmdump"
+			"deleteError": "Kunde inte ta bort skärmdump",
+			"showMore_one": "Visa mer ({{count}} kvar)",
+			"showMore_other": "Visa mer ({{count}} kvar)"
 		},
 		"deleteDialog": {
 			"title": "Ta bort skärmdump?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Dämpad text",
 				"border": "Ramfärg",
 				"destructive": "Fara / Destruktiv"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Lagringen för fjärrförtroende är skadad eller oläsbar.",
 					"inboundAccessHalted": "Inkommande fjärråtkomst stoppades eftersom en återkallelse inte kunde sparas. Starta om Ingot och kontrollera lagringen innan du aktiverar igen.",
 					"endpointBindFailed": "Kunde inte binda slutpunkten för fjärrtransport."
+				},
+				"advancedToggle": "Nätverksdetaljer, anpassad relä och enhets-ID",
+				"gatedReasons": {
+					"unsupportedTarget": "Internetläget är begränsat på det här målet.",
+					"publicRelaysGated": "Publika reläer är begränsade tills de har verifierats; ange en anpassad HTTPS-relä-URL för att aktivera internetläget."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Rensa",
 				"invalidAddressesClientError": "Ange en eller flera giltiga host:port-poster avgränsade med kommatecken eller radbrytningar (inga mellanslag inuti en adress), eller klicka på Rensa för att ta bort sparade adresser.",
 				"addressesSaved": "Återställningsadresser uppdaterade.",
-				"addressesUpdateError": "Kunde inte uppdatera återställningsadresser."
+				"addressesUpdateError": "Kunde inte uppdatera återställningsadresser.",
+				"displayNamePlaceholder": "Enhetsnamn (t.ex. Speldator)",
+				"renameButton": "Byt namn",
+				"recoveryAddressesLabel": "Reserv- och kända adresser"
 			},
 			"reconciliation": {
 				"title": "Åtgärdsavstämning",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Avbruten",
 					"uncertain": "Osäker"
 				}
+			},
+			"defaultDeviceName": "Enhet {{id}}",
+			"disconnectReasons": {
+				"timeout": "Anslutningen tog för lång tid",
+				"resetByPeer": "Anslutningen återställdes av motparten"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Standardminnesallokering ({{ramGb}} GB)",
-			"sliderAriaLabel": "Allokerat RAM i GB"
+			"sliderAriaLabel": "Allokerat RAM i GB",
+			"memoryUnavailable": "Kunde inte identifiera enhetens minne. Minnesinställningarna är inte tillgängliga.",
+			"memorySaveError": "Kunde inte spara minnesinställningarna.",
+			"deviceRamLabel": "Identifierat enhets-RAM",
+			"androidManagedDescription": "Horizon Android hanterar spelminnet automatiskt.",
+			"deviceRamSummary": "Identifierade {{deviceGb}} GB enhets-RAM. Upp till {{maxGb}} GB kan tilldelas Java.",
+			"androidJavaDescription": "Gäller Java Edition-instanser på Android. Extra RAM reserveras för operativsystemet och GPU. Horizon hanterar minnet automatiskt."
 		},
 		"accounts": {
 			"title": "Anslutna profiler",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Använd en HTTPS-bildlänk på högst 256 tecken utan inloggningsuppgifter, frågesträng eller fragment.",
 			"discordDescription": "Visa din aktiva instans, Minecraft-version och förfluten speltid på Discord.",
 			"workersTitle": "Samtidiga tillgångsarbetare",
-			"workersDescription": "Maximalt antal samtidiga nedladdningar av Minecraft-tillgångar per start. Gäller vid nästa start."
+			"workersDescription": "Maximalt antal samtidiga nedladdningar av Minecraft-tillgångar per start. Gäller vid nästa start.",
+			"instanceName": "Instansnamn",
+			"gameVersion": "Minecraft-version",
+			"elapsedTime": "Förfluten tid",
+			"activityDetails": "Aktivitetsinformation",
+			"discordPreview": "Exempelaktivitet",
+			"discordPlaying": "Spelar",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Discord-närvaro är inte tillgänglig i det här bygget.",
+			"preferencesFailed": "Kunde inte uppdatera integrationsinställningarna.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Standardhöjd för fönster",
 				"resetAriaLabel": "Återställ fönsterupplösning till standard",
 				"presetsLabel": "Förinställningar:",
-				"presetDefault": "Standard"
+				"presetDefault": "Standard",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "B",
+				"heightShort": "H",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Synkronisering av speldata",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Öppna Paket",
 				"bellAuthTitle": "Microsoft-sessionen har gått ut",
 				"bellAuthMessage": "Uppdatera inloggningsuppgifterna för Alex_Craft innan du startar online.",
-				"bellAuthAction": "Konton"
+				"bellAuthAction": "Konton",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} s"
+		},
+		"controlsHeading": "Kontroller och formulärfält",
+		"buttonDefault": "Standard",
+		"buttonSecondary": "Sekundär",
+		"buttonOutline": "Kontur",
+		"buttonGhost": "Spöke",
+		"buttonDestructive": "Destruktiv",
+		"buttonLink": "Länk",
+		"disabled": "Inaktiverad",
+		"surfacesHeading": "Menyer, överlägg och rörelse",
+		"tokensHeading": "Tema och typografi",
+		"controls": {
+			"iconButtonAria": "Ikonknapp",
+			"sizeXs": "XS",
+			"sizeSmall": "Liten",
+			"sizeDefault": "Standard",
+			"sizeLarge": "Stor",
+			"inputLabel": "Inmatning",
+			"inputPlaceholder": "Ange ett värde",
+			"disabledInputLabel": "Inaktiverat fält",
+			"disabledInputValue": "Inte tillgänglig",
+			"passwordLabel": "Lösenord",
+			"passwordPlaceholder": "Ange ett lösenord",
+			"invalidInputLabel": "Ogiltig inmatning",
+			"invalidInputValue": "Ogiltigt värde",
+			"inputGroupLabel": "Inmatningsgrupp",
+			"searchPlaceholder": "Sök",
+			"searchInputLabel": "Sökfält",
+			"selectLabel": "Välj",
+			"searchableSelectLabel": "Sökbar lista",
+			"textareaLabel": "Textområde",
+			"textareaPlaceholder": "Skriv ett meddelande",
+			"switchLabel": "Växel",
+			"switchEnabled": "Aktiverad",
+			"switchDisabled": "Inaktiverad"
+		},
+		"surfaces": {
+			"dropdownLabel": "Rullgardinsmeny",
+			"actionsButton": "Åtgärder",
+			"openItem": "Öppna",
+			"unavailableItem": "Inte tillgänglig",
+			"removeItem": "Ta bort",
+			"popoverLabel": "Popover-ruta",
+			"popoverTitle": "Popover-innehåll",
+			"popoverDescription": "En liten förankrad yta.",
+			"dialogLabel": "Dialogruta",
+			"dialogTitle": "Exempel på dialogruta",
+			"dialogDescription": "En dialogruta med rubrik, beskrivning och åtgärd.",
+			"continueButton": "Fortsätt",
+			"drawerLabel": "Utdragspanel",
+			"drawerTitle": "Exempel på panel",
+			"drawerDescription": "En responsiv bottenyta.",
+			"toggleAnimation": "Växla animering",
+			"animatedContent": "Animerat innehåll",
+			"commandLabel": "Kommando",
+			"commandPlaceholder": "Sök kommandon",
+			"commandEmpty": "Inga resultat",
+			"commandGroup": "Exempel",
+			"commandSettings": "Inställningar",
+			"scrollAreaLabel": "Rullningsområde",
+			"scrollItems": {
+				"one": "Ett",
+				"two": "Två",
+				"three": "Tre",
+				"four": "Fyra",
+				"five": "Fem",
+				"six": "Sex",
+				"seven": "Sju",
+				"eight": "Åtta"
 			}
+		},
+		"tokens": {
+			"background": "Bakgrund",
+			"card": "Kort",
+			"popover": "Popover",
+			"primary": "Primär",
+			"secondary": "Sekundär",
+			"muted": "Dämpad",
+			"accent": "Accent",
+			"destructive": "Destruktiv",
+			"headingSample": "Rubrik",
+			"bodySample": "Brödtext",
+			"supportingSample": "Stödtext"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Kom igång",
 			"pillFast": "Snabba inbyggda starter",
 			"pillModpacks": "Modpacks och världar",
-			"pillThemes": "Anpassade teman och layouter"
+			"pillThemes": "Anpassade teman och layouter",
+			"title": "Välkommen till {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Spelstandarder",
 			"subtitle": "Ställ in standardminnesallokering för nya Minecraft-instanser.",
-			"ramLabel": "Standardallokering av RAM"
+			"ramLabel": "Standardallokering av RAM",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Väntande Microsoft-inloggning hittades",
 				"pendingDescription": "Ett tidigare inloggningsförsök avbröts. Återuppta där du slutade eller förkasta det för att börja om.",
 				"resume": "Återuppta inloggning",
-				"discard": "Förkasta"
+				"discard": "Förkasta",
+				"copyCodeAria": "Kopiera enhetskod {{code}}"
 			},
 			"ely": {
 				"title": "Ely.by-konto",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Klistra in den fullständiga sökvägen till instansmappen i fältet och klicka på Skanna.",
 			"launchersLabel": "Upptäckta launchers",
-			"launcherCount": "{{count}} instanser",
 			"notDetected": "Upptäcktes inte",
 			"customPathLabel": "Eller importera från anpassad mapp",
 			"customPathPlaceholder": "Sökväg till instansmapp (t.ex. .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Instansnamn",
 			"moreOptions": "Ytterligare filer att kopiera",
 			"submit": "Importera instans",
-			"successToast": "Instans importerad"
+			"successToast": "Instans importerad",
+			"copyMods": "Kopiera moddar",
+			"copyConfigs": "Kopiera konfigurationer",
+			"copySaves": "Kopiera världar",
+			"copyResourcePacks": "Kopiera resurspaket",
+			"copyOptions": "Kopiera options.txt",
+			"copyServers": "Kopiera serverlista",
+			"copyScreenshots": "Kopiera skärmdumpar",
+			"copyExtraData": "Kopiera extra paketdata",
+			"launcherCount_one": "{{count}} instans",
+			"launcherCount_other": "{{count}} instanser"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Inga matchande versioner",
 		"loaderVersionNotNeeded": "Laddarversion",
 		"searchLoaderVersion": "Sök laddarversioner...",
-		"notRequiredForLoader": "Krävs inte för {{loader}}"
+		"notRequiredForLoader": "Krävs inte för {{loader}}",
+		"groups": {
+			"snapshots": "Ögonblicksbilder",
+			"older": "Äldre versioner",
+			"releases": "Utgåvor",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Ögonblicksbild",
+			"old_beta": "Gammal beta",
+			"old_alpha": "Gammal alfa",
+			"pre_release": "Förhandsversion",
+			"release": "Utgåva"
+		},
+		"pinnedHorizonNotice": "Horizon-instanser är fästa vid sin utgåva. Skapa en ny Horizon-instans för att använda en annan utgåva.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "senaste",
+			"recommended": "rekommenderad",
+			"auto": "auto"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Instansen exporterades.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "Kort beskrivning av detta paket",
 		"includedContent": "Inkluderat innehåll",
 		"includedContentDesc": "Växla hela kategorier eller finjustera enskilda filer nedan.",
-		"selectedSummary": "{{count}} filer · {{size}}",
 		"partial": "delvis",
 		"sections": {
 			"mods": "Moddar",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Export slutförd",
 		"completeStats": "Totalt antal filer: {{total}} · Lösta: {{resolved}} · Inbäddade: {{embedded}}",
-		"stickySummary": "Redo att exportera {{count}} filer ({{size}})",
 		"exporting": "Exporterar...",
-		"exportButton": "Exportera instans"
+		"exportButton": "Exportera instans",
+		"selectedSummary_one": "{{count}} fil · {{size}}",
+		"selectedSummary_other": "{{count}} filer · {{size}}",
+		"stickySummary_one": "Redo att exportera {{count}} fil ({{size}})",
+		"stickySummary_other": "Redo att exportera {{count}} filer ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "Konfigurera instansens RAM-gränser, Java-fil och JVM-argument.",
 			"overrideLabel": "Åsidosätt globalt minne",
 			"minRam": "Minsta RAM",
-			"maxRam": "Maximalt RAM"
+			"maxRam": "Maximalt RAM",
+			"androidRenderer": "Android-renderare",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — äldre MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Ogiltig ikonfil",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "Exporterade {{label}} till delad",
 			"exportError": "Export misslyckades",
 			"inheritedSummary": "Använder global standard ({{count}} av 5 kategorier aktiverade)",
-			"overrideLabel": "Åsidosätt globala synkinställningar"
+			"overrideLabel": "Åsidosätt globala synkinställningar",
+			"categories": {
+				"options": "Alternativ",
+				"servers": "Servrar",
+				"resourcePacks": "Resurspaket",
+				"commandHistory": "Kommandohistorik",
+				"creativeHotbars": "Kreativa snabbval"
+			}
 		},
 		"unsavedChanges": "Du har osparade ändringar",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Åsidosätt globala fönsterinställningar"
 		},
 		"runningReadOnly": "Den här instansen körs just nu. Stoppa den för att ändra inställningar."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} kB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} min",
+			"hours": "{{value}} tim",
+			"hoursMinutes": "{{hours}} tim {{minutes}} min"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

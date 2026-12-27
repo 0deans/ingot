@@ -12,6 +12,8 @@ import {
 } from "@/features/settings/api/remoteApi"
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatDateTime } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import {
@@ -112,19 +114,9 @@ const buildResolution = (draft: OperationDraft): RemoteReconciliationResolution 
 	}
 }
 
-const formatTimestamp = (unixMs: number, language: string | undefined): string => {
-	try {
-		return new Intl.DateTimeFormat(language, {
-			dateStyle: "medium",
-			timeStyle: "short",
-		}).format(new Date(unixMs))
-	} catch {
-		return new Date(unixMs).toISOString()
-	}
-}
-
 const RemoteReconciliationCard = () => {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const unresolvedQuery = useUnresolvedOperations()
 	const reconcileMutation = useReconcileUnresolvedOperation()
 
@@ -295,7 +287,7 @@ const RemoteReconciliationCard = () => {
 						const draft = getDraftForOperation(draftsByOperation, operationKey)
 						const resolution = buildResolution(draft)
 						const actionLabel = t(`servers.remote.actions.${operation.actionCategory}`)
-						const issuedAtText = formatTimestamp(operation.issuedAtUnixMs, i18n.resolvedLanguage)
+						const issuedAtText = formatDateTime(operation.issuedAtUnixMs, locale)
 						const showFailureReason = requiresFailureReason(draft.kind)
 
 						return (

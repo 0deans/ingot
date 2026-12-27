@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { ACCOUNT_TYPE_LABEL_KEYS } from "@/features/accounts/accountModel"
 import { useActiveAccount } from "@/features/accounts/useActiveAccount"
 import { skinKeys } from "@/features/skins/api/skinsApi"
 import {
@@ -99,7 +100,7 @@ const SkinsToolbar = () => {
 	const subtitle = activeAccount
 		? t("skins.subtitleWithAccount", {
 				username: activeAccount.username,
-				accountType: activeAccount.type,
+				accountType: t(ACCOUNT_TYPE_LABEL_KEYS[activeAccount.type]),
 			})
 		: t("skins.subtitle")
 

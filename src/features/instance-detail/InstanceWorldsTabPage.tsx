@@ -9,6 +9,8 @@ import { useInstanceById, useIsInstanceRunning } from "@/features/play/hooks/use
 import { isVersionAtLeast } from "@/features/play/instanceModel"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { compareLocaleStrings } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import SearchInput from "@/shared/ui/search-input"
 
 interface InstanceWorldsTabPageProps {
@@ -19,6 +21,7 @@ type WorldSortMode = "lastPlayed" | "name"
 
 const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const { instance } = useInstanceById(instanceId)
 	const isRunning = useIsInstanceRunning(instanceId)
 	const { data: worlds, isLoading, isError, error } = useInstanceWorlds(instanceId)
@@ -46,17 +49,17 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 
 		matched.sort((a, b) => {
 			if (sortMode === "name") {
-				return a.displayName.localeCompare(b.displayName)
+				return compareLocaleStrings(a.displayName, b.displayName, locale)
 			}
 			const aTime = a.lastPlayed ?? 0
 			const bTime = b.lastPlayed ?? 0
 			if (bTime !== aTime) {
 				return bTime - aTime
 			}
-			return a.displayName.localeCompare(b.displayName)
+			return compareLocaleStrings(a.displayName, b.displayName, locale)
 		})
 		return matched
-	}, [deferredSearchQuery, sortMode, worlds])
+	}, [deferredSearchQuery, locale, sortMode, worlds])
 
 	const sortOptions = useMemo<SegmentedOption<WorldSortMode>[]>(() => {
 		return [

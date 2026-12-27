@@ -6,7 +6,9 @@ import {
 	useRecoverInstanceVersionChange,
 	useUndoInstanceVersionChange,
 } from "@/features/instance-detail/api/instanceVersionChangeApi"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -39,7 +41,7 @@ const VersionRecoveryBanner = ({
 			},
 			onError: (err) => {
 				toast.error(t("instanceVersion.recoverError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceVersion.recoverError")),
 				})
 			},
 		})
@@ -53,7 +55,7 @@ const VersionRecoveryBanner = ({
 			},
 			onError: (err) => {
 				toast.error(t("instanceVersion.undoError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceVersion.undoError")),
 				})
 			},
 		})
@@ -66,7 +68,7 @@ const VersionRecoveryBanner = ({
 			},
 			onError: (err) => {
 				toast.error(t("instanceVersion.discardError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceVersion.discardError")),
 				})
 			},
 		})
@@ -83,9 +85,13 @@ const VersionRecoveryBanner = ({
 								{versionTx?.isIncomplete
 									? t("instanceVersion.incompleteMigration")
 									: t("instanceVersion.backupAvailable", {
-											fromLoader: versionBackup?.fromLoader ?? "",
+											fromLoader: versionBackup?.fromLoader
+												? formatLoaderLabel(versionBackup.fromLoader, t)
+												: "",
 											fromVer: versionBackup?.fromGameVersion ?? "",
-											toLoader: versionBackup?.toLoader ?? "",
+											toLoader: versionBackup?.toLoader
+												? formatLoaderLabel(versionBackup.toLoader, t)
+												: "",
 											toVer: versionBackup?.toGameVersion ?? "",
 										})}
 							</p>

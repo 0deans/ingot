@@ -33,6 +33,10 @@ interface UploadSkinPanelProps {
 	onUploadedSuccess: () => void
 }
 
+import { formatNumber } from "@/shared/i18n/formatters"
+import { i18n } from "@/shared/i18n/i18n"
+import { useAppLocale } from "@/shared/i18n/locale"
+
 const readFileAsDataUrl = (file: File): Promise<string> => {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader()
@@ -41,10 +45,10 @@ const readFileAsDataUrl = (file: File): Promise<string> => {
 				resolve(reader.result)
 				return
 			}
-			reject(new Error("Failed to read skin file"))
+			reject(new Error(i18n.t("errors.skinUpload.readFailed")))
 		}
 		reader.onerror = () => {
-			reject(new Error("Failed to read skin file"))
+			reject(new Error(i18n.t("errors.skinUpload.readFailed")))
 		}
 		reader.readAsDataURL(file)
 	})
@@ -57,6 +61,7 @@ const UploadSkinPanel = ({
 	onUploadedSuccess,
 }: UploadSkinPanelProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const { activeAccount } = useActiveAccount()
 	const { data: hasElyCredentials } = useHasElyWebCredentials(
 		activeAccount?.type === "Ely.by" ? activeAccount.id : "",
@@ -256,7 +261,10 @@ const UploadSkinPanel = ({
 							{uploadedPreview.fileName}
 						</p>
 						<p className="font-mono text-[11px] text-muted-foreground">
-							{uploadedPreview.width}×{uploadedPreview.height} PNG
+							{t("skins.dimensionsPng", {
+								width: formatNumber(uploadedPreview.width, locale),
+								height: formatNumber(uploadedPreview.height, locale),
+							})}
 						</p>
 					</div>
 					<Button

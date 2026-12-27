@@ -76,7 +76,7 @@ const NotificationsPopover = ({
 		}
 	}, [open, onClose])
 
-	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 384)
+	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 432)
 	const fallbackClass = anchoredStyle ? "" : "top-11 right-4"
 	const emptyHeading =
 		filter === "unread" && notifications.length > 0
@@ -106,7 +106,7 @@ const NotificationsPopover = ({
 						exit={{ opacity: 0, y: -8, scale: 0.97 }}
 						transition={POPOVER_TRANSITION}
 						className={cn(
-							"ingot-glass-elevated fixed z-60 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-108 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
 							fallbackClass,
 						)}
 					>

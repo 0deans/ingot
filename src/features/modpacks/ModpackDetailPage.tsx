@@ -22,6 +22,13 @@ import DetailHeader from "@/shared/components/DetailHeader"
 import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import {
+	formatContentSource,
+	formatLoaderLabel,
+	formatProcessPhase,
+} from "@/shared/i18n/domainLabels"
+import { formatList, formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
+import {
 	buildContentProjectKey,
 	findActiveInstallForProject,
 	resolveInstallProgressPct,
@@ -54,6 +61,7 @@ const getSupportedGameVersions = (project: UnifiedContentDetails): string[] => {
 
 const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const prefersReducedMotion = useReducedMotion()
 	const search = modpackDetailRoute.useSearch()
 
@@ -96,7 +104,7 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 	if (!validIdentity) {
 		return (
 			<ModpacksPageLayout>
-				<p role="alert">{t("modpacks.loadError", { defaultValue: "Could not load projects." })}</p>
+				<p role="alert">{t("modpacks.loadError")}</p>
 			</ModpacksPageLayout>
 		)
 	}
@@ -113,14 +121,14 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 		return (
 			<ModpacksPageLayout>
 				<div role="alert">
-					{t("modpacks.loadError", { defaultValue: "Could not load projects." })}{" "}
+					{t("modpacks.loadError")}{" "}
 					<Button
 						type="button"
 						onClick={() => {
 							void details.refetch()
 						}}
 					>
-						{t("common.retry", { defaultValue: "Retry" })}
+						{t("common.retry")}
 					</Button>
 				</div>
 			</ModpacksPageLayout>
@@ -132,31 +140,34 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 	const installProgressPct = resolveInstallProgressPct(installProgress?.percentage)
 	const installProgressDetail =
 		installProgress?.detail ||
-		installProgress?.phase ||
+		(installProgress?.phase ? formatProcessPhase(installProgress.phase, t) : undefined) ||
 		activeInstall?.subtitle ||
-		t("modpacks.preparingDownload", { defaultValue: "Preparing download…" })
+		t("modpacks.preparingDownload")
 	let installHeaderLabel = t("common.install")
 	if (isInstalling && installProgressPct !== null) {
 		installHeaderLabel = t("modpacks.installingPercent", {
-			defaultValue: "Installing… {{percent}}%",
-			percent: installProgressPct,
+			percent: formatPercent(installProgressPct / 100, locale, { maximumFractionDigits: 0 }),
 		})
 	} else if (isInstalling) {
-		installHeaderLabel = t("modpacks.installing", { defaultValue: "Installing…" })
+		installHeaderLabel = t("modpacks.installing")
 	}
 	const sectionOptions: SegmentedOption<DetailSection>[] = [
-		{ value: "overview", label: t("modpacks.overview", { defaultValue: "Overview" }) },
-		{ value: "versions", label: t("modpacks.versions", { defaultValue: "Versions" }) },
+		{ value: "overview", label: t("modpacks.overview") },
+		{ value: "versions", label: t("modpacks.versions") },
 	]
 	if (project.screenshots.length > 0) {
 		sectionOptions.push({
 			value: "gallery",
-			label: t("modpacks.galleryTitle", { defaultValue: "Gallery" }),
+			label: t("modpacks.galleryTitle"),
 		})
 	}
 
 	const safeWebsite = project.websiteUrl?.startsWith("https://") ? project.websiteUrl : null
 	let providerWebsite = safeWebsite
+	const localizedLoaders = project.loaders.map((loader) => {
+		return formatLoaderLabel(loader, t)
+	})
+	const localizedLoadersText = formatList(localizedLoaders, locale)
 	if (project.source === "modrinth" && project.slug) {
 		providerWebsite = `https://modrinth.com/${encodeURIComponent(project.projectType)}/${encodeURIComponent(project.slug)}`
 	}
@@ -191,7 +202,12 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 						</h1>
 						<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground @md:text-xs">
 							<span className="wrap-break-word">
-								{project.author ? `${project.author} · ${project.source}` : project.source}
+								{project.author
+									? t("modpacks.authorWithSource", {
+											author: project.author,
+											source: formatContentSource(project.source, t),
+										})
+									: formatContentSource(project.source, t)}
 							</span>
 							<DownloadCount count={project.downloads} />
 						</div>
@@ -218,9 +234,7 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 				<InstallProgressCard
 					detail={installProgressDetail}
 					percentage={installProgress?.percentage}
-					hint={t("modpacks.trackInProcesses", {
-						defaultValue: "Tracking live progress in Background & Game Processes.",
-					})}
+					hint={t("modpacks.trackInProcesses")}
 				/>
 			) : null}
 
@@ -252,19 +266,24 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 									rel="noopener noreferrer"
 									className="text-sm text-primary"
 								>
-									{t("modpacks.providerPage", { defaultValue: "Open provider page" })}
+									{t("modpacks.providerPage")}
 								</a>
 							) : null}
 							{supportedGameVersions.length ? (
 								<p className="text-xs wrap-break-word">
-									{t("modpacks.version", { defaultValue: "Minecraft version" })}:{" "}
-									{supportedGameVersions.join(", ")}
+									{t("common.pairColon", {
+										label: t("modpacks.version"),
+										value: formatList(supportedGameVersions, locale),
+									})}
 								</p>
 							) : null}
 							{(project.projectType === "mod" || project.projectType === "modpack") &&
 							project.loaders.length ? (
 								<p className="text-xs wrap-break-word">
-									{t("modpacks.loader", { defaultValue: "Loader" })}: {project.loaders.join(", ")}
+									{t("common.pairColon", {
+										label: t("modpacks.loader"),
+										value: localizedLoadersText,
+									})}
 								</p>
 							) : null}
 							<ProjectDescription

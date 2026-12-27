@@ -11,7 +11,7 @@ const SidebarErrorFallback = ({ onRetry }: SidebarErrorFallbackProps) => {
 
 	return (
 		<aside
-			aria-label="Sidebar recovery"
+			aria-label={t("shell.sidebarRecoveryAria")}
 			className="flex w-14 shrink-0 flex-col items-center justify-between border-r border-sidebar-border bg-sidebar/85 py-3 backdrop-blur-xl select-none"
 		>
 			<div className="flex flex-col items-center gap-2">

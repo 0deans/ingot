@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next"
 import { create } from "zustand"
+import { formatGigabytes } from "@/shared/i18n/formatters"
 import { i18n } from "@/shared/i18n/i18n"
 
 export type InstanceEngine = "Java" | "Horizon" | "Bedrock"
@@ -150,7 +151,7 @@ export const formatRelativeLastPlayed = (raw: string, t: TFunction): string => {
 	}
 
 	if (raw === "1 week ago") {
-		return t("play.lastPlayed.weekAgoLong", { count: 1 })
+		return t("play.lastPlayed.weeksAgoLong", { count: 1 })
 	}
 
 	const weeksLong = WEEKS_LONG_REGEX.exec(raw)
@@ -168,7 +169,8 @@ const getDefaultJvmArgs = (engine: InstanceEngine): string => {
 	if (engine === "Bedrock") {
 		return "DX12 Native"
 	}
-	return "G1GC • 6GB"
+	const memoryLabel = formatGigabytes(6, undefined, { maximumFractionDigits: 0 }, i18n.t)
+	return i18n.t("common.metaPair", { first: "G1GC", second: memoryLabel })
 }
 
 export const useInstancesStore = create<InstancesState>((set) => {

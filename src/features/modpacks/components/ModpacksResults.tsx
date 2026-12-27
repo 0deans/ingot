@@ -11,12 +11,15 @@ import { MODPACKS_PAGE_SIZE } from "@/features/modpacks/contentSearchParams"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 
 const modpacksRoute = getRouteApi("/modpacks/")
 
 const ModpacksResults = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const navigate = modpacksRoute.useNavigate()
 	const search = modpacksRoute.useSearch()
 	const results = useContentSearch(search)
@@ -42,12 +45,7 @@ const ModpacksResults = () => {
 					className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center"
 				>
 					<AlertCircle className="size-5 text-destructive" />
-					<p className="text-sm">
-						{getApiErrorMessage(
-							results.error,
-							t("modpacks.loadError", { defaultValue: "Could not load projects." }),
-						)}
-					</p>
+					<p className="text-sm">{getApiErrorMessage(results.error, t("modpacks.loadError"))}</p>
 					<Button
 						type="button"
 						variant="outline"
@@ -56,7 +54,7 @@ const ModpacksResults = () => {
 							void results.refetch()
 						}}
 					>
-						{t("common.retry", { defaultValue: "Retry" })}
+						{t("common.retry")}
 					</Button>
 				</div>
 			</ContentStateTransition>
@@ -68,7 +66,7 @@ const ModpacksResults = () => {
 			<ContentStateTransition stateKey="modpacks-empty">
 				<div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/45 p-8 text-center">
 					<PackageSearch className="size-5 text-muted-foreground" />
-					<p>{t("modpacks.noResults", { defaultValue: "No matching projects." })}</p>
+					<p>{t("modpacks.noResults")}</p>
 					<Button
 						type="button"
 						variant="outline"
@@ -77,7 +75,7 @@ const ModpacksResults = () => {
 							void navigate({ search: { instance: search.instance } })
 						}}
 					>
-						{t("modpacks.clearFilters", { defaultValue: "Clear filters" })}
+						{t("modpacks.clearFilters")}
 					</Button>
 				</div>
 			</ContentStateTransition>
@@ -89,10 +87,7 @@ const ModpacksResults = () => {
 			<div className="flex flex-col gap-4">
 				<AnimatedCollapse show={results.isError}>
 					<p role="alert" className="text-xs text-destructive">
-						{getApiErrorMessage(
-							results.error,
-							t("modpacks.loadError", { defaultValue: "Could not load projects." }),
-						)}{" "}
+						{getApiErrorMessage(results.error, t("modpacks.loadError"))}{" "}
 						<Button
 							variant="link"
 							size="sm"
@@ -101,7 +96,7 @@ const ModpacksResults = () => {
 								void results.refetch()
 							}}
 						>
-							{t("common.retry", { defaultValue: "Retry" })}
+							{t("common.retry")}
 						</Button>
 					</p>
 				</AnimatedCollapse>
@@ -135,9 +130,9 @@ const ModpacksResults = () => {
 							})
 						}}
 					>
-						{t("common.previous", { defaultValue: "Previous" })}
+						{t("common.previous")}
 					</Button>
-					<span className="text-xs">{page}</span>
+					<span className="text-xs">{formatNumber(page, locale)}</span>
 					<Button
 						type="button"
 						variant="outline"
@@ -155,7 +150,7 @@ const ModpacksResults = () => {
 							})
 						}}
 					>
-						{t("common.next", { defaultValue: "Next" })}
+						{t("common.next")}
 					</Button>
 				</div>
 				{selectedItem ? (

@@ -23,12 +23,7 @@ const MapRegionTile = ({ serverId, dimension, region, scale }: MapRegionTileProp
 	})
 
 	const size = REGION_BLOCKS * scale
-	const tileError = tile.isError
-		? getApiErrorMessage(
-				tile.error,
-				t("servers.map.tileError", { defaultValue: "Could not load terrain." }),
-			)
-		: null
+	const tileError = tile.isError ? getApiErrorMessage(tile.error, t("servers.map.tileError")) : null
 	const image = tile.data?.startsWith("data:image/png;base64,") ? tile.data : null
 
 	return (

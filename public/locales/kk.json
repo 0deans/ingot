@@ -50,7 +50,29 @@
 		"saveChanges": "Өзгерістерді сақтау",
 		"none": "Жоқ",
 		"showLess": "Азырақ көрсету",
-		"browse": "Шолу"
+		"browse": "Шолу",
+		"previous": "Алдыңғы",
+		"next": "Келесі",
+		"hide": "Жасыру",
+		"show": "Көрсету",
+		"cancelling": "Бас тартылуда…",
+		"justNow": "Жаңа ғана",
+		"never": "Ешқашан",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Қате"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot лаунчері",
 		"statusIdle": "Күту режимі",
-		"statusActive": "{{count}} белсенді",
 		"collapseSidebar": "Бүйірлік тақтаны жию",
 		"expandSidebar": "Бүйірлік тақтаны жаю",
 		"collapseSidebarAria": "Бүйірлік тақтаны жию",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Белсенді процестерді жабу",
-			"dismissAria": "Процестер терезесін жабу"
+			"dismissAria": "Процестер терезесін жабу",
+			"waitingForPlayers": "Ойыншыларды күтуде",
+			"installingPack": "Модпак",
+			"phaseLabels": {
+				"preparing": "Дайындалуда...",
+				"installing": "Орнатылуда...",
+				"starting": "Іске қосылуда...",
+				"downloading": "Жүктеп алынуда...",
+				"verifying": "Тексерілуде...",
+				"stopping": "Тоқтатылуда..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Хабарландырулар",
 			"centerAria": "Хабарландыру орталығы",
 			"dismissToastAria": "Хабарландыруды жабу",
-			"unreadAria": "Хабарландырулар ({{count}} оқылмаған)",
 			"newCount": "{{count}} жаңа",
 			"readAll": "Барлығын оқылған деп белгілеу",
 			"clearAllAriaLabel": "Барлық хабарландыруларды тазалау",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "{{title}} жабу",
 			"timeAgo": {
 				"justNow": "Жаңа ғана",
-				"minutesAgo": "{{count}} мин бұрын",
-				"hoursAgo": "{{count}} сағ бұрын",
-				"daysAgo": "{{count}} күн бұрын"
+				"minutesAgo_one": "{{count}} мин бұрын",
+				"minutesAgo_other": "{{count}} мин бұрын",
+				"hoursAgo_one": "{{count}} сағ бұрын",
+				"hoursAgo_other": "{{count}} сағ бұрын",
+				"daysAgo_one": "{{count}} к бұрын",
+				"daysAgo_other": "{{count}} к бұрын"
 			},
 			"categories": {
 				"instance": "Дана",
@@ -198,8 +235,17 @@
 				"download": "Жүктеу",
 				"auth": "Тіркелгі",
 				"system": "Жүйе"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Хабарландырулар ({{count}} оқылмаған)",
+			"unreadAria_other": "Хабарландырулар ({{count}} оқылмаған)"
+		},
+		"recoveryStatus": "Қалпына келтіру",
+		"titlebarFallback": "Тақырып жолағының қосалқы нұсқасы",
+		"sidebarRecoveryAria": "Бүйірлік тақтаны қалпына келтіру",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} белсенді",
+		"statusActive_other": "{{count}} белсенді"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "Лаунчер серверімен байланысу кезінде күтпеген қате орын алды.",
 				"renderDescription": "Бұл бетті көрсету кезінде қате орын алды. Қайталау немесе басқа көрініске ауысу үшін тақырып жолағы мен навигация белсенді."
 			}
+		},
+		"unexpected": "Күтпеген қате орын алды.",
+		"openExternalLinkFailed": "Сыртқы сілтемені ашу мүмкін болмады",
+		"unsupportedExternalUrl": "Қолдау көрсетілмейтін сыртқы URL",
+		"browserBlockedExternalLink": "Браузер сыртқы сілтемені ашуға тосқауыл қойды",
+		"androidFilePickerUnavailable": "Android файл таңдау құралы қолжетімсіз.",
+		"androidFilePickerFailed": "Файлды таңдау мүмкін болмады.",
+		"deviceMemoryUnavailable": "Құрылғы жадының көлемі қолжетімсіз.",
+		"remoteSessionMismatch": "Қашықтан жазылу жауабының метадеректері сәйкес келмейді",
+		"remoteCatalogMismatch": "Қашықтағы каталог жауабы белсенді торапқа/сеансқа сәйкес келмеді",
+		"remoteSessionRetired": "{{peerId}} торабына арналған {{sessionId}} қашықтағы сеансы аяқталды",
+		"passwordInput": {
+			"show": "Құпиясөзді көрсету",
+			"hide": "Құпиясөзді жасыру"
+		},
+		"icon": {
+			"readDataUrlFailed": "Белгіше файлын деректер URL ретінде оқу сәтсіз аяқталды",
+			"readFailed": "Белгіше файлын оқу сәтсіз аяқталды",
+			"canvasUnavailable": "2D canvas контекстін жасау сәтсіз аяқталды",
+			"invalidImage": "Жарамсыз сурет файлы",
+			"mustBeImage": "Белгіше файлы сурет болуы керек",
+			"tooLarge": "Белгіше файлы 4 МБ немесе одан кіші болуы керек"
+		},
+		"archive": {
+			"readChunkFailed": "Мұрағат бөлігін оқу мүмкін болмады.",
+			"invalidChunk": "Жарамсыз мұрағат бөлігі.",
+			"invalidEncoding": "Жарамсыз мұрағат кодтауы."
+		},
+		"imageCopy": {
+			"readFailed": "Суретті оқу сәтсіз аяқталды (HTTP {{status}})",
+			"canvasUnavailable": "Canvas 2D контексті қолжетімсіз",
+			"encodeFailed": "Суретті PNG пішімінде кодтау сәтсіз аяқталды"
+		},
+		"skinUpload": {
+			"readFailed": "Скин файлын оқу сәтсіз аяқталды"
+		},
+		"updater": {
+			"checkFailed": "Жаңартуларды тексеру мүмкін болмады.",
+			"invalidMetadata": "Жаңартушыдан жарамсыз жаңарту метадеректері алынды.",
+			"defaultNotes": "Ingot жаңа нұсқасы орнатуға дайын.",
+			"previewInstallBlocked": "Бұл алдын ала жаңартуды орнату мүмкін емес. Алдымен жаңартуларды тексеріңіз.",
+			"restartRequired": "Жаңарту орнатылды. Жаңартуды аяқтау үшін Ingot бағдарламасын қайта іске қосыңыз.",
+			"mockNotes": "Қабық анимациялары жақсартылды, бірізді UI басқару элементтері енгізілді және жалпы тұрақтылық түзетілді."
+		},
+		"qrScanner": {
+			"emptyCode": "Сканерленген QR кодында мәтін жоқ.",
+			"unavailable": "Бұл құрылғыда QR сканері қолжетімсіз.",
+			"failed": "QR кодын сканерлеу сәтсіз аяқталды.",
+			"unrecognized": "Танылмаған QR сканерлеу жауабы алынды.",
+			"startFailed": "QR сканерін іске қосу мүмкін болмады."
+		},
+		"androidHost": {
+			"bridgeFailed": "Android алдыңғы жоспар қызметінің көпір шақыруы сәтсіз аяқталды.",
+			"disposed": "Android хост қызметінің үйлестірушісі босатылды.",
+			"multicastSyncFailed": "Android мультикаст анықтау құлпын синхрондау мүмкін болмады.",
+			"multicastUnavailable": "Android мультикаст анықтау көпірі қолжетімсіз.",
+			"notificationTitleServer": "Ingot сервер хосты",
+			"notificationTitleTunnel": "Ingot туннелі белсенді",
+			"notificationTitleRemote": "Ingot қашықтағы хосты",
+			"notificationRemoteActive": "Қашықтан хостинг белсенді",
+			"notificationServersAndTunnels": "{{servers}} және {{tunnels}} белсенді",
+			"notificationServersRunning_one": "{{count}} сервер жұмыс істеуде",
+			"notificationServersRunning_other": "{{count}} сервер жұмыс істеуде",
+			"notificationTunnelsActive_one": "{{count}} туннель белсенді",
+			"notificationTunnelsActive_other": "{{count}} туннель белсенді",
+			"serverCount_one": "{{count}} сервер",
+			"serverCount_other": "{{count}} сервер",
+			"tunnelCount_one": "{{count}} туннель",
+			"tunnelCount_other": "{{count}} туннель"
+		},
+		"customTheme": {
+			"invalidHex": "Жарамды он алтылық түсті пайдаланыңыз (#RGB, #RGBA, #RRGGBB немесе #RRGGBBAA).",
+			"unsupportedColor": "Hex (#rrggbb) немесе жарамды rgb(), hsl(), oklch() не oklab() түс синтаксисін пайдаланыңыз.",
+			"invalidFunctionSyntax": "Жарамсыз {{fnName}}() синтаксисі. Арналарды және қосымша альфа мәнін тексеріңіз.",
+			"invalidAlpha": "{{fnName}}() ішіндегі альфа мәні жарамсыз: \"{{alpha}}\". 0–1 немесе 0%–100% қолданыңыз.",
+			"invalidChannels": "Жарамсыз {{fnName}}() арна мәндері немесе ауқымнан тыс компоненттер.",
+			"colorRequired": "Түс мәні міндетті.",
+			"colorTooLong": "Түс мәні 64 таңбадан аспауы керек.",
+			"invalidColor": "Жарамсыз CSS түс мәні.",
+			"emptyJson": "Тақырып JSON бос болмауы керек.",
+			"invalidJsonSyntax": "Жарамсыз JSON синтаксисі.",
+			"invalidJson": "Жарамсыз JSON: {{message}}",
+			"rootPath": "түбір",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "Бүгін",
 			"yesterday": "Кеше",
 			"lastWeek": "Өткен аптада",
-			"hoursAgoShort": "{{count}} сағ бұрын",
-			"daysAgoShort": "{{count}} күн бұрын",
-			"weeksAgoShort": "{{count}} апта бұрын",
-			"hoursAgoLong": "{{count}} сағат бұрын",
-			"daysAgoLong": "{{count}} күн бұрын",
-			"weeksAgoLong": "{{count}} апта бұрын",
-			"weekAgoLong": "{{count}} апта бұрын"
+			"justNow": "Жаңа ғана",
+			"minutesAgoShort_one": "{{formattedCount}} мин бұрын",
+			"minutesAgoShort_other": "{{formattedCount}} мин бұрын",
+			"hoursAgoShort_one": "{{count}} сағ бұрын",
+			"hoursAgoShort_other": "{{count}} сағ бұрын",
+			"daysAgoShort_one": "{{count}} к бұрын",
+			"daysAgoShort_other": "{{count}} к бұрын",
+			"weeksAgoShort_one": "{{count}} ап бұрын",
+			"weeksAgoShort_other": "{{count}} ап бұрын",
+			"hoursAgoLong_one": "{{count}} сағат бұрын",
+			"hoursAgoLong_other": "{{count}} сағат бұрын",
+			"daysAgoLong_one": "{{count}} күн бұрын",
+			"daysAgoLong_other": "{{count}} күн бұрын",
+			"weeksAgoLong_one": "{{count}} апта бұрын",
+			"weeksAgoLong_other": "{{count}} апта бұрын"
 		},
 		"allInstancesHeading": "Барлық даналар",
 		"noMatchesTitle": "Сүзгілерге сәйкес даналар жоқ",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "Түс тегін ауыстыру үшін басыңыз",
 			"cycleTagAria": "{{name}} үшін тег түсін ауыстыру",
 			"played": "{{playtime}} ойналды",
-			"neverPlayed": "Ешқашан ойналмаған"
+			"neverPlayed": "Ешқашан ойналмаған",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Ойыншы аты",
@@ -312,7 +454,10 @@
 			"launchAnother": "Тағы бірін іске қосу",
 			"stopAll": "Барлығын тоқтату ({{count}})",
 			"manageProcessesAria": "Тоқтату үшін іске қосылған процесті таңдаңыз",
-			"runningProcessesTitle": "Іске қосылған процестер ({{count}})"
+			"runningProcessesTitle": "Іске қосылған процестер ({{count}})",
+			"playingAsNamed": "{{username}} ретінде ойнауда",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Дана мәзірін жабу",
@@ -378,7 +523,40 @@
 			"deleting": "Жойылуда...",
 			"confirmAction": "Дананы жою"
 		},
-		"ungroupedHeading": "Топтастырылмаған"
+		"ungroupedHeading": "Топтастырылмаған",
+		"loaders": {
+			"vanilla": "Ванилла",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Алдын ала шығарылым",
+			"snapshot": "Снапшот",
+			"beta": "Бета",
+			"alpha": "Альфа",
+			"release": "Шығарылым"
+		},
+		"create": {
+			"loaderVersionRequired": "Жүктеуші нұсқасы міндетті",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Белгішені өңдеу сәтсіз аяқталды",
+			"submitError": "Дананы жасау сәтсіз аяқталды"
+		},
+		"import": {
+			"submitError": "Дананы импорттау сәтсіз аяқталды"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Ойнауға оралу",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "Соңғысына өту",
 			"copied": "Журнал алмасу буферіне көшірілді",
 			"copyError": "Журналды көшіру сәтсіз аяқталды",
-			"shareError": "Журналмен бөлісу сәтсіз аяқталды"
+			"shareError": "Журналмен бөлісу сәтсіз аяқталды",
+			"uploaded": "Журнал жүктеп салынды:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "Барлығы",
 				"enabled": "Қосылған",
-				"disabled": "Өшірілген"
+				"disabled": "Өшірілген",
+				"modJar": "Мод JAR",
+				"packZip": "Пакет ZIP"
 			},
 			"loading": "Контент жүктелуде...",
 			"loadError": "Контентті жүктеу сәтсіз аяқталды: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "Жаңартуларды тексеру",
 			"openFolder": "Қалтаны ашу",
 			"updatesAvailable": "Жаңартулар бар",
-			"updatesDescription": "{{count}} элементке жаңарту қолжетімді.",
 			"updateCurrentLabel": "Қазіргі",
 			"updateLatestLabel": "Жаңа",
 			"applyingUpdates": "Жаңартулар орнатылуда...",
@@ -516,7 +701,32 @@
 			"openFolderError": "Контент қалтасын ашу сәтсіз аяқталды",
 			"selectAllFiltered": "Көрінетіннің барлығын таңдау",
 			"clearSelection": "Таңдауды тазалау",
-			"confirmDeleteItem": "{{name}} дискіден жойылсын ба?"
+			"confirmDeleteItem": "{{name}} дискіден жойылсын ба?",
+			"importLocalSuccess": "{{name}} импортталды",
+			"importLocalError": "Файлды импорттау мүмкін болмады",
+			"importLocalFile": "Файлды импорттау...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Бақыланатын",
+				"identified": "Анықталған",
+				"local": "Жергілікті",
+				"manual": "Қолмен",
+				"unknown": "Белгісіз"
+			},
+			"channels": {
+				"release": "Шығарылым",
+				"beta": "Бета",
+				"alpha": "Альфа",
+				"snapshot": "Снапшот",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Әзірге {{category}} орнатылмаған.",
+			"updatesDescription_one": "{{count}} элементке жаңарту бар.",
+			"updatesDescription_other": "{{count}} элементке жаңарту бар."
 		},
 		"worlds": {
 			"loadingBackups": "Сақтық көшірмелер жүктелуде...",
@@ -533,7 +743,7 @@
 			"quickPlay": "Жылдам ойын",
 			"resetDimension": "Өлшемді қалпына келтіру",
 			"openFolder": "Қалтаны ашу",
-			"resetDimensionLabel": "{{dimension}} қалпына келтіру",
+			"resetDimensionLabel": "Өлшемді қалпына келтіру:",
 			"dimensionNether": "Незер",
 			"dimensionTheEnd": "Энд",
 			"confirmDeleteDimension": "{{dimension}} өлшемінің деректері жойылсын ба? Бұл әрекетті қайтару мүмкін емес.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "Релиз",
 			"Beta": "Бета",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Шығарылым",
+			"beta": "Бета",
+			"alpha": "Альфа",
+			"snapshot": "Снапшот",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Өнімділік",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "Жобаларды іздеу...",
 		"byAuthor": "авторы: {{author}}",
-		"downloadsCount": "{{downloads}} жүктеу",
 		"backToModpacksAria": "Модпактарға оралу",
 		"chooseVersion": "Нұсқаны таңдау",
 		"installTitle": "{{name}} орнату",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "Шейдер панорамасы",
 			"worldSpawn": "Әлем спавнын көрсету",
 			"telemetry": "Өнімділік телеметриясы"
-		}
+		},
+		"openOriginal": "Түпнұсқаны ашу",
+		"loadError": "Жобаларды жүктеу мүмкін болмады.",
+		"noResults": "Сәйкес жобалар табылмады.",
+		"clearFilters": "Сүзгілерді тазалау",
+		"allVersions": "Барлық нұсқалар",
+		"importLocalSuccess": "{{name}} модпагы импортталды",
+		"importLocalError": "Модпак мұрағатын импорттау мүмкін болмады",
+		"importLocal": "Пакетті импорттау",
+		"targetInstance": "Мақсатты дана",
+		"source": "Дереккөз",
+		"version": "Minecraft нұсқасы",
+		"loader": "Жүктеуші",
+		"allLoaders": "Барлық жүктеушілер",
+		"sort": "Сұрыптау",
+		"aggregateLimit": "Барлық дереккөздер Modrinth пен CurseForge нәтижелерін біріктіреді. Нәтижелер әр провайдердің таңдалған ретімен араластырылады, сондықтан провайдерлер арасындағы реттеу шамамен алынады.",
+		"noVersions": "Қолжетімді шығарылымдар жоқ.",
+		"versions": "Нұсқалар",
+		"releaseUnavailable": "Жүктеп алу қолжетімсіз",
+		"instanceName": "Дана атауы",
+		"selectInstance": "Дананы таңдаңыз",
+		"nameExists": "Осындай атауы бар дана бұрыннан бар. Басқа атау таңдаңыз.",
+		"createInstance": "Дана жасау",
+		"selectVersion": "Шығарылымды таңдаңыз",
+		"searchVersions": "Шығарылымдарды, ойын нұсқаларын немесе жүктеушілерді іздеу",
+		"noMatchingVersions": "Сәйкес шығарылымдар жоқ",
+		"noCompatibleVersions": "Бұл дананың Minecraft нұсқасы мен жүктеушісіне сәйкес шығарылымдар жоқ.",
+		"replaceExisting": "Файл бұрыннан бар",
+		"replaceExistingDescription": "Осындай атауы бар файл орнатылған. Оны ауыстыру керек пе?",
+		"replaceFile": "Ауыстыру",
+		"replaceConflict": "Осындай атауы бар файл бұрыннан бар.",
+		"installFailed": "Орнату сәтсіз аяқталды.",
+		"overview": "Шолу",
+		"galleryTitle": "Галерея",
+		"providerPage": "Провайдер бетін ашу",
+		"types": {
+			"modpack": "Модпак"
+		},
+		"filters": {
+			"archive": "Модпак мұрағаты"
+		},
+		"loaders": {
+			"vanilla": "Ванилла",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Шолуға оралу",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} жүктеу",
+		"downloadsCount_other": "{{downloads}} жүктеу"
 	},
 	"news": {
 		"title": "Жаңалықтар мен оқиғалар",
@@ -686,7 +953,8 @@
 			"createInstance": "Дана жасау",
 			"viewOnMinecraftNet": "Minecraft.net сайтында көру",
 			"retry": "Қайталап көру",
-			"showMore": "Тағы көрсету ({{count}} қалды)"
+			"showMore_one": "Тағы көрсету ({{count}} қалды)",
+			"showMore_other": "Тағы көрсету ({{count}} қалды)"
 		},
 		"detail": {
 			"loading": "Толық мазмұн жүктелуде...",
@@ -711,7 +979,9 @@
 			"all": "Барлық әлемдер",
 			"survival": "Тірі қалу",
 			"creative": "Шығармашылық",
-			"hardcore": "Хардкор"
+			"hardcore": "Хардкор",
+			"adventure": "Шытырман оқиға",
+			"spectator": "Бақылаушы"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Жақында ойналған",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "Незер",
-			"theEnd": "Энд"
+			"theEnd": "Энд",
+			"overworld": "Үстіңгі әлем"
 		},
 		"importDialog": {
 			"title": "Әлем мұрағатын импорттау",
@@ -759,7 +1030,9 @@
 			"submit": "Әлемді импорттау",
 			"success": "Әлем импортталды",
 			"error": "Әлемді импорттау сәтсіз аяқталды",
-			"noInstances": "Әлемді импорттамас бұрын Java данасын жасаңыз."
+			"noInstances": "Әлемді импорттамас бұрын Java данасын жасаңыз.",
+			"zipArchiveFilter": "ZIP мұрағаты",
+			"chooseArchivePlaceholder": ".zip әлем мұрағатын таңдаңыз"
 		},
 		"backupsDialog": {
 			"title": "Әлемнің сақтық көшірмелері",
@@ -884,7 +1157,6 @@
 				"waiting": "Тікелей консоль шығысын күтуде…",
 				"loadFailed": "Қашықтағы консольге жазылу мүмкін болмады.",
 				"streamClosed": "Консоль ағыны жабылды.",
-				"logGap": "[{{count}} журнал жолы түсіп қалды]",
 				"truncated": "[қысқартылды]",
 				"commandsReadOnlyNotice": "Қашықтағы консоль әрекеттері қосылғанша, пәрмен жіберу қолжетімсіз.",
 				"commandsUnsupported": "Бұл серверде қашықтағы консоль пәрмендеріне қолдау көрсетілмейді.",
@@ -898,7 +1170,10 @@
 					"tooLong": "Консоль пәрмені ең үлкен ұзындықтан асып кетті.",
 					"invalidChars": "Консоль пәрменінде жол үзілімдері немесе басқару таңбалары болмауы керек.",
 					"leadingSlash": "Сервер консолі пәрмендерінің басындағы '/' таңбасын алып тастаңыз."
-				}
+				},
+				"logGap_one": "[{{count}} журнал жолы түсіп қалды]",
+				"logGap_other": "[{{count}} журнал жолы түсіп қалды]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Ойыншыларды әкімшілеу",
@@ -1036,7 +1311,540 @@
 			"command": "Сервер пәрмені",
 			"sendCommand": "Пәрмен жіберу",
 			"commandsUnavailable": "Пәрмендерді жіберу үшін серверді іске қосыңыз.",
-			"commandFailed": "Пәрменді жіберу мүмкін болмады."
+			"commandFailed": "Пәрменді жіберу мүмкін болмады.",
+			"openConsole": "Консольді ашу",
+			"previousOutput": "Алдыңғы сеанс шығысы"
+		},
+		"addons": {
+			"previous": "Алдыңғы бет",
+			"page": "{{page}}-бет",
+			"next": "Келесі бет",
+			"backToBrowse": "Шолуға оралу",
+			"projectPage": "Провайдер беті",
+			"installation": "Орнату",
+			"release": "Шығарылым",
+			"chooseRelease": "Шығарылымды таңдаңыз",
+			"supportedGameVersions_one": "Minecraft нұсқасы ({{count}})",
+			"supportedGameVersions_other": "Minecraft нұсқалары ({{count}})",
+			"externalDownload": "Провайдер сайтынан жүктеп алу",
+			"stopToInstall": "Қосымшаны орнатпас бұрын серверді тоқтатыңыз.",
+			"installFailed": "Қосымшаны орнату мүмкін болмады.",
+			"loadFailed": "Қосымшаларды жүктеу мүмкін болмады.",
+			"search": "Қосымшаларды іздеу",
+			"installedProject": "{{name}} орнатылды.",
+			"noDownload": "Жүктеп алуға болатын шығарылым жоқ. Қолжетімділігін провайдер бетінен тексеріңіз.",
+			"restrictedPacks": "Кейбір шығарылымдарды тек провайдер бетінен жүктеп алуға болады.",
+			"allPacks": "Барлық пакеттер",
+			"behaviorPacks": "Мінез-құлық пакеттері",
+			"resourcePacks": "Ресурс-пактар",
+			"relevance": "Сәйкестігі бойынша",
+			"downloads": "Жүктеулер",
+			"updated": "Жақында жаңартылған",
+			"newest": "Ең жаңа",
+			"category": "Пакет түрі",
+			"sort": "Сұрыптау",
+			"installed": "Орнатылған",
+			"openPackFolder": "{{label}} қалтасын ашу",
+			"actionFailed": "Қосымша әрекеті сәтсіз аяқталды.",
+			"noneInstalled": "Ешқандай қосымша орнатылмаған.",
+			"browseCatalog": "Каталогты шолу",
+			"activeInWorld": "Әлемде белсенді",
+			"inactiveInWorld": "Әлемде белсенді емес",
+			"remove": "Жою",
+			"installedAddons": "Орнатылған қосымшалар",
+			"checkUpdates": "Жаңартуларды тексеру",
+			"noUpdates": "Бақыланатын қосымшалар үшін жаңартулар табылмады.",
+			"noAdditionalAddons": "Қосымша аддондар орнатылмаған.",
+			"unknownVersion": "Белгісіз нұсқа",
+			"enabled": "Қосылған",
+			"disabled": "Өшірілген",
+			"updateTo": "{{version}} нұсқасына жаңарту",
+			"ingotIntegration": "Ingot интеграциясы",
+			"companion": "Ingot серіктесі",
+			"notInstalled": "Орнатылмаған",
+			"update": "Жаңарту",
+			"clientRequired": "Қосылу үшін ойыншыларға бұл мод та қажет.",
+			"noCompatibleReleases": "Бұл серверге үйлесімді шығарылымдар табылмады.",
+			"stars": "Жұлдыздар",
+			"provider": "Провайдер",
+			"compatibleOnly": "Тек үйлесімділер",
+			"removeTitle": "{{name}} жойылсын ба?",
+			"removeDescription": "Бұл серверден орнатылған файлдарды жояды.",
+			"removeFailed": "Қосымшаны жою мүмкін болмады.",
+			"unsupported": "{{core}} басқарылатын қосымшаларды қолдамайды.",
+			"title": "Сервер қосымшалары",
+			"requiresStopped": "Қосымшаларды өзгерту алдында сервер тоқтатылған болуы керек.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Шығарылым",
+				"beta": "Бета",
+				"alpha": "Альфа"
+			},
+			"openBehaviorPacksFolder": "Мінез-құлық пакеттері қалтасын ашу",
+			"openResourcePacksFolder": "Ресурс-пактар қалтасын ашу"
+		},
+		"players": {
+			"online": "Желіде",
+			"offline": "Желіде емес",
+			"lastSeen": "Соңғы рет {{date}} кірді",
+			"all": "Барлық ойыншылар",
+			"access": "Қатынау",
+			"search": "Ойыншыларды іздеу",
+			"listFailed": "Ойыншылар тізімін жүктеу мүмкін болмады.",
+			"onlineUnavailable": "Желідегі ойыншылар сервер іске қосылған кезде көрсетіледі.",
+			"noneOnline": "Желіде ойыншылар жоқ.",
+			"empty": "Әзірге ешбір ойыншы қосылған жоқ.",
+			"commandSent": "Пәрмен серверге жіберілді.",
+			"commandFailed": "Ойыншы пәрменін жіберу мүмкін болмады.",
+			"ban": "Бұғаттау",
+			"kick": "Шығарып жіберу",
+			"confirmBan": "{{name}} ойыншысына осы серверде тыйым салынсын ба?",
+			"confirmKick": "{{name}} осы серверден ажыратылсын ба?",
+			"moderation": "Ойыншы әрекеттері",
+			"gameMode": "Ойын режимі",
+			"heal": "Емдеу",
+			"feed": "Тамақтандыру",
+			"emptyItems": "Жазылған заттар жоқ.",
+			"durability": "Беріктік {{remaining}} / {{max}}",
+			"health": "Денсаулық",
+			"hunger": "Аштық",
+			"experience": "Тәжірибе деңгейі",
+			"showOnMap": "Картада көрсету",
+			"equipment": "Жабдықтар",
+			"inventory": "Инвентарь",
+			"enderChest": "Эндер сандығы",
+			"effects": "Күй әсерлері",
+			"live": "Тікелей ойыншы деректері",
+			"saved": "Соңғы сақталған ойыншы деректері",
+			"loadFailed": "Ойыншы мәліметтерін жүктеу мүмкін болмады.",
+			"bedrockNote": "Bedrock мұнда ойыншының толық инвентары мен статистикасын ұсынбайды.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Қолданылған жад",
+			"playerHistory": "Желідегі ойыншылар",
+			"tps": "TPS",
+			"performance": "Өнімділік",
+			"cannotConnect": "Серверге қосылу мүмкін емес",
+			"waitingForReply": "Сервер жауабы күтілуде…",
+			"previewLatency": "Кідіріс: {{latency}} мс",
+			"latencyUnavailable": "Кідіріс қолжетімсіз",
+			"noPlayerSample": "Сервер ойыншылардың аттарын бөліскен жоқ.",
+			"noPlayersOnline": "Желіде ойыншылар жоқ",
+			"previewPlayers": "Желіде {{max}} ойыншының {{online}}-і бар",
+			"previewConnection": "Сервер байланысы",
+			"chartLowLabel": "Төм.",
+			"chartAverageLabel": "Орт.",
+			"chartPeakLabel": "Шың",
+			"noSamples": "Деректер күтілуде",
+			"preview": "Серверді алдын ала қарау",
+			"sleepingPreview": "Ойыншы қосылғанда сервер оянады.",
+			"connect": "Қосылу",
+			"previousRun": "Алдыңғы іске қосу",
+			"statsFailed": "Сервер көрсеткіштерін жүктеу мүмкін болмады.",
+			"statsOffline": "Әзірге өнімділік тарихы жоқ.",
+			"storage": "Жад орны",
+			"storageFailed": "Жад орнын өлшеу мүмкін болмады."
+		},
+		"companion": {
+			"title": "Ingot серіктесі",
+			"failed": "Серіктесті жүктеу немесе орнату мүмкін болмады.",
+			"update": "Серіктесті жаңарту",
+			"stopFirst": "Серіктесті орнату немесе жаңарту үшін серверді тоқтатыңыз."
+		},
+		"addresses": {
+			"refresh": "Желі мекенжайларын жаңарту",
+			"thisDevice": "Осы құрылғы",
+			"networks": "Желі мекенжайлары",
+			"failed": "Желі мекенжайларын анықтау мүмкін болмады.",
+			"empty": "Қолжетімді желі мекенжайы жоқ.",
+			"choose": "Екі құрылғы да қол жеткізе алатын желідегі мекенжайды пайдаланыңыз. VPN және виртуалды адаптерлер де көрінуі мүмкін.",
+			"action": "Мекенжайлар"
+		},
+		"import": {
+			"failed": "Сервер мұрағатын импорттау мүмкін болмады.",
+			"title": "Сервер мұрағатын импорттау",
+			"archive": "Ingot экспорты (.zip)",
+			"changeArchive": "Файлды өзгерту",
+			"chooseArchive": "ZIP таңдау",
+			"installing": "Мұрағат импортталуда…",
+			"reading": "Мұрағат дайындалуда…",
+			"progress": "Импорттау барысы",
+			"action": "Серверді импорттау"
+		},
+		"join": {
+			"title": "{{name}} серверіне қосылу",
+			"choose": "Бұл серверге қосылу үшін сәйкес Java данасын таңдаңыз.",
+			"loadFailed": "Даналарыңызды жүктеу мүмкін болмады.",
+			"accountFailed": "Белсенді тіркелгіңізді жүктеу мүмкін болмады.",
+			"accountRequired": "Дананы іске қосу үшін белсенді тіркелгіні таңдаңыз.",
+			"noMatch": "{{version}} нұсқасына сәйкес Java данасы жоқ.",
+			"createInstance": "Дана жасау",
+			"instance": "Клиент данасы",
+			"failed": "Дананы іске қосу мүмкін болмады.",
+			"bedrockManual": "Minecraft Bedrock бағдарламасын ашып, осы мекенжайды қолмен қосыңыз."
+		},
+		"map": {
+			"title": "Әлем картасы",
+			"dimension": "Өлшем",
+			"loadFailed": "Әлемнің жер бедерін оқу мүмкін болмады.",
+			"noWorld": "Әзірге әлемнің жер бедері қолжетімсіз. Сервер жер бедерін жасап, сақтаған соң картаны жаңартыңыз.",
+			"tileError": "Жер бедерін жүктеу мүмкін болмады.",
+			"zoomOut": "Кішірейту",
+			"zoomIn": "Үлкейту",
+			"recenter": "Картаны ортаға келтіру",
+			"terrain": "Әлемнің жер бедері",
+			"unexplored": "Көріністе жер бедері жоқ. Картаны жылжытыңыз немесе ортаға келтіріңіз.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Үстіңгі әлем",
+				"the_nether": "Незер",
+				"the_end": "Энд",
+				"nether": "Незер",
+				"end": "Энд"
+			}
+		},
+		"removal": {
+			"title": "{{name}} жойылсын ба?",
+			"settingsTitle": "Серверді жою",
+			"description": "Бұл серверді Ingot тізімінен алып тастайды. Өшіруді таңдамасаңыз, оның файлдары мен әлемдері сақталады.",
+			"deleteFiles": "Сервер файлдары мен әлемдерін біржола жою",
+			"stopFirst": "Жою алдында серверді тоқтату керек.",
+			"failed": "Серверді жою мүмкін болмады.",
+			"action": "Серверді жою",
+			"settingsDescription": "Жалғастырмас бұрын не жойылатынын қарап шығыңыз."
+		},
+		"openSettings": "{{name}} параметрлері",
+		"storage": {
+			"worldBreakdown": "Әлемдер өлшемдері",
+			"empty": "Сервер файлдары әлі өлшенген жоқ.",
+			"deviceCapacity": "Құрылғыда {{total}} ішінен {{free}} бос",
+			"deviceFree": "Құрылғыда {{size}} бос",
+			"worlds": "Әлемдер",
+			"plugins": "Плагиндер",
+			"logs": "Журналдар",
+			"backups": "Сақтық көшірмелер",
+			"server": "Сервер",
+			"other": "Басқа",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} көшірмесі",
+			"configs": "Конфигурацияны экспорттау",
+			"configsDescription": "Параметрлер, қатынау тізімдері және белгіше.",
+			"full": "Толық мұрағатты экспорттау",
+			"fullDescription": "Әлемдер мен орнатылған қосымшаларды қамтиды.",
+			"failed": "Тасымалдау сәтсіз аяқталды.",
+			"title": "Тасымалдау",
+			"exportTitle": "Экспорттау",
+			"exporting": "Экспортталуда…",
+			"savedArchive": "Мұрағат {{path}} жолына сақталды",
+			"copyTitle": "Көшіру",
+			"copyName": "Көшірме атауы",
+			"duplicating": "Көшірілуде…",
+			"duplicate": "Серверді көшіру",
+			"stopFirst": "Серверді көшіру немесе оның әлемдерін экспорттау үшін оны тоқтатыңыз."
+		},
+		"tunnel": {
+			"title": "Жалпыға ортақ қолжетімділік",
+			"stop": "Туннельді тоқтату",
+			"start": "Туннельді іске қосу",
+			"publicAddress": "Playit жалпыға ортақ мекенжайы",
+			"claim": "Playit тіркелгіңізді байланыстыру",
+			"create": "Playit агенті желіде, бірақ оның туннелі жоқ. Тағайындауға болатын агент арқылы {{port}} жергілікті порты үшін туннель жасаңыз.",
+			"target": "Playit туннелі осы сервердің жергілікті портына ({{port}}) бағытталғанын тексеріңіз.",
+			"createLink": "Туннель жасау",
+			"manage": "Туннельдерді басқару",
+			"description": "Серверді жергілікті желіңізден тыс бөлісу үшін Playit пайдаланыңыз.",
+			"connecting": "Туннель күйі тексерілуде…",
+			"failed": "Playit туннелін жаңарту мүмкін болмады."
+		},
+		"versions": {
+			"title": "Ядро және нұсқа",
+			"description": "Тоқтатылған серверді ауыстырмас бұрын әлемдер мен қосымшалардағы өзгерістерді қарап шығыңыз.",
+			"stopFirst": "Сервер ядросын немесе нұсқасын өзгерту үшін оны тоқтатыңыз.",
+			"failed": "Нұсқа әрекеті сәтсіз аяқталды.",
+			"backup": "Нұсқаның сақтық көшірмесі бар.",
+			"check": "Нұсқа өзгерісін қарау",
+			"backupWorlds": "Нұсқаны өзгертпес бұрын әлемдердің сақтық көшірмесін жасау",
+			"acceptDowngrade": "Жаңа нұсқаларда ашылған әлемдер төменгі нұсқаға қайтарғаннан кейін жарамсыз болып қалуы мүмкін екенін түсінемін.",
+			"confirm": "Нұсқаны қалпына келтіру әрекетін растау",
+			"confirmation": {
+				"recover": "Серверді сақталған нұсқа сақтық көшірмесінен қалпына келтіру керек пе? Сақтық көшірмеден кейін өзгертілген ағымдағы файлдар ауыстырылуы мүмкін.",
+				"undo": "Нұсқа өзгерісін болдырмай, серверді сақталған сақтық көшірмеден қалпына келтіру керек пе?",
+				"discard": "Нұсқаның сақтық көшірмесін біржола өшіру керек пе? Нұсқа өзгерісін болдырмау мүмкін болмайды."
+			},
+			"actions": {
+				"keep": "Қалдыру",
+				"update": "Жаңарту",
+				"disable": "Өшіру",
+				"add": "Қосу",
+				"skip": "Өткізіп жіберу"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Конфигурация файлын таңдаңыз",
+			"fileChanged": "Бұл файл басқа жерде өзгертілді. Соңғы нұсқаны көру үшін нобайдан бас тартыңыз.",
+			"saved": "Сервер параметрлері сақталды",
+			"fileSaveFailed": "Конфигурация файлын сақтау мүмкін болмады.",
+			"configFiles": "Конфигурация файлдары",
+			"fileListFailed": "Конфигурация файлдарының тізімін алу мүмкін болмады.",
+			"noFiles": "Қосымша конфигурация файлдары жоқ.",
+			"fileLoadFailed": "Конфигурация файлын оқу мүмкін болмады.",
+			"fileDraft": "Басқа файлды ашпас бұрын осы нобайды сақтаңыз немесе одан бас тартыңыз.",
+			"iconPreviewFailed": "Белгішені алдын ала қарауды көрсету мүмкін болмады.",
+			"iconDecodeFailed": "Бұл суретті ашу мүмкін болмады.",
+			"iconEncodeFailed": "Белгішені PNG пішіміне түрлендіру мүмкін болмады.",
+			"iconSaveFailed": "Сервер белгішесін сақтау мүмкін болмады.",
+			"iconPreview": "Сервер белгішесін алдын ала қарау",
+			"iconPadding": "Шеткі бос орын",
+			"iconFit": "Бүкіл суретті сыйғызу",
+			"iconFitHelp": "Тіктөртбұрышты суреттің шеттерін сақтап қалу.",
+			"iconSolidBackground": "Тұтас фон",
+			"iconBackgroundColor": "Фон түсі",
+			"changeIcon": "Суретті өзгерту",
+			"uploadIcon": "Сурет таңдау",
+			"iconFormat": "4 МБ дейінгі PNG, JPEG, WebP немесе GIF суретін таңдаңыз.",
+			"iconSaved": "Сервер белгішесі сақталды",
+			"serverIcon": "Сервер белгішесі",
+			"defaultIcon": "Әдепкі белгіше",
+			"iconLoadFailed": "Сервер белгішесін оқу мүмкін болмады.",
+			"name": "Сервер атауы",
+			"port": "Сервер порты",
+			"minimumMemory": "Ең аз жад (МБ)",
+			"maximumMemory": "Ең көп жад (МБ)",
+			"nameRequired": "Сервер атауын енгізіңіз.",
+			"invalidPort": "1024 пен 65534 аралығындағы портты енгізіңіз.",
+			"wholeMemory": "МБ түрінде оң бүтін сан енгізіңіз.",
+			"memoryOrder": "Ең көп жад кемінде ең аз жадқа тең не одан көп болуы керек.",
+			"serverMissing": "Бұл сервер енді тіркелмеген.",
+			"concurrentChange": "Бұл параметрлер басқа жерде өзгертілді. Қайта өңдемес бұрын нобайдан бас тартып, ағымдағы параметрлерді қарап шығыңыз.",
+			"saveFailed": "Сервер параметрлерін сақтау мүмкін болмады.",
+			"identity": "Сәйкестендіру және орындалу ортасы",
+			"otherProperties": "Басқа сипаттар",
+			"propertyInvalidCharacter": "Бұл мәннен нөлдік таңбаларды алып тастаңыз.",
+			"propertyBoolean": "true немесе false енгізіңіз.",
+			"propertySha1": "40 таңбалы он алтылық SHA-1 хэшін енгізіңіз.",
+			"propertyUuid": "8-4-4-4-12 пішіміндегі UUID енгізіңіз.",
+			"propertyJson": "Жарамды JSON нысанын енгізіңіз.",
+			"propertyDecimal": "Ондық сан енгізіңіз.",
+			"propertyWholeNumber": "Бүтін сан енгізіңіз.",
+			"propertyMinimum": "{{min}} немесе одан үлкен мән енгізіңіз.",
+			"propertyMaximum": "{{max}} немесе одан кіші мән енгізіңіз.",
+			"propertiesLoadFailed": "Сервер сипаттарын оқу мүмкін болмады.",
+			"properties": "Сервер сипаттары",
+			"propertiesDescription": "Өзгерістер серверді келесі рет іске қосқанда күшіне енеді.",
+			"searchProperties": "Сипатты табу",
+			"propertyBooleanPlaceholder": "true немесе false таңдаңыз",
+			"propertyChoicePlaceholder": "Мәнді таңдаңыз",
+			"invalidSavedChoice": "Сақталған мән жарамсыз. Қолжетімді нұсқаны таңдаңыз.",
+			"motdPreview": "MOTD алдын ала қарау",
+			"motdEmpty": "Хабарлама жоқ",
+			"stopToEdit": "Конфигурациясын өңдемес бұрын серверді тоқтатыңыз.",
+			"sleepingToEdit": "Бұл сервер әлі де автоматты түрде ояна алады. Конфигурацияны өңдеуді ашу үшін жоғарыдағы «Тоқтату» түймесін пайдаланыңыз.",
+			"waitToEdit": "Сервердің тоқтатылғаны расталғаннан кейін өңдеу қолжетімді болады. Күй қолжетімсіз болса, тексеруді қайталаңыз.",
+			"leftoverToEdit": "Алдыңғы сеанстың сервер процесі әлі жұмыс істеп тұр. Өңдемес бұрын оны қалпына келтіру хабарламасында шешіңіз.",
+			"advancedFiles": "Кеңейтілген конфигурация файлдары",
+			"unsavedTitle": "Сақталмаған сервер параметрлері",
+			"unsavedDescription": "Өңдеуді аяқтау үшін қалыңыз немесе өзгерістерден бас тартып шығыңыз.",
+			"keepEditing": "Өңдеуді жалғастыру",
+			"discardAndLeave": "Бас тарту және шығу",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Сервер тізімінде көрсету",
+				"players": "Ойыншылар және қатынау",
+				"gameplay": "Ойын процесі",
+				"world": "Әлем",
+				"performance": "Өнімділік",
+				"resourcePacks": "Ресурс-пактар",
+				"network": "Желі",
+				"remoteAccess": "Қашықтан қатынау",
+				"scripting": "Скриптинг және диагностика",
+				"advanced": "Кеңейтілген"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Ауыстыруларды қабылдау",
+				"allow-flight": "Ұшуға рұқсат беру",
+				"allow-inbound-script-debugging": "Кіріс скрипт жөндеуге рұқсат беру",
+				"allow-list": "Рұқсат тізімі",
+				"allow-nether": "Незерге рұқсат беру",
+				"allow-outbound-script-debugging": "Шығыс скрипт жөндеуге рұқсат беру",
+				"block-network-ids-are-hashes": "Хэштелген блок желі ID-лерін пайдалану",
+				"broadcast-console-to-ops": "Консольді операторларға тарату",
+				"broadcast-rcon-to-ops": "RCON хабарламаларын операторларға тарату",
+				"bug-report-link": "Қате туралы хабарлау сілтемесі",
+				"chat-restriction": "Чат шектеуі",
+				"chat-spam-threshold-seconds": "Чат спам шегі (секунд)",
+				"client-side-chunk-generation-enabled": "Клиент жағында чанк жасау",
+				"command-spam-threshold-seconds": "Пәрмен спам шегі (секунд)",
+				"compression-algorithm": "Қысу алгоритмі",
+				"compression-threshold": "Қысу шегі",
+				"content-log-file-enabled": "Контент журнал файлын қосу",
+				"default-player-permission-level": "Әдепкі ойыншы рұқсат деңгейі",
+				"diagnostics-capture-auto-start": "Диагностика жазуды автоматты бастау",
+				"diagnostics-capture-max-file-size": "Ең үлкен диагностика файл өлшемі",
+				"diagnostics-capture-max-files": "Ең көп диагностика файлдары",
+				"difficulty": "Қиындық",
+				"disable-client-vibrant-visuals": "Клиенттің жарқын визуалын өшіру",
+				"disable-custom-skins": "Реттелетін скиндерді өшіру",
+				"disable-player-interaction": "Ойыншы өзара әрекетін өшіру",
+				"enable-code-of-conduct": "Мінез-құлық кодексін қосу",
+				"enable-command-block": "Пәрмен блоктарын қосу",
+				"enable-jmx-monitoring": "JMX бақылауын қосу",
+				"enable-lan-visibility": "LAN көрінуін қосу",
+				"enable-query": "Сұрауды (Query) қосу",
+				"enable-rcon": "RCON қосу",
+				"enable-status": "Сервер күйін көрсету",
+				"enforce-secure-profile": "Қауіпсіз профильді талап ету",
+				"enforce-whitelist": "Рұқсат тізімін міндеттеу",
+				"entity-broadcast-range-percentage": "Тіршілік иелерін көрсету ауқымы (%)",
+				"force-gamemode": "Ойын режимін міндеттеу",
+				"force-inbound-debug-port": "Кіріс жөндеу портын міндеттеу",
+				"function-permission-level": "Функция рұқсат деңгейі",
+				"gamemode": "Ойын режимі",
+				"generate-structures": "Құрылымдарды жасау",
+				"generator-settings": "Генератор параметрлері",
+				"hardcore": "Хардкор",
+				"hide-online-players": "Желідегі ойыншыларды жасыру",
+				"initial-disabled-packs": "Бастапқыда өшірілген пакеттер",
+				"initial-enabled-packs": "Бастапқыда қосылған пакеттер",
+				"level-name": "Әлем атауы",
+				"level-seed": "Әлем сиді",
+				"level-type": "Әлем түрі",
+				"log-ips": "Ойыншы IP мекенжайларын журналға жазу",
+				"management-server-allowed-origins": "Басқару серверінің рұқсат етілген көздері",
+				"management-server-enabled": "Басқару серверін қосу",
+				"management-server-host": "Басқару серверінің хосты",
+				"management-server-port": "Басқару серверінің порты",
+				"management-server-secret": "Басқару серверінің құпия кілті",
+				"management-server-tls-enabled": "Басқару серверінің TLS-ін қосу",
+				"management-server-tls-keystore": "Басқару серверінің TLS кілттер қоймасы",
+				"management-server-tls-keystore-password": "Басқару серверінің TLS кілттер қоймасының құпиясөзі",
+				"max-chained-neighbor-updates": "Тізбекті көршілес жаңартулар шегі",
+				"max-players": "Ең көп ойыншы саны",
+				"max-threads": "Ең көп ағын саны",
+				"max-tick-time": "Ең үлкен тик уақыты",
+				"max-world-size": "Әлемнің ең үлкен өлшемі",
+				"motd": "MOTD",
+				"network-compression-threshold": "Желілік қысу шегі",
+				"online-mode": "Онлайн режим",
+				"op-permission-level": "Оператор рұқсат деңгейі",
+				"pause-when-empty-seconds": "Бос болғанда кідірту (секунд)",
+				"player-idle-timeout": "Ойыншының әрекетсіздік уақыты",
+				"player-movement-action-direction-threshold": "Қозғалыс бағытының шегі",
+				"player-position-acceptance-threshold": "Орналасуды қабылдау шегі",
+				"prevent-proxy-connections": "Прокси қосылымдарын болдырмау",
+				"previews-chat": "Чатты алдын ала қарау",
+				"pvp": "PvP",
+				"rate-limit": "Сұраулар шегі",
+				"region-file-compression": "Аймақ файлын қысу",
+				"require-resource-pack": "Ресурс-пакты талап ету",
+				"resource-pack": "Ресурс-пак URL мекенжайы",
+				"resource-pack-id": "Ресурс-пак ID",
+				"resource-pack-prompt": "Ресурс-пак сұрау хабарламасы",
+				"resource-pack-sha1": "Ресурс-пак SHA-1",
+				"script-debugger-auto-attach": "Скрипт жөндеушісін автоматты тіркеу",
+				"script-debugger-auto-attach-connect-address": "Скрипт жөндеушісіне қосылу мекенжайы",
+				"script-debugger-auto-attach-timeout": "Скрипт жөндеушісін тіркеу күту уақыты",
+				"script-debugger-passcode": "Скрипт жөндеушісінің құпия коды",
+				"script-watchdog-enable": "Скрипт бақылаушысын қосу",
+				"script-watchdog-enable-exception-handling": "Скрипт бақылаушысында ерекше жағдайларды өңдеу",
+				"script-watchdog-enable-shutdown": "Скрипт бақылаушысының өшіру әрекеті",
+				"script-watchdog-hang-exception": "Скрипт бақылаушысының қатып қалу ерекше жағдайы",
+				"script-watchdog-hang-threshold": "Скрипт бақылаушысының қатып қалу шегі",
+				"script-watchdog-memory-limit": "Скрипт бақылаушысының жад шегі",
+				"script-watchdog-memory-warning": "Скрипт бақылаушысының жад ескертуі",
+				"script-watchdog-slow-threshold": "Скрипт бақылаушысының баяулау шегі",
+				"script-watchdog-spike-threshold": "Скрипт бақылаушысының жүктеме секіру шегі",
+				"server-authoritative-block-breaking": "Сервер басқаратын блок бұзу",
+				"server-authoritative-dismount-strict": "Қатаң сервер басқаратын түсу",
+				"server-authoritative-entity-interactions-strict": "Қатаң сервер басқаратын тіршілік иесімен әрекеттесу",
+				"server-authoritative-movement-strict": "Қатаң сервер басқаратын қозғалыс",
+				"server-name": "Сервер атауы",
+				"server-port": "Сервер порты",
+				"server-portv6": "Сервер IPv6 порты",
+				"simulation-distance": "Симуляция қашықтығы",
+				"spawn-animals": "Жануарлардың пайда болуы",
+				"spawn-monsters": "Құбыжықтардың пайда болуы",
+				"spawn-npcs": "NPC пайда болуы",
+				"spawn-protection": "Пайда болу аймағын қорғау",
+				"status-heartbeat-interval": "Күй сигналының аралығы",
+				"sync-chunk-writes": "Чанк жазуын синхрондау",
+				"text-filtering-config": "Мәтін сүзу конфигурациясы",
+				"text-filtering-version": "Мәтін сүзу нұсқасы",
+				"texturepack-required": "Текстура пакетін талап ету",
+				"tick-distance": "Тик қашықтығы",
+				"use-native-transport": "Жергілікті (native) тасымалдауды пайдалану",
+				"view-distance": "Көріну қашықтығы",
+				"white-list": "Рұқсат тізімі",
+				"query_port": "Query порты",
+				"rcon_password": "RCON құпиясөзі",
+				"rcon_port": "RCON порты"
+			},
+			"propertyOptions": {
+				"true": "Иә",
+				"false": "Жоқ",
+				"none": "Жоқ",
+				"dropped": "Тасталған",
+				"disabled": "Өшірілген",
+				"adventure": "Шытырман оқиға",
+				"creative": "Шығармашылық",
+				"spectator": "Бақылаушы",
+				"survival": "Тірі қалу",
+				"peaceful": "Бейбіт",
+				"easy": "Оңай",
+				"normal": "Қалыпты",
+				"hard": "Қиын",
+				"visitor": "Келуші",
+				"member": "Мүше",
+				"operator": "Оператор",
+				"connect": "Қосылу",
+				"listen": "Тыңдау",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Әдепкі",
+				"minecraft_flat": "Өте жазық",
+				"minecraft_large_biomes": "Үлкен биомдар",
+				"minecraft_amplified": "Күшейтілген"
+			}
+		},
+		"access": {
+			"updateFailed": "Қатынау тізімін жаңарту мүмкін болмады.",
+			"invalidName": "Әріптерден, сандардан немесе астын сызу белгісінен тұратын Minecraft пайдаланушы атын енгізіңіз.",
+			"confirmAdd": "{{name}} осы тізімге қосылсын ба?",
+			"confirmRemove": "{{name}} осы тізімнен жойылсын ба?",
+			"loadFailed": "Қатынау тізімін жүктеу мүмкін болмады.",
+			"playerName": "Ойыншы аты",
+			"addPlayer": "Ойыншы қосу",
+			"empty": "Бұл тізім бос.",
+			"noMatchingPlayers": "Бұл тізімде сәйкес ойыншылар жоқ.",
+			"operatorLevel": "Рұқсат деңгейі {{level}}",
+			"removeNamed": "{{name}} ойыншысын тізімнен жою",
+			"remove": "Жою",
+			"whitelist": "Рұқсат тізімі",
+			"operators": "Операторлар",
+			"bans": "Бұғатталғандар",
+			"lists": "Қатынау тізімдері",
+			"listType": "Қатынау тізімінің түрі",
+			"bedrockReadOnly": "Bedrock қатынау тізімдері мұнда тек оқуға арналған.",
+			"waitToEdit": "Қатынау тізімдерін сервер күйі расталып, ауысуы аяқталғаннан кейін өңдеуге болады."
+		},
+		"create": {
+			"tabs": {
+				"create": "Жаңасын жасау",
+				"import": "Барын импорттау"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "Скиндер табылмады",
 		"emptyCatalogDescription": "Іздеу сұрауын немесе модель сүзгісін өзгертіп көріңіз.",
 		"emptyMySkinsTitle": "Әзірге сақталған скиндер жоқ",
-		"emptyMySkinsDescription": "Белсенді тіркелгіңіздің скині мен Ely.by жүктеулері осында көрсетіледі."
+		"emptyMySkinsDescription": "Белсенді тіркелгіңіздің скині мен Ely.by жүктеулері осында көрсетіледі.",
+		"fallbackTitle": "Скин #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "скин"
 	},
 	"screenshots": {
 		"title": "Скриншоттар",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "Сурет алмасу буферіне көшірілді",
 			"copyError": "Суретті көшіру сәтсіз аяқталды",
 			"delete": "Жою",
-			"showMore": "Тағы көрсету ({{count}} қалды)",
 			"openFolderError": "Скриншоттар қалтасын ашу сәтсіз аяқталды",
 			"revealError": "Скриншот файлын көрсету сәтсіз аяқталды",
 			"deleteSuccess": "Скриншот жойылды",
-			"deleteError": "Скриншотты жою сәтсіз аяқталды"
+			"deleteError": "Скриншотты жою сәтсіз аяқталды",
+			"showMore_one": "Тағы көрсету ({{count}} қалды)",
+			"showMore_other": "Тағы көрсету ({{count}} қалды)"
 		},
 		"deleteDialog": {
 			"title": "Скриншот жойылсын ба?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "Бәсең мәтін",
 				"border": "Жиек түсі",
 				"destructive": "Қауіп / Жою"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "Қашықтағы сенім қоймасы бүлінген немесе оқылмайды.",
 					"inboundAccessHalted": "Кері қайтарып алуды сақтау мүмкін болмағандықтан, кіріс қашықтан қол жеткізу тоқтатылды. Қайта қоспас бұрын Ingot-ты қайта іске қосып, жадты тексеріңіз.",
 					"endpointBindFailed": "Қашықтағы көлік нүктесін байланыстыру сәтсіз аяқталды."
+				},
+				"advancedToggle": "Желі мәліметтері, реттелетін ретранслятор және құрылғы ID",
+				"gatedReasons": {
+					"unsupportedTarget": "Бұл платформада Интернет режимі шектелген.",
+					"publicRelaysGated": "Жалпыға ортақ ретрансляторлар тексерілгенге дейін шектелген; Интернет режимін қосу үшін реттелетін HTTPS ретранслятор URL мекенжайын баптаңыз."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "Тазалау",
 				"invalidAddressesClientError": "Үтірмен немесе жаңа жолмен бөлінген бір немесе бірнеше жарамды host:port жазбасын енгізіңіз (мекенжай ішінде бос орын болмауы керек) немесе сақталған мекенжайларды жою үшін «Тазалау» батырмасын басыңыз.",
 				"addressesSaved": "Қалпына келтіру мекенжайлары жаңартылды.",
-				"addressesUpdateError": "Қалпына келтіру мекенжайларын жаңарту мүмкін болмады."
+				"addressesUpdateError": "Қалпына келтіру мекенжайларын жаңарту мүмкін болмады.",
+				"displayNamePlaceholder": "Құрылғы атауы (мыс., Ойын ДК)",
+				"renameButton": "Атын өзгерту",
+				"recoveryAddressesLabel": "Қосалқы және белгілі мекенжайлар"
 			},
 			"reconciliation": {
 				"title": "Операцияларды сәйкестендіру",
@@ -1524,6 +2345,11 @@
 					"cancelled": "Болдырылмады",
 					"uncertain": "Белгісіз"
 				}
+			},
+			"defaultDeviceName": "Құрылғы {{id}}",
+			"disconnectReasons": {
+				"timeout": "Қосылым уақыты аяқталды",
+				"resetByPeer": "Қосылым қарсы тараппен үзілді"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "Әдепкі жад бөлу ({{ramGb}} GB)",
-			"sliderAriaLabel": "Бөлінген RAM (GB)"
+			"sliderAriaLabel": "Бөлінген RAM (GB)",
+			"memoryUnavailable": "Құрылғы жады анықталмады. Жад параметрлері қолжетімсіз.",
+			"memorySaveError": "Жад параметрлерін сақтау мүмкін болмады.",
+			"deviceRamLabel": "Анықталған құрылғы RAM-ы",
+			"androidManagedDescription": "Horizon Android ойын жадын автоматты түрде басқарады.",
+			"deviceRamSummary": "Құрылғыда {{deviceGb}} ГБ RAM анықталды. Java үшін {{maxGb}} ГБ дейін бөлуге болады.",
+			"androidJavaDescription": "Android жүйесіндегі Java Edition даналарына қолданылады. Қосымша RAM операциялық жүйе мен GPU үшін сақталады. Horizon жадты автоматты түрде басқарады."
 		},
 		"accounts": {
 			"title": "Қосылған профильдер",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "Есептік деректерсіз, сұраусыз немесе фрагментсіз 256 таңбаға дейінгі HTTPS сурет сілтемесін пайдаланыңыз.",
 			"discordDescription": "Discord-та белсенді дананы, Minecraft нұсқасын және өткен ойын уақытын көрсету.",
 			"workersTitle": "Бір уақыттағы ресурс жүктеушілері",
-			"workersDescription": "Әрбір іске қосу кезінде бір уақытта жүктелетін Minecraft ресурстарының ең көп саны. Келесі іске қосудан бастап қолданылады."
+			"workersDescription": "Әрбір іске қосу кезінде бір уақытта жүктелетін Minecraft ресурстарының ең көп саны. Келесі іске қосудан бастап қолданылады.",
+			"instanceName": "Дана атауы",
+			"gameVersion": "Minecraft нұсқасы",
+			"elapsedTime": "Өткен уақыт",
+			"activityDetails": "Белсенділік мәліметтері",
+			"discordPreview": "Мысал белсенділік",
+			"discordPlaying": "Ойнауда",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Бұл жинақта Discord белсенділігі қолжетімсіз.",
+			"preferencesFailed": "Интеграция параметрлерін жаңарту мүмкін болмады.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "Әдепкі терезе биіктігі",
 				"resetAriaLabel": "Терезе ажыратымдылығын әдепкіге қайтару",
 				"presetsLabel": "Үлгілер:",
-				"presetDefault": "Әдепкі"
+				"presetDefault": "Әдепкі",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "Е",
+				"heightShort": "Б",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Ойын деректерін синхрондау",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "Пактарды ашу",
 				"bellAuthTitle": "Microsoft сеансының мерзімі бітті",
 				"bellAuthMessage": "Онлайн іске қоспас бұрын Alex_Craft тіркелгі деректерін жаңартыңыз.",
-				"bellAuthAction": "Тіркелгілер"
+				"bellAuthAction": "Тіркелгілер",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} с"
+		},
+		"controlsHeading": "Басқару элементтері және пішін өрістері",
+		"buttonDefault": "Әдепкі",
+		"buttonSecondary": "Қосалқы",
+		"buttonOutline": "Контурлы",
+		"buttonGhost": "Мөлдір",
+		"buttonDestructive": "Жоюшы",
+		"buttonLink": "Сілтеме",
+		"disabled": "Өшірілген",
+		"surfacesHeading": "Мәзірлер, қабаттасулар және қозғалыс",
+		"tokensHeading": "Тақырып және типографика",
+		"controls": {
+			"iconButtonAria": "Белгіше түймесі",
+			"sizeXs": "XS",
+			"sizeSmall": "Кіші",
+			"sizeDefault": "Әдепкі",
+			"sizeLarge": "Үлкен",
+			"inputLabel": "Енгізу өрісі",
+			"inputPlaceholder": "Мән енгізіңіз",
+			"disabledInputLabel": "Өшірілген өріс",
+			"disabledInputValue": "Қолжетімсіз",
+			"passwordLabel": "Құпиясөз",
+			"passwordPlaceholder": "Құпиясөзді енгізіңіз",
+			"invalidInputLabel": "Жарамсыз енгізу",
+			"invalidInputValue": "Жарамсыз мән",
+			"inputGroupLabel": "Енгізу тобы",
+			"searchPlaceholder": "Іздеу",
+			"searchInputLabel": "Іздеу өрісі",
+			"selectLabel": "Таңдау",
+			"searchableSelectLabel": "Ізделетін таңдау",
+			"textareaLabel": "Мәтін аймағы",
+			"textareaPlaceholder": "Хабарлама жазыңыз",
+			"switchLabel": "Ауыстырғыш",
+			"switchEnabled": "Қосылған",
+			"switchDisabled": "Өшірілген"
+		},
+		"surfaces": {
+			"dropdownLabel": "Ашылмалы мәзір",
+			"actionsButton": "Әрекеттер",
+			"openItem": "Ашу",
+			"unavailableItem": "Қолжетімсіз",
+			"removeItem": "Жою",
+			"popoverLabel": "Қалқымалы терезе",
+			"popoverTitle": "Қалқымалы терезе мазмұны",
+			"popoverDescription": "Бекітілген шағын беткей.",
+			"dialogLabel": "Диалог",
+			"dialogTitle": "Диалог мысалы",
+			"dialogDescription": "Тақырыбы, сипаттамасы және әрекеті бар диалог.",
+			"continueButton": "Жалғастыру",
+			"drawerLabel": "Жылжымалы панель",
+			"drawerTitle": "Жылжымалы панель мысалы",
+			"drawerDescription": "Бейімделгіш төменгі панель.",
+			"toggleAnimation": "Анимацияны ауыстыру",
+			"animatedContent": "Анимацияланған мазмұн",
+			"commandLabel": "Пәрмен",
+			"commandPlaceholder": "Пәрмендерді іздеу",
+			"commandEmpty": "Нәтиже жоқ",
+			"commandGroup": "Мысалдар",
+			"commandSettings": "Параметрлер",
+			"scrollAreaLabel": "Айналдыру аймағы",
+			"scrollItems": {
+				"one": "Бір",
+				"two": "Екі",
+				"three": "Үш",
+				"four": "Төрт",
+				"five": "Бес",
+				"six": "Алты",
+				"seven": "Жеті",
+				"eight": "Сегіз"
 			}
+		},
+		"tokens": {
+			"background": "Фон",
+			"card": "Карта",
+			"popover": "Қалқымалы терезе",
+			"primary": "Негізгі",
+			"secondary": "Қосалқы",
+			"muted": "Бәсең",
+			"accent": "Екпінді",
+			"destructive": "Жоюшы",
+			"headingSample": "Тақырып",
+			"bodySample": "Негізгі мәтін",
+			"supportingSample": "Қосымша мәтін"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "Бастау",
 			"pillFast": "Жылдам нативті іске қосу",
 			"pillModpacks": "Модпактар мен әлемдер",
-			"pillThemes": "Арнайы тақырыптар мен орналасулар"
+			"pillThemes": "Арнайы тақырыптар мен орналасулар",
+			"title": "{{appName}} бағдарламасына қош келдіңіз"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "Ойын әдепкілері",
 			"subtitle": "Жаңа Minecraft даналары үшін әдепкі жад бөлуді орнатыңыз.",
-			"ramLabel": "Әдепкі RAM бөлу"
+			"ramLabel": "Әдепкі RAM бөлу",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "Аяқталмаған Microsoft кіруі табылды",
 				"pendingDescription": "Алдыңғы кіру әрекеті үзілді. Тоқтаған жерден жалғастырыңыз немесе жаңадан бастау үшін болдырмаңыз.",
 				"resume": "Кіруді жалғастыру",
-				"discard": "Болдырмау"
+				"discard": "Болдырмау",
+				"copyCodeAria": "{{code}} құрылғы кодын көшіру"
 			},
 			"ely": {
 				"title": "Ely.by тіркелгісі",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "Өріске дана қалтасының толық жолын қойып, «Сканерлеу» батырмасын басыңыз.",
 			"launchersLabel": "Анықталған лаунчерлер",
-			"launcherCount": "{{count}} дана",
 			"notDetected": "Анықталмады",
 			"customPathLabel": "Немесе арнайы қалтадан импорттау",
 			"customPathPlaceholder": "Дана қалтасының жолы (мысалы, .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "Дана атауы",
 			"moreOptions": "Көшірілетін қосымша файлдар",
 			"submit": "Дананы импорттау",
-			"successToast": "Дана импортталды"
+			"successToast": "Дана импортталды",
+			"copyMods": "Модтарды көшіру",
+			"copyConfigs": "Конфигурацияларды көшіру",
+			"copySaves": "Әлемдерді көшіру",
+			"copyResourcePacks": "Ресурс-пактарды көшіру",
+			"copyOptions": "options.txt файлын көшіру",
+			"copyServers": "Серверлер тізімін көшіру",
+			"copyScreenshots": "Скриншоттарды көшіру",
+			"copyExtraData": "Пакеттің қосымша деректерін көшіру",
+			"launcherCount_one": "{{count}} дана",
+			"launcherCount_other": "{{count}} дана"
 		},
 		"newPage": {
 			"tabs": {
@@ -2266,8 +3215,8 @@
 		"title": "Minecraft: Bedrock Edition",
 		"installed": "Орнатылған",
 		"notInstalled": "Орнатылмаған",
-		"editionPreview": "Preview",
-		"editionRetail": "Retail",
+		"editionPreview": "Алдын ала қарау",
+		"editionRetail": "Ресми нұсқа",
 		"subtitle": "Windows Bedrock Edition орнатуыңызды іске қосыңыз немесе басқарыңыз.",
 		"openWorlds": "Әлемдерді ашу",
 		"readyToPlay": "Ойнауға дайын",
@@ -2275,8 +3224,8 @@
 		"play": "Ойнау",
 		"msStoreEdition": "Microsoft Store нұсқасы",
 		"installStore": "Microsoft Store-дан орнату",
-		"editionPreviewShort": "Preview",
-		"editionRetailShort": "Retail",
+		"editionPreviewShort": "Алдын ала",
+		"editionRetailShort": "Ресми",
 		"selectAria": "Minecraft: Bedrock Edition таңдау",
 		"actionsAria": "Bedrock Edition әрекеттері",
 		"installFromStore": "Store-дан орнату",
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "Сәйкес нұсқалар жоқ",
 		"loaderVersionNotNeeded": "Жүктеуші нұсқасы",
 		"searchLoaderVersion": "Жүктеуші нұсқаларын іздеу...",
-		"notRequiredForLoader": "{{loader}} үшін қажет емес"
+		"notRequiredForLoader": "{{loader}} үшін қажет емес",
+		"groups": {
+			"snapshots": "Снапшоттар",
+			"older": "Ескі нұсқалар",
+			"releases": "Шығарылымдар",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Снапшот",
+			"old_beta": "Ескі бета",
+			"old_alpha": "Ескі альфа",
+			"pre_release": "Алдын ала шығарылым",
+			"release": "Шығарылым"
+		},
+		"pinnedHorizonNotice": "Horizon даналары өз шығарылымына бекітілген. Басқа шығарылымды пайдалану үшін жаңа Horizon данасын жасаңыз.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "соңғы",
+			"recommended": "ұсынылатын",
+			"auto": "авто"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Дана сәтті экспортталды.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "Бұл пак туралы қысқаша сипаттама",
 		"includedContent": "Қосылған контент",
 		"includedContentDesc": "Төменде бүкіл санаттарды ауыстырыңыз немесе жеке файлдарды дәл баптаңыз.",
-		"selectedSummary": "{{count}} файл · {{size}}",
 		"partial": "ішінара",
 		"sections": {
 			"mods": "Модтар",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "Экспорт аяқталды",
 		"completeStats": "Барлық файлдар: {{total}} · Шешілген: {{resolved}} · Енгізілген: {{embedded}}",
-		"stickySummary": "{{count}} файлды ({{size}}) экспорттауға дайын",
 		"exporting": "Экспортталуда...",
-		"exportButton": "Дананы экспорттау"
+		"exportButton": "Дананы экспорттау",
+		"selectedSummary_one": "{{count}} файл · {{size}}",
+		"selectedSummary_other": "{{count}} файл · {{size}}",
+		"stickySummary_one": "{{count}} файлды экспорттауға дайын ({{size}})",
+		"stickySummary_other": "{{count}} файлды экспорттауға дайын ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "Дананың RAM шектеулерін, Java файлын және JVM аргументтерін баптаңыз.",
 			"overrideLabel": "Жаһандық жадты қайта анықтау",
 			"minRam": "Ең аз RAM",
-			"maxRam": "Ең көп RAM"
+			"maxRam": "Ең көп RAM",
+			"androidRenderer": "Android рендерері",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — Ескі MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Жарамсыз белгіше файлы",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}} ортаққа экспортталды",
 			"exportError": "Экспорттау сәтсіз аяқталды",
 			"inheritedSummary": "Жаһандық әдепкі қолданылуда (5 санаттың {{count}}-ы қосылған)",
-			"overrideLabel": "Жаһандық синхрондау параметрлерін қайта анықтау"
+			"overrideLabel": "Жаһандық синхрондау параметрлерін қайта анықтау",
+			"categories": {
+				"options": "Параметрлер",
+				"servers": "Серверлер",
+				"resourcePacks": "Ресурс-пактар",
+				"commandHistory": "Пәрмендер тарихы",
+				"creativeHotbars": "Шығармашылық жылдам тақталары"
+			}
 		},
 		"unsavedChanges": "Сізде сақталмаған өзгерістер бар",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "Жаһандық терезе параметрлерін қайта анықтау"
 		},
 		"runningReadOnly": "Бұл дана қазір іске қосылған. Параметрлерді өзгерту үшін оны тоқтатыңыз."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} Б",
+			"kb": "{{value}} КБ",
+			"mb": "{{value}} МБ",
+			"gb": "{{value}} ГБ",
+			"tb": "{{value}} ТБ"
+		},
+		"duration": {
+			"minutes": "{{value}} мин",
+			"hours": "{{value}} сағ",
+			"hoursMinutes": "{{hours}} сағ {{minutes}} мин"
+		},
+		"memory": {
+			"mb": "{{value}} МБ",
+			"gb": "{{value}} ГБ",
+			"gbWithMb": "{{gb}} ГБ ({{mb}} МБ)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

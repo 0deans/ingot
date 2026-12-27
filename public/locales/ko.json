@@ -50,7 +50,29 @@
 		"saveChanges": "변경 사항 저장",
 		"none": "없음",
 		"showLess": "접기",
-		"browse": "찾아보기"
+		"browse": "찾아보기",
+		"previous": "이전",
+		"next": "다음",
+		"hide": "숨기기",
+		"show": "표시",
+		"cancelling": "취소 중…",
+		"justNow": "방금 전",
+		"never": "없음",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "오류"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot 런처",
 		"statusIdle": "유휴 상태",
-		"statusActive": "{{count}}개 활성",
 		"collapseSidebar": "사이드바 접기",
 		"expandSidebar": "사이드바 펼치기",
 		"collapseSidebarAria": "사이드바 레일 접기",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "활성 프로세스 닫기",
-			"dismissAria": "프로세스 팝오버 닫기"
+			"dismissAria": "프로세스 팝오버 닫기",
+			"waitingForPlayers": "플레이어 대기 중",
+			"installingPack": "모드팩",
+			"phaseLabels": {
+				"preparing": "준비 중...",
+				"installing": "설치 중...",
+				"starting": "시작 중...",
+				"downloading": "다운로드 중...",
+				"verifying": "확인 중...",
+				"stopping": "중지 중..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "알림",
 			"centerAria": "알림 센터",
 			"dismissToastAria": "알림 닫기",
-			"unreadAria": "알림 (읽지 않음 {{count}}개)",
 			"newCount": "{{count}}개 새 알림",
 			"readAll": "모두 읽음",
 			"clearAllAriaLabel": "모든 알림 지우기",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "{{title}} 닫기",
 			"timeAgo": {
 				"justNow": "방금 전",
-				"minutesAgo": "{{count}}분 전",
-				"hoursAgo": "{{count}}시간 전",
-				"daysAgo": "{{count}}일 전"
+				"minutesAgo_one": "{{count}}분 전",
+				"minutesAgo_other": "{{count}}분 전",
+				"hoursAgo_one": "{{count}}시간 전",
+				"hoursAgo_other": "{{count}}시간 전",
+				"daysAgo_one": "{{count}}일 전",
+				"daysAgo_other": "{{count}}일 전"
 			},
 			"categories": {
 				"instance": "인스턴스",
@@ -198,8 +235,17 @@
 				"download": "다운로드",
 				"auth": "계정",
 				"system": "시스템"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "알림 (읽지 않음 {{count}}개)",
+			"unreadAria_other": "알림 (읽지 않음 {{count}}개)"
+		},
+		"recoveryStatus": "복구",
+		"titlebarFallback": "제목 표시줄 대체",
+		"sidebarRecoveryAria": "사이드바 복구",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}}개 활성",
+		"statusActive_other": "{{count}}개 활성"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "런처 백엔드와 통신하는 동안 예기치 않은 오류가 발생했습니다.",
 				"renderDescription": "이 페이지에서 렌더링 오류가 발생했습니다. 제목 표시줄과 탐색 메뉴는 계속 사용할 수 있으므로 다시 시도하거나 화면을 전환할 수 있습니다."
 			}
+		},
+		"unexpected": "예기치 않은 오류가 발생했습니다.",
+		"openExternalLinkFailed": "외부 링크를 열 수 없습니다",
+		"unsupportedExternalUrl": "지원되지 않는 외부 URL",
+		"browserBlockedExternalLink": "브라우저가 외부 링크 열기를 차단했습니다",
+		"androidFilePickerUnavailable": "Android 파일 선택기를 사용할 수 없습니다.",
+		"androidFilePickerFailed": "파일을 선택할 수 없습니다.",
+		"deviceMemoryUnavailable": "기기 메모리 용량을 확인할 수 없습니다.",
+		"remoteSessionMismatch": "원격 구독 응답 메타데이터 불일치",
+		"remoteCatalogMismatch": "원격 카탈로그 응답이 활성 피어/세션과 일치하지 않습니다",
+		"remoteSessionRetired": "피어 {{peerId}}용 원격 세션 {{sessionId}} 사용이 종료되었습니다",
+		"passwordInput": {
+			"show": "비밀번호 표시",
+			"hide": "비밀번호 숨기기"
+		},
+		"icon": {
+			"readDataUrlFailed": "아이콘 파일을 데이터 URL로 읽지 못했습니다",
+			"readFailed": "아이콘 파일을 읽지 못했습니다",
+			"canvasUnavailable": "2D 캔버스 컨텍스트를 생성하지 못했습니다",
+			"invalidImage": "유효하지 않은 이미지 파일",
+			"mustBeImage": "아이콘 파일은 이미지여야 합니다",
+			"tooLarge": "아이콘 파일은 4MB 이하이어야 합니다"
+		},
+		"archive": {
+			"readChunkFailed": "아카이브 청크를 읽을 수 없습니다.",
+			"invalidChunk": "유효하지 않은 아카이브 청크입니다.",
+			"invalidEncoding": "유효하지 않은 아카이브 인코딩입니다."
+		},
+		"imageCopy": {
+			"readFailed": "이미지를 읽지 못했습니다 (HTTP {{status}})",
+			"canvasUnavailable": "캔버스 2D 컨텍스트를 사용할 수 없습니다",
+			"encodeFailed": "이미지를 PNG로 인코딩하지 못했습니다"
+		},
+		"skinUpload": {
+			"readFailed": "스킨 파일을 읽지 못했습니다"
+		},
+		"updater": {
+			"checkFailed": "업데이트를 확인할 수 없습니다.",
+			"invalidMetadata": "업데이터에서 유효하지 않은 업데이트 메타데이터를 받았습니다.",
+			"defaultNotes": "Ingot의 새 버전을 설치할 준비가 되었습니다.",
+			"previewInstallBlocked": "이 미리 보기 업데이트는 설치할 수 없습니다. 먼저 업데이트를 확인하세요.",
+			"restartRequired": "업데이트가 설치되었습니다. 완료하려면 Ingot을 다시 시작하세요.",
+			"mockNotes": "셸 애니메이션 개선, UI 컨트롤 통일 및 전반적인 안정성 수정."
+		},
+		"qrScanner": {
+			"emptyCode": "스캔한 QR 코드에 텍스트가 없습니다.",
+			"unavailable": "이 기기에서는 QR 스캐너를 사용할 수 없습니다.",
+			"failed": "QR 코드 스캔에 실패했습니다.",
+			"unrecognized": "인식할 수 없는 QR 스캔 응답을 받았습니다.",
+			"startFailed": "QR 스캐너를 시작할 수 없습니다."
+		},
+		"androidHost": {
+			"bridgeFailed": "Android 포그라운드 서비스 브리지 호출에 실패했습니다.",
+			"disposed": "Android 호스트 서비스 코디네이터가 해제되었습니다.",
+			"multicastSyncFailed": "Android 멀티캐스트 검색 잠금을 동기화할 수 없습니다.",
+			"multicastUnavailable": "Android 멀티캐스트 검색 브리지를 사용할 수 없습니다.",
+			"notificationTitleServer": "Ingot 서버 호스트",
+			"notificationTitleTunnel": "Ingot 터널 활성",
+			"notificationTitleRemote": "Ingot 원격 호스트",
+			"notificationRemoteActive": "원격 호스팅 활성",
+			"notificationServersAndTunnels": "{{servers}} 및 {{tunnels}} 활성",
+			"notificationServersRunning_one": "서버 {{count}}개 실행 중",
+			"notificationServersRunning_other": "서버 {{count}}개 실행 중",
+			"notificationTunnelsActive_one": "터널 {{count}}개 활성",
+			"notificationTunnelsActive_other": "터널 {{count}}개 활성",
+			"serverCount_one": "서버 {{count}}개",
+			"serverCount_other": "서버 {{count}}개",
+			"tunnelCount_one": "터널 {{count}}개",
+			"tunnelCount_other": "터널 {{count}}개"
+		},
+		"customTheme": {
+			"invalidHex": "유효한 16진수 색상(#RGB, #RGBA, #RRGGBB 또는 #RRGGBBAA)을 사용하세요.",
+			"unsupportedColor": "16진수(#rrggbb) 또는 유효한 rgb(), hsl(), oklch(), oklab() 색상 구문을 사용하세요.",
+			"invalidFunctionSyntax": "유효하지 않은 {{fnName}}() 구문입니다. 채널과 선택적 알파 값을 확인하세요.",
+			"invalidAlpha": "{{fnName}}()의 알파 값 \"{{alpha}}\"이 유효하지 않습니다. 0–1 또는 0%–100%를 사용하세요.",
+			"invalidChannels": "유효하지 않은 {{fnName}}() 채널 값이거나 범위를 벗어난 구성 요소입니다.",
+			"colorRequired": "색상 값은 필수입니다.",
+			"colorTooLong": "색상 값은 64자 이하이어야 합니다.",
+			"invalidColor": "유효하지 않은 CSS 색상 값입니다.",
+			"emptyJson": "테마 JSON은 비어 있을 수 없습니다.",
+			"invalidJsonSyntax": "유효하지 않은 JSON 구문입니다.",
+			"invalidJson": "유효하지 않은 JSON: {{message}}",
+			"rootPath": "루트",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "오늘",
 			"yesterday": "어제",
 			"lastWeek": "지난주",
-			"hoursAgoShort": "{{count}}시간 전",
-			"daysAgoShort": "{{count}}일 전",
-			"weeksAgoShort": "{{count}}주 전",
-			"hoursAgoLong": "{{count}}시간 전",
-			"daysAgoLong": "{{count}}일 전",
-			"weeksAgoLong": "{{count}}주 전",
-			"weekAgoLong": "{{count}}주 전"
+			"justNow": "방금 전",
+			"minutesAgoShort_one": "{{formattedCount}}분 전",
+			"minutesAgoShort_other": "{{formattedCount}}분 전",
+			"hoursAgoShort_one": "{{count}}시간 전",
+			"hoursAgoShort_other": "{{count}}시간 전",
+			"daysAgoShort_one": "{{count}}일 전",
+			"daysAgoShort_other": "{{count}}일 전",
+			"weeksAgoShort_one": "{{count}}주 전",
+			"weeksAgoShort_other": "{{count}}주 전",
+			"hoursAgoLong_one": "{{count}}시간 전",
+			"hoursAgoLong_other": "{{count}}시간 전",
+			"daysAgoLong_one": "{{count}}일 전",
+			"daysAgoLong_other": "{{count}}일 전",
+			"weeksAgoLong_one": "{{count}}주 전",
+			"weeksAgoLong_other": "{{count}}주 전"
 		},
 		"allInstancesHeading": "모든 인스턴스",
 		"noMatchesTitle": "필터와 일치하는 인스턴스가 없습니다",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "클릭하여 색상 태그 전환",
 			"cycleTagAria": "{{name}}의 태그 색상 전환",
 			"played": "{{playtime}} 플레이",
-			"neverPlayed": "플레이 기록 없음"
+			"neverPlayed": "플레이 기록 없음",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "플레이 계정",
@@ -312,7 +454,10 @@
 			"launchAnother": "추가 실행",
 			"stopAll": "모두 중지 ({{count}})",
 			"manageProcessesAria": "중지할 실행 중인 프로세스 선택",
-			"runningProcessesTitle": "실행 중인 프로세스 ({{count}})"
+			"runningProcessesTitle": "실행 중인 프로세스 ({{count}})",
+			"playingAsNamed": "{{username}} 계정으로 플레이 중",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "인스턴스 컨텍스트 메뉴 닫기",
@@ -378,7 +523,40 @@
 			"deleting": "삭제 중...",
 			"confirmAction": "인스턴스 삭제"
 		},
-		"ungroupedHeading": "미분류"
+		"ungroupedHeading": "미분류",
+		"loaders": {
+			"vanilla": "바닐라",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "프리릴리스",
+			"snapshot": "스냅샷",
+			"beta": "베타",
+			"alpha": "알파",
+			"release": "정식 버전"
+		},
+		"create": {
+			"loaderVersionRequired": "로더 버전이 필요합니다",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "아이콘을 처리하지 못했습니다",
+			"submitError": "인스턴스를 생성하지 못했습니다"
+		},
+		"import": {
+			"submitError": "인스턴스를 가져오지 못했습니다"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "플레이로 돌아가기",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "최신으로 이동",
 			"copied": "로그가 클립보드에 복사되었습니다",
 			"copyError": "로그를 복사하지 못했습니다",
-			"shareError": "로그를 공유하지 못했습니다"
+			"shareError": "로그를 공유하지 못했습니다",
+			"uploaded": "로그 업로드됨:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "전체",
 				"enabled": "활성화됨",
-				"disabled": "비활성화됨"
+				"disabled": "비활성화됨",
+				"modJar": "모드 JAR",
+				"packZip": "팩 ZIP"
 			},
 			"loading": "콘텐츠 불러오는 중...",
 			"loadError": "콘텐츠를 불러오지 못했습니다: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "업데이트 확인",
 			"openFolder": "폴더 열기",
 			"updatesAvailable": "업데이트 가능",
-			"updatesDescription": "{{count}}개 항목에 업데이트가 있습니다.",
 			"updateCurrentLabel": "현재",
 			"updateLatestLabel": "새 버전",
 			"applyingUpdates": "업데이트 적용 중...",
@@ -516,7 +701,32 @@
 			"openFolderError": "콘텐츠 폴더를 열지 못했습니다",
 			"selectAllFiltered": "표시된 항목 모두 선택",
 			"clearSelection": "선택 해제",
-			"confirmDeleteItem": "디스크에서 {{name}}을(를) 삭제하시겠습니까?"
+			"confirmDeleteItem": "디스크에서 {{name}}을(를) 삭제하시겠습니까?",
+			"importLocalSuccess": "{{name}} 가져오기 완료",
+			"importLocalError": "파일을 가져올 수 없습니다",
+			"importLocalFile": "파일 가져오기...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "추적됨",
+				"identified": "식별됨",
+				"local": "로컬",
+				"manual": "수동",
+				"unknown": "알 수 없음"
+			},
+			"channels": {
+				"release": "정식 버전",
+				"beta": "베타",
+				"alpha": "알파",
+				"snapshot": "스냅샷",
+				"lts": "LTS"
+			},
+			"emptyCategory": "아직 설치된 {{category}} 항목이 없습니다.",
+			"updatesDescription_one": "{{count}}개 항목에 업데이트가 있습니다.",
+			"updatesDescription_other": "{{count}}개 항목에 업데이트가 있습니다."
 		},
 		"worlds": {
 			"loadingBackups": "백업 불러오는 중...",
@@ -533,7 +743,7 @@
 			"quickPlay": "빠른 플레이",
 			"resetDimension": "차원 초기화",
 			"openFolder": "폴더 열기",
-			"resetDimensionLabel": "{{dimension}} 초기화",
+			"resetDimensionLabel": "차원 초기화:",
 			"dimensionNether": "네더",
 			"dimensionTheEnd": "엔드",
 			"confirmDeleteDimension": "{{dimension}} 차원 데이터를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "릴리스",
 			"Beta": "베타",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "정식 버전",
+			"beta": "베타",
+			"alpha": "알파",
+			"snapshot": "스냅샷",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "성능",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "프로젝트 검색...",
 		"byAuthor": "제작: {{author}}",
-		"downloadsCount": "다운로드 {{downloads}}회",
 		"backToModpacksAria": "모드팩으로 돌아가기",
 		"chooseVersion": "버전 선택",
 		"installTitle": "{{name}} 설치",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "셰이더 파노라마",
 			"worldSpawn": "월드 스폰 쇼케이스",
 			"telemetry": "성능 텔레메트리"
-		}
+		},
+		"openOriginal": "원본 열기",
+		"loadError": "프로젝트를 불러올 수 없습니다.",
+		"noResults": "일치하는 프로젝트가 없습니다.",
+		"clearFilters": "필터 초기화",
+		"allVersions": "모든 버전",
+		"importLocalSuccess": "모드팩 {{name}} 가져오기 완료",
+		"importLocalError": "모드팩 아카이브를 가져올 수 없습니다",
+		"importLocal": "팩 가져오기",
+		"targetInstance": "대상 인스턴스",
+		"source": "출처",
+		"version": "Minecraft 버전",
+		"loader": "로더",
+		"allLoaders": "모든 로더",
+		"sort": "정렬",
+		"aggregateLimit": "모든 출처는 Modrinth와 CurseForge 결과를 합쳐서 표시합니다. 각 제공업체의 정렬 순서대로 혼합되므로 제공업체 간 순서는 대략적입니다.",
+		"noVersions": "사용 가능한 릴리스가 없습니다.",
+		"versions": "버전",
+		"releaseUnavailable": "다운로드 불가",
+		"instanceName": "인스턴스 이름",
+		"selectInstance": "인스턴스 선택",
+		"nameExists": "같은 이름의 인스턴스가 이미 있습니다. 다른 이름을 선택하세요.",
+		"createInstance": "인스턴스 생성",
+		"selectVersion": "릴리스 선택",
+		"searchVersions": "릴리스, 게임 버전 또는 로더 검색",
+		"noMatchingVersions": "일치하는 릴리스가 없습니다",
+		"noCompatibleVersions": "이 인스턴스의 Minecraft 버전 및 로더와 일치하는 릴리스가 없습니다.",
+		"replaceExisting": "파일이 이미 존재합니다",
+		"replaceExistingDescription": "같은 이름의 파일이 이미 설치되어 있습니다. 교체할까요?",
+		"replaceFile": "교체",
+		"replaceConflict": "같은 이름의 파일이 이미 존재합니다.",
+		"installFailed": "설치에 실패했습니다.",
+		"overview": "개요",
+		"galleryTitle": "갤러리",
+		"providerPage": "제공업체 페이지 열기",
+		"types": {
+			"modpack": "모드팩"
+		},
+		"filters": {
+			"archive": "모드팩 아카이브"
+		},
+		"loaders": {
+			"vanilla": "바닐라",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "탐색으로 돌아가기",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "다운로드 {{downloads}}회",
+		"downloadsCount_other": "다운로드 {{downloads}}회"
 	},
 	"news": {
 		"title": "뉴스 및 이벤트",
@@ -686,7 +953,8 @@
 			"createInstance": "인스턴스 생성",
 			"viewOnMinecraftNet": "Minecraft.net에서 보기",
 			"retry": "다시 시도",
-			"showMore": "더 보기 ({{count}}개 남음)"
+			"showMore_one": "더 보기 ({{count}}개 남음)",
+			"showMore_other": "더 보기 ({{count}}개 남음)"
 		},
 		"detail": {
 			"loading": "전체 콘텐츠 불러오는 중...",
@@ -711,7 +979,9 @@
 			"all": "모든 월드",
 			"survival": "서바이벌",
 			"creative": "크리에이티브",
-			"hardcore": "하드코어"
+			"hardcore": "하드코어",
+			"adventure": "모험",
+			"spectator": "관전"
 		},
 		"sorts": {
 			"lastPlayedDesc": "최근 플레이순",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "네더",
-			"theEnd": "엔드"
+			"theEnd": "엔드",
+			"overworld": "오버월드"
 		},
 		"importDialog": {
 			"title": "월드 아카이브 가져오기",
@@ -759,7 +1030,9 @@
 			"submit": "월드 가져오기",
 			"success": "월드를 가져왔습니다",
 			"error": "월드를 가져오지 못했습니다",
-			"noInstances": "월드를 가져오기 전에 Java 인스턴스를 먼저 생성하세요."
+			"noInstances": "월드를 가져오기 전에 Java 인스턴스를 먼저 생성하세요.",
+			"zipArchiveFilter": "ZIP 아카이브",
+			"chooseArchivePlaceholder": ".zip 월드 아카이브 선택"
 		},
 		"backupsDialog": {
 			"title": "월드 백업",
@@ -884,7 +1157,6 @@
 				"waiting": "실시간 콘솔 출력 대기 중…",
 				"loadFailed": "원격 콘솔을 구독할 수 없습니다.",
 				"streamClosed": "콘솔 스트림이 닫혔습니다.",
-				"logGap": "[로그 {{count}}줄 누락됨]",
 				"truncated": "[잘림]",
 				"commandsReadOnlyNotice": "원격 콘솔 작업이 활성화되기 전까지 원격 명령 전송을 사용할 수 없습니다.",
 				"commandsUnsupported": "이 서버에서는 원격 콘솔 명령을 지원하지 않습니다.",
@@ -898,7 +1170,10 @@
 					"tooLong": "콘솔 명령이 최대 길이를 초과했습니다.",
 					"invalidChars": "콘솔 명령에는 줄 바꿈이나 제어 문자를 포함할 수 없습니다.",
 					"leadingSlash": "서버 콘솔 명령에서 맨 앞의 '/'를 제거하세요."
-				}
+				},
+				"logGap_one": "[로그 {{count}}줄 누락됨]",
+				"logGap_other": "[로그 {{count}}줄 누락됨]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "플레이어 관리",
@@ -1036,7 +1311,540 @@
 			"command": "서버 명령",
 			"sendCommand": "명령 전송",
 			"commandsUnavailable": "명령을 보내려면 서버를 시작하세요.",
-			"commandFailed": "명령을 전송하지 못했습니다."
+			"commandFailed": "명령을 전송하지 못했습니다.",
+			"openConsole": "콘솔 열기",
+			"previousOutput": "이전 세션 출력"
+		},
+		"addons": {
+			"previous": "이전 페이지",
+			"page": "{{page}}페이지",
+			"next": "다음 페이지",
+			"backToBrowse": "탐색으로 돌아가기",
+			"projectPage": "제공업체 페이지",
+			"installation": "설치",
+			"release": "릴리스",
+			"chooseRelease": "릴리스 선택",
+			"supportedGameVersions_one": "Minecraft 버전 ({{count}})",
+			"supportedGameVersions_other": "Minecraft 버전 ({{count}})",
+			"externalDownload": "제공업체 사이트에서 다운로드",
+			"stopToInstall": "애드온을 설치하기 전에 서버를 중지하세요.",
+			"installFailed": "애드온을 설치할 수 없습니다.",
+			"loadFailed": "애드온을 불러올 수 없습니다.",
+			"search": "애드온 검색",
+			"installedProject": "{{name}} 설치됨.",
+			"noDownload": "다운로드할 수 있는 릴리스가 없습니다. 제공업체 페이지에서 확인하세요.",
+			"restrictedPacks": "일부 릴리스는 제공업체 페이지에서만 다운로드할 수 있습니다.",
+			"allPacks": "모든 팩",
+			"behaviorPacks": "행동 팩",
+			"resourcePacks": "리소스 팩",
+			"relevance": "관련도순",
+			"downloads": "다운로드순",
+			"updated": "최근 업데이트순",
+			"newest": "최신순",
+			"category": "팩 유형",
+			"sort": "정렬",
+			"installed": "설치됨",
+			"openPackFolder": "{{label}} 폴더 열기",
+			"actionFailed": "애드온 작업에 실패했습니다.",
+			"noneInstalled": "설치된 애드온이 없습니다.",
+			"browseCatalog": "카탈로그 탐색",
+			"activeInWorld": "월드에서 활성",
+			"inactiveInWorld": "월드에서 비활성",
+			"remove": "제거",
+			"installedAddons": "설치된 애드온",
+			"checkUpdates": "업데이트 확인",
+			"noUpdates": "추적 중인 애드온에 대한 업데이트가 없습니다.",
+			"noAdditionalAddons": "추가로 설치된 애드온이 없습니다.",
+			"unknownVersion": "알 수 없는 버전",
+			"enabled": "활성화됨",
+			"disabled": "비활성화됨",
+			"updateTo": "{{version}} 버전으로 업데이트",
+			"ingotIntegration": "Ingot 통합",
+			"companion": "Ingot 컴패니언",
+			"notInstalled": "설치되지 않음",
+			"update": "업데이트",
+			"clientRequired": "참가하려면 플레이어도 이 모드가 필요합니다.",
+			"noCompatibleReleases": "이 서버와 호환되는 릴리스를 찾지 못했습니다.",
+			"stars": "별점",
+			"provider": "제공업체",
+			"compatibleOnly": "호환 항목만",
+			"removeTitle": "{{name}} 항목을 제거할까요?",
+			"removeDescription": "이 서버에서 설치된 파일이 제거됩니다.",
+			"removeFailed": "애드온을 제거할 수 없습니다.",
+			"unsupported": "{{core}} 코어는 관리형 애드온을 지원하지 않습니다.",
+			"title": "서버 애드온",
+			"requiresStopped": "애드온을 변경하려면 먼저 서버를 중지해야 합니다.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "정식 버전",
+				"beta": "베타",
+				"alpha": "알파"
+			},
+			"openBehaviorPacksFolder": "행동 팩 폴더 열기",
+			"openResourcePacksFolder": "리소스 팩 폴더 열기"
+		},
+		"players": {
+			"online": "온라인",
+			"offline": "오프라인",
+			"lastSeen": "마지막 접속: {{date}}",
+			"all": "모든 플레이어",
+			"access": "접근 권한",
+			"search": "플레이어 검색",
+			"listFailed": "플레이어 목록을 불러올 수 없습니다.",
+			"onlineUnavailable": "실시간 플레이어는 서버가 실행 중일 때 표시됩니다.",
+			"noneOnline": "온라인 플레이어가 없습니다.",
+			"empty": "아직 참가한 플레이어가 없습니다.",
+			"commandSent": "서버에 명령을 보냈습니다.",
+			"commandFailed": "플레이어 명령을 보낼 수 없습니다.",
+			"ban": "차단",
+			"kick": "추방",
+			"confirmBan": "이 서버에서 {{name}} 플레이어를 차단할까요?",
+			"confirmKick": "이 서버에서 {{name}} 플레이어의 연결을 끊을까요?",
+			"moderation": "플레이어 작업",
+			"gameMode": "게임 모드",
+			"heal": "회복",
+			"feed": "포만감 채우기",
+			"emptyItems": "기록된 아이템이 없습니다.",
+			"durability": "내구도 {{remaining}} / {{max}}",
+			"health": "체력",
+			"hunger": "허기",
+			"experience": "경험치 레벨",
+			"showOnMap": "지도에서 보기",
+			"equipment": "장비",
+			"inventory": "인벤토리",
+			"enderChest": "엔더 상자",
+			"effects": "상태 효과",
+			"live": "실시간 플레이어 데이터",
+			"saved": "마지막으로 저장된 플레이어 데이터",
+			"loadFailed": "플레이어 세부 정보를 불러올 수 없습니다.",
+			"bedrockNote": "Bedrock에서는 여기에 전체 플레이어 인벤토리나 통계를 제공하지 않습니다.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "사용된 메모리",
+			"playerHistory": "온라인 플레이어",
+			"tps": "TPS",
+			"performance": "성능",
+			"cannotConnect": "서버에 연결할 수 없음",
+			"waitingForReply": "서버 응답 대기 중…",
+			"previewLatency": "지연 시간 {{latency}} ms",
+			"latencyUnavailable": "지연 시간 확인 불가",
+			"noPlayerSample": "서버가 플레이어 이름을 공유하지 않았습니다.",
+			"noPlayersOnline": "온라인 플레이어 없음",
+			"previewPlayers": "온라인 플레이어 {{online}} / {{max}}명",
+			"previewConnection": "서버 연결",
+			"chartLowLabel": "최저",
+			"chartAverageLabel": "평균",
+			"chartPeakLabel": "최고",
+			"noSamples": "샘플 대기 중",
+			"preview": "서버 미리 보기",
+			"sleepingPreview": "플레이어가 접속하면 서버가 깨어납니다.",
+			"connect": "연결",
+			"previousRun": "이전 실행",
+			"statsFailed": "서버 지표를 불러올 수 없습니다.",
+			"statsOffline": "아직 성능 기록이 없습니다.",
+			"storage": "저장 공간",
+			"storageFailed": "저장 공간을 측정할 수 없습니다."
+		},
+		"companion": {
+			"title": "Ingot 컴패니언",
+			"failed": "컴패니언을 불러오거나 설치할 수 없습니다.",
+			"update": "컴패니언 업데이트",
+			"stopFirst": "컴패니언을 설치하거나 업데이트하려면 서버를 중지하세요."
+		},
+		"addresses": {
+			"refresh": "네트워크 주소 새로고침",
+			"thisDevice": "이 기기",
+			"networks": "네트워크 주소",
+			"failed": "네트워크 주소를 찾을 수 없습니다.",
+			"empty": "사용 가능한 네트워크 주소가 없습니다.",
+			"choose": "두 기기 모두 접근할 수 있는 네트워크의 주소를 사용하세요. VPN 및 가상 어댑터도 표시될 수 있습니다.",
+			"action": "주소"
+		},
+		"import": {
+			"failed": "서버 아카이브를 가져올 수 없습니다.",
+			"title": "서버 아카이브 가져오기",
+			"archive": "Ingot 내보내기 (.zip)",
+			"changeArchive": "파일 변경",
+			"chooseArchive": "ZIP 선택",
+			"installing": "아카이브 가져오는 중…",
+			"reading": "아카이브 준비 중…",
+			"progress": "가져오기 진행률",
+			"action": "서버 가져오기"
+		},
+		"join": {
+			"title": "{{name}} 서버 참가",
+			"choose": "이 서버에 연결할 일치하는 Java 인스턴스를 선택하세요.",
+			"loadFailed": "인스턴스를 불러올 수 없습니다.",
+			"accountFailed": "활성 계정을 불러올 수 없습니다.",
+			"accountRequired": "인스턴스를 실행하려면 활성 계정을 선택하세요.",
+			"noMatch": "{{version}} 버전과 일치하는 Java 인스턴스가 없습니다.",
+			"createInstance": "인스턴스 생성",
+			"instance": "클라이언트 인스턴스",
+			"failed": "인스턴스를 실행할 수 없습니다.",
+			"bedrockManual": "Minecraft Bedrock을 열고 이 주소를 수동으로 추가하세요."
+		},
+		"map": {
+			"title": "월드 지도",
+			"dimension": "차원",
+			"loadFailed": "월드 지형을 읽을 수 없습니다.",
+			"noWorld": "아직 사용할 수 있는 월드 지형이 없습니다. 서버가 지형을 생성하고 저장한 후 지도를 새로고침하세요.",
+			"tileError": "지형을 불러올 수 없습니다.",
+			"zoomOut": "축소",
+			"zoomIn": "확대",
+			"recenter": "지도 가운데로",
+			"terrain": "월드 지형",
+			"unexplored": "표시된 지형이 없습니다. 지도를 이동하거나 가운데로 맞추세요.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "오버월드",
+				"the_nether": "네더",
+				"the_end": "엔드",
+				"nether": "네더",
+				"end": "엔드"
+			}
+		},
+		"removal": {
+			"title": "{{name}} 서버를 제거할까요?",
+			"settingsTitle": "서버 제거",
+			"description": "Ingot에서 서버를 제거합니다. 삭제를 선택하지 않는 한 파일과 월드는 유지됩니다.",
+			"deleteFiles": "서버 파일 및 월드 영구 삭제",
+			"stopFirst": "제거하기 전에 서버를 중지해야 합니다.",
+			"failed": "서버를 제거할 수 없습니다.",
+			"action": "서버 제거",
+			"settingsDescription": "계속하기 전에 제거될 항목을 확인하세요."
+		},
+		"openSettings": "{{name}} 설정",
+		"storage": {
+			"worldBreakdown": "월드 용량",
+			"empty": "아직 측정된 서버 파일이 없습니다.",
+			"deviceCapacity": "기기 전체 {{total}} 중 {{free}} 사용 가능",
+			"deviceFree": "기기에서 {{size}} 사용 가능",
+			"worlds": "월드",
+			"plugins": "플러그인",
+			"logs": "로그",
+			"backups": "백업",
+			"server": "서버",
+			"other": "기타",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} 복사본",
+			"configs": "설정 내보내기",
+			"configsDescription": "설정, 접근 목록 및 아이콘.",
+			"full": "전체 아카이브 내보내기",
+			"fullDescription": "월드와 설치된 애드온을 포함합니다.",
+			"failed": "전송에 실패했습니다.",
+			"title": "전송",
+			"exportTitle": "내보내기",
+			"exporting": "내보내는 중…",
+			"savedArchive": "아카이브 저장됨: {{path}}",
+			"copyTitle": "복제",
+			"copyName": "복사본 이름",
+			"duplicating": "복제 중…",
+			"duplicate": "서버 복제",
+			"stopFirst": "복제하거나 월드를 내보내려면 서버를 중지하세요."
+		},
+		"tunnel": {
+			"title": "공개 공유",
+			"stop": "터널 중지",
+			"start": "터널 시작",
+			"publicAddress": "Playit 공개 주소",
+			"claim": "Playit 계정 연결",
+			"create": "Playit 에이전트가 온라인 상태이지만 터널이 없습니다. 할당 가능한 에이전트를 사용하여 로컬 포트 {{port}}용 터널을 만드세요.",
+			"target": "Playit 터널이 이 서버의 로컬 포트({{port}})를 가리키는지 확인하세요.",
+			"createLink": "터널 만들기",
+			"manage": "터널 관리",
+			"description": "Playit을 사용하여 로컬 네트워크 외부와 서버를 공유하세요.",
+			"connecting": "터널 상태 확인 중…",
+			"failed": "Playit 터널을 업데이트할 수 없습니다."
+		},
+		"versions": {
+			"title": "코어 및 버전",
+			"description": "중지된 서버를 전환하기 전에 월드 및 애드온 변경 사항을 검토하세요.",
+			"stopFirst": "코어나 버전을 변경하려면 서버를 중지하세요.",
+			"failed": "버전 작업에 실패했습니다.",
+			"backup": "사용 가능한 버전 백업이 있습니다.",
+			"check": "버전 변경 검토",
+			"backupWorlds": "버전을 변경하기 전에 월드 백업",
+			"acceptDowngrade": "최신 버전에서 연 월드를 다운그레이드하면 사용할 수 없게 될 수 있음을 이해합니다.",
+			"confirm": "버전 복구 작업 확인",
+			"confirmation": {
+				"recover": "저장된 버전 백업에서 서버를 복구할까요? 백업 이후 변경된 현재 파일이 덮어씌워질 수 있습니다.",
+				"undo": "버전 변경을 취소하고 저장된 백업에서 서버를 복원할까요?",
+				"discard": "버전 백업을 영구적으로 삭제할까요? 버전 변경을 취소할 수 없게 됩니다."
+			},
+			"actions": {
+				"keep": "유지",
+				"update": "업데이트",
+				"disable": "비활성화",
+				"add": "추가",
+				"skip": "건너뛰기"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "설정 파일 선택",
+			"fileChanged": "이 파일이 다른 곳에서 변경되었습니다. 최신 버전을 확인하려면 초안을 버리세요.",
+			"saved": "서버 설정 저장됨",
+			"fileSaveFailed": "설정 파일을 저장할 수 없습니다.",
+			"configFiles": "설정 파일",
+			"fileListFailed": "설정 파일 목록을 가져올 수 없습니다.",
+			"noFiles": "추가 설정 파일이 없습니다.",
+			"fileLoadFailed": "설정 파일을 읽을 수 없습니다.",
+			"fileDraft": "다른 파일을 열기 전에 이 초안을 저장하거나 버리세요.",
+			"iconPreviewFailed": "아이콘 미리 보기를 렌더링할 수 없습니다.",
+			"iconDecodeFailed": "이 이미지를 열 수 없습니다.",
+			"iconEncodeFailed": "아이콘을 PNG로 변환할 수 없습니다.",
+			"iconSaveFailed": "서버 아이콘을 저장할 수 없습니다.",
+			"iconPreview": "서버 아이콘 미리 보기",
+			"iconPadding": "여백",
+			"iconFit": "전체 이미지 맞추기",
+			"iconFitHelp": "직사각형 이미지의 가장자리를 유지합니다.",
+			"iconSolidBackground": "단색 배경",
+			"iconBackgroundColor": "배경색",
+			"changeIcon": "이미지 변경",
+			"uploadIcon": "이미지 선택",
+			"iconFormat": "최대 4 MB의 PNG, JPEG, WebP 또는 GIF 이미지를 선택하세요.",
+			"iconSaved": "서버 아이콘 저장됨",
+			"serverIcon": "서버 아이콘",
+			"defaultIcon": "기본 아이콘",
+			"iconLoadFailed": "서버 아이콘을 읽을 수 없습니다.",
+			"name": "서버 이름",
+			"port": "서버 포트",
+			"minimumMemory": "최소 메모리 (MB)",
+			"maximumMemory": "최대 메모리 (MB)",
+			"nameRequired": "서버 이름을 입력하세요.",
+			"invalidPort": "1024에서 65534 사이의 포트를 입력하세요.",
+			"wholeMemory": "MB 단위의 양의 정수를 입력하세요.",
+			"memoryOrder": "최대 메모리는 최소 메모리 이상이어야 합니다.",
+			"serverMissing": "이 서버는 더 이상 등록되어 있지 않습니다.",
+			"concurrentChange": "설정이 다른 곳에서 변경되었습니다. 다시 편집하기 전에 초안을 버리고 현재 설정을 확인하세요.",
+			"saveFailed": "서버 설정을 저장할 수 없습니다.",
+			"identity": "식별 정보 및 런타임",
+			"otherProperties": "기타 속성",
+			"propertyInvalidCharacter": "이 값에서 null 문자를 제거하세요.",
+			"propertyBoolean": "true 또는 false를 입력하세요.",
+			"propertySha1": "40자리 16진수 SHA-1 해시를 입력하세요.",
+			"propertyUuid": "8-4-4-4-12 형식의 UUID를 입력하세요.",
+			"propertyJson": "유효한 JSON 객체를 입력하세요.",
+			"propertyDecimal": "소수를 입력하세요.",
+			"propertyWholeNumber": "정수를 입력하세요.",
+			"propertyMinimum": "{{min}} 이상을 입력하세요.",
+			"propertyMaximum": "{{max}} 이하를 입력하세요.",
+			"propertiesLoadFailed": "서버 속성을 읽을 수 없습니다.",
+			"properties": "서버 속성",
+			"propertiesDescription": "변경 사항은 다음에 서버를 시작할 때 적용됩니다.",
+			"searchProperties": "속성 찾기",
+			"propertyBooleanPlaceholder": "true 또는 false 선택",
+			"propertyChoicePlaceholder": "값 선택",
+			"invalidSavedChoice": "저장된 값이 유효하지 않습니다. 사용 가능한 옵션을 선택하세요.",
+			"motdPreview": "MOTD 미리 보기",
+			"motdEmpty": "메시지 없음",
+			"stopToEdit": "설정을 편집하기 전에 서버를 중지하세요.",
+			"sleepingToEdit": "이 서버는 아직 자동으로 깨어날 수 있습니다. 위에서 중지를 눌러 설정 편집 잠금을 해제하세요.",
+			"waitToEdit": "서버 중지가 확인되면 편집할 수 있습니다. 상태를 확인할 수 없으면 상태 확인을 다시 시도하세요.",
+			"leftoverToEdit": "이전 세션의 서버 프로세스가 아직 실행 중입니다. 편집하기 전에 복구 안내에서 해결하세요.",
+			"advancedFiles": "고급 설정 파일",
+			"unsavedTitle": "저장되지 않은 서버 설정",
+			"unsavedDescription": "계속 편집하거나 변경 사항을 버리고 나가세요.",
+			"keepEditing": "계속 편집",
+			"discardAndLeave": "버리고 나가기",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "서버 목록 표시",
+				"players": "플레이어 및 접근",
+				"gameplay": "게임플레이",
+				"world": "월드",
+				"performance": "성능",
+				"resourcePacks": "리소스 팩",
+				"network": "네트워크",
+				"remoteAccess": "원격 접근",
+				"scripting": "스크립팅 및 진단",
+				"advanced": "고급"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "전송 수락",
+				"allow-flight": "비행 허용",
+				"allow-inbound-script-debugging": "인바운드 스크립트 디버깅 허용",
+				"allow-list": "허용 목록",
+				"allow-nether": "네더 허용",
+				"allow-outbound-script-debugging": "아웃바운드 스크립트 디버깅 허용",
+				"block-network-ids-are-hashes": "해시된 블록 네트워크 ID 사용",
+				"broadcast-console-to-ops": "관리자에게 콘솔 브로드캐스트",
+				"broadcast-rcon-to-ops": "관리자에게 RCON 브로드캐스트",
+				"bug-report-link": "버그 신고 링크",
+				"chat-restriction": "채팅 제한",
+				"chat-spam-threshold-seconds": "채팅 스팸 임계값 (초)",
+				"client-side-chunk-generation-enabled": "클라이언트 측 청크 생성",
+				"command-spam-threshold-seconds": "명령 스팸 임계값 (초)",
+				"compression-algorithm": "압축 알고리즘",
+				"compression-threshold": "압축 임계값",
+				"content-log-file-enabled": "콘텐츠 로그 파일 활성화",
+				"default-player-permission-level": "기본 플레이어 권한 레벨",
+				"diagnostics-capture-auto-start": "진단 캡처 자동 시작",
+				"diagnostics-capture-max-file-size": "최대 진단 파일 크기",
+				"diagnostics-capture-max-files": "최대 진단 파일 수",
+				"difficulty": "난이도",
+				"disable-client-vibrant-visuals": "클라이언트 생생한 비주얼 비활성화",
+				"disable-custom-skins": "사용자 지정 스킨 비활성화",
+				"disable-player-interaction": "플레이어 상호작용 비활성화",
+				"enable-code-of-conduct": "행동 강령 활성화",
+				"enable-command-block": "명령 블록 활성화",
+				"enable-jmx-monitoring": "JMX 모니터링 활성화",
+				"enable-lan-visibility": "LAN 공개 활성화",
+				"enable-query": "쿼리 활성화",
+				"enable-rcon": "RCON 활성화",
+				"enable-status": "서버 상태 표시",
+				"enforce-secure-profile": "보안 프로필 강제",
+				"enforce-whitelist": "허용 목록 강제",
+				"entity-broadcast-range-percentage": "엔티티 브로드캐스트 범위 (%)",
+				"force-gamemode": "게임 모드 강제",
+				"force-inbound-debug-port": "인바운드 디버그 포트 강제",
+				"function-permission-level": "함수 권한 레벨",
+				"gamemode": "게임 모드",
+				"generate-structures": "구조물 생성",
+				"generator-settings": "생성기 설정",
+				"hardcore": "하드코어",
+				"hide-online-players": "온라인 플레이어 숨기기",
+				"initial-disabled-packs": "초기 비활성 팩",
+				"initial-enabled-packs": "초기 활성 팩",
+				"level-name": "월드 이름",
+				"level-seed": "월드 시드",
+				"level-type": "월드 유형",
+				"log-ips": "플레이어 IP 주소 기록",
+				"management-server-allowed-origins": "관리 서버 허용 출처",
+				"management-server-enabled": "관리 서버 활성화",
+				"management-server-host": "관리 서버 호스트",
+				"management-server-port": "관리 서버 포트",
+				"management-server-secret": "관리 서버 비밀 키",
+				"management-server-tls-enabled": "관리 서버 TLS 활성화",
+				"management-server-tls-keystore": "관리 서버 TLS 키 저장소",
+				"management-server-tls-keystore-password": "관리 서버 TLS 키 저장소 비밀번호",
+				"max-chained-neighbor-updates": "최대 연쇄 인접 업데이트",
+				"max-players": "최대 플레이어",
+				"max-threads": "최대 스레드",
+				"max-tick-time": "최대 틱 시간",
+				"max-world-size": "최대 월드 크기",
+				"motd": "MOTD",
+				"network-compression-threshold": "네트워크 압축 임계값",
+				"online-mode": "온라인 모드",
+				"op-permission-level": "관리자 권한 레벨",
+				"pause-when-empty-seconds": "비어 있을 때 일시 정지 (초)",
+				"player-idle-timeout": "플레이어 유휴 시간 초과",
+				"player-movement-action-direction-threshold": "이동 방향 임계값",
+				"player-position-acceptance-threshold": "위치 허용 임계값",
+				"prevent-proxy-connections": "프록시 연결 차단",
+				"previews-chat": "채팅 미리 보기",
+				"pvp": "PvP",
+				"rate-limit": "속도 제한",
+				"region-file-compression": "지역 파일 압축",
+				"require-resource-pack": "리소스 팩 필수",
+				"resource-pack": "리소스 팩 URL",
+				"resource-pack-id": "리소스 팩 ID",
+				"resource-pack-prompt": "리소스 팩 안내 메시지",
+				"resource-pack-sha1": "리소스 팩 SHA-1",
+				"script-debugger-auto-attach": "스크립트 디버거 자동 연결",
+				"script-debugger-auto-attach-connect-address": "스크립트 디버거 연결 주소",
+				"script-debugger-auto-attach-timeout": "스크립트 디버거 연결 시간 초과",
+				"script-debugger-passcode": "스크립트 디버거 암호",
+				"script-watchdog-enable": "스크립트 워치독 활성화",
+				"script-watchdog-enable-exception-handling": "스크립트 워치독 예외 처리",
+				"script-watchdog-enable-shutdown": "스크립트 워치독 종료",
+				"script-watchdog-hang-exception": "스크립트 워치독 멈춤 예외",
+				"script-watchdog-hang-threshold": "스크립트 워치독 멈춤 임계값",
+				"script-watchdog-memory-limit": "스크립트 워치독 메모리 제한",
+				"script-watchdog-memory-warning": "스크립트 워치독 메모리 경고",
+				"script-watchdog-slow-threshold": "스크립트 워치독 지연 임계값",
+				"script-watchdog-spike-threshold": "스크립트 워치독 급증 임계값",
+				"server-authoritative-block-breaking": "서버 권한 블록 파괴",
+				"server-authoritative-dismount-strict": "엄격한 서버 권한 하차",
+				"server-authoritative-entity-interactions-strict": "엄격한 서버 권한 엔티티 상호작용",
+				"server-authoritative-movement-strict": "엄격한 서버 권한 이동",
+				"server-name": "서버 이름",
+				"server-port": "서버 포트",
+				"server-portv6": "서버 IPv6 포트",
+				"simulation-distance": "시뮬레이션 거리",
+				"spawn-animals": "동물 생성",
+				"spawn-monsters": "몬스터 생성",
+				"spawn-npcs": "NPC 생성",
+				"spawn-protection": "스폰 보호",
+				"status-heartbeat-interval": "상태 하트비트 간격",
+				"sync-chunk-writes": "청크 쓰기 동기화",
+				"text-filtering-config": "텍스트 필터링 설정",
+				"text-filtering-version": "텍스트 필터링 버전",
+				"texturepack-required": "텍스처 팩 필수",
+				"tick-distance": "틱 거리",
+				"use-native-transport": "네이티브 전송 사용",
+				"view-distance": "시야 거리",
+				"white-list": "허용 목록",
+				"query_port": "쿼리 포트",
+				"rcon_password": "RCON 비밀번호",
+				"rcon_port": "RCON 포트"
+			},
+			"propertyOptions": {
+				"true": "참",
+				"false": "거짓",
+				"none": "없음",
+				"dropped": "차단됨",
+				"disabled": "비활성화됨",
+				"adventure": "모험",
+				"creative": "크리에이티브",
+				"spectator": "관전",
+				"survival": "서바이벌",
+				"peaceful": "평화로움",
+				"easy": "쉬움",
+				"normal": "보통",
+				"hard": "어려움",
+				"visitor": "방문자",
+				"member": "구성원",
+				"operator": "관리자",
+				"connect": "연결",
+				"listen": "수신 대기",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "기본",
+				"minecraft_flat": "완전한 평지",
+				"minecraft_large_biomes": "넓은 바이옴",
+				"minecraft_amplified": "증폭"
+			}
+		},
+		"access": {
+			"updateFailed": "접근 목록을 업데이트할 수 없습니다.",
+			"invalidName": "영문자, 숫자 또는 밑줄로 이루어진 Minecraft 사용자 이름을 입력하세요.",
+			"confirmAdd": "{{name}} 플레이어를 이 목록에 추가할까요?",
+			"confirmRemove": "{{name}} 플레이어를 이 목록에서 제거할까요?",
+			"loadFailed": "접근 목록을 불러올 수 없습니다.",
+			"playerName": "플레이어 이름",
+			"addPlayer": "플레이어 추가",
+			"empty": "이 목록은 비어 있습니다.",
+			"noMatchingPlayers": "이 목록에 일치하는 플레이어가 없습니다.",
+			"operatorLevel": "권한 레벨 {{level}}",
+			"removeNamed": "목록에서 {{name}} 제거",
+			"remove": "제거",
+			"whitelist": "허용 목록",
+			"operators": "관리자",
+			"bans": "차단 목록",
+			"lists": "접근 목록",
+			"listType": "접근 목록 유형",
+			"bedrockReadOnly": "Bedrock 접근 목록은 여기에서 읽기 전용입니다.",
+			"waitToEdit": "서버 상태가 확인되고 상태 전환이 끝나면 접근 목록을 편집할 수 있습니다."
+		},
+		"create": {
+			"tabs": {
+				"create": "새로 만들기",
+				"import": "기존 항목 가져오기"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "스킨을 찾을 수 없습니다",
 		"emptyCatalogDescription": "검색어 또는 모델 필터를 조정해 보세요.",
 		"emptyMySkinsTitle": "아직 저장된 스킨이 없습니다",
-		"emptyMySkinsDescription": "활성 계정 스킨과 Ely.by 업로드 스킨이 여기에 표시됩니다."
+		"emptyMySkinsDescription": "활성 계정 스킨과 Ely.by 업로드 스킨이 여기에 표시됩니다.",
+		"fallbackTitle": "스킨 #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "스킨"
 	},
 	"screenshots": {
 		"title": "스크린샷",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "이미지가 클립보드에 복사되었습니다",
 			"copyError": "이미지를 복사하지 못했습니다",
 			"delete": "삭제",
-			"showMore": "더 보기 ({{count}}개 남음)",
 			"openFolderError": "스크린샷 폴더를 열지 못했습니다",
 			"revealError": "스크린샷 파일을 표시하지 못했습니다",
 			"deleteSuccess": "스크린샷이 삭제되었습니다",
-			"deleteError": "스크린샷을 삭제하지 못했습니다"
+			"deleteError": "스크린샷을 삭제하지 못했습니다",
+			"showMore_one": "더 보기 ({{count}}개 남음)",
+			"showMore_other": "더 보기 ({{count}}개 남음)"
 		},
 		"deleteDialog": {
 			"title": "스크린샷을 삭제하시겠습니까?",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "보조 텍스트",
 				"border": "테두리 색상",
 				"destructive": "위험 / 삭제"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "원격 신뢰 저장소가 손상되었거나 읽을 수 없습니다.",
 					"inboundAccessHalted": "취소 정보를 저장하지 못해 인바운드 원격 액세스가 중단되었습니다. Ingot을 다시 시작하고 저장소를 확인한 후 다시 활성화하세요.",
 					"endpointBindFailed": "원격 전송 엔드포인트를 바인딩하지 못했습니다."
+				},
+				"advancedToggle": "네트워크 세부 정보, 사용자 지정 릴레이 및 기기 ID",
+				"gatedReasons": {
+					"unsupportedTarget": "이 대상에서는 인터넷 모드가 제한되어 있습니다.",
+					"publicRelaysGated": "공개 릴레이는 검증될 때까지 제한됩니다. 인터넷 모드를 사용하려면 사용자 지정 HTTPS 릴레이 URL을 설정하세요."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "지우기",
 				"invalidAddressesClientError": "쉼표 또는 줄 바꿈으로 구분된 유효한 host:port 항목을 하나 이상 입력하거나(주소 내부 공백 불가), 지우기를 클릭해 저장된 주소를 제거하세요.",
 				"addressesSaved": "복구 주소가 업데이트되었습니다.",
-				"addressesUpdateError": "복구 주소를 업데이트하지 못했습니다."
+				"addressesUpdateError": "복구 주소를 업데이트하지 못했습니다.",
+				"displayNamePlaceholder": "기기 이름 (예: 게이밍 PC)",
+				"renameButton": "이름 변경",
+				"recoveryAddressesLabel": "대체 및 알려진 주소"
 			},
 			"reconciliation": {
 				"title": "작업 조정",
@@ -1524,6 +2345,11 @@
 					"cancelled": "취소됨",
 					"uncertain": "불확실"
 				}
+			},
+			"defaultDeviceName": "기기 {{id}}",
+			"disconnectReasons": {
+				"timeout": "연결 시간이 초과되었습니다",
+				"resetByPeer": "피어에 의해 연결이 재설정되었습니다"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "기본 메모리 할당 ({{ramGb}} GB)",
-			"sliderAriaLabel": "할당된 RAM (GB)"
+			"sliderAriaLabel": "할당된 RAM (GB)",
+			"memoryUnavailable": "기기 메모리를 감지할 수 없습니다. 메모리 설정을 사용할 수 없습니다.",
+			"memorySaveError": "메모리 설정을 저장할 수 없습니다.",
+			"deviceRamLabel": "감지된 기기 RAM",
+			"androidManagedDescription": "Horizon Android가 게임 메모리를 자동으로 관리합니다.",
+			"deviceRamSummary": "기기 RAM {{deviceGb}} GB가 감지되었습니다. Java에 최대 {{maxGb}} GB까지 할당할 수 있습니다.",
+			"androidJavaDescription": "Android의 Java Edition 인스턴스에 적용됩니다. OS 및 GPU를 위해 추가 RAM이 예약됩니다. Horizon이 메모리를 자동으로 관리합니다."
 		},
 		"accounts": {
 			"title": "연결된 프로필",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "자격 증명, 쿼리 또는 프래그먼트가 없는 최대 256자의 HTTPS 이미지 링크를 사용하세요.",
 			"discordDescription": "Discord에 활성 인스턴스, Minecraft 버전 및 경과 플레이 시간을 표시합니다.",
 			"workersTitle": "동시 에셋 작업자 수",
-			"workersDescription": "실행당 최대 동시 Minecraft 에셋 다운로드 수입니다. 다음 실행부터 적용됩니다."
+			"workersDescription": "실행당 최대 동시 Minecraft 에셋 다운로드 수입니다. 다음 실행부터 적용됩니다.",
+			"instanceName": "인스턴스 이름",
+			"gameVersion": "Minecraft 버전",
+			"elapsedTime": "경과 시간",
+			"activityDetails": "활동 세부 정보",
+			"discordPreview": "활동 예시",
+			"discordPlaying": "플레이 중",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "이 빌드에서는 Discord 활동을 사용할 수 없습니다.",
+			"preferencesFailed": "통합 설정을 업데이트할 수 없습니다.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "기본 창 높이",
 				"resetAriaLabel": "창 해상도를 기본값으로 초기화",
 				"presetsLabel": "프리셋:",
-				"presetDefault": "기본값"
+				"presetDefault": "기본값",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "가로",
+				"heightShort": "세로",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "게임 데이터 동기화",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "팩 열기",
 				"bellAuthTitle": "Microsoft 세션 만료됨",
 				"bellAuthMessage": "온라인으로 실행하기 전에 Alex_Craft 자격 증명을 새로고침하세요.",
-				"bellAuthAction": "계정"
+				"bellAuthAction": "계정",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}}초"
+		},
+		"controlsHeading": "컨트롤 및 입력 필드",
+		"buttonDefault": "기본",
+		"buttonSecondary": "보조",
+		"buttonOutline": "윤곽선",
+		"buttonGhost": "고스트",
+		"buttonDestructive": "위험",
+		"buttonLink": "링크",
+		"disabled": "비활성화됨",
+		"surfacesHeading": "메뉴, 오버레이 및 모션",
+		"tokensHeading": "테마 및 타이포그래피",
+		"controls": {
+			"iconButtonAria": "아이콘 버튼",
+			"sizeXs": "XS",
+			"sizeSmall": "작게",
+			"sizeDefault": "기본",
+			"sizeLarge": "크게",
+			"inputLabel": "입력",
+			"inputPlaceholder": "값을 입력하세요",
+			"disabledInputLabel": "비활성화된 입력",
+			"disabledInputValue": "사용 불가",
+			"passwordLabel": "비밀번호",
+			"passwordPlaceholder": "비밀번호를 입력하세요",
+			"invalidInputLabel": "유효하지 않은 입력",
+			"invalidInputValue": "유효하지 않은 값",
+			"inputGroupLabel": "입력 그룹",
+			"searchPlaceholder": "검색",
+			"searchInputLabel": "검색 입력",
+			"selectLabel": "선택",
+			"searchableSelectLabel": "검색 가능한 선택",
+			"textareaLabel": "텍스트 영역",
+			"textareaPlaceholder": "메시지를 작성하세요",
+			"switchLabel": "스위치",
+			"switchEnabled": "활성화됨",
+			"switchDisabled": "비활성화됨"
+		},
+		"surfaces": {
+			"dropdownLabel": "드롭다운 메뉴",
+			"actionsButton": "작업",
+			"openItem": "열기",
+			"unavailableItem": "사용 불가",
+			"removeItem": "제거",
+			"popoverLabel": "팝오버",
+			"popoverTitle": "팝오버 콘텐츠",
+			"popoverDescription": "작은 고정형 표면입니다.",
+			"dialogLabel": "대화 상자",
+			"dialogTitle": "대화 상자 예시",
+			"dialogDescription": "제목, 설명 및 작업이 있는 대화 상자입니다.",
+			"continueButton": "계속",
+			"drawerLabel": "드로어",
+			"drawerTitle": "드로어 예시",
+			"drawerDescription": "반응형 하단 표면입니다.",
+			"toggleAnimation": "애니메이션 전환",
+			"animatedContent": "애니메이션 콘텐츠",
+			"commandLabel": "명령",
+			"commandPlaceholder": "명령 검색",
+			"commandEmpty": "결과 없음",
+			"commandGroup": "예시",
+			"commandSettings": "설정",
+			"scrollAreaLabel": "스크롤 영역",
+			"scrollItems": {
+				"one": "하나",
+				"two": "둘",
+				"three": "셋",
+				"four": "넷",
+				"five": "다섯",
+				"six": "여섯",
+				"seven": "일곱",
+				"eight": "여덟"
 			}
+		},
+		"tokens": {
+			"background": "배경",
+			"card": "카드",
+			"popover": "팝오버",
+			"primary": "기본",
+			"secondary": "보조",
+			"muted": "약하게",
+			"accent": "강조",
+			"destructive": "위험",
+			"headingSample": "제목",
+			"bodySample": "본문 텍스트",
+			"supportingSample": "보조 텍스트"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "시작하기",
 			"pillFast": "빠른 네이티브 실행",
 			"pillModpacks": "모드팩 및 월드",
-			"pillThemes": "사용자 지정 테마 및 레이아웃"
+			"pillThemes": "사용자 지정 테마 및 레이아웃",
+			"title": "{{appName}}에 오신 것을 환영합니다"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "게임 기본값",
 			"subtitle": "새 Minecraft 인스턴스의 기본 메모리 할당량을 설정하세요.",
-			"ramLabel": "기본 RAM 할당량"
+			"ramLabel": "기본 RAM 할당량",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "보류 중인 Microsoft 로그인 발견",
 				"pendingDescription": "이전 로그인 시도가 중단되었습니다. 중단한 곳에서 재개하거나 버리고 새로 시작하세요.",
 				"resume": "로그인 재개",
-				"discard": "버리기"
+				"discard": "버리기",
+				"copyCodeAria": "기기 코드 {{code}} 복사"
 			},
 			"ely": {
 				"title": "Ely.by 계정",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "전체 인스턴스 폴더 경로를 필드에 붙여넣고 스캔을 클릭하세요.",
 			"launchersLabel": "감지된 런처",
-			"launcherCount": "인스턴스 {{count}}개",
 			"notDetected": "감지되지 않음",
 			"customPathLabel": "또는 사용자 지정 폴더에서 가져오기",
 			"customPathPlaceholder": "인스턴스 폴더 경로 (예: .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "인스턴스 이름",
 			"moreOptions": "복사할 추가 파일",
 			"submit": "인스턴스 가져오기",
-			"successToast": "인스턴스를 가져왔습니다"
+			"successToast": "인스턴스를 가져왔습니다",
+			"copyMods": "모드 복사",
+			"copyConfigs": "설정 복사",
+			"copySaves": "월드 복사",
+			"copyResourcePacks": "리소스 팩 복사",
+			"copyOptions": "options.txt 복사",
+			"copyServers": "서버 목록 복사",
+			"copyScreenshots": "스크린샷 복사",
+			"copyExtraData": "추가 팩 데이터 복사",
+			"launcherCount_one": "인스턴스 {{count}}개",
+			"launcherCount_other": "인스턴스 {{count}}개"
 		},
 		"newPage": {
 			"tabs": {
@@ -2266,7 +3215,7 @@
 		"title": "Minecraft: Bedrock Edition",
 		"installed": "설치됨",
 		"notInstalled": "설치되지 않음",
-		"editionPreview": "Preview",
+		"editionPreview": "미리 보기",
 		"editionRetail": "정식판",
 		"subtitle": "Windows Bedrock Edition 설치를 실행하거나 관리하세요.",
 		"openWorlds": "월드 열기",
@@ -2275,7 +3224,7 @@
 		"play": "플레이",
 		"msStoreEdition": "Microsoft Store 에디션",
 		"installStore": "Microsoft Store에서 설치",
-		"editionPreviewShort": "Preview",
+		"editionPreviewShort": "미리 보기",
 		"editionRetailShort": "정식판",
 		"selectAria": "Minecraft: Bedrock Edition 선택",
 		"actionsAria": "Bedrock Edition 작업",
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "일치하는 버전 없음",
 		"loaderVersionNotNeeded": "로더 버전",
 		"searchLoaderVersion": "로더 버전 검색...",
-		"notRequiredForLoader": "{{loader}}에는 필요하지 않음"
+		"notRequiredForLoader": "{{loader}}에는 필요하지 않음",
+		"groups": {
+			"snapshots": "스냅샷",
+			"older": "이전 버전",
+			"releases": "정식 버전",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "스냅샷",
+			"old_beta": "구 베타",
+			"old_alpha": "구 알파",
+			"pre_release": "프리릴리스",
+			"release": "정식 버전"
+		},
+		"pinnedHorizonNotice": "Horizon 인스턴스는 해당 릴리스에 고정되어 있습니다. 다른 릴리스를 사용하려면 새 Horizon 인스턴스를 만드세요.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "최신",
+			"recommended": "권장",
+			"auto": "자동"
+		}
 	},
 	"instanceExport": {
 		"successToast": "인스턴스를 성공적으로 내보냈습니다.",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "이 팩에 대한 간단한 설명",
 		"includedContent": "포함된 콘텐츠",
 		"includedContentDesc": "아래에서 전체 카테고리를 전환하거나 개별 파일을 세밀하게 조정하세요.",
-		"selectedSummary": "{{count}}개 파일 · {{size}}",
 		"partial": "일부",
 		"sections": {
 			"mods": "모드",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "내보내기 완료",
 		"completeStats": "전체 파일: {{total}} · 확인됨: {{resolved}} · 포함됨: {{embedded}}",
-		"stickySummary": "{{count}}개 파일({{size}}) 내보내기 준비 완료",
 		"exporting": "내보내는 중...",
-		"exportButton": "인스턴스 내보내기"
+		"exportButton": "인스턴스 내보내기",
+		"selectedSummary_one": "파일 {{count}}개 · {{size}}",
+		"selectedSummary_other": "파일 {{count}}개 · {{size}}",
+		"stickySummary_one": "파일 {{count}}개 내보낼 준비 완료 ({{size}})",
+		"stickySummary_other": "파일 {{count}}개 내보낼 준비 완료 ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "인스턴스 RAM 제한, Java 실행 파일 및 JVM 인수를 구성하세요.",
 			"overrideLabel": "전역 메모리 재정의",
 			"minRam": "최소 RAM",
-			"maxRam": "최대 RAM"
+			"maxRam": "최대 RAM",
+			"androidRenderer": "Android 렌더러",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — 구버전 MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "잘못된 아이콘 파일",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}}을(를) 공유로 내보냈습니다",
 			"exportError": "내보내기 실패",
 			"inheritedSummary": "전역 기본값 사용 중 (5개 카테고리 중 {{count}}개 활성화)",
-			"overrideLabel": "전역 동기화 설정 재정의"
+			"overrideLabel": "전역 동기화 설정 재정의",
+			"categories": {
+				"options": "옵션",
+				"servers": "서버",
+				"resourcePacks": "리소스 팩",
+				"commandHistory": "명령 기록",
+				"creativeHotbars": "크리에이티브 단축바"
+			}
 		},
 		"unsavedChanges": "저장되지 않은 변경 사항이 있습니다",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "전역 창 설정 재정의"
 		},
 		"runningReadOnly": "이 인스턴스는 현재 실행 중입니다. 설정을 수정하려면 중지하세요."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}}분",
+			"hours": "{{value}}시간",
+			"hoursMinutes": "{{hours}}시간 {{minutes}}분"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

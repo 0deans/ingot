@@ -3,6 +3,9 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { UnifiedContentVersion } from "@/bindings"
 import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { formatLoaderLabel, formatReleaseChannel } from "@/shared/i18n/domainLabels"
+import { formatDate, formatList, formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 
 const PAGE_SIZE = 25
@@ -15,6 +18,7 @@ interface ProjectVersionsProps {
 
 const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const prefersReducedMotion = useReducedMotion()
 
 	const [page, setPage] = useState(1)
@@ -25,16 +29,13 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 	if (versions.length === 0) {
 		return (
 			<p className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-				{t("modpacks.noVersions", { defaultValue: "No releases available." })}
+				{t("modpacks.noVersions")}
 			</p>
 		)
 	}
 
 	return (
-		<section
-			className="flex min-w-0 flex-col gap-3"
-			aria-label={t("modpacks.versions", { defaultValue: "Versions" })}
-		>
+		<section className="flex min-w-0 flex-col gap-3" aria-label={t("modpacks.versions")}>
 			<motion.div
 				key={page}
 				initial={{ opacity: 0 }}
@@ -47,14 +48,17 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 				{visibleVersions.map((version) => {
 					const metadata = [...version.gameVersions]
 					if (projectType === "mod" || projectType === "modpack") {
-						metadata.push(...version.loaders)
+						const localizedLoaders = version.loaders.map((loader) => {
+							return formatLoaderLabel(loader, t)
+						})
+						metadata.push(...localizedLoaders)
 					}
 
 					const published = new Date(version.datePublished)
 					if (version.datePublished && !Number.isNaN(published.getTime())) {
-						metadata.push(published.toLocaleDateString())
+						metadata.push(formatDate(published, locale))
 					}
-					const metadataLabel = metadata.join(" · ")
+					const metadataLabel = formatList(metadata, locale)
 
 					return (
 						<div
@@ -63,7 +67,10 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 						>
 							<div className="min-w-0 flex-1">
 								<p className="text-sm font-medium wrap-break-word">
-									{version.name} · {version.versionType}
+									{t("common.metaPair", {
+										first: version.name,
+										second: formatReleaseChannel(version.versionType, t),
+									})}
 								</p>
 								{metadataLabel ? (
 									<p className="text-xs wrap-break-word text-muted-foreground">{metadataLabel}</p>
@@ -97,10 +104,13 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 							})
 						}}
 					>
-						{t("common.previous", { defaultValue: "Previous" })}
+						{t("common.previous")}
 					</Button>
 					<span className="text-xs text-muted-foreground">
-						{page} / {pageCount}
+						{t("units.ratio", {
+							current: formatNumber(page, locale),
+							total: formatNumber(pageCount, locale),
+						})}
 					</span>
 					<Button
 						type="button"
@@ -113,7 +123,7 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 							})
 						}}
 					>
-						{t("common.next", { defaultValue: "Next" })}
+						{t("common.next")}
 					</Button>
 				</div>
 			) : null}

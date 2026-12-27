@@ -10,7 +10,10 @@ import {
 	getColorTagDefinition,
 	processUploadedIconFile,
 } from "@/features/play/instanceModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
@@ -45,13 +48,18 @@ const IdentityCard = ({
 	onNameBlur,
 }: IdentityCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const fileInputRef = useRef<HTMLInputElement | null>(null)
 	const [showPlaytimeEditor, setShowPlaytimeEditor] = useState(false)
 	const [nameErrorSnapshot, setNameErrorSnapshot] = useState<string | null>(nameError)
 
 	const { name, group, colorTag, icon, playtimeHours, playtimeMinutes } = value
 	const resolvedColor = getColorTagDefinition(colorTag)
-	const formattedPlaytime = formatPlaytimeSeconds((playtimeHours * 60 + playtimeMinutes) * 60)
+	const formattedPlaytime = formatPlaytimeSeconds(
+		(playtimeHours * 60 + playtimeMinutes) * 60,
+		t,
+		locale,
+	)
 	const displayedNameError = nameError ?? nameErrorSnapshot
 
 	const handleIconUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,7 +73,7 @@ const IdentityCard = ({
 			onChange({ icon: dataUrl })
 		} catch (err) {
 			toast.error(t("instanceSettings.identity.invalidIcon"), {
-				description: String(err),
+				description: getApiErrorMessage(err, t("instanceSettings.identity.invalidIcon")),
 			})
 		}
 	}
@@ -173,6 +181,7 @@ const IdentityCard = ({
 					<div className="flex flex-wrap items-center gap-2">
 						{PRESET_COLOR_TAGS.map((tag) => {
 							const isSelected = resolvedColor.id === tag.id
+							const tagLabel = t(tag.labelKey)
 							return (
 								<Button
 									key={tag.id}
@@ -180,8 +189,8 @@ const IdentityCard = ({
 									variant="outline"
 									size="icon"
 									disabled={disabled}
-									title={tag.label}
-									aria-label={tag.label}
+									title={tagLabel}
+									aria-label={tagLabel}
 									onClick={() => {
 										onChange({ colorTag: tag.id })
 									}}
@@ -273,6 +282,7 @@ const IdentityCard = ({
 						<span className="mx-0.5 h-5 w-px bg-border/70" aria-hidden="true" />
 						{PRESET_ICONS.map((preset) => {
 							const isSelected = icon === preset.spec
+							const presetLabel = formatLoaderLabel(preset.id, t)
 							return (
 								<Button
 									key={preset.id}
@@ -280,8 +290,8 @@ const IdentityCard = ({
 									variant="outline"
 									size="icon"
 									disabled={disabled}
-									title={preset.label}
-									aria-label={preset.label}
+									title={presetLabel}
+									aria-label={presetLabel}
 									onClick={() => {
 										onChange({ icon: preset.spec })
 									}}

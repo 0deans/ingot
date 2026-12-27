@@ -299,6 +299,8 @@ export const useSetPeerDisplayName = () => {
 	})
 }
 
+import { i18n } from "@/shared/i18n/i18n"
+
 export const getRemotePeerDisplayName = (peer: {
 	displayName: string | null
 	peerId: string
@@ -307,5 +309,7 @@ export const getRemotePeerDisplayName = (peer: {
 	if (customName.length > 0) {
 		return customName
 	}
-	return `Device ${peer.peerId.slice(0, 6).toUpperCase()}`
+	return i18n.t("settings.remote.defaultDeviceName", {
+		id: peer.peerId.slice(0, 6).toUpperCase(),
+	})
 }

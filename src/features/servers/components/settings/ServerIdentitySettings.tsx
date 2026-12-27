@@ -48,10 +48,10 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 	const native = isNativeServerCore(server.core)
 	const disabled = !editable || saving
 	const fields: { key: keyof IdentityValues; label: string; numeric?: boolean }[] = [
-		{ key: "name", label: t("servers.settings.name", { defaultValue: "Server name" }) },
+		{ key: "name", label: t("servers.settings.name") },
 		{
 			key: "port",
-			label: t("servers.settings.port", { defaultValue: "Server port" }),
+			label: t("servers.settings.port"),
 			numeric: true,
 		},
 	]
@@ -59,12 +59,12 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 		fields.push(
 			{
 				key: "memoryMinMb",
-				label: t("servers.settings.minimumMemory", { defaultValue: "Minimum memory (MB)" }),
+				label: t("servers.settings.minimumMemory"),
 				numeric: true,
 			},
 			{
 				key: "memoryMaxMb",
-				label: t("servers.settings.maximumMemory", { defaultValue: "Maximum memory (MB)" }),
+				label: t("servers.settings.maximumMemory"),
 				numeric: true,
 			},
 		)
@@ -81,26 +81,20 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 					return /^\d+$/.test(text.trim()) && amount >= 1 && amount <= 4294967295
 				}
 				if (!value.name.trim()) {
-					errors.name = t("servers.settings.nameRequired", { defaultValue: "Enter a server name." })
+					errors.name = t("servers.settings.nameRequired")
 				}
 				if (!/^\d+$/.test(value.port.trim()) || port < 1024 || port > 65534) {
-					errors.port = t("servers.settings.invalidPort", {
-						defaultValue: "Enter a port between 1024 and 65534.",
-					})
+					errors.port = t("servers.settings.invalidPort")
 				}
 				if (!native) {
-					const memoryError = t("servers.settings.wholeMemory", {
-						defaultValue: "Enter a positive whole number in MB.",
-					})
+					const memoryError = t("servers.settings.wholeMemory")
 					if (!isMemoryValid(value.memoryMinMb, minimum)) {
 						errors.memoryMinMb = memoryError
 					}
 					if (!isMemoryValid(value.memoryMaxMb, maximum)) {
 						errors.memoryMaxMb = memoryError
 					} else if (!errors.memoryMinMb && maximum < minimum) {
-						errors.memoryMaxMb = t("servers.settings.memoryOrder", {
-							defaultValue: "Maximum memory must be at least the minimum.",
-						})
+						errors.memoryMaxMb = t("servers.settings.memoryOrder")
 					}
 				}
 				if (Object.keys(errors).length > 0) {
@@ -141,11 +135,7 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 				return item.id === server.id
 			})
 			if (!latest) {
-				setError(
-					t("servers.settings.serverMissing", {
-						defaultValue: "This server is no longer registered.",
-					}),
-				)
+				setError(t("servers.settings.serverMissing"))
 				return
 			}
 			const current = getIdentity(latest)
@@ -153,12 +143,7 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 				return changed[key] !== baseline[key] && current[key] !== baseline[key]
 			})
 			if (changedElsewhere || latest.core !== server.core) {
-				setError(
-					t("servers.settings.concurrentChange", {
-						defaultValue:
-							"These settings changed elsewhere. Discard your draft and review the current settings before editing again.",
-					}),
-				)
+				setError(t("servers.settings.concurrentChange"))
 				return
 			}
 
@@ -180,14 +165,9 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 			await queryClient.invalidateQueries({ queryKey: serversQueryOptions().queryKey })
 			setBaseline(null)
 			form.reset(getIdentity(next))
-			toast.success(t("servers.settings.saved", { defaultValue: "Server settings saved" }))
+			toast.success(t("servers.settings.saved"))
 		} catch (failure: unknown) {
-			setError(
-				getApiErrorMessage(
-					failure,
-					t("servers.settings.saveFailed", { defaultValue: "Could not save server settings." }),
-				),
-			)
+			setError(getApiErrorMessage(failure, t("servers.settings.saveFailed")))
 		} finally {
 			inFlight.current = false
 			setSaving(false)
@@ -195,9 +175,7 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 	}
 
 	return (
-		<SettingsSection
-			title={t("servers.settings.identity", { defaultValue: "Identity and runtime" })}
-		>
+		<SettingsSection title={t("servers.settings.identity")}>
 			<form
 				className="flex min-w-0 flex-1 flex-col gap-3"
 				onSubmit={(event) => {

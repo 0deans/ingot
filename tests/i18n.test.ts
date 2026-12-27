@@ -101,6 +101,34 @@ const findMissingLocaleKeys = (
 	return missing
 }
 
+const hasLocaleKey = (flatLocale: Record<string, string>, key: string): boolean => {
+	return (
+		Object.hasOwn(flatLocale, key) ||
+		Object.hasOwn(flatLocale, `${key}_one`) ||
+		Object.hasOwn(flatLocale, `${key}_other`)
+	)
+}
+
+const getReferencePlaceholders = (
+	referenceFlat: Record<string, string>,
+	key: string,
+): string | null => {
+	if (Object.hasOwn(referenceFlat, key)) {
+		return extractPlaceholderVars(referenceFlat[key]).sort().join(",")
+	}
+	const pluralMatch = /^(.+)_(few|many|zero|two)$/.exec(key)
+	if (pluralMatch?.[1]) {
+		const base = pluralMatch[1]
+		if (Object.hasOwn(referenceFlat, `${base}_other`)) {
+			return extractPlaceholderVars(referenceFlat[`${base}_other`]).sort().join(",")
+		}
+		if (Object.hasOwn(referenceFlat, `${base}_one`)) {
+			return extractPlaceholderVars(referenceFlat[`${base}_one`]).sort().join(",")
+		}
+	}
+	return null
+}
+
 afterEach(async () => {
 	await syncI18nLanguage("en")
 })
@@ -235,6 +263,190 @@ describe("i18n runtime & fallback configuration", () => {
 						const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
 						violations.push(`${relPath}:${line} (${key}) missing {{${variableName}}}`)
 					}
+				}
+			}
+		}
+
+		expect(violations).toEqual([])
+	})
+
+	it("forbids defaultValue options and string fallbacks on translation calls", () => {
+		const files = collectSourceFiles(path.resolve("src")).filter((filePath) => {
+			return !filePath.endsWith("bindings.ts") && !filePath.endsWith("routeTree.gen.ts")
+		})
+		const callRegex = /\b(?:i18n\.)?t\s*\(/g
+		const violations: string[] = []
+
+		for (const filePath of files) {
+			const content = fs.readFileSync(filePath, "utf8")
+			for (const match of content.matchAll(callRegex)) {
+				const matchIndex = match.index
+				if (matchIndex === undefined) {
+					continue
+				}
+				const openIdx = content.indexOf("(", matchIndex)
+				const argsStr = extractBalancedCallArgs(content, openIdx)
+				if (/\bdefaultValue\s*:/.test(argsStr)) {
+					const line = content.slice(0, matchIndex).split("\n").length
+					const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
+					violations.push(`${relPath}:${line} uses defaultValue fallback`)
+					continue
+				}
+				const strFallbackMatch = /^\s*(["'])[a-zA-Z0-9_.-]+\1\s*,\s*(["'])[^"']*\2\s*$/.exec(
+					argsStr,
+				)
+				if (strFallbackMatch) {
+					const line = content.slice(0, matchIndex).split("\n").length
+					const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
+					violations.push(`${relPath}:${line} uses string fallback second argument`)
+				}
+			}
+		}
+
+		expect(violations).toEqual([])
+	})
+
+	it("defines every static translation key and required dynamic namespace in en.json", () => {
+		const flatLocale = flattenLocaleEntries(readLocaleJson(path.resolve("public/locales/en.json")))
+		const files = collectSourceFiles(path.resolve("src")).filter((filePath) => {
+			return !filePath.endsWith("bindings.ts") && !filePath.endsWith("routeTree.gen.ts")
+		})
+		const callRegex = /\b(?:i18n\.)?t\s*\(\s*(["'])([a-zA-Z0-9_.-]+)\1/g
+		const violations: string[] = []
+
+		for (const filePath of files) {
+			const content = fs.readFileSync(filePath, "utf8")
+			for (const match of content.matchAll(callRegex)) {
+				const key = match[2]
+				const matchIndex = match.index
+				if (!key || matchIndex === undefined) {
+					continue
+				}
+				if (!hasLocaleKey(flatLocale, key)) {
+					const line = content.slice(0, matchIndex).split("\n").length
+					const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
+					violations.push(`${relPath}:${line} missing key "${key}" in en.json`)
+				}
+			}
+		}
+
+		const requiredNamespaces = [
+			"servers.storage.",
+			"servers.versions.confirmation.",
+			"servers.settings.propertyGroups.",
+			"servers.settings.propertyLabels.",
+			"servers.settings.propertyOptions.",
+			"servers.status.",
+			"servers.tabs.",
+			"modpacks.sources.",
+			"modpacks.categories.",
+			"modpacks.sorts.",
+		]
+		const allKeys = Object.keys(flatLocale)
+		for (const prefix of requiredNamespaces) {
+			const found = allKeys.some((key) => {
+				return key.startsWith(prefix)
+			})
+			if (!found) {
+				violations.push(`en.json missing dynamic namespace "${prefix}*"`)
+			}
+		}
+
+		expect(violations).toEqual([])
+	})
+
+	it("keeps placeholder variables consistent across all translation JSON files", () => {
+		const localesDir = path.resolve("public/locales")
+		const referenceFlat = flattenLocaleEntries(readLocaleJson(path.join(localesDir, "en.json")))
+		const otherLocaleFiles = fs
+			.readdirSync(localesDir, { withFileTypes: true })
+			.filter((entry) => {
+				return entry.isFile() && entry.name.endsWith(".json") && entry.name !== "en.json"
+			})
+			.map((entry) => {
+				return entry.name
+			})
+			.sort()
+
+		const violations: string[] = []
+		for (const fileName of otherLocaleFiles) {
+			const localeFlat = flattenLocaleEntries(readLocaleJson(path.join(localesDir, fileName)))
+			for (const [key, value] of Object.entries(localeFlat)) {
+				const expected = getReferencePlaceholders(referenceFlat, key)
+				if (expected === null) {
+					continue
+				}
+				const actual = extractPlaceholderVars(value).sort().join(",")
+				if (actual !== expected) {
+					violations.push(`${fileName}: ${key} placeholders "${actual}" !== "${expected}"`)
+				}
+			}
+		}
+
+		expect(violations).toEqual([])
+	})
+
+	it("provides complete CLDR plural forms for Slavic and Romanian locales", () => {
+		const localesDir = path.resolve("public/locales")
+		const referenceFlat = flattenLocaleEntries(readLocaleJson(path.join(localesDir, "en.json")))
+		const pluralBases = new Set<string>()
+		for (const key of Object.keys(referenceFlat)) {
+			const match = /^(.+)_(?:one|other)$/.exec(key)
+			if (match?.[1]) {
+				pluralBases.add(match[1])
+			}
+		}
+
+		const requiredFormsByLocale: Record<string, readonly string[]> = {
+			"be.json": ["few", "many"],
+			"cs.json": ["few", "many"],
+			"pl.json": ["few", "many"],
+			"ro.json": ["few"],
+			"ru.json": ["few", "many"],
+			"uk.json": ["few", "many"],
+		}
+		const violations: string[] = []
+		for (const [fileName, forms] of Object.entries(requiredFormsByLocale)) {
+			const localeFlat = flattenLocaleEntries(readLocaleJson(path.join(localesDir, fileName)))
+			for (const base of pluralBases) {
+				for (const form of forms) {
+					const fullKey = `${base}_${form}`
+					if (!Object.hasOwn(localeFlat, fullKey)) {
+						violations.push(`${fileName}: missing "${fullKey}"`)
+					}
+				}
+			}
+		}
+
+		expect(violations).toEqual([])
+	})
+
+	it("routes date, number, and collation formatting through shared i18n helpers", () => {
+		const files = collectSourceFiles(path.resolve("src")).filter((filePath) => {
+			const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
+			return (
+				relPath !== "src/shared/i18n/formatters.ts" &&
+				!relPath.endsWith("bindings.ts") &&
+				!relPath.endsWith("routeTree.gen.ts")
+			)
+		})
+		const bannedPatterns = [
+			/Intl\.(?:NumberFormat|DateTimeFormat|ListFormat|RelativeTimeFormat)\s*\(/,
+			/\.toLocaleDateString\s*\(/,
+			/\.toLocaleTimeString\s*\(/,
+			/\.toLocaleString\s*\(/,
+			/\.localeCompare\s*\(/,
+		]
+		const violations: string[] = []
+
+		for (const filePath of files) {
+			const content = fs.readFileSync(filePath, "utf8")
+			const relPath = path.relative(path.resolve("."), filePath).replaceAll("\\", "/")
+			for (const pattern of bannedPatterns) {
+				const match = pattern.exec(content)
+				if (match && match.index !== undefined) {
+					const line = content.slice(0, match.index).split("\n").length
+					violations.push(`${relPath}:${line} matched ${pattern.source}`)
 				}
 			}
 		}

@@ -163,7 +163,10 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 	const outerTargetWidth = isSequoia ? targetWidth + 10 : targetWidth
 	const signInLabel = t("accounts.empty.signIn")
 	const accountTitle = activeAccount
-		? `${activeAccount.username} (${t(ACCOUNT_TYPE_LABEL_KEYS[activeAccount.type])})`
+		? t("shell.accountWithType", {
+				username: activeAccount.username,
+				accountType: t(ACCOUNT_TYPE_LABEL_KEYS[activeAccount.type]),
+			})
 		: signInLabel
 
 	return (
@@ -247,10 +250,7 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 									const showPlayRunningCount = item.path === "/" && runningInstanceCount > 0
 									const showServerRunningCount = item.path === "/servers" && runningServerCount > 0
 									const showRunningCount = showPlayRunningCount || showServerRunningCount
-									let badgeText = item.badge
-									if (item.badgeKey) {
-										badgeText = t(item.badgeKey)
-									}
+									let badgeText = item.badgeKey ? t(item.badgeKey) : undefined
 									if (showPlayRunningCount) {
 										badgeText = String(runningInstanceCount)
 									} else if (showServerRunningCount) {

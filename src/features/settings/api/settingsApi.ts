@@ -6,6 +6,7 @@ import {
 } from "@/features/settings/lib/memoryAllocation"
 import { STATIC_STALE_TIME_MS } from "@/shared/api/queryClient"
 import { rpc } from "@/shared/api/rpc"
+import { i18n } from "@/shared/i18n/i18n"
 import { isAndroidApp } from "@/shared/lib/platform"
 
 export const settingsKeys = {
@@ -74,7 +75,7 @@ export const memorySettingsQueryOptions = () => {
 				isAndroidApp(),
 			)
 			if (maxAllocatableMemoryMb === 0) {
-				throw new Error("Device memory capacity is unavailable.")
+				throw new Error(i18n.t("errors.deviceMemoryUnavailable"))
 			}
 
 			const safeSettings = clampMemoryRange(savedSettings, maxAllocatableMemoryMb)

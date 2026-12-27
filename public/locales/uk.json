@@ -50,7 +50,29 @@
 		"saveChanges": "Зберегти зміни",
 		"none": "Немає",
 		"showLess": "Показати менше",
-		"browse": "Огляд"
+		"browse": "Огляд",
+		"previous": "Назад",
+		"next": "Далі",
+		"hide": "Сховати",
+		"show": "Показати",
+		"cancelling": "Скасування…",
+		"justNow": "Щойно",
+		"never": "Ніколи",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} №{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Помилка"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Очікування",
-		"statusActive": "{{count}} активних",
 		"collapseSidebar": "Згорнути бічну панель",
 		"expandSidebar": "Розгорнути бічну панель",
 		"collapseSidebarAria": "Згорнути бічну панель навігації",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Закрити активні процеси",
-			"dismissAria": "Закрити панель процесів"
+			"dismissAria": "Закрити панель процесів",
+			"waitingForPlayers": "Очікування гравців",
+			"installingPack": "Збірка",
+			"phaseLabels": {
+				"preparing": "Підготовка...",
+				"installing": "Встановлення...",
+				"starting": "Запуск...",
+				"downloading": "Завантаження...",
+				"verifying": "Перевірка...",
+				"stopping": "Зупинка..."
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} №{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Сповіщення",
 			"centerAria": "Центр сповіщень",
 			"dismissToastAria": "Закрити сповіщення",
-			"unreadAria": "Сповіщення ({{count}} непрочитаних)",
 			"newCount": "{{count}} нових",
 			"readAll": "Прочитати все",
 			"clearAllAriaLabel": "Очистити всі сповіщення",
@@ -188,9 +222,18 @@
 			"dismissItemAria": "Закрити {{title}}",
 			"timeAgo": {
 				"justNow": "Щойно",
-				"minutesAgo": "{{count}} хв тому",
-				"hoursAgo": "{{count}} год тому",
-				"daysAgo": "{{count}} д тому"
+				"minutesAgo_one": "{{count}} хв тому",
+				"minutesAgo_few": "{{count}} хв тому",
+				"minutesAgo_many": "{{count}} хв тому",
+				"minutesAgo_other": "{{count}} хв тому",
+				"hoursAgo_one": "{{count}} год тому",
+				"hoursAgo_few": "{{count}} год тому",
+				"hoursAgo_many": "{{count}} год тому",
+				"hoursAgo_other": "{{count}} год тому",
+				"daysAgo_one": "{{count}} д тому",
+				"daysAgo_few": "{{count}} д тому",
+				"daysAgo_many": "{{count}} д тому",
+				"daysAgo_other": "{{count}} д тому"
 			},
 			"categories": {
 				"instance": "Інстанс",
@@ -198,8 +241,21 @@
 				"download": "Завантаження",
 				"auth": "Акаунт",
 				"system": "Система"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Сповіщення ({{count}} непрочитане)",
+			"unreadAria_few": "Сповіщення ({{count}} непрочитаних)",
+			"unreadAria_many": "Сповіщення ({{count}} непрочитаних)",
+			"unreadAria_other": "Сповіщення ({{count}} непрочитаних)"
+		},
+		"recoveryStatus": "Відновлення",
+		"titlebarFallback": "Резервна панель заголовка",
+		"sidebarRecoveryAria": "Відновлення бічної панелі",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} активний",
+		"statusActive_few": "{{count}} активні",
+		"statusActive_many": "{{count}} активних",
+		"statusActive_other": "{{count}} активних"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +285,101 @@
 				"backendDescription": "Під час взаємодії з бекендом лаунчера сталася неочікувана помилка.",
 				"renderDescription": "На цій сторінці сталася помилка рендерингу. Панель заголовка та навігація залишаються активними, тож ви можете повторити або змінити розділ."
 			}
+		},
+		"unexpected": "Сталася неочікувана помилка.",
+		"openExternalLinkFailed": "Не вдалося відкрити зовнішнє посилання",
+		"unsupportedExternalUrl": "Непідтримувана зовнішня URL-адреса",
+		"browserBlockedExternalLink": "Браузер заблокував відкриття зовнішнього посилання",
+		"androidFilePickerUnavailable": "Засіб вибору файлів Android недоступний.",
+		"androidFilePickerFailed": "Не вдалося вибрати файл.",
+		"deviceMemoryUnavailable": "Обсяг пам'яті пристрою недоступний.",
+		"remoteSessionMismatch": "Невідповідність метаданих відповіді віддаленої підписки",
+		"remoteCatalogMismatch": "Відповідь віддаленого каталогу не відповідає активному піру або сесії",
+		"remoteSessionRetired": "Віддалену сесію {{sessionId}} для піра {{peerId}} завершено",
+		"passwordInput": {
+			"show": "Показати пароль",
+			"hide": "Сховати пароль"
+		},
+		"icon": {
+			"readDataUrlFailed": "Не вдалося зчитати файл іконки як URL даних",
+			"readFailed": "Не вдалося зчитати файл іконки",
+			"canvasUnavailable": "Не вдалося створити 2D-контекст полотна",
+			"invalidImage": "Некоректний файл зображення",
+			"mustBeImage": "Файл іконки має бути зображенням",
+			"tooLarge": "Файл іконки не може перевищувати 4 МБ"
+		},
+		"archive": {
+			"readChunkFailed": "Не вдалося зчитати фрагмент архіву.",
+			"invalidChunk": "Некоректний фрагмент архіву.",
+			"invalidEncoding": "Некоректне кодування архіву."
+		},
+		"imageCopy": {
+			"readFailed": "Не вдалося зчитати зображення (HTTP {{status}})",
+			"canvasUnavailable": "2D-контекст полотна недоступний",
+			"encodeFailed": "Не вдалося закодувати зображення у PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Не вдалося зчитати файл скіна"
+		},
+		"updater": {
+			"checkFailed": "Не вдалося перевірити наявність оновлень.",
+			"invalidMetadata": "Отримано некоректні метадані оновлення від засобу оновлення.",
+			"defaultNotes": "Нова версія Ingot готова до встановлення.",
+			"previewInstallBlocked": "Це попереднє оновлення неможливо встановити. Спочатку перевірте наявність оновлень.",
+			"restartRequired": "Оновлення встановлено. Перезапустіть Ingot, щоб завершити оновлення.",
+			"mockNotes": "Покращено анімації оболонки, уніфіковано елементи керування інтерфейсом і виправлено загальні помилки стабільності."
+		},
+		"qrScanner": {
+			"emptyCode": "Відсканований QR-код не містить тексту.",
+			"unavailable": "QR-сканер недоступний на цьому пристрої.",
+			"failed": "Не вдалося відсканувати QR-код.",
+			"unrecognized": "Отримано нерозпізнану відповідь від QR-сканера.",
+			"startFailed": "Не вдалося запустити QR-сканер."
+		},
+		"androidHost": {
+			"bridgeFailed": "Помилка виклику моста пріоритетного сервісу Android.",
+			"disposed": "Координатор сервісу хоста Android вивільнено.",
+			"multicastSyncFailed": "Не вдалося синхронізувати блокування мультикаст-виявлення Android.",
+			"multicastUnavailable": "Міст мультикаст-виявлення Android недоступний.",
+			"notificationTitleServer": "Сервер-хост Ingot",
+			"notificationTitleTunnel": "Тунель Ingot активний",
+			"notificationTitleRemote": "Віддалений хост Ingot",
+			"notificationRemoteActive": "Віддалений хостинг активний",
+			"notificationServersAndTunnels": "{{servers}} і {{tunnels}} активні",
+			"notificationServersRunning_one": "Працює {{count}} сервер",
+			"notificationServersRunning_few": "Працюють {{count}} сервери",
+			"notificationServersRunning_many": "Працює серверів: {{count}}",
+			"notificationServersRunning_other": "Працює серверів: {{count}}",
+			"notificationTunnelsActive_one": "Активний {{count}} тунель",
+			"notificationTunnelsActive_few": "Активні {{count}} тунелі",
+			"notificationTunnelsActive_many": "Активних тунелів: {{count}}",
+			"notificationTunnelsActive_other": "Активних тунелів: {{count}}",
+			"serverCount_one": "{{count}} сервер",
+			"serverCount_few": "{{count}} сервери",
+			"serverCount_many": "{{count}} серверів",
+			"serverCount_other": "серверів: {{count}}",
+			"tunnelCount_one": "{{count}} тунель",
+			"tunnelCount_few": "{{count}} тунелі",
+			"tunnelCount_many": "{{count}} тунелів",
+			"tunnelCount_other": "тунелів: {{count}}"
+		},
+		"customTheme": {
+			"invalidHex": "Використовуйте коректний hex-колір (#RGB, #RGBA, #RRGGBB або #RRGGBBAA).",
+			"unsupportedColor": "Використовуйте hex (#rrggbb) або коректний синтаксис кольору rgb(), hsl(), oklch() чи oklab().",
+			"invalidFunctionSyntax": "Некоректний синтаксис {{fnName}}(). Перевірте канали та необов'язковий альфа-канал.",
+			"invalidAlpha": "Некоректне значення альфа-каналу «{{alpha}}» у {{fnName}}(). Використовуйте 0–1 або 0%–100%.",
+			"invalidChannels": "Некоректні значення каналів {{fnName}}() або компоненти поза межами діапазону.",
+			"colorRequired": "Потрібно вказати значення кольору.",
+			"colorTooLong": "Значення кольору не може перевищувати 64 символи.",
+			"invalidColor": "Некоректне значення кольору CSS.",
+			"emptyJson": "JSON теми не може бути порожнім.",
+			"invalidJsonSyntax": "Некоректний синтаксис JSON.",
+			"invalidJson": "Некоректний JSON: {{message}}",
+			"rootPath": "корінь",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +436,35 @@
 			"today": "Сьогодні",
 			"yesterday": "Учора",
 			"lastWeek": "Минулого тижня",
-			"hoursAgoShort": "{{count}} год тому",
-			"daysAgoShort": "{{count}} д тому",
-			"weeksAgoShort": "{{count}} тиж тому",
-			"hoursAgoLong": "{{count}} год тому",
-			"daysAgoLong": "{{count}} дн. тому",
-			"weeksAgoLong": "{{count}} тиж. тому",
-			"weekAgoLong": "{{count}} тиждень тому"
+			"justNow": "Щойно",
+			"minutesAgoShort_one": "{{formattedCount}} хв тому",
+			"minutesAgoShort_few": "{{formattedCount}} хв тому",
+			"minutesAgoShort_many": "{{formattedCount}} хв тому",
+			"minutesAgoShort_other": "{{formattedCount}} хв тому",
+			"hoursAgoShort_one": "{{count}} год тому",
+			"hoursAgoShort_few": "{{count}} год тому",
+			"hoursAgoShort_many": "{{count}} год тому",
+			"hoursAgoShort_other": "{{count}} год тому",
+			"daysAgoShort_one": "{{count}} д тому",
+			"daysAgoShort_few": "{{count}} д тому",
+			"daysAgoShort_many": "{{count}} д тому",
+			"daysAgoShort_other": "{{count}} д тому",
+			"weeksAgoShort_one": "{{count}} тиж тому",
+			"weeksAgoShort_few": "{{count}} тиж тому",
+			"weeksAgoShort_many": "{{count}} тиж тому",
+			"weeksAgoShort_other": "{{count}} тиж тому",
+			"hoursAgoLong_one": "{{count}} год тому",
+			"hoursAgoLong_few": "{{count}} год тому",
+			"hoursAgoLong_many": "{{count}} год тому",
+			"hoursAgoLong_other": "{{count}} год тому",
+			"daysAgoLong_one": "{{count}} дн. тому",
+			"daysAgoLong_few": "{{count}} дн. тому",
+			"daysAgoLong_many": "{{count}} дн. тому",
+			"daysAgoLong_other": "{{count}} дн. тому",
+			"weeksAgoLong_one": "{{count}} тиж. тому",
+			"weeksAgoLong_few": "{{count}} тиж. тому",
+			"weeksAgoLong_many": "{{count}} тиж. тому",
+			"weeksAgoLong_other": "{{count}} тиж. тому"
 		},
 		"allInstancesHeading": "Усі інстанси",
 		"noMatchesTitle": "Жоден інстанс не відповідає фільтрам",
@@ -302,7 +475,8 @@
 			"cycleTagTitle": "Натисніть, щоб змінити кольоровий тег",
 			"cycleTagAria": "Змінити колір тегу для {{name}}",
 			"played": "Зіграно {{playtime}}",
-			"neverPlayed": "Ще не грали"
+			"neverPlayed": "Ще не грали",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Граєте як",
@@ -312,7 +486,10 @@
 			"launchAnother": "Запустити ще",
 			"stopAll": "Зупинити все ({{count}})",
 			"manageProcessesAria": "Вибрати запущений процес для зупинки",
-			"runningProcessesTitle": "Запущені процеси ({{count}})"
+			"runningProcessesTitle": "Запущені процеси ({{count}})",
+			"playingAsNamed": "Граєте як {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Видання Bedrock",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Закрити контекстне меню інстансу",
@@ -378,7 +555,40 @@
 			"deleting": "Видалення...",
 			"confirmAction": "Видалити інстанс"
 		},
-		"ungroupedHeading": "Без групи"
+		"ungroupedHeading": "Без групи",
+		"loaders": {
+			"vanilla": "Ванілла",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Ванільний Minecraft",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Видання Bedrock"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Пре-реліз",
+			"snapshot": "Снапшот",
+			"beta": "Бета",
+			"alpha": "Альфа",
+			"release": "Реліз"
+		},
+		"create": {
+			"loaderVersionRequired": "Потрібно вказати версію завантажувача",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Не вдалося обробити іконку",
+			"submitError": "Не вдалося створити інстанс"
+		},
+		"import": {
+			"submitError": "Не вдалося імпортувати інстанс"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Назад до гри",
@@ -445,7 +655,13 @@
 			"jumpToLatest": "До останнього",
 			"copied": "Лог скопійовано до буфера обміну",
 			"copyError": "Не вдалося скопіювати лог",
-			"shareError": "Не вдалося поділитися логом"
+			"shareError": "Не вдалося поділитися логом",
+			"uploaded": "Лог завантажено:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +673,9 @@
 			"filters": {
 				"all": "Усі",
 				"enabled": "Увімкнені",
-				"disabled": "Вимкнені"
+				"disabled": "Вимкнені",
+				"modJar": "Мод JAR",
+				"packZip": "Пак ZIP"
 			},
 			"loading": "Завантаження контенту...",
 			"loadError": "Не вдалося завантажити контент: {{error}}",
@@ -497,7 +715,6 @@
 			"checkUpdates": "Перевірити оновлення",
 			"openFolder": "Відкрити папку",
 			"updatesAvailable": "Доступні оновлення",
-			"updatesDescription": "Доступні оновлення для {{count}} елементів.",
 			"updateCurrentLabel": "Поточна",
 			"updateLatestLabel": "Нова",
 			"applyingUpdates": "Застосування оновлень...",
@@ -516,7 +733,34 @@
 			"openFolderError": "Не вдалося відкрити папку контенту",
 			"selectAllFiltered": "Вибрати все видиме",
 			"clearSelection": "Очистити вибір",
-			"confirmDeleteItem": "Видалити {{name}} з диска?"
+			"confirmDeleteItem": "Видалити {{name}} з диска?",
+			"importLocalSuccess": "Імпортовано {{name}}",
+			"importLocalError": "Не вдалося імпортувати файл",
+			"importLocalFile": "Імпортувати файл...",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Відстежується",
+				"identified": "Визначено",
+				"local": "Локальний",
+				"manual": "Вручну",
+				"unknown": "Невідомо"
+			},
+			"channels": {
+				"release": "Реліз",
+				"beta": "Бета",
+				"alpha": "Альфа",
+				"snapshot": "Снапшот",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Ще не встановлено жодного елемента у категорії «{{category}}».",
+			"updatesDescription_one": "Доступне оновлення для {{count}} елемента.",
+			"updatesDescription_few": "Доступні оновлення для {{count}} елементів.",
+			"updatesDescription_many": "Доступні оновлення для {{count}} елементів.",
+			"updatesDescription_other": "Доступні оновлення для {{count}} елементів."
 		},
 		"worlds": {
 			"loadingBackups": "Завантаження резервних копій...",
@@ -533,7 +777,7 @@
 			"quickPlay": "Швидкий запуск",
 			"resetDimension": "Скинути вимір",
 			"openFolder": "Відкрити папку",
-			"resetDimensionLabel": "Скинути {{dimension}}",
+			"resetDimensionLabel": "Скинути вимір:",
 			"dimensionNether": "Незер",
 			"dimensionTheEnd": "Енд",
 			"confirmDeleteDimension": "Видалити дані виміру {{dimension}}? Цю дію неможливо скасувати.",
@@ -593,7 +837,12 @@
 		"channels": {
 			"Release": "Реліз",
 			"Beta": "Бета",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Реліз",
+			"beta": "Бета",
+			"alpha": "Альфа",
+			"snapshot": "Снапшот",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Продуктивність",
@@ -602,7 +851,7 @@
 			"Space": "Космос",
 			"RPG": "RPG",
 			"Quests": "Квести",
-			"Rust Engine": "Rust Engine",
+			"Rust Engine": "Рушій Rust",
 			"Vulkan": "Vulkan",
 			"Kitchen Sink": "Усе в одному",
 			"Endgame": "Ендгейм",
@@ -631,7 +880,6 @@
 		},
 		"searchPlaceholder": "Пошук проєктів...",
 		"byAuthor": "від {{author}}",
-		"downloadsCount": "{{downloads}} завантажень",
 		"backToModpacksAria": "Назад до збірок",
 		"chooseVersion": "Вибрати версію",
 		"installTitle": "Встановити {{name}}",
@@ -651,7 +899,62 @@
 			"shaderPanorama": "Панорама шейдерів",
 			"worldSpawn": "Огляд спавну світу",
 			"telemetry": "Телеметрія продуктивності"
-		}
+		},
+		"openOriginal": "Відкрити оригінал",
+		"loadError": "Не вдалося завантажити проєкти.",
+		"noResults": "Немає відповідних проєктів.",
+		"clearFilters": "Очистити фільтри",
+		"allVersions": "Усі версії",
+		"importLocalSuccess": "Імпортовано збірку {{name}}",
+		"importLocalError": "Не вдалося імпортувати архів збірки",
+		"importLocal": "Імпортувати збірку",
+		"targetInstance": "Цільовий інстанс",
+		"source": "Джерело",
+		"version": "Версія Minecraft",
+		"loader": "Завантажувач",
+		"allLoaders": "Усі завантажувачі",
+		"sort": "Сортування",
+		"aggregateLimit": "«Усі джерела» об'єднує Modrinth і CurseForge. Результати змішуються за вибраним порядком кожного провайдера, тому спільне сортування є приблизним.",
+		"noVersions": "Немає доступних релізів.",
+		"versions": "Версії",
+		"releaseUnavailable": "Завантаження недоступне",
+		"instanceName": "Назва інстансу",
+		"selectInstance": "Виберіть інстанс",
+		"nameExists": "Інстанс із такою назвою вже існує. Виберіть іншу назву.",
+		"createInstance": "Створити інстанс",
+		"selectVersion": "Виберіть реліз",
+		"searchVersions": "Пошук релізів, версій гри або завантажувачів",
+		"noMatchingVersions": "Немає відповідних релізів",
+		"noCompatibleVersions": "Жоден реліз не відповідає версії Minecraft і завантажувачу цього інстансу.",
+		"replaceExisting": "Файл уже існує",
+		"replaceExistingDescription": "Файл із такою назвою вже встановлено. Замінити його?",
+		"replaceFile": "Замінити",
+		"replaceConflict": "Файл із такою назвою вже існує.",
+		"installFailed": "Не вдалося встановити.",
+		"overview": "Огляд",
+		"galleryTitle": "Галерея",
+		"providerPage": "Відкрити сторінку провайдера",
+		"types": {
+			"modpack": "Збірка"
+		},
+		"filters": {
+			"archive": "Архів збірки"
+		},
+		"loaders": {
+			"vanilla": "Ванілла",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Назад до огляду",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} завантаження",
+		"downloadsCount_few": "{{downloads}} завантаження",
+		"downloadsCount_many": "{{downloads}} завантажень",
+		"downloadsCount_other": "{{downloads}} завантажень"
 	},
 	"news": {
 		"title": "Новини та події",
@@ -686,7 +989,10 @@
 			"createInstance": "Створити інстанс",
 			"viewOnMinecraftNet": "Відкрити на Minecraft.net",
 			"retry": "Спробувати знову",
-			"showMore": "Показати ще (залишилось {{count}})"
+			"showMore_one": "Показати ще (залишився {{count}})",
+			"showMore_few": "Показати ще (залишилось {{count}})",
+			"showMore_many": "Показати ще (залишилось {{count}})",
+			"showMore_other": "Показати ще (залишилось {{count}})"
 		},
 		"detail": {
 			"loading": "Завантаження повного тексту...",
@@ -711,7 +1017,9 @@
 			"all": "Усі світи",
 			"survival": "Виживання",
 			"creative": "Творчість",
-			"hardcore": "Хардкор"
+			"hardcore": "Хардкор",
+			"adventure": "Пригоди",
+			"spectator": "Спостерігач"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Нещодавні",
@@ -745,7 +1053,8 @@
 		},
 		"dimensions": {
 			"nether": "Незер",
-			"theEnd": "Енд"
+			"theEnd": "Енд",
+			"overworld": "Звичайний світ"
 		},
 		"importDialog": {
 			"title": "Імпорт архіву світу",
@@ -759,7 +1068,9 @@
 			"submit": "Імпортувати світ",
 			"success": "Світ імпортовано",
 			"error": "Не вдалося імпортувати світ",
-			"noInstances": "Створіть інстанс Java перед імпортом світу."
+			"noInstances": "Створіть інстанс Java перед імпортом світу.",
+			"zipArchiveFilter": "Архів ZIP",
+			"chooseArchivePlaceholder": "Виберіть архів світу .zip"
 		},
 		"backupsDialog": {
 			"title": "Резервні копії світу",
@@ -884,7 +1195,6 @@
 				"waiting": "Очікування виводу живої консолі…",
 				"loadFailed": "Не вдалося підписатися на віддалену консоль.",
 				"streamClosed": "Потік консолі закрито.",
-				"logGap": "[Пропущено {{count}} рядків логу]",
 				"truncated": "[обрізано]",
 				"commandsReadOnlyNotice": "Надсилання віддалених команд недоступне, доки не ввімкнено віддалені дії консолі.",
 				"commandsUnsupported": "Віддалені команди консолі не підтримуються для цього сервера.",
@@ -898,7 +1208,12 @@
 					"tooLong": "Команда консолі перевищує максимальну довжину.",
 					"invalidChars": "Команда консолі не може містити переноси рядків або керуючі символи.",
 					"leadingSlash": "Приберіть початковий '/' у командах консолі сервера."
-				}
+				},
+				"logGap_one": "[Пропущено {{count}} рядок логу]",
+				"logGap_few": "[Пропущено {{count}} рядки логу]",
+				"logGap_many": "[Пропущено {{count}} рядків логу]",
+				"logGap_other": "[Пропущено {{count}} рядків логу]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Адміністрування гравців",
@@ -1036,8 +1351,545 @@
 			"command": "Команда сервера",
 			"sendCommand": "Надіслати команду",
 			"commandsUnavailable": "Запустіть сервер, щоб надсилати команди.",
-			"commandFailed": "Не вдалося надіслати команду."
-		}
+			"commandFailed": "Не вдалося надіслати команду.",
+			"openConsole": "Відкрити консоль",
+			"previousOutput": "Вивід попередньої сесії"
+		},
+		"addons": {
+			"previous": "Попередня сторінка",
+			"page": "Сторінка {{page}}",
+			"next": "Наступна сторінка",
+			"backToBrowse": "Назад до огляду",
+			"projectPage": "Сторінка провайдера",
+			"installation": "Встановлення",
+			"release": "Реліз",
+			"chooseRelease": "Виберіть реліз",
+			"supportedGameVersions_one": "Версія Minecraft ({{count}})",
+			"supportedGameVersions_few": "Версії Minecraft ({{count}})",
+			"supportedGameVersions_many": "Версії Minecraft ({{count}})",
+			"supportedGameVersions_other": "Версії Minecraft ({{count}})",
+			"externalDownload": "Завантажити на сайті провайдера",
+			"stopToInstall": "Зупиніть сервер перед встановленням аддона.",
+			"installFailed": "Не вдалося встановити аддон.",
+			"loadFailed": "Не вдалося завантажити аддони.",
+			"search": "Пошук аддонів",
+			"installedProject": "Встановлено {{name}}.",
+			"noDownload": "Немає релізу для завантаження. Перевірте доступність на сторінці провайдера.",
+			"restrictedPacks": "Деякі релізи можна завантажити лише на сторінці провайдера.",
+			"allPacks": "Усі паки",
+			"behaviorPacks": "Паки поведінки",
+			"resourcePacks": "Паки ресурсів",
+			"relevance": "Релевантність",
+			"downloads": "Завантаження",
+			"updated": "Нещодавно оновлені",
+			"newest": "Найновіші",
+			"category": "Тип пака",
+			"sort": "Сортування",
+			"installed": "Встановлено",
+			"openPackFolder": "Відкрити папку «{{label}}»",
+			"actionFailed": "Не вдалося виконати дію з аддоном.",
+			"noneInstalled": "Аддони не встановлено.",
+			"browseCatalog": "Переглянути каталог",
+			"activeInWorld": "Активний у світі",
+			"inactiveInWorld": "Неактивний у світі",
+			"remove": "Видалити",
+			"installedAddons": "Встановлені аддони",
+			"checkUpdates": "Перевірити оновлення",
+			"noUpdates": "Оновлень для відстежуваних аддонів не знайдено.",
+			"noAdditionalAddons": "Додаткові аддони не встановлено.",
+			"unknownVersion": "Невідома версія",
+			"enabled": "Увімкнено",
+			"disabled": "Вимкнено",
+			"updateTo": "Оновити до {{version}}",
+			"ingotIntegration": "Інтеграція Ingot",
+			"companion": "Компаньйон Ingot",
+			"notInstalled": "Не встановлено",
+			"update": "Оновити",
+			"clientRequired": "Гравцям також потрібен цей мод, щоб приєднатися.",
+			"noCompatibleReleases": "Для цього сервера не знайдено сумісних релізів.",
+			"stars": "Зірки",
+			"provider": "Провайдер",
+			"compatibleOnly": "Лише сумісні",
+			"removeTitle": "Видалити {{name}}?",
+			"removeDescription": "Це видалить встановлені файли з цього сервера.",
+			"removeFailed": "Не вдалося видалити аддон.",
+			"unsupported": "{{core}} не підтримує керовані аддони.",
+			"title": "Аддони сервера",
+			"requiresStopped": "Перед зміною аддонів сервер необхідно зупинити.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Реліз",
+				"beta": "Бета",
+				"alpha": "Альфа"
+			},
+			"openBehaviorPacksFolder": "Відкрити папку паків поведінки",
+			"openResourcePacksFolder": "Відкрити папку паків ресурсів"
+		},
+		"players": {
+			"online": "У мережі",
+			"offline": "Не в мережі",
+			"lastSeen": "Востаннє в мережі: {{date}}",
+			"all": "Усі гравці",
+			"access": "Доступ",
+			"search": "Пошук гравців",
+			"listFailed": "Не вдалося завантажити список гравців.",
+			"onlineUnavailable": "Гравці в мережі показуються, коли сервер запущено.",
+			"noneOnline": "Немає гравців у мережі.",
+			"empty": "Жоден гравець ще не приєднувався.",
+			"commandSent": "Команду надіслано на сервер.",
+			"commandFailed": "Не вдалося надіслати команду гравця.",
+			"ban": "Заблокувати",
+			"kick": "Вигнати",
+			"confirmBan": "Заблокувати {{name}} на цьому сервері?",
+			"confirmKick": "Відключити {{name}} від цього сервера?",
+			"moderation": "Дії над гравцем",
+			"gameMode": "Режим гри",
+			"heal": "Зцілити",
+			"feed": "Нагодувати",
+			"emptyItems": "Предметів не зафіксовано.",
+			"durability": "Міцність {{remaining}} / {{max}}",
+			"health": "Здоров'я",
+			"hunger": "Голод",
+			"experience": "Рівень досвіду",
+			"showOnMap": "Показати на карті",
+			"equipment": "Спорядження",
+			"inventory": "Інвентар",
+			"enderChest": "Скриня Енду",
+			"effects": "Ефекти стану",
+			"live": "Поточні дані гравця",
+			"saved": "Останні збережені дані гравця",
+			"loadFailed": "Не вдалося завантажити дані гравця.",
+			"bedrockNote": "Bedrock не надає тут повний інвентар або статистику гравця.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Використано пам'яті",
+			"playerHistory": "Гравців у мережі",
+			"tps": "TPS",
+			"performance": "Продуктивність",
+			"cannotConnect": "Не вдається підключитися до сервера",
+			"waitingForReply": "Очікування відповіді сервера…",
+			"previewLatency": "Затримка {{latency}} мс",
+			"latencyUnavailable": "Затримка недоступна",
+			"noPlayerSample": "Сервер не передав список імен гравців.",
+			"noPlayersOnline": "Немає гравців у мережі",
+			"previewPlayers": "{{online}} з {{max}} гравців у мережі",
+			"previewConnection": "Підключення до сервера",
+			"chartLowLabel": "Мін.",
+			"chartAverageLabel": "Сер.",
+			"chartPeakLabel": "Пік",
+			"noSamples": "Очікування даних",
+			"preview": "Попередній перегляд сервера",
+			"sleepingPreview": "Сервер прокинеться, коли підключиться гравець.",
+			"connect": "Підключитися",
+			"previousRun": "Попередній запуск",
+			"statsFailed": "Не вдалося завантажити показники сервера.",
+			"statsOffline": "Історії продуктивності ще немає.",
+			"storage": "Сховище",
+			"storageFailed": "Не вдалося виміряти обсяг сховища."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Не вдалося завантажити або встановити компаньйон.",
+			"update": "Оновити компаньйон",
+			"stopFirst": "Зупиніть сервер, щоб встановити або оновити компаньйон."
+		},
+		"addresses": {
+			"refresh": "Оновити мережеві адреси",
+			"thisDevice": "Цей пристрій",
+			"networks": "Мережеві адреси",
+			"failed": "Не вдалося визначити мережеві адреси.",
+			"empty": "Немає доступних мережевих адрес.",
+			"choose": "Використовуйте адресу з мережі, доступної для обох пристроїв. Також можуть відображатися VPN та віртуальні адаптери.",
+			"action": "Адреси"
+		},
+		"import": {
+			"failed": "Не вдалося імпортувати архів сервера.",
+			"title": "Імпортувати архів сервера",
+			"archive": "Експорт Ingot (.zip)",
+			"changeArchive": "Змінити файл",
+			"chooseArchive": "Вибрати ZIP",
+			"installing": "Імпорт архіву…",
+			"reading": "Підготовка архіву…",
+			"progress": "Перебіг імпорту",
+			"action": "Імпортувати сервер"
+		},
+		"join": {
+			"title": "Приєднатися до {{name}}",
+			"choose": "Виберіть сумісний Java-інстанс, щоб підключитися до цього сервера.",
+			"loadFailed": "Не вдалося завантажити ваші інстанси.",
+			"accountFailed": "Не вдалося завантажити активний обліковий запис.",
+			"accountRequired": "Виберіть активний обліковий запис, щоб запустити інстанс.",
+			"noMatch": "Жоден Java-інстанс не відповідає версії {{version}}.",
+			"createInstance": "Створити інстанс",
+			"instance": "Інстанс клієнта",
+			"failed": "Не вдалося запустити інстанс.",
+			"bedrockManual": "Відкрийте Minecraft Bedrock і додайте цю адресу вручну."
+		},
+		"map": {
+			"title": "Карта світу",
+			"dimension": "Вимір",
+			"loadFailed": "Не вдалося зчитати рельєф світу.",
+			"noWorld": "Рельєф світу ще недоступний. Коли сервер згенерує та збереже територію, оновіть карту.",
+			"tileError": "Не вдалося завантажити рельєф.",
+			"zoomOut": "Зменшити",
+			"zoomIn": "Збільшити",
+			"recenter": "Відцентрувати карту",
+			"terrain": "Рельєф світу",
+			"unexplored": "У полі зору немає рельєфу. Пересуньте карту або відцентруйте її.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Звичайний світ",
+				"the_nether": "Незер",
+				"the_end": "Енд",
+				"nether": "Незер",
+				"end": "Енд"
+			}
+		},
+		"removal": {
+			"title": "Видалити {{name}}?",
+			"settingsTitle": "Видалення сервера",
+			"description": "Це видалить сервер з Ingot. Його файли та світи залишаться, якщо ви не вирішите видалити їх.",
+			"deleteFiles": "Остаточно видалити файли та світи сервера",
+			"stopFirst": "Перед видаленням сервер необхідно зупинити.",
+			"failed": "Не вдалося видалити сервер.",
+			"action": "Видалити сервер",
+			"settingsDescription": "Перегляньте, що буде видалено, перш ніж продовжити."
+		},
+		"openSettings": "Налаштування для {{name}}",
+		"storage": {
+			"worldBreakdown": "Розміри світів",
+			"empty": "Файли сервера ще не виміряно.",
+			"deviceCapacity": "Вільно {{free}} з {{total}} на пристрої",
+			"deviceFree": "Вільно {{size}} на пристрої",
+			"worlds": "Світи",
+			"plugins": "Плагіни",
+			"logs": "Логи",
+			"backups": "Резервні копії",
+			"server": "Сервер",
+			"other": "Інше",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} (копія)",
+			"configs": "Експортувати конфігурацію",
+			"configsDescription": "Налаштування, списки доступу та іконка.",
+			"full": "Експортувати повний архів",
+			"fullDescription": "Включає світи та встановлені аддони.",
+			"failed": "Перенесення не вдалося.",
+			"title": "Перенесення",
+			"exportTitle": "Експорт",
+			"exporting": "Експорт…",
+			"savedArchive": "Архів збережено до {{path}}",
+			"copyTitle": "Дублювання",
+			"copyName": "Назва копії",
+			"duplicating": "Дублювання…",
+			"duplicate": "Дублювати сервер",
+			"stopFirst": "Зупиніть сервер, щоб дублювати його або експортувати світи."
+		},
+		"tunnel": {
+			"title": "Публічний доступ",
+			"stop": "Зупинити тунель",
+			"start": "Запустити тунель",
+			"publicAddress": "Публічна адреса Playit",
+			"claim": "Прив'яжіть обліковий запис Playit",
+			"create": "Агент Playit у мережі, але не має тунелю. Створіть тунель для локального порту {{port}}, використовуючи доступний для призначення агент.",
+			"target": "Перевірте, що тунель Playit вказує на локальний порт цього сервера ({{port}}).",
+			"createLink": "Створити тунель",
+			"manage": "Керувати тунелями",
+			"description": "Використовуйте Playit, щоб ділитися сервером за межами локальної мережі.",
+			"connecting": "Перевірка стану тунелю…",
+			"failed": "Не вдалося оновити тунель Playit."
+		},
+		"versions": {
+			"title": "Ядро та версія",
+			"description": "Перегляньте зміни у світах та аддонах перед перемиканням зупиненого сервера.",
+			"stopFirst": "Зупиніть сервер, щоб змінити його ядро або версію.",
+			"failed": "Не вдалося виконати операцію з версією.",
+			"backup": "Доступна резервна копія версії.",
+			"check": "Переглянути зміну версії",
+			"backupWorlds": "Створити резервну копію світів перед зміною версії",
+			"acceptDowngrade": "Я розумію, що світи, відкриті в новіших версіях, можуть стати непридатними після відкату версії.",
+			"confirm": "Підтвердити дію відновлення версії",
+			"confirmation": {
+				"recover": "Відновити сервер зі збереженої резервної копії версії? Поточні файли, змінені після створення резервної копії, можуть бути замінені.",
+				"undo": "Скасувати зміну версії та відновити сервер зі збереженої резервної копії?",
+				"discard": "Остаточно видалити резервну копію версії? Ви не зможете скасувати зміну версії."
+			},
+			"actions": {
+				"keep": "Залишити",
+				"update": "Оновити",
+				"disable": "Вимкнути",
+				"add": "Додати",
+				"skip": "Пропустити"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Виберіть файл конфігурації",
+			"fileChanged": "Цей файл змінився в іншому місці. Відхиліть чернетку, щоб переглянути останню версію.",
+			"saved": "Налаштування сервера збережено",
+			"fileSaveFailed": "Не вдалося зберегти файл конфігурації.",
+			"configFiles": "Файли конфігурації",
+			"fileListFailed": "Не вдалося отримати список файлів конфігурації.",
+			"noFiles": "Додаткових файлів конфігурації немає.",
+			"fileLoadFailed": "Не вдалося зчитати файл конфігурації.",
+			"fileDraft": "Збережіть або відхиліть цю чернетку перед відкриттям іншого файлу.",
+			"iconPreviewFailed": "Не вдалося створити попередній перегляд іконки.",
+			"iconDecodeFailed": "Не вдалося відкрити це зображення.",
+			"iconEncodeFailed": "Не вдалося конвертувати іконку у PNG.",
+			"iconSaveFailed": "Не вдалося зберегти іконку сервера.",
+			"iconPreview": "Попередній перегляд іконки сервера",
+			"iconPadding": "Відступ",
+			"iconFit": "Вмістити все зображення",
+			"iconFitHelp": "Зберегти краї прямокутного зображення.",
+			"iconSolidBackground": "Суцільний фон",
+			"iconBackgroundColor": "Колір фону",
+			"changeIcon": "Змінити зображення",
+			"uploadIcon": "Вибрати зображення",
+			"iconFormat": "Виберіть PNG, JPEG, WebP або GIF розміром до 4 МБ.",
+			"iconSaved": "Іконку сервера збережено",
+			"serverIcon": "Іконка сервера",
+			"defaultIcon": "Типова іконка",
+			"iconLoadFailed": "Не вдалося зчитати іконку сервера.",
+			"name": "Назва сервера",
+			"port": "Порт сервера",
+			"minimumMemory": "Мінімальна пам'ять (МБ)",
+			"maximumMemory": "Максимальна пам'ять (МБ)",
+			"nameRequired": "Введіть назву сервера.",
+			"invalidPort": "Введіть порт від 1024 до 65534.",
+			"wholeMemory": "Введіть додатне ціле число у МБ.",
+			"memoryOrder": "Максимальна пам'ять має бути не меншою за мінімальну.",
+			"serverMissing": "Цей сервер більше не зареєстровано.",
+			"concurrentChange": "Ці налаштування змінилися в іншому місці. Відхиліть чернетку та перегляньте поточні налаштування перед повторним редагуванням.",
+			"saveFailed": "Не вдалося зберегти налаштування сервера.",
+			"identity": "Ідентифікація та середовище виконання",
+			"otherProperties": "Інші параметри",
+			"propertyInvalidCharacter": "Видаліть нульові символи з цього значення.",
+			"propertyBoolean": "Введіть true або false.",
+			"propertySha1": "Введіть 40-символьний шістнадцятковий хеш SHA-1.",
+			"propertyUuid": "Введіть UUID у форматі 8-4-4-4-12.",
+			"propertyJson": "Введіть коректний об'єкт JSON.",
+			"propertyDecimal": "Введіть десяткове число.",
+			"propertyWholeNumber": "Введіть ціле число.",
+			"propertyMinimum": "Введіть {{min}} або більше.",
+			"propertyMaximum": "Введіть {{max}} або менше.",
+			"propertiesLoadFailed": "Не вдалося зчитати параметри сервера.",
+			"properties": "Параметри сервера",
+			"propertiesDescription": "Зміни набудуть чинності під час наступного запуску сервера.",
+			"searchProperties": "Знайти параметр",
+			"propertyBooleanPlaceholder": "Виберіть true або false",
+			"propertyChoicePlaceholder": "Виберіть значення",
+			"invalidSavedChoice": "Збережене значення некоректне. Виберіть доступний варіант.",
+			"motdPreview": "Попередній перегляд MOTD",
+			"motdEmpty": "Немає повідомлення",
+			"stopToEdit": "Зупиніть сервер перед редагуванням його конфігурації.",
+			"sleepingToEdit": "Цей сервер усе ще може прокидатися автоматично. Натисніть «Зупинити» вище, щоб розблокувати редагування конфігурації.",
+			"waitToEdit": "Редагування стане доступним після підтвердження зупинки сервера. Якщо стан недоступний, повторіть перевірку стану.",
+			"leftoverToEdit": "Процес сервера з попередньої сесії досі працює. Завершіть його у вікні відновлення перед редагуванням.",
+			"advancedFiles": "Розширені файли конфігурації",
+			"unsavedTitle": "Незбережені налаштування сервера",
+			"unsavedDescription": "Залиштеся, щоб завершити редагування, або відхиліть зміни та вийдіть.",
+			"keepEditing": "Продовжити редагування",
+			"discardAndLeave": "Відхилити та вийти",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Відображення сервера",
+				"players": "Гравці та доступ",
+				"gameplay": "Ігровий процес",
+				"world": "Світ",
+				"performance": "Продуктивність",
+				"resourcePacks": "Паки ресурсів",
+				"network": "Мережа",
+				"remoteAccess": "Віддалений доступ",
+				"scripting": "Скрипти та діагностика",
+				"advanced": "Розширені"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Приймати перенаправлення",
+				"allow-flight": "Дозволити політ",
+				"allow-inbound-script-debugging": "Дозволити вхідне налагодження скриптів",
+				"allow-list": "Білий список",
+				"allow-nether": "Дозволити Незер",
+				"allow-outbound-script-debugging": "Дозволити вихідне налагодження скриптів",
+				"block-network-ids-are-hashes": "Використовувати хешовані мережеві ID блоків",
+				"broadcast-console-to-ops": "Транслювати консоль операторам",
+				"broadcast-rcon-to-ops": "Транслювати RCON операторам",
+				"bug-report-link": "Посилання на звіт про помилки",
+				"chat-restriction": "Обмеження чату",
+				"chat-spam-threshold-seconds": "Поріг спаму в чаті (секунди)",
+				"client-side-chunk-generation-enabled": "Генерація чанків на боці клієнта",
+				"command-spam-threshold-seconds": "Поріг спаму командами (секунди)",
+				"compression-algorithm": "Алгоритм стиснення",
+				"compression-threshold": "Поріг стиснення",
+				"content-log-file-enabled": "Увімкнути файл логу контенту",
+				"default-player-permission-level": "Типовий рівень прав гравця",
+				"diagnostics-capture-auto-start": "Автозапуск збору діагностики",
+				"diagnostics-capture-max-file-size": "Макс. розмір файлу діагностики",
+				"diagnostics-capture-max-files": "Макс. кількість файлів діагностики",
+				"difficulty": "Складність",
+				"disable-client-vibrant-visuals": "Вимкнути яскраву графіку клієнта",
+				"disable-custom-skins": "Вимкнути власні скіни",
+				"disable-player-interaction": "Вимкнути взаємодію гравців",
+				"enable-code-of-conduct": "Увімкнути кодекс поведінки",
+				"enable-command-block": "Увімкнути командні блоки",
+				"enable-jmx-monitoring": "Увімкнути моніторинг JMX",
+				"enable-lan-visibility": "Увімкнути видимість у LAN",
+				"enable-query": "Увімкнути query",
+				"enable-rcon": "Увімкнути RCON",
+				"enable-status": "Показувати стан сервера",
+				"enforce-secure-profile": "Вимагати захищений профіль",
+				"enforce-whitelist": "Примусовий білий список",
+				"entity-broadcast-range-percentage": "Дальність трансляції сутностей (%)",
+				"force-gamemode": "Примусовий режим гри",
+				"force-inbound-debug-port": "Примусовий вхідний порт налагодження",
+				"function-permission-level": "Рівень прав функцій",
+				"gamemode": "Режим гри",
+				"generate-structures": "Генерувати структури",
+				"generator-settings": "Налаштування генератора",
+				"hardcore": "Хардкор",
+				"hide-online-players": "Приховувати гравців у мережі",
+				"initial-disabled-packs": "Початково вимкнені паки",
+				"initial-enabled-packs": "Початково увімкнені паки",
+				"level-name": "Назва світу",
+				"level-seed": "Зерно світу",
+				"level-type": "Тип світу",
+				"log-ips": "Записувати IP-адреси гравців",
+				"management-server-allowed-origins": "Дозволені джерела сервера керування",
+				"management-server-enabled": "Увімкнути сервер керування",
+				"management-server-host": "Хост сервера керування",
+				"management-server-port": "Порт сервера керування",
+				"management-server-secret": "Секретний ключ сервера керування",
+				"management-server-tls-enabled": "Увімкнути TLS сервера керування",
+				"management-server-tls-keystore": "Сховище ключів TLS сервера керування",
+				"management-server-tls-keystore-password": "Пароль сховища ключів TLS сервера керування",
+				"max-chained-neighbor-updates": "Макс. ланцюжкових оновлень сусідніх блоків",
+				"max-players": "Макс. гравців",
+				"max-threads": "Макс. потоків",
+				"max-tick-time": "Макс. час тіку",
+				"max-world-size": "Макс. розмір світу",
+				"motd": "MOTD",
+				"network-compression-threshold": "Поріг стиснення мережі",
+				"online-mode": "Онлайн-режим",
+				"op-permission-level": "Рівень прав оператора",
+				"pause-when-empty-seconds": "Пауза без гравців (секунди)",
+				"player-idle-timeout": "Таймаут бездіяльності гравця",
+				"player-movement-action-direction-threshold": "Поріг напрямку руху",
+				"player-position-acceptance-threshold": "Поріг прийняття позиції",
+				"prevent-proxy-connections": "Забороняти проксі-підключення",
+				"previews-chat": "Попередній перегляд чату",
+				"pvp": "PvP",
+				"rate-limit": "Обмеження швидкості запитів",
+				"region-file-compression": "Стиснення файлів регіонів",
+				"require-resource-pack": "Вимагати пак ресурсів",
+				"resource-pack": "URL пака ресурсів",
+				"resource-pack-id": "ID пака ресурсів",
+				"resource-pack-prompt": "Запит пака ресурсів",
+				"resource-pack-sha1": "SHA-1 пака ресурсів",
+				"script-debugger-auto-attach": "Автопідключення налагоджувача скриптів",
+				"script-debugger-auto-attach-connect-address": "Адреса підключення налагоджувача скриптів",
+				"script-debugger-auto-attach-timeout": "Таймаут підключення налагоджувача скриптів",
+				"script-debugger-passcode": "Код доступу налагоджувача скриптів",
+				"script-watchdog-enable": "Увімкнути сторожовий таймер скриптів",
+				"script-watchdog-enable-exception-handling": "Обробка винятків сторожового таймера скриптів",
+				"script-watchdog-enable-shutdown": "Завершення роботи сторожового таймера скриптів",
+				"script-watchdog-hang-exception": "Виняток зависання сторожового таймера скриптів",
+				"script-watchdog-hang-threshold": "Поріг зависання сторожового таймера скриптів",
+				"script-watchdog-memory-limit": "Ліміт пам'яті сторожового таймера скриптів",
+				"script-watchdog-memory-warning": "Попередження пам'яті сторожового таймера скриптів",
+				"script-watchdog-slow-threshold": "Поріг уповільнення сторожового таймера скриптів",
+				"script-watchdog-spike-threshold": "Поріг стрибка сторожового таймера скриптів",
+				"server-authoritative-block-breaking": "Серверне підтвердження руйнування блоків",
+				"server-authoritative-dismount-strict": "Суворе серверне підтвердження спішування",
+				"server-authoritative-entity-interactions-strict": "Суворе серверне підтвердження взаємодії із сутностями",
+				"server-authoritative-movement-strict": "Суворе серверне підтвердження руху",
+				"server-name": "Назва сервера",
+				"server-port": "Порт сервера",
+				"server-portv6": "IPv6-порт сервера",
+				"simulation-distance": "Дальність симуляції",
+				"spawn-animals": "Спавн тварин",
+				"spawn-monsters": "Спавн монстрів",
+				"spawn-npcs": "Спавн NPC",
+				"spawn-protection": "Захист спавну",
+				"status-heartbeat-interval": "Інтервал сигналу стану",
+				"sync-chunk-writes": "Синхронний запис чанків",
+				"text-filtering-config": "Конфігурація фільтрації тексту",
+				"text-filtering-version": "Версія фільтрації тексту",
+				"texturepack-required": "Вимагати пак текстур",
+				"tick-distance": "Дальність тіків",
+				"use-native-transport": "Використовувати нативний транспорт",
+				"view-distance": "Дальність промальовування",
+				"white-list": "Білий список",
+				"query_port": "Порт query",
+				"rcon_password": "Пароль RCON",
+				"rcon_port": "Порт RCON"
+			},
+			"propertyOptions": {
+				"true": "Увімкнено (true)",
+				"false": "Вимкнено (false)",
+				"none": "Немає",
+				"dropped": "Відкидати",
+				"disabled": "Вимкнено",
+				"adventure": "Пригоди",
+				"creative": "Творчість",
+				"spectator": "Спостерігач",
+				"survival": "Виживання",
+				"peaceful": "Мирна",
+				"easy": "Легка",
+				"normal": "Нормальна",
+				"hard": "Складна",
+				"visitor": "Відвідувач",
+				"member": "Учасник",
+				"operator": "Оператор",
+				"connect": "Підключити",
+				"listen": "Прослуховувати",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Типовий",
+				"minecraft_flat": "Суперплаский",
+				"minecraft_large_biomes": "Великі біоми",
+				"minecraft_amplified": "Розширений"
+			}
+		},
+		"access": {
+			"updateFailed": "Не вдалося оновити список доступу.",
+			"invalidName": "Введіть ім'я користувача Minecraft із літер, цифр або символів підкреслення.",
+			"confirmAdd": "Додати {{name}} до цього списку?",
+			"confirmRemove": "Видалити {{name}} із цього списку?",
+			"loadFailed": "Не вдалося завантажити список доступу.",
+			"playerName": "Ім'я гравця",
+			"addPlayer": "Додати гравця",
+			"empty": "Цей список порожній.",
+			"noMatchingPlayers": "У цьому списку немає відповідних гравців.",
+			"operatorLevel": "Рівень прав {{level}}",
+			"removeNamed": "Видалити {{name}} зі списку",
+			"remove": "Видалити",
+			"whitelist": "Білий список",
+			"operators": "Оператори",
+			"bans": "Блокування",
+			"lists": "Списки доступу",
+			"listType": "Тип списку доступу",
+			"bedrockReadOnly": "Списки доступу Bedrock доступні тут лише для читання.",
+			"waitToEdit": "Списки доступу можна редагувати після підтвердження стану сервера та завершення зміни стану."
+		},
+		"create": {
+			"tabs": {
+				"create": "Створити новий",
+				"import": "Імпортувати наявний"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
+		},
+		"count_few": "{{count}} керовані сервери",
+		"count_many": "{{count}} керованих серверів"
 	},
 	"skins": {
 		"title": "Скіни та гардероб",
@@ -1129,7 +1981,10 @@
 		"emptyCatalogTitle": "Скінів не знайдено",
 		"emptyCatalogDescription": "Спробуйте змінити пошуковий запит або фільтр моделі.",
 		"emptyMySkinsTitle": "Збережених скінів ще немає",
-		"emptyMySkinsDescription": "Тут з'являться ваш поточний скін акаунта та завантаження Ely.by."
+		"emptyMySkinsDescription": "Тут з'являться ваш поточний скін акаунта та завантаження Ely.by.",
+		"fallbackTitle": "Скін №{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Скріншоти",
@@ -1161,11 +2016,14 @@
 			"copySuccess": "Зображення скопійовано до буфера обміну",
 			"copyError": "Не вдалося скопіювати зображення",
 			"delete": "Видалити",
-			"showMore": "Показати ще (залишилось {{count}})",
 			"openFolderError": "Не вдалося відкрити папку скріншотів",
 			"revealError": "Не вдалося показати файл скріншота",
 			"deleteSuccess": "Скріншот видалено",
-			"deleteError": "Не вдалося видалити скріншот"
+			"deleteError": "Не вдалося видалити скріншот",
+			"showMore_one": "Показати ще (залишився {{count}})",
+			"showMore_few": "Показати ще (залишилось {{count}})",
+			"showMore_many": "Показати ще (залишилось {{count}})",
+			"showMore_other": "Показати ще (залишилось {{count}})"
 		},
 		"deleteDialog": {
 			"title": "Видалити скріншот?",
@@ -1308,7 +2166,8 @@
 				"mutedForeground": "Приглушений текст",
 				"border": "Колір рамки",
 				"destructive": "Небезпека / Видалення"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2223,11 @@
 					"trustStoreCorruptOrUnavailable": "Сховище віддаленої довіри пошкоджене або нечитабельне.",
 					"inboundAccessHalted": "Вхідний віддалений доступ зупинено, оскільки не вдалося зберегти відкликання. Перезапустіть Ingot і перевірте сховище перед повторним увімкненням.",
 					"endpointBindFailed": "Не вдалося прив'язати кінцеву точку віддаленого транспорту."
+				},
+				"advancedToggle": "Мережеві дані, власний ретранслятор та ID пристрою",
+				"gatedReasons": {
+					"unsupportedTarget": "Режим Інтернету обмежений на цій платформі.",
+					"publicRelaysGated": "Публічні ретранслятори залишаються обмеженими до перевірки; вкажіть власну URL-адресу HTTPS-ретранслятора, щоб увімкнути режим Інтернету."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2317,10 @@
 				"clearAddressesButton": "Очистити",
 				"invalidAddressesClientError": "Введіть одну або кілька коректних адрес host:port через кому або з нового рядка (без пробілів усередині адреси) або натисніть «Очистити», щоб видалити збережені адреси.",
 				"addressesSaved": "Адреси відновлення оновлено.",
-				"addressesUpdateError": "Не вдалося оновити адреси відновлення."
+				"addressesUpdateError": "Не вдалося оновити адреси відновлення.",
+				"displayNamePlaceholder": "Назва пристрою (напр., Ігровий ПК)",
+				"renameButton": "Перейменувати",
+				"recoveryAddressesLabel": "Резервні та відомі адреси"
 			},
 			"reconciliation": {
 				"title": "Узгодження операцій",
@@ -1524,6 +2391,11 @@
 					"cancelled": "Скасовано",
 					"uncertain": "Невизначено"
 				}
+			},
+			"defaultDeviceName": "Пристрій {{id}}",
+			"disconnectReasons": {
+				"timeout": "Час очікування підключення вичерпано",
+				"resetByPeer": "Підключення скинуто віддаленим вузлом"
 			}
 		},
 		"language": {
@@ -1597,7 +2469,13 @@
 		},
 		"java": {
 			"title": "Стандартне виділення пам'яті ({{ramGb}} GB)",
-			"sliderAriaLabel": "Виділена RAM у GB"
+			"sliderAriaLabel": "Виділена RAM у GB",
+			"memoryUnavailable": "Не вдалося визначити пам'ять пристрою. Налаштування пам'яті недоступні.",
+			"memorySaveError": "Не вдалося зберегти налаштування пам'яті.",
+			"deviceRamLabel": "Виявлена RAM пристрою",
+			"androidManagedDescription": "Horizon Android автоматично керує пам'яттю гри.",
+			"deviceRamSummary": "Виявлено {{deviceGb}} ГБ RAM пристрою. Для Java можна виділити до {{maxGb}} ГБ.",
+			"androidJavaDescription": "Застосовується до інстансів Java Edition на Android. Додаткова RAM резервується для ОС та GPU. Horizon керує пам'яттю автоматично."
 		},
 		"accounts": {
 			"title": "Підключені профілі",
@@ -1628,7 +2506,18 @@
 			"invalidIconUrl": "Використовуйте HTTPS-посилання на зображення до 256 символів без облікових даних, параметрів запиту чи фрагментів.",
 			"discordDescription": "Показувати активний інстанс, версію Minecraft і час гри в Discord.",
 			"workersTitle": "Паралельні потоки завантаження",
-			"workersDescription": "Максимальна кількість одночасних завантажень ресурсів Minecraft на запуск. Застосовується до наступного запуску."
+			"workersDescription": "Максимальна кількість одночасних завантажень ресурсів Minecraft на запуск. Застосовується до наступного запуску.",
+			"instanceName": "Назва інстансу",
+			"gameVersion": "Версія Minecraft",
+			"elapsedTime": "Минулий час",
+			"activityDetails": "Деталі активності",
+			"discordPreview": "Приклад активності",
+			"discordPlaying": "Грає",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Статус Discord недоступний у цій збірці.",
+			"preferencesFailed": "Не вдалося оновити налаштування інтеграцій.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2549,16 @@
 				"heightAriaLabel": "Стандартна висота вікна",
 				"resetAriaLabel": "Скинути роздільність вікна до стандартної",
 				"presetsLabel": "Пресети:",
-				"presetDefault": "Стандартна"
+				"presetDefault": "Стандартна",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "Ш",
+				"heightShort": "В",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Синхронізація даних гри",
@@ -1713,7 +2611,7 @@
 		}
 	},
 	"uiLab": {
-		"title": "UI Design Lab",
+		"title": "Лабораторія дизайну UI",
 		"devOnlyBadge": "ЛИШЕ DEV",
 		"subtitle": "Інтерактивна пісочниця для тем, варіантів навігації оболонки, пружинних пігулок і живих значків процесів.",
 		"liveShellControls": "Живе керування оболонкою",
@@ -1864,8 +2762,93 @@
 				"bellPackAction": "Відкрити збірки",
 				"bellAuthTitle": "Сесія Microsoft закінчилася",
 				"bellAuthMessage": "Оновіть облікові дані Alex_Craft перед запуском онлайн.",
-				"bellAuthAction": "Акаунти"
+				"bellAuthAction": "Акаунти",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} с"
+		},
+		"controlsHeading": "Елементи керування та поля форм",
+		"buttonDefault": "Типова",
+		"buttonSecondary": "Вторинна",
+		"buttonOutline": "Контурна",
+		"buttonGhost": "Прозора",
+		"buttonDestructive": "Небезпечна",
+		"buttonLink": "Посилання",
+		"disabled": "Вимкнено",
+		"surfacesHeading": "Меню, накладання та анімації",
+		"tokensHeading": "Тема та типографіка",
+		"controls": {
+			"iconButtonAria": "Кнопка з іконкою",
+			"sizeXs": "XS",
+			"sizeSmall": "Малий",
+			"sizeDefault": "Типовий",
+			"sizeLarge": "Великий",
+			"inputLabel": "Поле введення",
+			"inputPlaceholder": "Введіть значення",
+			"disabledInputLabel": "Вимкнене поле",
+			"disabledInputValue": "Недоступно",
+			"passwordLabel": "Пароль",
+			"passwordPlaceholder": "Введіть пароль",
+			"invalidInputLabel": "Некоректне поле",
+			"invalidInputValue": "Некоректне значення",
+			"inputGroupLabel": "Група полів",
+			"searchPlaceholder": "Пошук",
+			"searchInputLabel": "Поле пошуку",
+			"selectLabel": "Вибір",
+			"searchableSelectLabel": "Вибір із пошуком",
+			"textareaLabel": "Текстова область",
+			"textareaPlaceholder": "Напишіть повідомлення",
+			"switchLabel": "Перемикач",
+			"switchEnabled": "Увімкнено",
+			"switchDisabled": "Вимкнено"
+		},
+		"surfaces": {
+			"dropdownLabel": "Спадне меню",
+			"actionsButton": "Дії",
+			"openItem": "Відкрити",
+			"unavailableItem": "Недоступно",
+			"removeItem": "Видалити",
+			"popoverLabel": "Спливна підказка",
+			"popoverTitle": "Вміст спливного вікна",
+			"popoverDescription": "Невелика закріплена поверхня.",
+			"dialogLabel": "Діалогове вікно",
+			"dialogTitle": "Приклад діалогового вікна",
+			"dialogDescription": "Діалогове вікно із заголовком, описом та дією.",
+			"continueButton": "Продовжити",
+			"drawerLabel": "Нижня панель",
+			"drawerTitle": "Приклад нижньої панелі",
+			"drawerDescription": "Адаптивна нижня поверхня.",
+			"toggleAnimation": "Перемкнути анімацію",
+			"animatedContent": "Анімований вміст",
+			"commandLabel": "Команда",
+			"commandPlaceholder": "Пошук команд",
+			"commandEmpty": "Немає результатів",
+			"commandGroup": "Приклади",
+			"commandSettings": "Налаштування",
+			"scrollAreaLabel": "Область прокручування",
+			"scrollItems": {
+				"one": "Один",
+				"two": "Два",
+				"three": "Три",
+				"four": "Чотири",
+				"five": "П'ять",
+				"six": "Шість",
+				"seven": "Сім",
+				"eight": "Вісім"
 			}
+		},
+		"tokens": {
+			"background": "Фон",
+			"card": "Картка",
+			"popover": "Спливне вікно",
+			"primary": "Основний",
+			"secondary": "Вторинний",
+			"muted": "Приглушений",
+			"accent": "Акцент",
+			"destructive": "Небезпечний",
+			"headingSample": "Заголовок",
+			"bodySample": "Основний текст",
+			"supportingSample": "Допоміжний текст"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2873,8 @@
 			"getStarted": "Почати",
 			"pillFast": "Швидкі нативні запуски",
 			"pillModpacks": "Збірки та світи",
-			"pillThemes": "Власні теми та макети"
+			"pillThemes": "Власні теми та макети",
+			"title": "Ласкаво просимо до {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3107,8 @@
 		"gameplay": {
 			"title": "Параметри гри",
 			"subtitle": "Задайте стандартний обсяг оперативної пам'яті для нових інстансів Minecraft.",
-			"ramLabel": "Стандартне виділення RAM"
+			"ramLabel": "Стандартне виділення RAM",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3137,8 @@
 				"pendingTitle": "Знайдено незавершений вхід Microsoft",
 				"pendingDescription": "Попередню спробу входу було перервано. Продовжте з місця зупинки або відхиліть її, щоб почати спочатку.",
 				"resume": "Продовжити вхід",
-				"discard": "Відхилити"
+				"discard": "Відхилити",
+				"copyCodeAria": "Копіювати код пристрою {{code}}"
 			},
 			"ely": {
 				"title": "Акаунт Ely.by",
@@ -2238,7 +3224,6 @@
 		"import": {
 			"pastePathHint": "Вставте повний шлях до папки інстансу в поле та натисніть «Сканувати».",
 			"launchersLabel": "Виявлені лаунчери",
-			"launcherCount": "{{count}} інстансів",
 			"notDetected": "Не виявлено",
 			"customPathLabel": "Або імпортувати з власної папки",
 			"customPathPlaceholder": "Шлях до папки інстансу (напр. .../instances/MyPack)",
@@ -2250,7 +3235,19 @@
 			"targetNameLabel": "Назва інстансу",
 			"moreOptions": "Додаткові файли для копіювання",
 			"submit": "Імпортувати інстанс",
-			"successToast": "Інстанс імпортовано"
+			"successToast": "Інстанс імпортовано",
+			"copyMods": "Копіювати моди",
+			"copyConfigs": "Копіювати конфігурації",
+			"copySaves": "Копіювати світи",
+			"copyResourcePacks": "Копіювати паки ресурсів",
+			"copyOptions": "Копіювати options.txt",
+			"copyServers": "Копіювати список серверів",
+			"copyScreenshots": "Копіювати знімки екрана",
+			"copyExtraData": "Копіювати додаткові дані збірки",
+			"launcherCount_one": "{{count}} інстанс",
+			"launcherCount_few": "{{count}} інстанси",
+			"launcherCount_many": "{{count}} інстансів",
+			"launcherCount_other": "{{count}} інстансів"
 		},
 		"newPage": {
 			"tabs": {
@@ -2266,8 +3263,8 @@
 		"title": "Minecraft: Bedrock Edition",
 		"installed": "Встановлено",
 		"notInstalled": "Не встановлено",
-		"editionPreview": "Preview",
-		"editionRetail": "Retail",
+		"editionPreview": "Попередня версія",
+		"editionRetail": "Релізна версія",
 		"subtitle": "Запустіть або керуйте вашою інсталяцією Windows Bedrock Edition.",
 		"openWorlds": "Відкрити світи",
 		"readyToPlay": "Готово до гри",
@@ -2275,8 +3272,8 @@
 		"play": "Грати",
 		"msStoreEdition": "Видання Microsoft Store",
 		"installStore": "Встановити з Microsoft Store",
-		"editionPreviewShort": "Preview",
-		"editionRetailShort": "Retail",
+		"editionPreviewShort": "Попередня",
+		"editionRetailShort": "Реліз",
 		"selectAria": "Вибрати Minecraft: Bedrock Edition",
 		"actionsAria": "Дії Bedrock Edition",
 		"installFromStore": "Встановити з магазину",
@@ -2326,7 +3323,29 @@
 		"noMatchingVersions": "Немає відповідних версій",
 		"loaderVersionNotNeeded": "Версія завантажувача",
 		"searchLoaderVersion": "Пошук версій завантажувача...",
-		"notRequiredForLoader": "Не потрібно для {{loader}}"
+		"notRequiredForLoader": "Не потрібно для {{loader}}",
+		"groups": {
+			"snapshots": "Снапшоти",
+			"older": "Старіші версії",
+			"releases": "Релізи",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Снапшот",
+			"old_beta": "Стара бета",
+			"old_alpha": "Стара альфа",
+			"pre_release": "Пре-реліз",
+			"release": "Реліз"
+		},
+		"pinnedHorizonNotice": "Інстанси Horizon закріплені за своїм релізом. Створіть новий інстанс Horizon, щоб використовувати інший реліз.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "найновіша",
+			"recommended": "рекомендована",
+			"auto": "авто"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Інстанс успішно експортовано.",
@@ -2351,7 +3370,6 @@
 		"summaryPlaceholder": "Короткий опис цієї збірки",
 		"includedContent": "Включений контент",
 		"includedContentDesc": "Вмикайте цілі категорії або налаштовуйте окремі файли нижче.",
-		"selectedSummary": "{{count}} файлів · {{size}}",
 		"partial": "частково",
 		"sections": {
 			"mods": "Моди",
@@ -2376,9 +3394,17 @@
 		},
 		"completeTitle": "Експорт завершено",
 		"completeStats": "Усього файлів: {{total}} · Визначено: {{resolved}} · Вбудовано: {{embedded}}",
-		"stickySummary": "Готово до експорту {{count}} файлів ({{size}})",
 		"exporting": "Експорт...",
-		"exportButton": "Експортувати інстанс"
+		"exportButton": "Експортувати інстанс",
+		"selectedSummary_one": "{{count}} файл · {{size}}",
+		"selectedSummary_few": "{{count}} файли · {{size}}",
+		"selectedSummary_many": "{{count}} файлів · {{size}}",
+		"selectedSummary_other": "{{count}} файлів · {{size}}",
+		"stickySummary_one": "Готово до експорту {{count}} файлу ({{size}})",
+		"stickySummary_few": "Готово до експорту {{count}} файлів ({{size}})",
+		"stickySummary_many": "Готово до експорту {{count}} файлів ({{size}})",
+		"stickySummary_other": "Готово до експорту {{count}} файлів ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3417,12 @@
 			"description": "Налаштуйте ліміти RAM, виконуваний файл Java та аргументи JVM для інстансу.",
 			"overrideLabel": "Перевизначити глобальну пам'ять",
 			"minRam": "Мінімальна RAM",
-			"maxRam": "Максимальна RAM"
+			"maxRam": "Максимальна RAM",
+			"androidRenderer": "Рендерер Android",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — старіші версії MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Недійсний файл іконки",
@@ -2429,7 +3460,14 @@
 			"exportedCategory": "Експортовано {{label}} до спільного",
 			"exportError": "Помилка експорту",
 			"inheritedSummary": "Використовується глобальне значення (увімкнено {{count}} з 5 категорій)",
-			"overrideLabel": "Перевизначити глобальні налаштування синхронізації"
+			"overrideLabel": "Перевизначити глобальні налаштування синхронізації",
+			"categories": {
+				"options": "Параметри",
+				"servers": "Сервери",
+				"resourcePacks": "Паки ресурсів",
+				"commandHistory": "Історія команд",
+				"creativeHotbars": "Швидкі панелі творчості"
+			}
 		},
 		"unsavedChanges": "У вас є незбережені зміни",
 		"versionCard": {
@@ -2446,5 +3484,29 @@
 			"overrideLabel": "Перевизначити глобальні налаштування вікна"
 		},
 		"runningReadOnly": "Цей інстанс зараз запущено. Зупиніть його, щоб змінити налаштування."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} Б",
+			"kb": "{{value}} КБ",
+			"mb": "{{value}} МБ",
+			"gb": "{{value}} ГБ",
+			"tb": "{{value}} ТБ"
+		},
+		"duration": {
+			"minutes": "{{value}} хв",
+			"hours": "{{value}} год",
+			"hoursMinutes": "{{hours}} год {{minutes}} хв"
+		},
+		"memory": {
+			"mb": "{{value}} МБ",
+			"gb": "{{value}} ГБ",
+			"gbWithMb": "{{gb}} ГБ ({{mb}} МБ)"
+		},
+		"pixels": "{{value}} пкс",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

@@ -17,6 +17,7 @@ import {
 	isReleasePatchNote,
 } from "@/features/news/newsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { sanitizeHtml } from "@/shared/lib/sanitizeHtml"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -94,6 +95,7 @@ const PatchNoteDetailView = ({
 	onCreateInstance,
 }: PatchNoteDetailViewProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const { data: details, isLoading, isError, error, refetch } = usePatchNoteDetails(contentPath)
 
 	const rawBodyHtml = details?.bodyHtml ?? null
@@ -187,7 +189,7 @@ const PatchNoteDetailView = ({
 						{date ? (
 							<span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
 								<Calendar className="size-3.5 shrink-0" />
-								<span>{formatNewsDate(date)}</span>
+								<span>{formatNewsDate(date, locale)}</span>
 							</span>
 						) : null}
 					</div>

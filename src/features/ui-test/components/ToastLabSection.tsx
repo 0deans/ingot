@@ -6,6 +6,8 @@ import ToastPositionPicker, {
 	type ToastPosition,
 } from "@/features/ui-test/components/ToastPositionPicker"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { notifyBackgroundEvent } from "@/shared/lib/notify"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { ProgressToastCard, toast } from "@/shared/ui/sonner"
@@ -28,6 +30,7 @@ const resolveDurationMs = (preset: ToastDurationPreset): number => {
 
 const ToastLabSection = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const { preferredToastPosition, setPreferredToastPosition } = useLauncherPrefsStore(
 		useShallow((s) => {
 			return {
@@ -54,12 +57,12 @@ const ToastLabSection = () => {
 
 	const durationOptions: SegmentedOption<ToastDurationPreset>[] = useMemo(() => {
 		return [
-			{ value: "2s", label: "2s" },
-			{ value: "4s", label: "4s" },
-			{ value: "8s", label: "8s" },
+			{ value: "2s", label: t("uiLab.toast.durationSeconds", { value: formatNumber(2, locale) }) },
+			{ value: "4s", label: t("uiLab.toast.durationSeconds", { value: formatNumber(4, locale) }) },
+			{ value: "8s", label: t("uiLab.toast.durationSeconds", { value: formatNumber(8, locale) }) },
 			{ value: "pinned", label: t("uiLab.toast.durationStay") },
 		]
-	}, [t])
+	}, [locale, t])
 
 	useEffect(() => {
 		return () => {
@@ -122,9 +125,12 @@ const ToastLabSection = () => {
 			title,
 			value: progress,
 			detail: t("uiLab.toast.samples.downloadingIrisDetail", {
-				loaded: "5.1",
-				total: totalMb.toFixed(1),
-				speed: "18.4",
+				loaded: formatNumber(5.1, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+				total: formatNumber(totalMb, locale, {
+					minimumFractionDigits: 1,
+					maximumFractionDigits: 1,
+				}),
+				speed: formatNumber(18.4, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 			}),
 			description,
 		})
@@ -171,9 +177,18 @@ const ToastLabSection = () => {
 				value: progress,
 				description,
 				detail: t("uiLab.toast.samples.downloadingIrisDetail", {
-					loaded: loadedMb.toFixed(1),
-					total: totalMb.toFixed(1),
-					speed: (16.2 + (progress % 7)).toFixed(1),
+					loaded: formatNumber(loadedMb, locale, {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1,
+					}),
+					total: formatNumber(totalMb, locale, {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1,
+					}),
+					speed: formatNumber(16.2 + (progress % 7), locale, {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1,
+					}),
 				}),
 			})
 		}, 380)
@@ -410,7 +425,11 @@ const ToastLabSection = () => {
 						<span className="text-[11px] text-muted-foreground">
 							{durationPreset === "pinned"
 								? t("uiLab.toast.durationPinnedHint")
-								: t("uiLab.toast.durationTimedHint", { duration: durationPreset })}
+								: t("uiLab.toast.durationTimedHint", {
+										duration: t("uiLab.toast.durationSeconds", {
+											value: formatNumber(resolveDurationMs(durationPreset) / 1000, locale),
+										}),
+									})}
 						</span>
 					</div>
 				</div>
@@ -554,7 +573,7 @@ const ToastLabSection = () => {
 						type="button"
 						onClick={() => {
 							toast.success(t("uiLab.toast.samples.screenshotSavedTitle"), {
-								...buildOptions("horizon_sunset_2140.png (3840x2160)"),
+								...buildOptions(t("uiLab.toast.samples.screenshotSavedDetail")),
 								action: {
 									label: t("uiLab.toast.samples.reveal"),
 									onClick: () => {

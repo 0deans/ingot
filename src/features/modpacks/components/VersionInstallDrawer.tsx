@@ -12,6 +12,14 @@ import { useInstances } from "@/features/play/api/instancesApi"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
 import {
+	formatContentSource,
+	formatLoaderLabel,
+	formatProcessPhase,
+	formatReleaseChannel,
+} from "@/shared/i18n/domainLabels"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
+import {
 	buildContentProjectKey,
 	resolveInstallProgressPct,
 } from "@/shared/stores/useContentInstallStore"
@@ -36,6 +44,7 @@ const VersionInstallDrawer = ({
 	onClose,
 }: VersionInstallDrawerProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const details = useContentDetails(item.source, item.id)
 	const instances = useInstances()
 
@@ -93,14 +102,12 @@ const VersionInstallDrawer = ({
 	const releaseOptions = useMemo<SearchableSelectOption[]>(() => {
 		return compatibleReleases.map((version) => {
 			const unavailable = !version.downloadUrl || !version.filename
-			const disabledReason = unavailable
-				? t("modpacks.releaseUnavailable", { defaultValue: "Download unavailable" })
-				: undefined
+			const disabledReason = unavailable ? t("modpacks.releaseUnavailable") : undefined
 			const keywords = [version.versionNumber, ...version.gameVersions, ...version.loaders]
 			return {
 				value: version.id,
 				label: version.name,
-				badge: disabledReason ?? version.versionType,
+				badge: disabledReason ?? formatReleaseChannel(version.versionType, t),
 				keywords,
 				disabled: unavailable,
 				disabledReason,
@@ -136,18 +143,17 @@ const VersionInstallDrawer = ({
 
 	const progressDetail =
 		progress?.detail ||
-		progress?.phase ||
+		(progress?.phase ? formatProcessPhase(progress.phase, t) : undefined) ||
 		activeInstall?.subtitle ||
-		t("modpacks.preparingDownload", { defaultValue: "Preparing download…" })
+		t("modpacks.preparingDownload")
 	const progressPct = resolveInstallProgressPct(progress?.percentage)
 	let installButtonLabel = t("common.install")
 	if (pending && progressPct !== null) {
 		installButtonLabel = t("modpacks.installingPercent", {
-			defaultValue: "Installing… {{percent}}%",
-			percent: progressPct,
+			percent: formatPercent(progressPct / 100, locale, { maximumFractionDigits: 0 }),
 		})
 	} else if (pending) {
-		installButtonLabel = t("modpacks.installing", { defaultValue: "Installing…" })
+		installButtonLabel = t("modpacks.installing")
 	}
 
 	const handleInstall = (mode: "create" | "replace") => {
@@ -194,7 +200,7 @@ const VersionInstallDrawer = ({
 	return (
 		<InstallSurface
 			title={t("modpacks.installTitle", { name: item.title })}
-			description={item.source}
+			description={formatContentSource(item.source, t)}
 			onClose={onClose}
 		>
 			<div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 text-sm sm:p-5">
@@ -204,13 +210,13 @@ const VersionInstallDrawer = ({
 						className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/8 px-3 py-2.5 text-xs text-destructive"
 					>
 						<AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-						<p>{t("modpacks.loadError", { defaultValue: "Could not load projects." })}</p>
+						<p>{t("modpacks.loadError")}</p>
 					</div>
 				</AnimatedCollapse>
 
 				{isPack ? (
 					<label className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-foreground">
-						<span>{t("modpacks.instanceName", { defaultValue: "Instance name" })}</span>
+						<span>{t("modpacks.instanceName")}</span>
 						<Input
 							disabled={pending}
 							value={name}
@@ -222,11 +228,11 @@ const VersionInstallDrawer = ({
 					</label>
 				) : (
 					<div className="flex min-w-0 flex-col gap-1.5 text-xs font-medium text-foreground">
-						<span>{t("modpacks.targetInstance", { defaultValue: "Target instance" })}</span>
+						<span>{t("modpacks.targetInstance")}</span>
 						{instances.isPending ? (
 							<div
 								role="status"
-								aria-label={t("common.loading", { defaultValue: "Loading…" })}
+								aria-label={t("common.loading")}
 								className="h-9 w-full animate-pulse rounded-xl border border-input bg-foreground/8 motion-reduce:animate-none"
 							/>
 						) : (
@@ -242,19 +248,22 @@ const VersionInstallDrawer = ({
 									}}
 								>
 									<SelectTrigger
-										aria-label={t("modpacks.targetInstance", { defaultValue: "Target instance" })}
+										aria-label={t("modpacks.targetInstance")}
 										className="h-9 w-full rounded-xl"
 									>
 										<SelectValue>
-											{selectedInstance?.name ??
-												t("modpacks.selectInstance", { defaultValue: "Select an instance" })}
+											{selectedInstance?.name ?? t("modpacks.selectInstance")}
 										</SelectValue>
 									</SelectTrigger>
 									<SelectContent>
 										{instances.data?.map((instance) => {
 											return (
 												<SelectItem key={instance.id} value={instance.id}>
-													{instance.name} · {instance.gameVersion} · {instance.loader}
+													{t("common.metaTriple", {
+														first: instance.name,
+														second: instance.gameVersion,
+														third: formatLoaderLabel(instance.loader, t),
+													})}
 												</SelectItem>
 											)
 										})}
@@ -270,9 +279,7 @@ const VersionInstallDrawer = ({
 						role="alert"
 						className="rounded-xl border border-destructive/30 bg-destructive/8 px-3 py-2 text-xs text-destructive"
 					>
-						{t("modpacks.nameExists", {
-							defaultValue: "An instance with this name already exists. Choose another name.",
-						})}
+						{t("modpacks.nameExists")}
 					</p>
 				</AnimatedCollapse>
 				<AnimatedCollapse show={showCreateInstance}>
@@ -281,7 +288,7 @@ const VersionInstallDrawer = ({
 						tabIndex={showCreateInstance ? undefined : -1}
 						className="inline-flex w-fit text-xs font-medium text-primary hover:underline"
 					>
-						{t("modpacks.createInstance", { defaultValue: "Create an instance" })}
+						{t("modpacks.createInstance")}
 					</Link>
 				</AnimatedCollapse>
 
@@ -290,7 +297,7 @@ const VersionInstallDrawer = ({
 					{details.isPending ? (
 						<div
 							role="status"
-							aria-label={t("common.loading", { defaultValue: "Loading…" })}
+							aria-label={t("common.loading")}
 							className="h-9 w-full animate-pulse rounded-xl border border-input bg-foreground/8 motion-reduce:animate-none"
 						/>
 					) : (
@@ -303,13 +310,9 @@ const VersionInstallDrawer = ({
 									setVersionId(value)
 									setConflict(null)
 								}}
-								placeholder={t("modpacks.selectVersion", { defaultValue: "Select a release" })}
-								searchPlaceholder={t("modpacks.searchVersions", {
-									defaultValue: "Search releases, game versions, or loaders",
-								})}
-								emptyLabel={t("modpacks.noMatchingVersions", {
-									defaultValue: "No matching releases",
-								})}
+								placeholder={t("modpacks.selectVersion")}
+								searchPlaceholder={t("modpacks.searchVersions")}
+								emptyLabel={t("modpacks.noMatchingVersions")}
 								disabled={pending || noCompatibleReleases || details.isError}
 							/>
 						</ContentStateTransition>
@@ -318,9 +321,7 @@ const VersionInstallDrawer = ({
 
 				<AnimatedCollapse show={noCompatibleReleases}>
 					<p role="status" className="text-xs text-muted-foreground">
-						{t("modpacks.noCompatibleVersions", {
-							defaultValue: "No releases match this instance's Minecraft version and loader.",
-						})}
+						{t("modpacks.noCompatibleVersions")}
 					</p>
 				</AnimatedCollapse>
 
@@ -328,10 +329,7 @@ const VersionInstallDrawer = ({
 					<InstallProgressCard
 						detail={progressDetail}
 						percentage={progress?.percentage}
-						hint={t("modpacks.continuesInBackground", {
-							defaultValue:
-								"You can close this dialog — progress continues in Background & Game Processes.",
-						})}
+						hint={t("modpacks.continuesInBackground")}
 					/>
 				</AnimatedCollapse>
 
@@ -339,12 +337,10 @@ const VersionInstallDrawer = ({
 					<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/8 p-3.5">
 						<div className="min-w-0 flex-1">
 							<p id="install-replace-label" className="text-xs font-semibold text-foreground">
-								{t("modpacks.replaceExisting", { defaultValue: "File already exists" })}
+								{t("modpacks.replaceExisting")}
 							</p>
 							<p className="mt-0.5 text-xs text-muted-foreground">
-								{t("modpacks.replaceExistingDescription", {
-									defaultValue: "A file with this name is already installed. Replace it?",
-								})}
+								{t("modpacks.replaceExistingDescription")}
 							</p>
 						</div>
 						<Button
@@ -357,7 +353,7 @@ const VersionInstallDrawer = ({
 							}}
 							className="shrink-0 cursor-pointer rounded-xl text-xs"
 						>
-							{t("modpacks.replaceFile", { defaultValue: "Replace" })}
+							{t("modpacks.replaceFile")}
 						</Button>
 					</div>
 				</AnimatedCollapse>
@@ -370,7 +366,7 @@ const VersionInstallDrawer = ({
 							onClick={onClose}
 							className="h-9 cursor-pointer rounded-xl text-xs font-medium"
 						>
-							{t("modpacks.continueInBackground", { defaultValue: "Hide" })}
+							{t("modpacks.continueInBackground")}
 						</Button>
 					) : null}
 					<Button

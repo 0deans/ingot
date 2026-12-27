@@ -1,11 +1,22 @@
+import type { TFunction } from "i18next"
 import type { ModLoaderType } from "@/bindings"
+import { formatDurationSeconds, formatRelativeTimestampLocalized } from "@/shared/i18n/formatters"
+import { i18n } from "@/shared/i18n/i18n"
+
+export type TagLabelKey =
+	| "play.tags.emerald"
+	| "play.tags.amber"
+	| "play.tags.rose"
+	| "play.tags.violet"
+	| "play.tags.cyan"
+	| "play.tags.custom"
 
 export interface ModLoaderMetadata {
 	id: ModLoaderType
 	label: string
 	engine: "Java" | "Horizon"
 	supportsMods: boolean
-	badge?: string
+	badgeKey?: "play.loaders.rustBadge"
 }
 
 export const MOD_LOADERS: readonly ModLoaderMetadata[] = [
@@ -44,7 +55,7 @@ export const MOD_LOADERS: readonly ModLoaderMetadata[] = [
 		label: "Horizon",
 		engine: "Horizon",
 		supportsMods: false,
-		badge: "Rust",
+		badgeKey: "play.loaders.rustBadge",
 	},
 ]
 
@@ -74,6 +85,7 @@ export type PresetColorTagId = "emerald" | "amber" | "rose" | "violet" | "cyan"
 export interface ColorTagDefinition {
 	id: string
 	label: string
+	labelKey: TagLabelKey
 	hex: string
 	dotClass: string
 	badgeClass: string
@@ -86,6 +98,7 @@ export const PRESET_COLOR_TAGS: readonly ColorTagDefinition[] = [
 	{
 		id: "emerald",
 		label: "Emerald",
+		labelKey: "play.tags.emerald",
 		hex: "#10b981",
 		dotClass: "bg-emerald-500",
 		badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
@@ -96,6 +109,7 @@ export const PRESET_COLOR_TAGS: readonly ColorTagDefinition[] = [
 	{
 		id: "amber",
 		label: "Amber",
+		labelKey: "play.tags.amber",
 		hex: "#f59e0b",
 		dotClass: "bg-amber-500",
 		badgeClass: "bg-amber-500/15 text-amber-400 border-amber-500/30",
@@ -106,6 +120,7 @@ export const PRESET_COLOR_TAGS: readonly ColorTagDefinition[] = [
 	{
 		id: "rose",
 		label: "Rose",
+		labelKey: "play.tags.rose",
 		hex: "#f43f5e",
 		dotClass: "bg-rose-500",
 		badgeClass: "bg-rose-500/15 text-rose-400 border-rose-500/30",
@@ -116,6 +131,7 @@ export const PRESET_COLOR_TAGS: readonly ColorTagDefinition[] = [
 	{
 		id: "violet",
 		label: "Violet",
+		labelKey: "play.tags.violet",
 		hex: "#8b5cf6",
 		dotClass: "bg-violet-500",
 		badgeClass: "bg-violet-500/15 text-violet-400 border-violet-500/30",
@@ -126,6 +142,7 @@ export const PRESET_COLOR_TAGS: readonly ColorTagDefinition[] = [
 	{
 		id: "cyan",
 		label: "Cyan",
+		labelKey: "play.tags.cyan",
 		hex: "#06b6d4",
 		dotClass: "bg-cyan-500",
 		badgeClass: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
@@ -170,6 +187,7 @@ export const getColorTagDefinition = (colorTag: string | null | undefined): Colo
 		return {
 			id: normalized,
 			label: normalized.toUpperCase(),
+			labelKey: "play.tags.custom",
 			hex: normalized,
 			dotClass: "bg-primary",
 			badgeClass: "bg-primary/15 text-primary border-primary/30",
@@ -228,11 +246,11 @@ const readFileAsDataUrl = (file: Blob): Promise<string> => {
 			if (typeof reader.result === "string") {
 				resolve(reader.result)
 			} else {
-				reject(new Error("Failed to read icon file as data URL"))
+				reject(new Error(i18n.t("errors.icon.readDataUrlFailed")))
 			}
 		}
 		reader.onerror = () => {
-			reject(reader.error ?? new Error("Failed to read icon file"))
+			reject(reader.error ?? new Error(i18n.t("errors.icon.readFailed")))
 		}
 		reader.readAsDataURL(file)
 	})
@@ -247,7 +265,7 @@ const renderImageToSquarePng = (dataUrl: string, targetSize = 256): Promise<stri
 			canvas.height = targetSize
 			const ctx = canvas.getContext("2d")
 			if (!ctx) {
-				reject(new Error("Failed to create 2D canvas context"))
+				reject(new Error(i18n.t("errors.icon.canvasUnavailable")))
 				return
 			}
 			const width = img.naturalWidth || targetSize
@@ -260,7 +278,7 @@ const renderImageToSquarePng = (dataUrl: string, targetSize = 256): Promise<stri
 			resolve(canvas.toDataURL("image/png"))
 		}
 		img.onerror = () => {
-			reject(new Error("Invalid image file"))
+			reject(new Error(i18n.t("errors.icon.invalidImage")))
 		}
 		img.src = dataUrl
 	})
@@ -268,10 +286,10 @@ const renderImageToSquarePng = (dataUrl: string, targetSize = 256): Promise<stri
 
 export const processUploadedIconFile = async (file: File): Promise<string> => {
 	if (!file.type.startsWith("image/")) {
-		throw new Error("Icon file must be an image")
+		throw new Error(i18n.t("errors.icon.mustBeImage"))
 	}
 	if (file.size > MAX_ICON_FILE_BYTES) {
-		throw new Error("Icon file must be 4MB or smaller")
+		throw new Error(i18n.t("errors.icon.tooLarge"))
 	}
 
 	const rawDataUrl = await readFileAsDataUrl(file)
@@ -347,49 +365,26 @@ export const getRequiredJavaVersion = (gameVersion: string): number => {
 	return 8
 }
 
-export const formatPlaytimeSeconds = (totalSeconds: number): string => {
-	if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) {
-		return "0m"
-	}
-	const totalMinutes = Math.floor(totalSeconds / 60)
-	const hours = Math.floor(totalMinutes / 60)
-	const minutes = totalMinutes % 60
-	if (hours <= 0) {
-		return `${totalMinutes}m`
-	}
-	if (minutes === 0) {
-		return `${hours}h`
-	}
-	return `${hours}h ${minutes}m`
+export const formatPlaytimeSeconds = (
+	totalSeconds: number,
+	t: TFunction = i18n.t,
+	locale?: string,
+): string => {
+	return formatDurationSeconds(totalSeconds, t, locale)
 }
 
 export const formatRelativeTimestamp = (
 	timestampSeconds: number | null | undefined,
-	neverLabel = "Never",
+	neverLabel?: string,
+	t: TFunction = i18n.t,
+	locale?: string,
 ): string => {
-	if (timestampSeconds === null || timestampSeconds === undefined || timestampSeconds <= 0) {
-		return neverLabel
-	}
-	const nowSeconds = Math.floor(Date.now() / 1000)
-	const diffSeconds = Math.max(0, nowSeconds - timestampSeconds)
-
-	if (diffSeconds < 60) {
-		return "Just now"
-	}
-	const diffMinutes = Math.floor(diffSeconds / 60)
-	if (diffMinutes < 60) {
-		return `${diffMinutes}m ago`
-	}
-	const diffHours = Math.floor(diffMinutes / 60)
-	if (diffHours < 24) {
-		return `${diffHours}h ago`
-	}
-	const diffDays = Math.floor(diffHours / 24)
-	if (diffDays < 30) {
-		return `${diffDays}d ago`
-	}
-	const date = new Date(timestampSeconds * 1000)
-	return date.toLocaleDateString()
+	return formatRelativeTimestampLocalized(
+		timestampSeconds,
+		neverLabel ?? t("common.never"),
+		t,
+		locale,
+	)
 }
 
 const HORIZON_HASH_SUFFIX_PATTERN = /\s*\([0-9a-f]{7,}(?:,\s*integration\s+[0-9a-f]{7,})?\)\s*$/i

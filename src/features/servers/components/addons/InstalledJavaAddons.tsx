@@ -18,7 +18,9 @@ import AddonRequestState from "@/features/servers/components/addons/AddonRequest
 import AddonRow from "@/features/servers/components/addons/AddonRow"
 import RemoveAddonDialog from "@/features/servers/components/addons/RemoveAddonDialog"
 import { getApiErrorMessage } from "@/shared/api/apiError"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatContentSource } from "@/shared/i18n/domainLabels"
+import { formatBytes, formatList } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
 
@@ -35,6 +37,7 @@ interface RemovalTarget {
 
 const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAddonsProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const client = useQueryClient()
 	const installed = useServerPlugins(serverId)
 	const companionQuery = useServerCompanionStatus(serverId)
@@ -118,9 +121,7 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 	return (
 		<div className="flex min-w-0 flex-col gap-3">
 			<div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-				<h3 className="text-sm font-semibold">
-					{t("servers.addons.installedAddons", { defaultValue: "Installed add-ons" })}
-				</h3>
+				<h3 className="text-sm font-semibold">{t("servers.addons.installedAddons")}</h3>
 				{hasTrackedAddons && (
 					<Button
 						type="button"
@@ -129,24 +130,19 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 						onClick={checkUpdates}
 						className="min-h-11 pointer-fine:min-h-0"
 					>
-						{updates.isPending
-							? t("common.loading")
-							: t("servers.addons.checkUpdates", { defaultValue: "Check for updates" })}
+						{updates.isPending ? t("common.loading") : t("servers.addons.checkUpdates")}
 					</Button>
 				)}
 			</div>
 
 			{actionError && (
 				<p role="alert" className="text-sm wrap-anywhere text-destructive">
-					{getApiErrorMessage(
-						actionError,
-						t("servers.addons.actionFailed", { defaultValue: "The add-on action failed." }),
-					)}
+					{getApiErrorMessage(actionError, t("servers.addons.actionFailed"))}
 				</p>
 			)}
 			{updates.isSuccess && updates.data.length === 0 && (
 				<p role="status" className="text-xs text-muted-foreground">
-					{t("servers.addons.noUpdates", { defaultValue: "No updates found for tracked add-ons." })}
+					{t("servers.addons.noUpdates")}
 				</p>
 			)}
 
@@ -156,14 +152,12 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 				empty={installed.isSuccess && plugins.length === 0}
 				emptyMessage={
 					companion?.fileName
-						? t("servers.addons.noAdditionalAddons", {
-								defaultValue: "No additional add-ons installed.",
-							})
-						: t("servers.addons.noneInstalled", { defaultValue: "No add-ons are installed." })
+						? t("servers.addons.noAdditionalAddons")
+						: t("servers.addons.noneInstalled")
 				}
 				emptyAction={
 					<Button type="button" variant="outline" onClick={onBrowse}>
-						{t("servers.addons.browseCatalog", { defaultValue: "Browse catalog" })}
+						{t("servers.addons.browseCatalog")}
 					</Button>
 				}
 				retry={() => {
@@ -173,20 +167,17 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 			{plugins.length > 0 && (
 				<ul className="flex flex-col gap-2">
 					{plugins.map((plugin) => {
-						const trackedVersion =
-							plugin.version ??
-							t("servers.addons.unknownVersion", { defaultValue: "Unknown version" })
-						const metadata = [
-							plugin.enabled
-								? t("servers.addons.enabled", { defaultValue: "Enabled" })
-								: t("servers.addons.disabled", { defaultValue: "Disabled" }),
+						const trackedVersion = plugin.version ?? t("servers.addons.unknownVersion")
+						const metadataParts = [
+							plugin.enabled ? t("servers.addons.enabled") : t("servers.addons.disabled"),
 							trackedVersion,
-							formatBytes(plugin.size),
-							plugin.source,
+							formatBytes(plugin.size, locale, t),
+							plugin.source ? formatContentSource(plugin.source, t) : undefined,
 							plugin.projectId ? undefined : plugin.fileName,
-						]
-							.filter(Boolean)
-							.join(" · ")
+						].filter((part): part is string => {
+							return Boolean(part)
+						})
+						const metadata = formatList(metadataParts, locale)
 						const update = updates.data?.find((candidate) => {
 							return (
 								candidate.fileName === plugin.fileName && !appliedUpdates.has(candidate.fileName)
@@ -211,7 +202,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 												className="min-h-11 pointer-fine:min-h-0"
 											>
 												{t("servers.addons.updateTo", {
-													defaultValue: "Update to {{version}}",
 													version: update.latest.versionNumber,
 												})}
 											</Button>
@@ -237,7 +227,7 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 											}}
 											className="min-h-11 pointer-fine:min-h-0"
 										>
-											{t("servers.addons.remove", { defaultValue: "Remove" })}
+											{t("servers.addons.remove")}
 										</Button>
 									</>
 								}
@@ -258,16 +248,11 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 			)}
 			{companion?.supported && (
 				<section className="grid min-w-0 gap-2 border-t border-border pt-3">
-					<h3 className="text-sm font-semibold">
-						{t("servers.addons.ingotIntegration", { defaultValue: "Ingot integration" })}
-					</h3>
+					<h3 className="text-sm font-semibold">{t("servers.addons.ingotIntegration")}</h3>
 					<ul>
 						<AddonRow
-							name={t("servers.addons.companion", { defaultValue: "Ingot companion" })}
-							metadata={
-								companion.installedVersion ??
-								t("servers.addons.notInstalled", { defaultValue: "Not installed" })
-							}
+							name={t("servers.addons.companion")}
+							metadata={companion.installedVersion ?? t("servers.addons.notInstalled")}
 							actions={
 								<>
 									{(!companion.fileName ||
@@ -286,9 +271,7 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 											}}
 											className="min-h-11 pointer-fine:min-h-0"
 										>
-											{companion.fileName
-												? t("servers.addons.update", { defaultValue: "Update" })
-												: t("common.install")}
+											{companion.fileName ? t("servers.addons.update") : t("common.install")}
 										</Button>
 									)}
 									{companion.fileName && (
@@ -315,16 +298,14 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 												if (companion.fileName) {
 													remove.reset()
 													setRemoving({
-														name: t("servers.addons.companion", {
-															defaultValue: "Ingot companion",
-														}),
+														name: t("servers.addons.companion"),
 														fileName: companion.fileName,
 													})
 												}
 											}}
 											className="min-h-11 pointer-fine:min-h-0"
 										>
-											{t("servers.addons.remove", { defaultValue: "Remove" })}
+											{t("servers.addons.remove")}
 										</Button>
 									)}
 								</>

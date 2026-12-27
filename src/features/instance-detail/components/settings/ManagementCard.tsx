@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import type { InstanceConfig } from "@/bindings"
 import { useDeleteInstance, useDuplicateInstance } from "@/features/play/api/instancesApi"
 import DeleteInstanceDialog from "@/features/play/components/DeleteInstanceDialog"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedWidth from "@/shared/components/motion/AnimatedWidth"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
 import { Button } from "@/shared/ui/button"
@@ -30,7 +31,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 		duplicateMutation.mutate(
 			{
 				instanceId: instance.id,
-				name: `${instance.name} (Copy)`,
+				name: t("play.contextMenu.copySuffix", { name: instance.name }),
 				includeWorlds: true,
 			},
 			{
@@ -39,7 +40,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceDetail.duplicateError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceDetail.duplicateError")),
 					})
 				},
 			},
@@ -54,7 +55,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 			},
 			onError: (err) => {
 				toast.error(t("instanceDetail.deleteError"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceDetail.deleteError")),
 				})
 			},
 		})

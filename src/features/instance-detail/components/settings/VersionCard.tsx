@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { InstanceConfig, VersionTransactionStatus } from "@/bindings"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
-import { getLoaderLabel } from "@/features/play/instanceModel"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 
 interface VersionCardProps {
@@ -14,7 +14,7 @@ interface VersionCardProps {
 
 const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 	const { t } = useTranslation()
-	const loaderLabel = getLoaderLabel(instance.loader)
+	const loaderLabel = formatLoaderLabel(instance.loader, t)
 	const hasBackup = Boolean(versionTx?.backup)
 	const isIncomplete = Boolean(versionTx?.isIncomplete)
 	const canChangeVersion = instance.loader !== "horizon"
@@ -50,8 +50,12 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 						{statusBadge}
 					</div>
 					<p className="mt-0.5 truncate text-xs text-muted-foreground">
-						{loaderLabel} {instance.gameVersion}
-						{instance.loaderVersion ? ` · ${instance.loaderVersion}` : ""}
+						{instance.loaderVersion
+							? t("common.metaPair", {
+									first: `${loaderLabel} ${instance.gameVersion}`,
+									second: instance.loaderVersion,
+								})
+							: `${loaderLabel} ${instance.gameVersion}`}
 					</p>
 				</div>
 			</div>

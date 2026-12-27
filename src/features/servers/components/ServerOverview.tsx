@@ -114,9 +114,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 	return (
 		<div className="flex min-w-0 flex-col gap-3">
 			<section className={cardClass}>
-				<h2 className="text-sm font-semibold">
-					{t("servers.overview.preview", { defaultValue: "Server preview" })}
-				</h2>
+				<h2 className="text-sm font-semibold">{t("servers.overview.preview")}</h2>
 				<ServerListPreview
 					name={server.name}
 					core={server.core}
@@ -128,11 +126,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 					pingMs={ready ? ping.data.pingMs : undefined}
 				/>
 				{status === "sleeping" && (
-					<p className="text-xs text-muted-foreground">
-						{t("servers.overview.sleepingPreview", {
-							defaultValue: "The server wakes when a player connects.",
-						})}
-					</p>
+					<p className="text-xs text-muted-foreground">{t("servers.overview.sleepingPreview")}</p>
 				)}
 				{status === "leftover" && (
 					<p className="text-xs text-muted-foreground">{t("servers.leftoverDescription")}</p>
@@ -143,20 +137,12 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 				<section className={cardClass}>
 					<ServerConnectionAddresses
 						server={server}
-						heading={
-							<h2 className="text-sm font-semibold">
-								{t("servers.overview.connect", { defaultValue: "Connect" })}
-							</h2>
-						}
+						heading={<h2 className="text-sm font-semibold">{t("servers.overview.connect")}</h2>}
 						action={joinAction}
 					/>
 					<ServerTunnelSharing server={server} />
 					{!supportsJavaPing && (
-						<p className="text-xs text-muted-foreground">
-							{t("servers.join.bedrockManual", {
-								defaultValue: "Open Minecraft Bedrock and add this address manually.",
-							})}
-						</p>
+						<p className="text-xs text-muted-foreground">{t("servers.join.bedrockManual")}</p>
 					)}
 				</section>
 
@@ -170,7 +156,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 							className="pointer-coarse:min-h-11"
 							onClick={onOpenConsole}
 						>
-							{t("servers.console.openConsole", { defaultValue: "Open console" })}
+							{t("servers.console.openConsole")}
 							<ArrowUpRight aria-hidden="true" />
 						</Button>
 					</div>

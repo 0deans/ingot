@@ -15,6 +15,9 @@ import AddonProjectDetails from "@/features/servers/components/addons/AddonProje
 import AddonRequestState from "@/features/servers/components/addons/AddonRequestState"
 import AddonRow from "@/features/servers/components/addons/AddonRow"
 import AddonSearchControls from "@/features/servers/components/addons/AddonSearchControls"
+import { formatContentSource, formatReleaseChannel } from "@/shared/i18n/domainLabels"
+import { formatList } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 import { toast } from "@/shared/ui/sonner"
 import { Switch } from "@/shared/ui/switch"
@@ -34,10 +37,10 @@ interface JavaAddonDetailsProps {
 type CatalogSort = "downloads" | "relevance" | "updated" | "newest" | "stars"
 
 const PAGE_SIZE = 20
-const SOURCE_LABELS: Record<PluginSource, string> = { modrinth: "Modrinth", hangar: "Hangar" }
 
 const JavaAddonDetails = ({ serverId, project, canChange, close }: JavaAddonDetailsProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const page = useServerPluginPage(project.source, project.id)
 	const versions = useServerPluginVersions(serverId, project.source, project.id, true)
 	const install = useInstallServerPlugin()
@@ -45,7 +48,10 @@ const JavaAddonDetails = ({ serverId, project, canChange, close }: JavaAddonDeta
 	const releases = (versions.data ?? []).map((version) => {
 		return {
 			id: version.id,
-			label: [version.versionNumber, version.channel].join(" · "),
+			label: t("common.metaPair", {
+				first: version.versionNumber,
+				second: formatReleaseChannel(version.channel, t),
+			}),
 			gameVersions: version.gameVersions,
 			available: Boolean(version.downloadUrl),
 			externalUrl: version.externalUrl,
@@ -74,12 +80,9 @@ const JavaAddonDetails = ({ serverId, project, canChange, close }: JavaAddonDeta
 							if (report.warnings.length > 0) {
 								toast.warning(report.warnings.join("\n"))
 							}
-							toast.success(
-								t("servers.addons.installedProject", {
-									defaultValue: "Installed {{name}}.",
-									name: report.installed.join(", ") || project.title,
-								}),
-							)
+							const installedLabel =
+								report.installed.length > 0 ? formatList(report.installed, locale) : project.title
+							toast.success(t("servers.addons.installedProject", { name: installedLabel }))
 							close()
 						},
 					},
@@ -87,11 +90,7 @@ const JavaAddonDetails = ({ serverId, project, canChange, close }: JavaAddonDeta
 			}}
 		>
 			{project.playersNeedIt && (
-				<p className="text-sm text-muted-foreground">
-					{t("servers.addons.clientRequired", {
-						defaultValue: "Players also need this mod to join.",
-					})}
-				</p>
+				<p className="text-sm text-muted-foreground">{t("servers.addons.clientRequired")}</p>
 			)}
 			<AddonRequestState
 				pending={page.isPending}
@@ -105,9 +104,7 @@ const JavaAddonDetails = ({ serverId, project, canChange, close }: JavaAddonDeta
 				pending={versions.isPending}
 				error={versions.error}
 				empty={versions.isSuccess && releases.length === 0}
-				emptyMessage={t("servers.addons.noCompatibleReleases", {
-					defaultValue: "No compatible releases were found for this server.",
-				})}
+				emptyMessage={t("servers.addons.noCompatibleReleases")}
 				retry={() => {
 					void versions.refetch()
 				}}
@@ -140,12 +137,16 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 	})
 	const projects = results.data?.items ?? []
 	const hasNext = (results.data?.total ?? 0) > (page + 1) * PAGE_SIZE
+	const sourceLabels: Record<PluginSource, string> = {
+		modrinth: formatContentSource("modrinth", t),
+		hangar: formatContentSource("hangar", t),
+	}
 	const sortLabels: Record<CatalogSort, string> = {
-		relevance: t("servers.addons.relevance", { defaultValue: "Relevance" }),
-		downloads: t("servers.addons.downloads", { defaultValue: "Downloads" }),
-		updated: t("servers.addons.updated", { defaultValue: "Recently updated" }),
-		newest: t("servers.addons.newest", { defaultValue: "Newest" }),
-		stars: t("servers.addons.stars", { defaultValue: "Stars" }),
+		relevance: t("servers.addons.relevance"),
+		downloads: t("servers.addons.downloads"),
+		updated: t("servers.addons.updated"),
+		newest: t("servers.addons.newest"),
+		stars: t("servers.addons.stars"),
 	}
 	const sortOptions: CatalogSort[] =
 		source === "hangar"
@@ -160,7 +161,7 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 						{supportsHangar(server.core) && (
 							<Select<PluginSource>
 								value={source}
-								items={SOURCE_LABELS}
+								items={sourceLabels}
 								onValueChange={(next) => {
 									if (next) {
 										setSource(next)
@@ -170,25 +171,25 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 								}}
 							>
 								<SelectTrigger
-									aria-label={t("servers.addons.provider", { defaultValue: "Provider" })}
+									aria-label={t("servers.addons.provider")}
 									className="min-h-11 pointer-fine:min-h-0"
 								>
 									<SelectValue>
 										<SourceIcon source={source} />
-										{SOURCE_LABELS[source]}
+										{sourceLabels[source]}
 									</SelectValue>
 								</SelectTrigger>
 								<SelectContent align="start" fitOptions>
-									<SelectItem value="modrinth" label={SOURCE_LABELS.modrinth}>
+									<SelectItem value="modrinth" label={sourceLabels.modrinth}>
 										<span className="flex items-center gap-2">
 											<SourceIcon source="modrinth" />
-											{SOURCE_LABELS.modrinth}
+											{sourceLabels.modrinth}
 										</span>
 									</SelectItem>
-									<SelectItem value="hangar" label={SOURCE_LABELS.hangar}>
+									<SelectItem value="hangar" label={sourceLabels.hangar}>
 										<span className="flex items-center gap-2">
 											<SourceIcon source="hangar" />
-											{SOURCE_LABELS.hangar}
+											{sourceLabels.hangar}
 										</span>
 									</SelectItem>
 								</SelectContent>
@@ -204,7 +205,7 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 							}}
 						>
 							<SelectTrigger
-								aria-label={t("servers.addons.sort", { defaultValue: "Sort" })}
+								aria-label={t("servers.addons.sort")}
 								className="min-h-11 pointer-fine:min-h-0"
 							>
 								<SelectValue>{sortLabels[sort]}</SelectValue>
@@ -227,7 +228,7 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 									setPage(0)
 								}}
 							/>
-							{t("servers.addons.compatibleOnly", { defaultValue: "Compatible only" })}
+							{t("servers.addons.compatibleOnly")}
 						</label>
 					</AddonSearchControls>
 

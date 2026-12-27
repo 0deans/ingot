@@ -14,6 +14,13 @@ import {
 	RAM_PRESETS_GB,
 	type JavaMemoryRangeValue,
 } from "@/features/settings/lib/memoryAllocation"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import {
+	formatGigabytes,
+	formatGigabytesNumber,
+	formatRamAllocation,
+} from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -30,13 +37,6 @@ export interface JavaMemoryRangeControlsProps {
 
 export interface JavaMemoryCardProps {
 	disabled?: boolean
-}
-
-const formatRamLabel = (mb: number): string => {
-	if (mb >= 1024 && mb % 1024 === 0) {
-		return `${mb / 1024} GB (${mb} MB)`
-	}
-	return `${(mb / 1024).toFixed(1)} GB (${mb} MB)`
 }
 
 interface MemoryRangeSliderProps {
@@ -56,12 +56,15 @@ const MemoryRangeSlider = ({
 	onChange,
 	onCommit,
 }: MemoryRangeSliderProps) => {
+	const { t } = useTranslation()
+	const locale = useAppLocale()
+
 	return (
 		<div className="flex flex-col gap-1.5 rounded-xl border border-border bg-foreground/3 p-3">
 			<div className="flex items-center justify-between text-xs">
 				<span className="font-medium text-foreground">{label}</span>
 				<span className="font-mono text-[11px] text-muted-foreground">
-					{formatRamLabel(valueMb)}
+					{formatRamAllocation(valueMb, locale, t)}
 				</span>
 			</div>
 			<input
@@ -92,6 +95,7 @@ export const JavaMemoryRangeControls = ({
 	disabled = false,
 }: JavaMemoryRangeControlsProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const latestRangeRef = useRef(rangeValue)
 
 	const safeMaxSystem = Math.max(256, maxSystemRamMb)
@@ -160,7 +164,7 @@ export const JavaMemoryRangeControls = ({
 										: "bg-foreground/5 text-foreground/80 hover:bg-foreground/10",
 								)}
 							>
-								{presetGb} GB
+								{formatGigabytes(presetGb, locale, { maximumFractionDigits: 0 }, t)}
 							</Button>
 						)
 					})}
@@ -203,6 +207,7 @@ export const JavaMemoryRangeControls = ({
 
 const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const isAndroid = isAndroidApp()
 	const systemMemoryQuery = useSystemMemory()
 	const memorySettingsQuery = useMemorySettings()
@@ -225,14 +230,9 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 			? clampMemoryRange(memorySettingsQuery.data, maxSystemRamMb)
 			: defaultRange)
 	const title = t("settings.java.title", {
-		ramGb: isMemoryReady ? formatRamGb(rangeValue.maxRamMb) : "—",
+		ramGb: isMemoryReady ? formatRamGb(rangeValue.maxRamMb, locale) : t("common.notAvailableShort"),
 	})
-	const description = isAndroid
-		? t("settings.java.androidJavaDescription", {
-				defaultValue:
-					"Applies to Java Edition instances on Android. Extra RAM is reserved for the OS and GPU. Horizon manages memory automatically.",
-			})
-		: undefined
+	const description = isAndroid ? t("settings.java.androidJavaDescription") : undefined
 
 	const handleRangeCommit = (nextRange: JavaMemoryRangeValue) => {
 		if (!isMemoryReady || disabled) {
@@ -245,12 +245,9 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 			},
 			onError: (error) => {
 				setDraftRange(null)
-				toast.error(
-					t("settings.java.memorySaveError", { defaultValue: "Could not save memory settings." }),
-					{
-						description: String(error),
-					},
-				)
+				toast.error(t("settings.java.memorySaveError"), {
+					description: getApiErrorMessage(error, t("settings.java.memorySaveError")),
+				})
 			},
 		})
 	}
@@ -268,18 +265,14 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 					</div>
 				) : isError || !isMemoryReady ? (
 					<p role="alert" className="py-2 text-xs text-destructive">
-						{t("settings.java.memoryUnavailable", {
-							defaultValue: "Could not detect device memory. Memory settings are unavailable.",
-						})}
+						{t("settings.java.memoryUnavailable")}
 					</p>
 				) : (
 					<>
 						<p className="mb-3 text-[11px] text-muted-foreground">
 							{t("settings.java.deviceRamSummary", {
-								deviceGb: formatRamGb(systemMemoryQuery.data?.totalMb ?? 0),
-								maxGb: formatRamGb(maxSystemRamMb),
-								defaultValue:
-									"Detected {{deviceGb}} GB device RAM. Up to {{maxGb}} GB can be assigned to Java.",
+								deviceGb: formatGigabytesNumber(systemMemoryQuery.data?.totalMb ?? 0, locale),
+								maxGb: formatGigabytesNumber(maxSystemRamMb, locale),
 							})}
 						</p>
 						<JavaMemoryRangeControls

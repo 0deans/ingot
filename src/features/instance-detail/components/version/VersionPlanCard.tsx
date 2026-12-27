@@ -10,8 +10,9 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { VersionPlan } from "@/bindings"
 import { useApplyInstanceVersionChange } from "@/features/instance-detail/api/instanceVersionChangeApi"
-import { getLoaderLabel } from "@/features/play/instanceModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -130,12 +131,12 @@ const VersionPlanCard = ({
 				onSuccess: () => {
 					onApplied()
 					toast.success(t("instanceVersion.applySuccess"), {
-						description: `${getLoaderLabel(activePlan.toLoader)} ${activePlan.toGameVersion}`,
+						description: `${formatLoaderLabel(activePlan.toLoader, t)} ${activePlan.toGameVersion}`,
 					})
 				},
 				onError: (err) => {
 					toast.error(t("instanceVersion.applyError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceVersion.applyError")),
 					})
 				},
 			},
@@ -159,8 +160,10 @@ const VersionPlanCard = ({
 								{t("instanceVersion.migrationPlan")}
 							</h3>
 							<p className="mt-0.5 text-xs text-muted-foreground">
-								{getLoaderLabel(displayedPlan.fromLoader)} {displayedPlan.fromGameVersion} →{" "}
-								{getLoaderLabel(displayedPlan.toLoader)} {displayedPlan.toGameVersion}
+								{t("instanceVersion.planTransition", {
+									from: `${formatLoaderLabel(displayedPlan.fromLoader, t)} ${displayedPlan.fromGameVersion}`,
+									to: `${formatLoaderLabel(displayedPlan.toLoader, t)} ${displayedPlan.toGameVersion}`,
+								})}
 							</p>
 						</div>
 						<Button

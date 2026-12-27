@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import type { PatchNoteSummary } from "@/bindings"
 import { formatNewsDate, isReleasePatchNote } from "@/features/news/newsModel"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 
 const CARD_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
@@ -16,6 +17,7 @@ interface PatchNoteCardProps {
 
 const PatchNoteCard = ({ note, onReadNotes }: PatchNoteCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const isRelease = isReleasePatchNote(note)
 	const badgeClassName = cn(
@@ -25,7 +27,7 @@ const PatchNoteCard = ({ note, onReadNotes }: PatchNoteCardProps) => {
 			: "border-amber-500/30 bg-amber-500/12 text-amber-400",
 	)
 	const badgeLabel = isRelease ? t("news.categories.release") : t("news.categories.snapshot")
-	const formattedDate = formatNewsDate(note.date)
+	const formattedDate = formatNewsDate(note.date, locale)
 
 	return (
 		<motion.article

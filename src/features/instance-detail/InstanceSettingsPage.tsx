@@ -34,6 +34,7 @@ import {
 	clampMemoryRange,
 	getPlatformMaxAllocatableMemoryMb,
 } from "@/features/settings/lib/memoryAllocation"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { resolveFormError } from "@/shared/i18n/formI18n"
 import { isAndroidApp } from "@/shared/lib/platform"
@@ -132,7 +133,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 				})
 			} catch (err) {
 				toast.error(t("instanceSettings.saveErrorToast"), {
-					description: String(err),
+					description: getApiErrorMessage(err, t("instanceSettings.saveErrorToast")),
 				})
 			}
 		},
@@ -305,10 +306,7 @@ const InstanceSettingsPage = ({ instanceId }: InstanceSettingsPageProps) => {
 											/>
 										) : systemMemoryQuery.isError || globalMemoryQuery.isError ? (
 											<p role="alert" className="text-xs text-destructive">
-												{t("settings.java.memoryUnavailable", {
-													defaultValue:
-														"Could not detect device memory. Memory settings are unavailable.",
-												})}
+												{t("settings.java.memoryUnavailable")}
 											</p>
 										) : (
 											<p role="status" className="text-xs text-muted-foreground">

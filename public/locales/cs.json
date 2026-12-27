@@ -50,7 +50,29 @@
 		"saveChanges": "Uložit změny",
 		"none": "Žádné",
 		"showLess": "Zobrazit méně",
-		"browse": "Procházet"
+		"browse": "Procházet",
+		"previous": "Předchozí",
+		"next": "Další",
+		"hide": "Skrýt",
+		"show": "Zobrazit",
+		"cancelling": "Rušení…",
+		"justNow": "Právě teď",
+		"never": "Nikdy",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}} ({{detail}})",
+		"pairColon": "{{label}}: {{value}}",
+		"metaPair": "{{first}} · {{second}}",
+		"metaTriple": "{{first}} · {{second}} · {{third}}",
+		"valueWithCount": "{{label}} ({{count}})",
+		"bracketedLabel": "[{{prefix}}] {{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}} ({{percent}})",
+		"progressWithPercent": "{{label}} · {{percent}}",
+		"labelColon": "{{label}}:",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "Chyba"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot Launcher",
 		"statusIdle": "Nečinný",
-		"statusActive": "{{count}} aktivních",
 		"collapseSidebar": "Sbalit boční panel",
 		"expandSidebar": "Rozbalit boční panel",
 		"collapseSidebarAria": "Sbalit boční lištu",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "Zavřít aktivní procesy",
-			"dismissAria": "Zavřít okno procesů"
+			"dismissAria": "Zavřít okno procesů",
+			"waitingForPlayers": "Čekání na hráče",
+			"installingPack": "Modpack",
+			"phaseLabels": {
+				"preparing": "Příprava…",
+				"installing": "Instalace…",
+				"starting": "Spouštění…",
+				"downloading": "Stahování…",
+				"verifying": "Ověřování…",
+				"stopping": "Zastavování…"
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}} · {{uptime}}",
+			"runningProcessMeta": "{{engine}} · {{uptime}}"
 		},
 		"notifications": {
 			"title": "Oznámení",
 			"centerAria": "Centrum oznámení",
 			"dismissToastAria": "Zavřít oznámení",
-			"unreadAria": "Oznámení ({{count}} nepřečtených)",
 			"newCount": "{{count}} nových",
 			"readAll": "Přečíst vše",
 			"clearAllAriaLabel": "Vymazat všechna oznámení",
@@ -188,9 +222,18 @@
 			"dismissItemAria": "Zavřít {{title}}",
 			"timeAgo": {
 				"justNow": "Právě teď",
-				"minutesAgo": "před {{count}} min",
-				"hoursAgo": "před {{count}} h",
-				"daysAgo": "před {{count}} d"
+				"minutesAgo_one": "před {{count}} min",
+				"minutesAgo_few": "před {{count}} min",
+				"minutesAgo_many": "před {{count}} min",
+				"minutesAgo_other": "před {{count}} min",
+				"hoursAgo_one": "před {{count}} h",
+				"hoursAgo_few": "před {{count}} h",
+				"hoursAgo_many": "před {{count}} h",
+				"hoursAgo_other": "před {{count}} h",
+				"daysAgo_one": "před {{count}} d",
+				"daysAgo_few": "před {{count}} d",
+				"daysAgo_many": "před {{count}} d",
+				"daysAgo_other": "před {{count}} d"
 			},
 			"categories": {
 				"instance": "Instance",
@@ -198,8 +241,21 @@
 				"download": "Stahování",
 				"auth": "Účet",
 				"system": "Systém"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "Oznámení ({{count}} nepřečtené)",
+			"unreadAria_few": "Oznámení ({{count}} nepřečtená)",
+			"unreadAria_many": "Oznámení ({{count}} nepřečtených)",
+			"unreadAria_other": "Oznámení ({{count}} nepřečtených)"
+		},
+		"recoveryStatus": "Obnovení",
+		"titlebarFallback": "Záložní záhlaví",
+		"sidebarRecoveryAria": "Obnovení postranního panelu",
+		"accountWithType": "{{username}} ({{accountType}})",
+		"statusActive_one": "{{count}} aktivní",
+		"statusActive_few": "{{count}} aktivní",
+		"statusActive_many": "{{count}} aktivních",
+		"statusActive_other": "{{count}} aktivních"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +285,101 @@
 				"backendDescription": "Při komunikaci s backendem launcheru došlo k neočekávané chybě.",
 				"renderDescription": "Tato stránka narazila na chybu vykreslování. Záhlaví a navigace zůstávají aktivní, takže můžete akci opakovat nebo přepnout zobrazení."
 			}
+		},
+		"unexpected": "Došlo k neočekávané chybě.",
+		"openExternalLinkFailed": "Externí odkaz se nepodařilo otevřít",
+		"unsupportedExternalUrl": "Nepodporovaná externí adresa URL",
+		"browserBlockedExternalLink": "Prohlížeč zablokoval otevření externího odkazu",
+		"androidFilePickerUnavailable": "Výběr souborů Android není k dispozici.",
+		"androidFilePickerFailed": "Soubor se nepodařilo vybrat.",
+		"deviceMemoryUnavailable": "Kapacita paměti zařízení není k dispozici.",
+		"remoteSessionMismatch": "Neshoda metadat odpovědi na vzdálené přihlášení k odběru",
+		"remoteCatalogMismatch": "Odpověď vzdáleného katalogu neodpovídala aktivnímu uzlu nebo relaci",
+		"remoteSessionRetired": "Vzdálená relace {{sessionId}} pro uzel {{peerId}} byla ukončena",
+		"passwordInput": {
+			"show": "Zobrazit heslo",
+			"hide": "Skrýt heslo"
+		},
+		"icon": {
+			"readDataUrlFailed": "Soubor ikony se nepodařilo přečíst jako datovou adresu URL",
+			"readFailed": "Soubor ikony se nepodařilo přečíst",
+			"canvasUnavailable": "Nepodařilo se vytvořit kontext 2D plátna",
+			"invalidImage": "Neplatný soubor obrázku",
+			"mustBeImage": "Soubor ikony musí být obrázek",
+			"tooLarge": "Soubor ikony musí mít velikost nejvýše 4 MB"
+		},
+		"archive": {
+			"readChunkFailed": "Část archivu se nepodařilo přečíst.",
+			"invalidChunk": "Neplatná část archivu.",
+			"invalidEncoding": "Neplatné kódování archivu."
+		},
+		"imageCopy": {
+			"readFailed": "Obrázek se nepodařilo přečíst (HTTP {{status}})",
+			"canvasUnavailable": "Kontext 2D plátna není k dispozici",
+			"encodeFailed": "Obrázek se nepodařilo zakódovat jako PNG"
+		},
+		"skinUpload": {
+			"readFailed": "Soubor skinu se nepodařilo přečíst"
+		},
+		"updater": {
+			"checkFailed": "Aktualizace se nepodařilo zkontrolovat.",
+			"invalidMetadata": "Od aktualizační služby byla přijata neplatná metadata.",
+			"defaultNotes": "K instalaci je připravena nová verze Ingotu.",
+			"previewInstallBlocked": "Tuto předběžnou aktualizaci nelze nainstalovat. Nejprve zkontrolujte aktualizace.",
+			"restartRequired": "Aktualizace nainstalována. Pro dokončení aktualizace restartujte Ingot.",
+			"mockNotes": "Vylepšené animace rozhraní, sjednocené ovládací prvky a obecné opravy stability."
+		},
+		"qrScanner": {
+			"emptyCode": "Naskenovaný QR kód neobsahoval žádný text.",
+			"unavailable": "Čtečka QR kódů není na tomto zařízení k dispozici.",
+			"failed": "Skenování QR kódu selhalo.",
+			"unrecognized": "Přijata nerozpoznaná odpověď ze čtečky QR kódů.",
+			"startFailed": "Čtečku QR kódů se nepodařilo spustit."
+		},
+		"androidHost": {
+			"bridgeFailed": "Volání mostu služby na popředí Androidu selhalo.",
+			"disposed": "Koordinátor hostitelské služby Androidu byl uvolněn.",
+			"multicastSyncFailed": "Zámek vícesměrového vyhledávání Androidu se nepodařilo synchronizovat.",
+			"multicastUnavailable": "Most vícesměrového vyhledávání Androidu není k dispozici.",
+			"notificationTitleServer": "Hostitel serveru Ingot",
+			"notificationTitleTunnel": "Tunel Ingot aktivní",
+			"notificationTitleRemote": "Vzdálený hostitel Ingot",
+			"notificationRemoteActive": "Vzdálené hostování aktivní",
+			"notificationServersAndTunnels": "Aktivní: {{servers}} a {{tunnels}}",
+			"notificationServersRunning_one": "Běží {{count}} server",
+			"notificationServersRunning_few": "Běží {{count}} servery",
+			"notificationServersRunning_many": "Běží {{count}} serverů",
+			"notificationServersRunning_other": "Běží {{count}} serverů",
+			"notificationTunnelsActive_one": "Aktivní {{count}} tunel",
+			"notificationTunnelsActive_few": "Aktivní {{count}} tunely",
+			"notificationTunnelsActive_many": "Aktivních {{count}} tunelů",
+			"notificationTunnelsActive_other": "Aktivních {{count}} tunelů",
+			"serverCount_one": "{{count}} server",
+			"serverCount_few": "{{count}} servery",
+			"serverCount_many": "{{count}} serverů",
+			"serverCount_other": "{{count}} serverů",
+			"tunnelCount_one": "{{count}} tunel",
+			"tunnelCount_few": "{{count}} tunely",
+			"tunnelCount_many": "{{count}} tunelů",
+			"tunnelCount_other": "{{count}} tunelů"
+		},
+		"customTheme": {
+			"invalidHex": "Použijte platnou hexadecimální barvu (#RGB, #RGBA, #RRGGBB nebo #RRGGBBAA).",
+			"unsupportedColor": "Použijte hexadecimální barvu (#rrggbb) nebo platný zápis rgb(), hsl(), oklch() či oklab().",
+			"invalidFunctionSyntax": "Neplatný zápis {{fnName}}(). Zkontrolujte kanály a volitelnou průhlednost.",
+			"invalidAlpha": "Neplatná hodnota průhlednosti \"{{alpha}}\" v {{fnName}}(). Použijte 0–1 nebo 0%–100%.",
+			"invalidChannels": "Neplatné hodnoty kanálů {{fnName}}() nebo složky mimo rozsah.",
+			"colorRequired": "Hodnota barvy je povinná.",
+			"colorTooLong": "Hodnota barvy nesmí překročit 64 znaků.",
+			"invalidColor": "Neplatná hodnota barvy CSS.",
+			"emptyJson": "JSON motivu nesmí být prázdný.",
+			"invalidJsonSyntax": "Neplatná syntaxe JSON.",
+			"invalidJson": "Neplatný JSON: {{message}}",
+			"rootPath": "kořen",
+			"issueLine": "{{path}}: {{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}} ({{hotkey}})"
 		}
 	},
 	"play": {
@@ -285,13 +436,35 @@
 			"today": "Dnes",
 			"yesterday": "Včera",
 			"lastWeek": "Minulý týden",
-			"hoursAgoShort": "před {{count}} h",
-			"daysAgoShort": "před {{count}} d",
-			"weeksAgoShort": "před {{count}} týd.",
-			"hoursAgoLong": "před {{count}} hodinami",
-			"daysAgoLong": "před {{count}} dny",
-			"weeksAgoLong": "před {{count}} týdny",
-			"weekAgoLong": "před {{count}} týdnem"
+			"justNow": "Právě teď",
+			"minutesAgoShort_one": "před {{formattedCount}} min",
+			"minutesAgoShort_few": "před {{formattedCount}} min",
+			"minutesAgoShort_many": "před {{formattedCount}} min",
+			"minutesAgoShort_other": "před {{formattedCount}} min",
+			"hoursAgoShort_one": "před {{count}} h",
+			"hoursAgoShort_few": "před {{count}} h",
+			"hoursAgoShort_many": "před {{count}} h",
+			"hoursAgoShort_other": "před {{count}} h",
+			"daysAgoShort_one": "před {{count}} d",
+			"daysAgoShort_few": "před {{count}} d",
+			"daysAgoShort_many": "před {{count}} d",
+			"daysAgoShort_other": "před {{count}} d",
+			"weeksAgoShort_one": "před {{count}} týd.",
+			"weeksAgoShort_few": "před {{count}} týd.",
+			"weeksAgoShort_many": "před {{count}} týd.",
+			"weeksAgoShort_other": "před {{count}} týd.",
+			"hoursAgoLong_one": "před {{count}} hodinou",
+			"hoursAgoLong_few": "před {{count}} hodinami",
+			"hoursAgoLong_many": "před {{count}} hodinami",
+			"hoursAgoLong_other": "před {{count}} hodinami",
+			"daysAgoLong_one": "před {{count}} dnem",
+			"daysAgoLong_few": "před {{count}} dny",
+			"daysAgoLong_many": "před {{count}} dny",
+			"daysAgoLong_other": "před {{count}} dny",
+			"weeksAgoLong_one": "před {{count}} týdnem",
+			"weeksAgoLong_few": "před {{count}} týdny",
+			"weeksAgoLong_many": "před {{count}} týdny",
+			"weeksAgoLong_other": "před {{count}} týdny"
 		},
 		"allInstancesHeading": "Všechny instance",
 		"noMatchesTitle": "Žádná instance neodpovídá filtrům",
@@ -302,7 +475,8 @@
 			"cycleTagTitle": "Kliknutím přepnete barvu štítku",
 			"cycleTagAria": "Přepnout barvu štítku pro {{name}}",
 			"played": "Odehráno {{playtime}}",
-			"neverPlayed": "Nikdy nehráno"
+			"neverPlayed": "Nikdy nehráno",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "Hrajete jako",
@@ -312,7 +486,10 @@
 			"launchAnother": "Spustit další",
 			"stopAll": "Zastavit vše ({{count}})",
 			"manageProcessesAria": "Vyberte běžící proces k zastavení",
-			"runningProcessesTitle": "Běžící procesy ({{count}})"
+			"runningProcessesTitle": "Běžící procesy ({{count}})",
+			"playingAsNamed": "Hrajete jako {{username}}",
+			"bedrockEditionSuffix": "{{label}} • Bedrock Edition",
+			"runningMultiple": "{{count}}× • {{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "Zavřít kontextovou nabídku instance",
@@ -378,7 +555,40 @@
 			"deleting": "Mazání...",
 			"confirmAction": "Smazat instanci"
 		},
-		"ungroupedHeading": "Nezařazené"
+		"ungroupedHeading": "Nezařazené",
+		"loaders": {
+			"vanilla": "Vanilla",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft Vanilla",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "Předběžná verze",
+			"snapshot": "Snapshot",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"release": "Vydání"
+		},
+		"create": {
+			"loaderVersionRequired": "Verze načítače je povinná",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "Ikonu se nepodařilo zpracovat",
+			"submitError": "Instanci se nepodařilo vytvořit"
+		},
+		"import": {
+			"submitError": "Instanci se nepodařilo importovat"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}} • {{version}}",
+			"mobileSubtitle": "{{engine}} · {{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "Zpět na Hraní",
@@ -445,7 +655,13 @@
 			"jumpToLatest": "Skočit na nejnovější",
 			"copied": "Log byl zkopírován do schránky",
 			"copyError": "Nepodařilo se zkopírovat log",
-			"shareError": "Nepodařilo se sdílet log"
+			"shareError": "Nepodařilo se sdílet log",
+			"uploaded": "Protokol nahrán:",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +673,9 @@
 			"filters": {
 				"all": "Vše",
 				"enabled": "Povolené",
-				"disabled": "Zakázané"
+				"disabled": "Zakázané",
+				"modJar": "JAR modu",
+				"packZip": "ZIP balíčku"
 			},
 			"loading": "Načítání obsahu...",
 			"loadError": "Nepodařilo se načíst obsah: {{error}}",
@@ -497,7 +715,6 @@
 			"checkUpdates": "Zkontrolovat aktualizace",
 			"openFolder": "Otevřít složku",
 			"updatesAvailable": "Dostupné aktualizace",
-			"updatesDescription": "U {{count}} položek jsou k dispozici aktualizace.",
 			"updateCurrentLabel": "Aktuální",
 			"updateLatestLabel": "Nová",
 			"applyingUpdates": "Používání aktualizací...",
@@ -516,7 +733,34 @@
 			"openFolderError": "Nepodařilo se otevřít složku obsahu",
 			"selectAllFiltered": "Vybrat vše viditelné",
 			"clearSelection": "Vymazat výběr",
-			"confirmDeleteItem": "Smazat {{name}} z disku?"
+			"confirmDeleteItem": "Smazat {{name}} z disku?",
+			"importLocalSuccess": "Importováno: {{name}}",
+			"importLocalError": "Soubor se nepodařilo importovat",
+			"importLocalFile": "Importovat soubor…",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "Sledované",
+				"identified": "Identifikované",
+				"local": "Místní",
+				"manual": "Ruční",
+				"unknown": "Neznámé"
+			},
+			"channels": {
+				"release": "Vydání",
+				"beta": "Beta",
+				"alpha": "Alfa",
+				"snapshot": "Snapshot",
+				"lts": "LTS"
+			},
+			"emptyCategory": "Žádný obsah v kategorii {{category}} zatím není nainstalován.",
+			"updatesDescription_one": "U {{count}} položky je dostupná aktualizace.",
+			"updatesDescription_few": "U {{count}} položek jsou dostupné aktualizace.",
+			"updatesDescription_many": "U {{count}} položek jsou dostupné aktualizace.",
+			"updatesDescription_other": "U {{count}} položek jsou dostupné aktualizace."
 		},
 		"worlds": {
 			"loadingBackups": "Načítání záloh...",
@@ -533,7 +777,7 @@
 			"quickPlay": "Rychlé hraní",
 			"resetDimension": "Resetovat dimenzi",
 			"openFolder": "Otevřít složku",
-			"resetDimensionLabel": "Resetovat {{dimension}}",
+			"resetDimensionLabel": "Resetovat dimenzi:",
 			"dimensionNether": "Nether",
 			"dimensionTheEnd": "The End",
 			"confirmDeleteDimension": "Smazat data dimenze {{dimension}}? Tuto akci nelze vrátit zpět.",
@@ -593,7 +837,12 @@
 		"channels": {
 			"Release": "Vydání",
 			"Beta": "Beta",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "Vydání",
+			"beta": "Beta",
+			"alpha": "Alfa",
+			"snapshot": "Snapshot",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "Výkon",
@@ -631,7 +880,6 @@
 		},
 		"searchPlaceholder": "Hledat projekty...",
 		"byAuthor": "od {{author}}",
-		"downloadsCount": "{{downloads}} stažení",
 		"backToModpacksAria": "Zpět na Modpacky",
 		"chooseVersion": "Vybrat verzi",
 		"installTitle": "Instalovat {{name}}",
@@ -651,7 +899,62 @@
 			"shaderPanorama": "Panorama se shadery",
 			"worldSpawn": "Ukázka spawnu světa",
 			"telemetry": "Telemetrie výkonu"
-		}
+		},
+		"openOriginal": "Otevřít originál",
+		"loadError": "Projekty se nepodařilo načíst.",
+		"noResults": "Žádné odpovídající projekty.",
+		"clearFilters": "Vymazat filtry",
+		"allVersions": "Všechny verze",
+		"importLocalSuccess": "Importován modpack {{name}}",
+		"importLocalError": "Archiv modpacku se nepodařilo importovat",
+		"importLocal": "Importovat balíček",
+		"targetInstance": "Cílová instance",
+		"source": "Zdroj",
+		"version": "Verze Minecraftu",
+		"loader": "Načítač",
+		"allLoaders": "Všechny načítače",
+		"sort": "Řazení",
+		"aggregateLimit": "Možnost Všechny zdroje kombinuje Modrinth a CurseForge. Výsledky jsou sloučeny podle zvoleného řazení jednotlivých poskytovatelů, takže celkové pořadí je přibližné.",
+		"noVersions": "Nejsou dostupná žádná vydání.",
+		"versions": "Verze",
+		"releaseUnavailable": "Stažení není k dispozici",
+		"instanceName": "Název instance",
+		"selectInstance": "Vyberte instanci",
+		"nameExists": "Instance s tímto názvem již existuje. Zvolte jiný název.",
+		"createInstance": "Vytvořit instanci",
+		"selectVersion": "Vyberte vydání",
+		"searchVersions": "Hledat vydání, verze hry nebo načítače",
+		"noMatchingVersions": "Žádná odpovídající vydání",
+		"noCompatibleVersions": "Žádná vydání neodpovídají verzi Minecraftu a načítači této instance.",
+		"replaceExisting": "Soubor již existuje",
+		"replaceExistingDescription": "Soubor s tímto názvem je již nainstalován. Chcete jej nahradit?",
+		"replaceFile": "Nahradit",
+		"replaceConflict": "Soubor s tímto názvem již existuje.",
+		"installFailed": "Instalace selhala.",
+		"overview": "Přehled",
+		"galleryTitle": "Galerie",
+		"providerPage": "Otevřít stránku poskytovatele",
+		"types": {
+			"modpack": "Modpack"
+		},
+		"filters": {
+			"archive": "Archiv modpacku"
+		},
+		"loaders": {
+			"vanilla": "Vanilla",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "Zpět na prohlížení",
+		"authorWithSource": "{{author}} · {{source}}",
+		"targetSummary": "{{label}}: {{name}} · {{version}} · {{loader}}",
+		"downloadsCount_one": "{{downloads}} stažení",
+		"downloadsCount_few": "{{downloads}} stažení",
+		"downloadsCount_many": "{{downloads}} stažení",
+		"downloadsCount_other": "{{downloads}} stažení"
 	},
 	"news": {
 		"title": "Novinky a události",
@@ -686,7 +989,10 @@
 			"createInstance": "Vytvořit instanci",
 			"viewOnMinecraftNet": "Zobrazit na Minecraft.net",
 			"retry": "Zkusit znovu",
-			"showMore": "Zobrazit více (zbývá {{count}})"
+			"showMore_one": "Zobrazit další (zbývá {{count}})",
+			"showMore_few": "Zobrazit další (zbývají {{count}})",
+			"showMore_many": "Zobrazit další (zbývá {{count}})",
+			"showMore_other": "Zobrazit další (zbývá {{count}})"
 		},
 		"detail": {
 			"loading": "Načítání celého obsahu...",
@@ -711,7 +1017,9 @@
 			"all": "Všechny světy",
 			"survival": "Přežití",
 			"creative": "Tvořivá hra",
-			"hardcore": "Hardcore"
+			"hardcore": "Hardcore",
+			"adventure": "Dobrodružství",
+			"spectator": "Pozorovatel"
 		},
 		"sorts": {
 			"lastPlayedDesc": "Nedávno hrané",
@@ -745,7 +1053,8 @@
 		},
 		"dimensions": {
 			"nether": "Nether",
-			"theEnd": "The End"
+			"theEnd": "The End",
+			"overworld": "Overworld"
 		},
 		"importDialog": {
 			"title": "Importovat archiv světa",
@@ -759,7 +1068,9 @@
 			"submit": "Importovat svět",
 			"success": "Svět byl importován",
 			"error": "Nepodařilo se importovat svět",
-			"noInstances": "Před importováním světa vytvořte instanci Java."
+			"noInstances": "Před importováním světa vytvořte instanci Java.",
+			"zipArchiveFilter": "Archiv ZIP",
+			"chooseArchivePlaceholder": "Vyberte .zip archiv světa"
 		},
 		"backupsDialog": {
 			"title": "Zálohy světa",
@@ -884,7 +1195,6 @@
 				"waiting": "Čekání na výstup živé konzole…",
 				"loadFailed": "Nepodařilo se přihlásit k odběru vzdálené konzole.",
 				"streamClosed": "Stream konzole byl uzavřen.",
-				"logGap": "[Zahozeno {{count}} řádků logu]",
 				"truncated": "[zkráceno]",
 				"commandsReadOnlyNotice": "Odesílání vzdálených příkazů není k dispozici, dokud nejsou povoleny vzdálené akce konzole.",
 				"commandsUnsupported": "Vzdálené příkazy konzole nejsou pro tento server podporovány.",
@@ -898,7 +1208,12 @@
 					"tooLong": "Příkaz konzole překračuje maximální délku.",
 					"invalidChars": "Příkaz konzole nesmí obsahovat zalomení řádku ani řídicí znaky.",
 					"leadingSlash": "Odstraňte úvodní „/“ z příkazů konzole serveru."
-				}
+				},
+				"logGap_one": "[Vynechán {{count}} řádek protokolu]",
+				"logGap_few": "[Vynechány {{count}} řádky protokolu]",
+				"logGap_many": "[Vynecháno {{count}} řádků protokolu]",
+				"logGap_other": "[Vynecháno {{count}} řádků protokolu]",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "Správa hráčů",
@@ -1036,7 +1351,544 @@
 			"command": "Příkaz serveru",
 			"sendCommand": "Odeslat příkaz",
 			"commandsUnavailable": "Pro odesílání příkazů spusťte server.",
-			"commandFailed": "Nepodařilo se odeslat příkaz."
+			"commandFailed": "Nepodařilo se odeslat příkaz.",
+			"openConsole": "Otevřít konzoli",
+			"previousOutput": "Výstup předchozí relace"
+		},
+		"count_few": "{{count}} spravované servery",
+		"count_many": "{{count}} spravovaných serverů",
+		"addons": {
+			"previous": "Předchozí stránka",
+			"page": "Stránka {{page}}",
+			"next": "Další stránka",
+			"backToBrowse": "Zpět na prohlížení",
+			"projectPage": "Stránka poskytovatele",
+			"installation": "Instalace",
+			"release": "Vydání",
+			"chooseRelease": "Vyberte vydání",
+			"supportedGameVersions_one": "Verze Minecraftu ({{count}})",
+			"supportedGameVersions_few": "Verze Minecraftu ({{count}})",
+			"supportedGameVersions_many": "Verzí Minecraftu ({{count}})",
+			"supportedGameVersions_other": "Verzí Minecraftu ({{count}})",
+			"externalDownload": "Stáhnout na webu poskytovatele",
+			"stopToInstall": "Před instalací doplňku server zastavte.",
+			"installFailed": "Doplněk se nepodařilo nainstalovat.",
+			"loadFailed": "Doplňky se nepodařilo načíst.",
+			"search": "Hledat doplňky",
+			"installedProject": "Nainstalováno: {{name}}.",
+			"noDownload": "Není k dispozici žádné vydání ke stažení. Zkontrolujte dostupnost na stránce poskytovatele.",
+			"restrictedPacks": "Některá vydání lze stáhnout pouze na stránce poskytovatele.",
+			"allPacks": "Všechny balíčky",
+			"behaviorPacks": "Behavior packy",
+			"resourcePacks": "Resource packy",
+			"relevance": "Relevance",
+			"downloads": "Stažení",
+			"updated": "Nedávno aktualizováno",
+			"newest": "Nejnovější",
+			"category": "Typ balíčku",
+			"sort": "Řazení",
+			"installed": "Nainstalováno",
+			"openPackFolder": "Otevřít složku {{label}}",
+			"actionFailed": "Akce s doplňkem selhala.",
+			"noneInstalled": "Nejsou nainstalovány žádné doplňky.",
+			"browseCatalog": "Procházet katalog",
+			"activeInWorld": "Aktivní ve světě",
+			"inactiveInWorld": "Neaktivní ve světě",
+			"remove": "Odebrat",
+			"installedAddons": "Nainstalované doplňky",
+			"checkUpdates": "Zkontrolovat aktualizace",
+			"noUpdates": "Pro sledované doplňky nebyly nalezeny žádné aktualizace.",
+			"noAdditionalAddons": "Nejsou nainstalovány žádné další doplňky.",
+			"unknownVersion": "Neznámá verze",
+			"enabled": "Povoleno",
+			"disabled": "Zakázáno",
+			"updateTo": "Aktualizovat na {{version}}",
+			"ingotIntegration": "Integrace Ingot",
+			"companion": "Doprovodný doplněk Ingot",
+			"notInstalled": "Nenainstalováno",
+			"update": "Aktualizovat",
+			"clientRequired": "K připojení potřebují tento mod také hráči.",
+			"noCompatibleReleases": "Pro tento server nebyla nalezena žádná kompatibilní vydání.",
+			"stars": "Hvězdičky",
+			"provider": "Poskytovatel",
+			"compatibleOnly": "Pouze kompatibilní",
+			"removeTitle": "Odebrat {{name}}?",
+			"removeDescription": "Tímto odstraníte nainstalované soubory z tohoto serveru.",
+			"removeFailed": "Doplněk se nepodařilo odebrat.",
+			"unsupported": "{{core}} nepodporuje spravované doplňky.",
+			"title": "Doplňky serveru",
+			"requiresStopped": "Před úpravou doplňků musí být server zastaven.",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "Vydání",
+				"beta": "Beta",
+				"alpha": "Alfa"
+			},
+			"openBehaviorPacksFolder": "Otevřít složku Behavior packů",
+			"openResourcePacksFolder": "Otevřít složku Resource packů"
+		},
+		"players": {
+			"online": "Online",
+			"offline": "Offline",
+			"lastSeen": "Naposledy spatřen {{date}}",
+			"all": "Všichni hráči",
+			"access": "Přístup",
+			"search": "Hledat hráče",
+			"listFailed": "Seznam hráčů se nepodařilo načíst.",
+			"onlineUnavailable": "Aktivní hráči se zobrazují, když server běží.",
+			"noneOnline": "Žádní hráči nejsou online.",
+			"empty": "Zatím se nepřipojil žádný hráč.",
+			"commandSent": "Příkaz byl odeslán serveru.",
+			"commandFailed": "Příkaz pro hráče se nepodařilo odeslat.",
+			"ban": "Zabanovat",
+			"kick": "Vyhodit",
+			"confirmBan": "Zabanovat hráče {{name}} na tomto serveru?",
+			"confirmKick": "Odpojit hráče {{name}} od tohoto serveru?",
+			"moderation": "Akce pro hráče",
+			"gameMode": "Herní režim",
+			"heal": "Vyléčit",
+			"feed": "Nakrmit",
+			"emptyItems": "Nejsou zaznamenány žádné předměty.",
+			"durability": "Odolnost {{remaining}} / {{max}}",
+			"health": "Zdraví",
+			"hunger": "Hlad",
+			"experience": "Úroveň zkušeností",
+			"showOnMap": "Zobrazit na mapě",
+			"equipment": "Vybavení",
+			"inventory": "Inventář",
+			"enderChest": "Ender truhla",
+			"effects": "Efekty stavů",
+			"live": "Aktuální údaje hráče",
+			"saved": "Naposledy uložené údaje hráče",
+			"loadFailed": "Podrobnosti o hráči se nepodařilo načíst.",
+			"bedrockNote": "Bedrock zde neposkytuje úplný inventář ani statistiky hráče.",
+			"location": "{{dimension}} · {{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}} · {{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "Využitá paměť",
+			"playerHistory": "Hráči online",
+			"tps": "TPS",
+			"performance": "Výkon",
+			"cannotConnect": "Nelze se připojit k serveru",
+			"waitingForReply": "Čekání na odpověď serveru…",
+			"previewLatency": "Odezva {{latency}} ms",
+			"latencyUnavailable": "Odezva není k dispozici",
+			"noPlayerSample": "Server nesdílel jména hráčů.",
+			"noPlayersOnline": "Žádní hráči online",
+			"previewPlayers": "Online {{online}} z {{max}} hráčů",
+			"previewConnection": "Připojení k serveru",
+			"chartLowLabel": "Min.",
+			"chartAverageLabel": "Prům.",
+			"chartPeakLabel": "Max.",
+			"noSamples": "Čekání na vzorky",
+			"preview": "Náhled serveru",
+			"sleepingPreview": "Server se probudí, když se připojí hráč.",
+			"connect": "Připojit",
+			"previousRun": "Předchozí spuštění",
+			"statsFailed": "Metriky serveru se nepodařilo načíst.",
+			"statsOffline": "Zatím žádná historie výkonu.",
+			"storage": "Úložiště",
+			"storageFailed": "Úložiště se nepodařilo změřit."
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "Doprovodný doplněk se nepodařilo načíst nebo nainstalovat.",
+			"update": "Aktualizovat doplněk",
+			"stopFirst": "Pro instalaci nebo aktualizaci doprovodného doplňku server zastavte."
+		},
+		"addresses": {
+			"refresh": "Obnovit síťové adresy",
+			"thisDevice": "Toto zařízení",
+			"networks": "Síťové adresy",
+			"failed": "Síťové adresy se nepodařilo zjistit.",
+			"empty": "Není dostupná žádná síťová adresa.",
+			"choose": "Použijte adresu v síti dostupné pro obě zařízení. Mohou se zobrazovat i VPN a virtuální adaptéry.",
+			"action": "Adresy"
+		},
+		"import": {
+			"failed": "Archiv serveru se nepodařilo importovat.",
+			"title": "Importovat archiv serveru",
+			"archive": "Export Ingot (.zip)",
+			"changeArchive": "Změnit soubor",
+			"chooseArchive": "Vybrat ZIP",
+			"installing": "Importování archivu…",
+			"reading": "Příprava archivu…",
+			"progress": "Průběh importu",
+			"action": "Importovat server"
+		},
+		"join": {
+			"title": "Připojit se k {{name}}",
+			"choose": "Vyberte odpovídající Java instanci pro připojení k tomuto serveru.",
+			"loadFailed": "Vaše instance se nepodařilo načíst.",
+			"accountFailed": "Aktivní účet se nepodařilo načíst.",
+			"accountRequired": "Pro spuštění instance vyberte aktivní účet.",
+			"noMatch": "Žádná Java instance neodpovídá verzi {{version}}.",
+			"createInstance": "Vytvořit instanci",
+			"instance": "Klientská instance",
+			"failed": "Instanci se nepodařilo spustit.",
+			"bedrockManual": "Otevřete Minecraft Bedrock a přidejte tuto adresu ručně."
+		},
+		"map": {
+			"title": "Mapa světa",
+			"dimension": "Dimenze",
+			"loadFailed": "Terén světa se nepodařilo načíst.",
+			"noWorld": "Terén světa zatím není k dispozici. Jakmile server vygeneruje a uloží terén, obnovte mapu.",
+			"tileError": "Terén se nepodařilo načíst.",
+			"zoomOut": "Oddálit",
+			"zoomIn": "Přiblížit",
+			"recenter": "Vycentrovat mapu",
+			"terrain": "Terén světa",
+			"unexplored": "V záběru není žádný terén. Posuňte mapu nebo ji vycentrujte.",
+			"coordinates": "X {{x}} · Z {{z}} · {{zoom}}",
+			"dimensions": {
+				"overworld": "Overworld",
+				"the_nether": "Nether",
+				"the_end": "The End",
+				"nether": "Nether",
+				"end": "The End"
+			}
+		},
+		"removal": {
+			"title": "Odebrat {{name}}?",
+			"settingsTitle": "Odebrání serveru",
+			"description": "Tímto server odeberete z Ingotu. Jeho soubory a světy zůstanou zachovány, pokud je nezvolíte ke smazání.",
+			"deleteFiles": "Trvale smazat soubory a světy serveru",
+			"stopFirst": "Před odebráním musí být server zastaven.",
+			"failed": "Server se nepodařilo odebrat.",
+			"action": "Odebrat server",
+			"settingsDescription": "Než budete pokračovat, zkontrolujte, co bude odebráno."
+		},
+		"openSettings": "Nastavení pro {{name}}",
+		"storage": {
+			"worldBreakdown": "Velikosti světů",
+			"empty": "Soubory serveru zatím nebyly změřeny.",
+			"deviceCapacity": "Na zařízení je volných {{free}} z {{total}}",
+			"deviceFree": "Na zařízení je volných {{size}}",
+			"worlds": "Světy",
+			"plugins": "Pluginy",
+			"logs": "Protokoly",
+			"backups": "Zálohy",
+			"server": "Server",
+			"other": "Ostatní",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} kopie",
+			"configs": "Exportovat konfiguraci",
+			"configsDescription": "Nastavení, seznamy přístupů a ikona.",
+			"full": "Exportovat celý archiv",
+			"fullDescription": "Zahrnuje světy a nainstalované doplňky.",
+			"failed": "Přenos selhal.",
+			"title": "Přenos",
+			"exportTitle": "Export",
+			"exporting": "Exportování…",
+			"savedArchive": "Archiv uložen do {{path}}",
+			"copyTitle": "Duplikovat",
+			"copyName": "Název kopie",
+			"duplicating": "Duplikování…",
+			"duplicate": "Duplikovat server",
+			"stopFirst": "Pro duplikování serveru nebo export světů jej zastavte."
+		},
+		"tunnel": {
+			"title": "Veřejné sdílení",
+			"stop": "Zastavit tunel",
+			"start": "Spustit tunel",
+			"publicAddress": "Veřejná adresa Playit",
+			"claim": "Propojit účet Playit",
+			"create": "Agent Playit je online, ale nemá žádný tunel. Vytvořte jej pro místní port {{port}} pomocí přiřaditelného agenta.",
+			"target": "Zkontrolujte, že tunel Playit míří na místní port tohoto serveru ({{port}}).",
+			"createLink": "Vytvořit tunel",
+			"manage": "Spravovat tunely",
+			"description": "Použijte Playit ke sdílení serveru mimo místní síť.",
+			"connecting": "Kontrola stavu tunelu…",
+			"failed": "Tunel Playit se nepodařilo aktualizovat."
+		},
+		"versions": {
+			"title": "Jádro a verze",
+			"description": "Před přepnutím zastaveného serveru zkontrolujte změny světů a doplňků.",
+			"stopFirst": "Pro změnu jádra nebo verze server zastavte.",
+			"failed": "Operace se verzí selhala.",
+			"backup": "Je dostupná záloha verze.",
+			"check": "Zkontrolovat změnu verze",
+			"backupWorlds": "Před změnou verze zálohovat světy",
+			"acceptDowngrade": "Rozumím, že světy otevřené v novějších verzích se po přechodu na starší verzi mohou stát nepoužitelnými.",
+			"confirm": "Potvrdit obnovení verze",
+			"confirmation": {
+				"recover": "Obnovit server z uložené zálohy verze? Současné soubory změněné po záloze mohou být nahrazeny.",
+				"undo": "Vrátit změnu verze a obnovit server z uložené zálohy?",
+				"discard": "Trvale zahodit zálohu verze? Změnu verze nebudete moci vrátit zpět."
+			},
+			"actions": {
+				"keep": "Ponechat",
+				"update": "Aktualizovat",
+				"disable": "Zakázat",
+				"add": "Přidat",
+				"skip": "Přeskočit"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "Vyberte konfigurační soubor",
+			"fileChanged": "Tento soubor byl mezitím změněn jinde. Zahoďte koncept a zkontrolujte nejnovější verzi.",
+			"saved": "Nastavení serveru uloženo",
+			"fileSaveFailed": "Konfigurační soubor se nepodařilo uložit.",
+			"configFiles": "Konfigurační soubory",
+			"fileListFailed": "Seznam konfiguračních souborů se nepodařilo načíst.",
+			"noFiles": "Žádné další konfigurační soubory.",
+			"fileLoadFailed": "Konfigurační soubor se nepodařilo načíst.",
+			"fileDraft": "Před otevřením jiného souboru tento koncept uložte nebo zahoďte.",
+			"iconPreviewFailed": "Náhled ikony se nepodařilo vykreslit.",
+			"iconDecodeFailed": "Tento obrázek se nepodařilo otevřít.",
+			"iconEncodeFailed": "Ikonu se nepodařilo převést do PNG.",
+			"iconSaveFailed": "Ikonu serveru se nepodařilo uložit.",
+			"iconPreview": "Náhled ikony serveru",
+			"iconPadding": "Vnitřní okraj",
+			"iconFit": "Přizpůsobit celý obrázek",
+			"iconFitHelp": "Zachovat okraje obdélníkového obrázku.",
+			"iconSolidBackground": "Jednolité pozadí",
+			"iconBackgroundColor": "Barva pozadí",
+			"changeIcon": "Změnit obrázek",
+			"uploadIcon": "Vybrat obrázek",
+			"iconFormat": "Vyberte PNG, JPEG, WebP nebo GIF do velikosti 4 MB.",
+			"iconSaved": "Ikona serveru uložena",
+			"serverIcon": "Ikona serveru",
+			"defaultIcon": "Výchozí ikona",
+			"iconLoadFailed": "Ikonu serveru se nepodařilo načíst.",
+			"name": "Název serveru",
+			"port": "Port serveru",
+			"minimumMemory": "Minimální paměť (MB)",
+			"maximumMemory": "Maximální paměť (MB)",
+			"nameRequired": "Zadejte název serveru.",
+			"invalidPort": "Zadejte port mezi 1024 a 65534.",
+			"wholeMemory": "Zadejte kladné celé číslo v MB.",
+			"memoryOrder": "Maximální paměť musí být alespoň tak velká jako minimální.",
+			"serverMissing": "Tento server již není registrován.",
+			"concurrentChange": "Tato nastavení byla mezitím změněna jinde. Zahoďte koncept a před další úpravou zkontrolujte aktuální nastavení.",
+			"saveFailed": "Nastavení serveru se nepodařilo uložit.",
+			"identity": "Identita a běhové prostředí",
+			"otherProperties": "Ostatní vlastnosti",
+			"propertyInvalidCharacter": "Odstraňte z této hodnoty nulové znaky.",
+			"propertyBoolean": "Zadejte true nebo false.",
+			"propertySha1": "Zadejte 40znakový hexadecimální otisk SHA-1.",
+			"propertyUuid": "Zadejte UUID ve formátu 8-4-4-4-12.",
+			"propertyJson": "Zadejte platný objekt JSON.",
+			"propertyDecimal": "Zadejte desetinné číslo.",
+			"propertyWholeNumber": "Zadejte celé číslo.",
+			"propertyMinimum": "Zadejte {{min}} nebo více.",
+			"propertyMaximum": "Zadejte {{max}} nebo méně.",
+			"propertiesLoadFailed": "Vlastnosti serveru se nepodařilo načíst.",
+			"properties": "Vlastnosti serveru",
+			"propertiesDescription": "Změny se projeví při příštím spuštění serveru.",
+			"searchProperties": "Najít vlastnost",
+			"propertyBooleanPlaceholder": "Vyberte true nebo false",
+			"propertyChoicePlaceholder": "Vyberte hodnotu",
+			"invalidSavedChoice": "Uložená hodnota je neplatná. Vyberte dostupnou možnost.",
+			"motdPreview": "Náhled MOTD",
+			"motdEmpty": "Žádná zpráva",
+			"stopToEdit": "Před úpravou konfigurace server zastavte.",
+			"sleepingToEdit": "Tento server se stále může automaticky probudit. Pro odemknutí úprav konfigurace použijte tlačítko Zastavit výše.",
+			"waitToEdit": "Úpravy budou k dispozici po potvrzení zastavení serveru. Pokud stav není dostupný, zkuste kontrolu stavu zopakovat.",
+			"leftoverToEdit": "Proces serveru z předchozí relace stále běží. Před úpravou jej vyřešte ve výzvě k obnovení.",
+			"advancedFiles": "Pokročilé konfigurační soubory",
+			"unsavedTitle": "Neuložená nastavení serveru",
+			"unsavedDescription": "Zůstaňte a dokončete úpravy, nebo změny zahoďte a odejděte.",
+			"keepEditing": "Pokračovat v úpravách",
+			"discardAndLeave": "Zahodit a odejít",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "Zobrazení serveru",
+				"players": "Hráči a přístup",
+				"gameplay": "Hratelnost",
+				"world": "Svět",
+				"performance": "Výkon",
+				"resourcePacks": "Resource packy",
+				"network": "Síť",
+				"remoteAccess": "Vzdálený přístup",
+				"scripting": "Skriptování a diagnostika",
+				"advanced": "Pokročilé"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "Přijímat přesměrování",
+				"allow-flight": "Povolit létání",
+				"allow-inbound-script-debugging": "Povolit příchozí ladění skriptů",
+				"allow-list": "Whitelist",
+				"allow-nether": "Povolit Nether",
+				"allow-outbound-script-debugging": "Povolit odchozí ladění skriptů",
+				"block-network-ids-are-hashes": "Použít hashovaná síťová ID bloků",
+				"broadcast-console-to-ops": "Odesílat konzoli operátorům",
+				"broadcast-rcon-to-ops": "Odesílat RCON operátorům",
+				"bug-report-link": "Odkaz pro hlášení chyb",
+				"chat-restriction": "Omezení chatu",
+				"chat-spam-threshold-seconds": "Práh spamu v chatu (sekundy)",
+				"client-side-chunk-generation-enabled": "Generování chunků na straně klienta",
+				"command-spam-threshold-seconds": "Práh spamu příkazů (sekundy)",
+				"compression-algorithm": "Algoritmus komprese",
+				"compression-threshold": "Práh komprese",
+				"content-log-file-enabled": "Povolit soubor protokolu obsahu",
+				"default-player-permission-level": "Výchozí úroveň oprávnění hráče",
+				"diagnostics-capture-auto-start": "Automatické spuštění záznamu diagnostiky",
+				"diagnostics-capture-max-file-size": "Max. velikost diagnostického souboru",
+				"diagnostics-capture-max-files": "Max. počet diagnostických souborů",
+				"difficulty": "Obtížnost",
+				"disable-client-vibrant-visuals": "Zakázat živou grafiku klienta",
+				"disable-custom-skins": "Zakázat vlastní skiny",
+				"disable-player-interaction": "Zakázat interakci hráčů",
+				"enable-code-of-conduct": "Povolit pravidla chování",
+				"enable-command-block": "Povolit příkazové bloky",
+				"enable-jmx-monitoring": "Povolit monitorování JMX",
+				"enable-lan-visibility": "Povolit viditelnost v LAN",
+				"enable-query": "Povolit query",
+				"enable-rcon": "Povolit RCON",
+				"enable-status": "Zobrazovat stav serveru",
+				"enforce-secure-profile": "Vyžadovat zabezpečený profil",
+				"enforce-whitelist": "Vynutit whitelist",
+				"entity-broadcast-range-percentage": "Dosah vysílání entit (%)",
+				"force-gamemode": "Vynutit herní režim",
+				"force-inbound-debug-port": "Vynutit příchozí ladicí port",
+				"function-permission-level": "Úroveň oprávnění funkcí",
+				"gamemode": "Herní režim",
+				"generate-structures": "Generovat struktury",
+				"generator-settings": "Nastavení generátoru",
+				"hardcore": "Hardcore",
+				"hide-online-players": "Skrýt online hráče",
+				"initial-disabled-packs": "Zpočátku zakázané balíčky",
+				"initial-enabled-packs": "Zpočátku povolené balíčky",
+				"level-name": "Název světa",
+				"level-seed": "Seed světa",
+				"level-type": "Typ světa",
+				"log-ips": "Protokolovat IP adresy hráčů",
+				"management-server-allowed-origins": "Povolené zdroje správcovského serveru",
+				"management-server-enabled": "Povolit správcovský server",
+				"management-server-host": "Hostitel správcovského serveru",
+				"management-server-port": "Port správcovského serveru",
+				"management-server-secret": "Tajný klíč správcovského serveru",
+				"management-server-tls-enabled": "Povolit TLS správcovského serveru",
+				"management-server-tls-keystore": "Úložiště klíčů TLS správcovského serveru",
+				"management-server-tls-keystore-password": "Heslo úložiště klíčů TLS správcovského serveru",
+				"max-chained-neighbor-updates": "Max. zřetězených aktualizací sousedů",
+				"max-players": "Max. hráčů",
+				"max-threads": "Max. vláken",
+				"max-tick-time": "Max. doba ticku",
+				"max-world-size": "Max. velikost světa",
+				"motd": "MOTD",
+				"network-compression-threshold": "Práh síťové komprese",
+				"online-mode": "Online režim",
+				"op-permission-level": "Úroveň oprávnění operátora",
+				"pause-when-empty-seconds": "Pozastavit bez hráčů (sekundy)",
+				"player-idle-timeout": "Časový limit nečinnosti hráče",
+				"player-movement-action-direction-threshold": "Práh směru pohybu",
+				"player-position-acceptance-threshold": "Práh přijetí polohy",
+				"prevent-proxy-connections": "Zabránit proxy připojením",
+				"previews-chat": "Náhledy chatu",
+				"pvp": "PvP",
+				"rate-limit": "Limit přenosu",
+				"region-file-compression": "Komprese souborů regionů",
+				"require-resource-pack": "Vyžadovat resource pack",
+				"resource-pack": "URL resource packu",
+				"resource-pack-id": "ID resource packu",
+				"resource-pack-prompt": "Výzva resource packu",
+				"resource-pack-sha1": "SHA-1 resource packu",
+				"script-debugger-auto-attach": "Automatické připojení ladění skriptů",
+				"script-debugger-auto-attach-connect-address": "Adresa připojení ladění skriptů",
+				"script-debugger-auto-attach-timeout": "Časový limit připojení ladění skriptů",
+				"script-debugger-passcode": "Přístupový kód ladění skriptů",
+				"script-watchdog-enable": "Povolit dohled skriptů",
+				"script-watchdog-enable-exception-handling": "Zpracování výjimek dohledu skriptů",
+				"script-watchdog-enable-shutdown": "Vypnutí dohledem skriptů",
+				"script-watchdog-hang-exception": "Výjimka při zamrznutí dohledu skriptů",
+				"script-watchdog-hang-threshold": "Práh zamrznutí dohledu skriptů",
+				"script-watchdog-memory-limit": "Limit paměti dohledu skriptů",
+				"script-watchdog-memory-warning": "Varování paměti dohledu skriptů",
+				"script-watchdog-slow-threshold": "Práh zpomalení dohledu skriptů",
+				"script-watchdog-spike-threshold": "Práh špičky dohledu skriptů",
+				"server-authoritative-block-breaking": "Serverem řízené ničení bloků",
+				"server-authoritative-dismount-strict": "Přísné sesedání řízené serverem",
+				"server-authoritative-entity-interactions-strict": "Přísné interakce s entitami řízené serverem",
+				"server-authoritative-movement-strict": "Přísný pohyb řízený serverem",
+				"server-name": "Název serveru",
+				"server-port": "Port serveru",
+				"server-portv6": "Port IPv6 serveru",
+				"simulation-distance": "Vzdálenost simulace",
+				"spawn-animals": "Generovat zvířata",
+				"spawn-monsters": "Generovat příšery",
+				"spawn-npcs": "Generovat NPC",
+				"spawn-protection": "Ochrana spawnu",
+				"status-heartbeat-interval": "Interval kontroly stavu",
+				"sync-chunk-writes": "Synchronní zápis chunků",
+				"text-filtering-config": "Konfigurace filtrování textu",
+				"text-filtering-version": "Verze filtrování textu",
+				"texturepack-required": "Vyžadovat texture pack",
+				"tick-distance": "Vzdálenost ticků",
+				"use-native-transport": "Použít nativní přenos",
+				"view-distance": "Dohledová vzdálenost",
+				"white-list": "Whitelist",
+				"query_port": "Port query",
+				"rcon_password": "Heslo RCON",
+				"rcon_port": "Port RCON"
+			},
+			"propertyOptions": {
+				"true": "Ano",
+				"false": "Ne",
+				"none": "Žádné",
+				"dropped": "Zahozeno",
+				"disabled": "Zakázáno",
+				"adventure": "Dobrodružství",
+				"creative": "Tvořivá hra",
+				"spectator": "Pozorovatel",
+				"survival": "Přežití",
+				"peaceful": "Mírumilovná",
+				"easy": "Snadná",
+				"normal": "Normální",
+				"hard": "Těžká",
+				"visitor": "Návštěvník",
+				"member": "Člen",
+				"operator": "Operátor",
+				"connect": "Připojit",
+				"listen": "Naslouchat",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "Výchozí",
+				"minecraft_flat": "Superplochý",
+				"minecraft_large_biomes": "Velké biomy",
+				"minecraft_amplified": "Rozšířený"
+			}
+		},
+		"access": {
+			"updateFailed": "Seznam přístupů se nepodařilo aktualizovat.",
+			"invalidName": "Zadejte uživatelské jméno Minecraftu obsahující písmena, číslice nebo podtržítka.",
+			"confirmAdd": "Přidat hráče {{name}} do tohoto seznamu?",
+			"confirmRemove": "Odebrat hráče {{name}} z tohoto seznamu?",
+			"loadFailed": "Seznam přístupů se nepodařilo načíst.",
+			"playerName": "Jméno hráče",
+			"addPlayer": "Přidat hráče",
+			"empty": "Tento seznam je prázdný.",
+			"noMatchingPlayers": "V tomto seznamu nejsou žádní odpovídající hráči.",
+			"operatorLevel": "Úroveň oprávnění {{level}}",
+			"removeNamed": "Odebrat {{name}} ze seznamu",
+			"remove": "Odebrat",
+			"whitelist": "Whitelist",
+			"operators": "Operátoři",
+			"bans": "Bany",
+			"lists": "Seznamy přístupů",
+			"listType": "Typ seznamu přístupů",
+			"bedrockReadOnly": "Seznamy přístupů pro Bedrock jsou zde pouze ke čtení.",
+			"waitToEdit": "Seznamy přístupů lze upravovat, jakmile bude stav serveru potvrzen a dokončí se změna stavu."
+		},
+		"create": {
+			"tabs": {
+				"create": "Vytvořit nový",
+				"import": "Importovat stávající"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1981,10 @@
 		"emptyCatalogTitle": "Nebyly nalezeny žádné skiny",
 		"emptyCatalogDescription": "Zkuste upravit hledaný výraz nebo filtr modelu.",
 		"emptyMySkinsTitle": "Zatím žádné uložené skiny",
-		"emptyMySkinsDescription": "Zde se zobrazí skin vašeho aktivního účtu a nahrané skiny na Ely.by."
+		"emptyMySkinsDescription": "Zde se zobrazí skin vašeho aktivního účtu a nahrané skiny na Ely.by.",
+		"fallbackTitle": "Skin #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "Snímky obrazovky",
@@ -1161,11 +2016,14 @@
 			"copySuccess": "Obrázek byl zkopírován do schránky",
 			"copyError": "Nepodařilo se zkopírovat obrázek",
 			"delete": "Smazat",
-			"showMore": "Zobrazit více (zbývá {{count}})",
 			"openFolderError": "Nepodařilo se otevřít složku se snímky obrazovky",
 			"revealError": "Nepodařilo se zobrazit soubor snímku obrazovky",
 			"deleteSuccess": "Snímek obrazovky byl smazán",
-			"deleteError": "Nepodařilo se smazat snímek obrazovky"
+			"deleteError": "Nepodařilo se smazat snímek obrazovky",
+			"showMore_one": "Zobrazit další (zbývá {{count}})",
+			"showMore_few": "Zobrazit další (zbývají {{count}})",
+			"showMore_many": "Zobrazit další (zbývá {{count}})",
+			"showMore_other": "Zobrazit další (zbývá {{count}})"
 		},
 		"deleteDialog": {
 			"title": "Smazat snímek obrazovky?",
@@ -1308,7 +2166,8 @@
 				"mutedForeground": "Tlumený text",
 				"border": "Barva ohraničení",
 				"destructive": "Nebezpečí / Destruktivní"
-			}
+			},
+			"revertFieldAria": "{{action}} {{field}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2223,11 @@
 					"trustStoreCorruptOrUnavailable": "Úložiště vzdálené důvěry je poškozené nebo nečitelné.",
 					"inboundAccessHalted": "Příchozí vzdálený přístup byl zastaven, protože se nepodařilo uložit odebrání oprávnění. Restartujte Ingot a před opětovným povolením zkontrolujte úložiště.",
 					"endpointBindFailed": "Nepodařilo se navázat koncový bod vzdáleného přenosu."
+				},
+				"advancedToggle": "Podrobnosti sítě, vlastní relay a ID zařízení",
+				"gatedReasons": {
+					"unsupportedTarget": "Internetový režim je na této platformě omezen.",
+					"publicRelaysGated": "Veřejné relay servery zůstávají do ověření omezeny; pro povolení internetového režimu nastavte vlastní HTTPS adresu relay serveru."
 				}
 			},
 			"pairing": {
@@ -1453,7 +2317,10 @@
 				"clearAddressesButton": "Vymazat",
 				"invalidAddressesClientError": "Zadejte jednu nebo více platných adres host:port oddělených čárkou nebo novým řádkem (bez mezer uvnitř adresy), nebo klikněte na Vymazat.",
 				"addressesSaved": "Záložní adresy byly aktualizovány.",
-				"addressesUpdateError": "Nepodařilo se aktualizovat záložní adresy."
+				"addressesUpdateError": "Nepodařilo se aktualizovat záložní adresy.",
+				"displayNamePlaceholder": "Název zařízení (např. Herní PC)",
+				"renameButton": "Přejmenovat",
+				"recoveryAddressesLabel": "Záložní a známé adresy"
 			},
 			"reconciliation": {
 				"title": "Sladění operací",
@@ -1524,6 +2391,11 @@
 					"cancelled": "Zrušeno",
 					"uncertain": "Nejisté"
 				}
+			},
+			"defaultDeviceName": "Zařízení {{id}}",
+			"disconnectReasons": {
+				"timeout": "Časový limit připojení vypršel",
+				"resetByPeer": "Připojení bylo resetováno druhou stranou"
 			}
 		},
 		"language": {
@@ -1597,7 +2469,13 @@
 		},
 		"java": {
 			"title": "Výchozí přidělení paměti ({{ramGb}} GB)",
-			"sliderAriaLabel": "Přidělená paměť RAM v GB"
+			"sliderAriaLabel": "Přidělená paměť RAM v GB",
+			"memoryUnavailable": "Nepodařilo se zjistit paměť zařízení. Nastavení paměti není k dispozici.",
+			"memorySaveError": "Nastavení paměti se nepodařilo uložit.",
+			"deviceRamLabel": "Zjištěná paměť RAM zařízení",
+			"androidManagedDescription": "Horizon Android spravuje paměť hry automaticky.",
+			"deviceRamSummary": "Zjištěno {{deviceGb}} GB RAM zařízení. Pro Javu lze přidělit až {{maxGb}} GB.",
+			"androidJavaDescription": "Platí pro instance Java Edition v Androidu. Další paměť RAM je vyhrazena pro OS a GPU. Horizon spravuje paměť automaticky."
 		},
 		"accounts": {
 			"title": "Připojené profily",
@@ -1628,7 +2506,18 @@
 			"invalidIconUrl": "Použijte odkaz HTTPS na obrázek do délky 256 znaků bez přihlašovacích údajů, dotazu nebo fragmentu.",
 			"discordDescription": "Zobrazovat na Discordu aktivní instanci, verzi Minecraftu a uplynulý čas hraní.",
 			"workersTitle": "Souběžní pracovníci pro soubory hry",
-			"workersDescription": "Maximální počet současně stahovaných souborů Minecraftu při spuštění. Projeví se při příštím spuštění."
+			"workersDescription": "Maximální počet současně stahovaných souborů Minecraftu při spuštění. Projeví se při příštím spuštění.",
+			"instanceName": "Název instance",
+			"gameVersion": "Verze Minecraftu",
+			"elapsedTime": "Uplynulý čas",
+			"activityDetails": "Podrobnosti aktivity",
+			"discordPreview": "Ukázka aktivity",
+			"discordPlaying": "Hraje",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "Stav Discordu není v tomto sestavení k dispozici.",
+			"preferencesFailed": "Nastavení integrací se nepodařilo aktualizovat.",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2549,16 @@
 				"heightAriaLabel": "Výchozí výška okna",
 				"resetAriaLabel": "Obnovit rozlišení okna na výchozí",
 				"presetsLabel": "Předvolby:",
-				"presetDefault": "Výchozí"
+				"presetDefault": "Výchozí",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "Š",
+				"heightShort": "V",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "Synchronizace herních dat",
@@ -1713,7 +2611,7 @@
 		}
 	},
 	"uiLab": {
-		"title": "UI Design Lab",
+		"title": "Laboratoř návrhu UI",
 		"devOnlyBadge": "POUZE DEV",
 		"subtitle": "Interaktivní prostředí pro motivy, varianty navigace, animované ovládací prvky a živé odznaky procesů.",
 		"liveShellControls": "Živé ovládání rozhraní",
@@ -1864,8 +2762,93 @@
 				"bellPackAction": "Otevřít balíčky",
 				"bellAuthTitle": "Platnost relace Microsoft vypršela",
 				"bellAuthMessage": "Před spuštěním online obnovte přihlašovací údaje pro Alex_Craft.",
-				"bellAuthAction": "Účty"
+				"bellAuthAction": "Účty",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}} s"
+		},
+		"controlsHeading": "Ovládací prvky a formulářová pole",
+		"buttonDefault": "Výchozí",
+		"buttonSecondary": "Sekundární",
+		"buttonOutline": "Obrysové",
+		"buttonGhost": "Průhledné",
+		"buttonDestructive": "Destruktivní",
+		"buttonLink": "Odkaz",
+		"disabled": "Zakázáno",
+		"surfacesHeading": "Nabídky, překrytí a animace",
+		"tokensHeading": "Motiv a typografie",
+		"controls": {
+			"iconButtonAria": "Tlačítko s ikonou",
+			"sizeXs": "XS",
+			"sizeSmall": "Malé",
+			"sizeDefault": "Výchozí",
+			"sizeLarge": "Velké",
+			"inputLabel": "Vstupní pole",
+			"inputPlaceholder": "Zadejte hodnotu",
+			"disabledInputLabel": "Zakázané vstupní pole",
+			"disabledInputValue": "Nedostupné",
+			"passwordLabel": "Heslo",
+			"passwordPlaceholder": "Zadejte heslo",
+			"invalidInputLabel": "Neplatný vstup",
+			"invalidInputValue": "Neplatná hodnota",
+			"inputGroupLabel": "Skupina vstupů",
+			"searchPlaceholder": "Hledat",
+			"searchInputLabel": "Vyhledávací pole",
+			"selectLabel": "Výběr",
+			"searchableSelectLabel": "Výběr s vyhledáváním",
+			"textareaLabel": "Textové pole",
+			"textareaPlaceholder": "Napište zprávu",
+			"switchLabel": "Přepínač",
+			"switchEnabled": "Povoleno",
+			"switchDisabled": "Zakázáno"
+		},
+		"surfaces": {
+			"dropdownLabel": "Rozbalovací nabídka",
+			"actionsButton": "Akce",
+			"openItem": "Otevřít",
+			"unavailableItem": "Nedostupné",
+			"removeItem": "Odebrat",
+			"popoverLabel": "Vyskakovací panel",
+			"popoverTitle": "Obsah vyskakovacího panelu",
+			"popoverDescription": "Malý ukotvený povrch.",
+			"dialogLabel": "Dialog",
+			"dialogTitle": "Ukázka dialogu",
+			"dialogDescription": "Dialog s nadpisem, popisem a akcí.",
+			"continueButton": "Pokračovat",
+			"drawerLabel": "Zásuvka",
+			"drawerTitle": "Ukázka zásuvky",
+			"drawerDescription": "Responzivní spodní panel.",
+			"toggleAnimation": "Přepnout animaci",
+			"animatedContent": "Animovaný obsah",
+			"commandLabel": "Příkaz",
+			"commandPlaceholder": "Hledat příkazy",
+			"commandEmpty": "Žádné výsledky",
+			"commandGroup": "Příklady",
+			"commandSettings": "Nastavení",
+			"scrollAreaLabel": "Posuvná oblast",
+			"scrollItems": {
+				"one": "Jedna",
+				"two": "Dvě",
+				"three": "Tři",
+				"four": "Čtyři",
+				"five": "Pět",
+				"six": "Šest",
+				"seven": "Sedm",
+				"eight": "Osm"
 			}
+		},
+		"tokens": {
+			"background": "Pozadí",
+			"card": "Karta",
+			"popover": "Vyskakovací panel",
+			"primary": "Primární",
+			"secondary": "Sekundární",
+			"muted": "Tlumená",
+			"accent": "Akcent",
+			"destructive": "Destruktivní",
+			"headingSample": "Nadpis",
+			"bodySample": "Text odstavce",
+			"supportingSample": "Doprovodný text"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2873,8 @@
 			"getStarted": "Začít",
 			"pillFast": "Rychlé nativní spouštění",
 			"pillModpacks": "Modpacky a světy",
-			"pillThemes": "Vlastní motivy a rozvržení"
+			"pillThemes": "Vlastní motivy a rozvržení",
+			"title": "Vítejte v {{appName}}"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3107,8 @@
 		"gameplay": {
 			"title": "Výchozí nastavení hry",
 			"subtitle": "Nastavte výchozí přidělení paměti pro nové instance Minecraftu.",
-			"ramLabel": "Výchozí přidělení RAM"
+			"ramLabel": "Výchozí přidělení RAM",
+			"deviceRamLine": "{{label}}: {{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3137,8 @@
 				"pendingTitle": "Nalezeno nedokončené přihlášení Microsoft",
 				"pendingDescription": "Předchozí pokus o přihlášení byl přerušen. Pokračujte tam, kde jste přestali, nebo jej zahoďte a začněte znovu.",
 				"resume": "Pokračovat v přihlášení",
-				"discard": "Zahodit"
+				"discard": "Zahodit",
+				"copyCodeAria": "Kopírovat kód zařízení {{code}}"
 			},
 			"ely": {
 				"title": "Účet Ely.by",
@@ -2238,7 +3224,6 @@
 		"import": {
 			"pastePathHint": "Vložte celou cestu ke složce instance do pole a klikněte na Prohledat.",
 			"launchersLabel": "Zjištěné launchery",
-			"launcherCount": "{{count}} instancí",
 			"notDetected": "Nezjištěno",
 			"customPathLabel": "Nebo importovat z vlastní složky",
 			"customPathPlaceholder": "Cesta ke složce instance (např. .../instances/MyPack)",
@@ -2250,7 +3235,19 @@
 			"targetNameLabel": "Název instance",
 			"moreOptions": "Další soubory ke kopírování",
 			"submit": "Importovat instanci",
-			"successToast": "Instance byla importována"
+			"successToast": "Instance byla importována",
+			"copyMods": "Kopírovat mody",
+			"copyConfigs": "Kopírovat konfigurace",
+			"copySaves": "Kopírovat světy",
+			"copyResourcePacks": "Kopírovat resource packy",
+			"copyOptions": "Kopírovat options.txt",
+			"copyServers": "Kopírovat seznam serverů",
+			"copyScreenshots": "Kopírovat snímky obrazovky",
+			"copyExtraData": "Kopírovat další data balíčku",
+			"launcherCount_one": "{{count}} instance",
+			"launcherCount_few": "{{count}} instance",
+			"launcherCount_many": "{{count}} instancí",
+			"launcherCount_other": "{{count}} instancí"
 		},
 		"newPage": {
 			"tabs": {
@@ -2326,7 +3323,29 @@
 		"noMatchingVersions": "Žádné odpovídající verze",
 		"loaderVersionNotNeeded": "Verze loaderu",
 		"searchLoaderVersion": "Hledat verze loaderu...",
-		"notRequiredForLoader": "Pro {{loader}} není vyžadováno"
+		"notRequiredForLoader": "Pro {{loader}} není vyžadováno",
+		"groups": {
+			"snapshots": "Snapshoty",
+			"older": "Starší verze",
+			"releases": "Vydání",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "Snapshot",
+			"old_beta": "Stará beta",
+			"old_alpha": "Stará alfa",
+			"pre_release": "Předběžná verze",
+			"release": "Vydání"
+		},
+		"pinnedHorizonNotice": "Instance Horizon jsou připnuté ke svému vydání. Pro použití jiného vydání vytvořte novou instanci Horizon.",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}} ({{loaderVersion}})",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "nejnovější",
+			"recommended": "doporučená",
+			"auto": "auto"
+		}
 	},
 	"instanceExport": {
 		"successToast": "Instance byla úspěšně exportována.",
@@ -2351,7 +3370,6 @@
 		"summaryPlaceholder": "Krátký popis tohoto balíčku",
 		"includedContent": "Zahrnutý obsah",
 		"includedContentDesc": "Níže přepínejte celé kategorie nebo upravujte jednotlivé soubory.",
-		"selectedSummary": "{{count}} souborů · {{size}}",
 		"partial": "částečně",
 		"sections": {
 			"mods": "Mody",
@@ -2376,9 +3394,17 @@
 		},
 		"completeTitle": "Export dokončen",
 		"completeStats": "Celkem souborů: {{total}} · Vyřešeno: {{resolved}} · Vloženo: {{embedded}}",
-		"stickySummary": "Připraveno k exportu: {{count}} souborů ({{size}})",
 		"exporting": "Exportování...",
-		"exportButton": "Exportovat instanci"
+		"exportButton": "Exportovat instanci",
+		"selectedSummary_one": "{{count}} soubor · {{size}}",
+		"selectedSummary_few": "{{count}} soubory · {{size}}",
+		"selectedSummary_many": "{{count}} souborů · {{size}}",
+		"selectedSummary_other": "{{count}} souborů · {{size}}",
+		"stickySummary_one": "Připraveno k exportu {{count}} souboru ({{size}})",
+		"stickySummary_few": "Připraveno k exportu {{count}} souborů ({{size}})",
+		"stickySummary_many": "Připraveno k exportu {{count}} souborů ({{size}})",
+		"stickySummary_other": "Připraveno k exportu {{count}} souborů ({{size}})",
+		"shareTitle": "{{name}} ({{version}})"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3417,12 @@
 			"description": "Nastavte limity paměti RAM pro instanci, spustitelný soubor Java a argumenty JVM.",
 			"overrideLabel": "Přepsat globální paměť",
 			"minRam": "Minimální RAM",
-			"maxRam": "Maximální RAM"
+			"maxRam": "Maximální RAM",
+			"androidRenderer": "Vykreslovač Android",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW (OpenGL ES 3.2 — MC 1.17+)",
+				"opengles2": "GL4ES 1.1.4 (OpenGL ES 2 — starší MC)"
+			}
 		},
 		"identity": {
 			"invalidIcon": "Neplatný soubor ikony",
@@ -2429,7 +3460,14 @@
 			"exportedCategory": "Kategorie {{label}} byla exportována do sdílené",
 			"exportError": "Export selhal",
 			"inheritedSummary": "Používá se globální výchozí nastavení (povoleno {{count}} z 5 kategorií)",
-			"overrideLabel": "Přepsat globální nastavení synchronizace"
+			"overrideLabel": "Přepsat globální nastavení synchronizace",
+			"categories": {
+				"options": "Možnosti",
+				"servers": "Servery",
+				"resourcePacks": "Resource packy",
+				"commandHistory": "Historie příkazů",
+				"creativeHotbars": "Rychlé lišty tvořivého režimu"
+			}
 		},
 		"unsavedChanges": "Máte neuložené změny",
 		"versionCard": {
@@ -2446,5 +3484,29 @@
 			"overrideLabel": "Přepsat globální nastavení okna"
 		},
 		"runningReadOnly": "Tato instance aktuálně běží. Pro úpravu nastavení ji zastavte."
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}} min",
+			"hours": "{{value}} h",
+			"hoursMinutes": "{{hours}} h {{minutes}} min"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB ({{mb}} MB)"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

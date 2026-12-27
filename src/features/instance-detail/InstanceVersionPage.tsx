@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import type { TFunction } from "i18next"
 import { AlertTriangle, ArrowLeft, GitBranch, Loader2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -9,8 +10,10 @@ import VersionRecoveryBanner from "@/features/instance-detail/components/version
 import { useGameVersions, useLoaderVersions } from "@/features/play/api/versionsApi"
 import LoaderIcon from "@/features/play/components/LoaderIcon"
 import { useInstanceById, useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
-import { MOD_LOADERS, getLoaderLabel } from "@/features/play/instanceModel"
+import { MOD_LOADERS } from "@/features/play/instanceModel"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatLoaderLabel, formatMinecraftVersionType } from "@/shared/i18n/domainLabels"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -20,18 +23,18 @@ import { Switch } from "@/shared/ui/switch"
 
 const AUTO_LOADER_VERSION = "__auto__"
 
-const resolveGameVersionGroup = (id: string, type: string): string => {
+const resolveGameVersionGroup = (id: string, type: string, t: TFunction): string => {
 	if (type === "snapshot") {
-		return "Snapshots"
+		return t("instanceVersion.groups.snapshots")
 	}
 	if (type !== "release") {
-		return "Older Versions"
+		return t("instanceVersion.groups.older")
 	}
 	const match = /^(\d+\.\d+)/.exec(id)
 	if (match?.[1]) {
-		return `Minecraft ${match[1]}.x`
+		return t("instanceVersion.groups.majorMinor", { major: match[1] })
 	}
-	return "Releases"
+	return t("instanceVersion.groups.releases")
 }
 
 interface InstanceVersionPageProps {
@@ -79,12 +82,12 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 			return {
 				value: version.id,
 				label: version.id,
-				group: resolveGameVersionGroup(version.id, version.type),
-				badge: version.type !== "release" ? version.type : undefined,
-				keywords: [version.id, version.type],
+				group: resolveGameVersionGroup(version.id, version.type, t),
+				badge: version.type !== "release" ? formatMinecraftVersionType(version.type, t) : undefined,
+				keywords: [version.id, version.type, formatMinecraftVersionType(version.type, t)],
 			}
 		})
-	}, [gameVersionsQuery.data, showSnapshots])
+	}, [gameVersionsQuery.data, showSnapshots, t])
 
 	const loaderVersionOptions = useMemo<SearchableSelectOption[]>(() => {
 		const versions = loaderVersionsQuery.data ?? []
@@ -101,7 +104,12 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 				value: AUTO_LOADER_VERSION,
 				label: recommendedLabel,
 				group: t("instanceVersion.recommendedGroup"),
-				keywords: [recommendedLabel, "latest", "recommended", "auto"],
+				keywords: [
+					recommendedLabel,
+					t("instanceVersion.keywords.latest"),
+					t("instanceVersion.keywords.recommended"),
+					t("instanceVersion.keywords.auto"),
+				],
 			},
 			...mapped,
 		]
@@ -148,7 +156,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceVersion.checkError"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceVersion.checkError")),
 					})
 				},
 			},
@@ -179,13 +187,20 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 				<section className="rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground @md:p-5">
 					<h2 className="text-sm font-semibold text-foreground">{t("instanceVersion.title")}</h2>
 					<p className="mt-1">
-						{t("instanceVersion.current")} {getLoaderLabel(instance.loader)} {instance.gameVersion}
-						{instance.loaderVersion ? ` (${instance.loaderVersion})` : ""}
+						{instance.loaderVersion
+							? t("instanceVersion.currentSummaryWithLoader", {
+									label: t("instanceVersion.current"),
+									loader: formatLoaderLabel(instance.loader, t),
+									gameVersion: instance.gameVersion,
+									loaderVersion: instance.loaderVersion,
+								})
+							: t("instanceVersion.currentSummary", {
+									label: t("instanceVersion.current"),
+									loader: formatLoaderLabel(instance.loader, t),
+									gameVersion: instance.gameVersion,
+								})}
 					</p>
-					<p className="mt-2">
-						Horizon instances are pinned to their release. Create a new Horizon instance to use a
-						different release.
-					</p>
+					<p className="mt-2">{t("instanceVersion.pinnedHorizonNotice")}</p>
 				</section>
 			) : (
 				<>
@@ -205,9 +220,18 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 									{t("instanceVersion.title")}
 								</h2>
 								<p className="mt-0.5 text-xs text-muted-foreground">
-									{t("instanceVersion.current")} {getLoaderLabel(instance.loader)}{" "}
-									{instance.gameVersion}
-									{instance.loaderVersion ? ` (${instance.loaderVersion})` : ""}
+									{instance.loaderVersion
+										? t("instanceVersion.currentSummaryWithLoader", {
+												label: t("instanceVersion.current"),
+												loader: formatLoaderLabel(instance.loader, t),
+												gameVersion: instance.gameVersion,
+												loaderVersion: instance.loaderVersion,
+											})
+										: t("instanceVersion.currentSummary", {
+												label: t("instanceVersion.current"),
+												loader: formatLoaderLabel(instance.loader, t),
+												gameVersion: instance.gameVersion,
+											})}
 								</p>
 							</div>
 						</div>
@@ -243,7 +267,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 											)}
 										>
 											<LoaderIcon loader={loader.id} size={16} />
-											<span>{loader.label}</span>
+											<span>{formatLoaderLabel(loader.id, t)}</span>
 										</Button>
 									)
 								})}
@@ -285,7 +309,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 									<span className="text-xs font-medium text-foreground">
 										{requiresLoaderVersion
 											? t("instanceVersion.targetLoaderVersion", {
-													loader: getLoaderLabel(targetLoader),
+													loader: formatLoaderLabel(targetLoader, t),
 												})
 											: t("instanceVersion.loaderVersionNotNeeded")}
 									</span>
@@ -310,7 +334,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 								) : (
 									<div className="flex h-9 items-center rounded-xl border border-border bg-foreground/4 px-3 text-xs text-muted-foreground">
 										{t("instanceVersion.notRequiredForLoader", {
-											loader: getLoaderLabel(targetLoader),
+											loader: formatLoaderLabel(targetLoader, t),
 										})}
 									</div>
 								)}

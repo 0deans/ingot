@@ -1,5 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core"
 import { create } from "zustand"
+import { formatPercent } from "@/shared/i18n/formatters"
+import { i18n } from "@/shared/i18n/i18n"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { isTauriRuntime } from "@/shared/lib/tauriCommands"
 
@@ -72,7 +74,7 @@ const formatUpdaterError = (error: unknown): string => {
 	if (typeof error === "string" && error.trim().length > 0) {
 		return error
 	}
-	return "Could not check for updates."
+	return i18n.t("errors.updater.checkFailed")
 }
 
 const buildChangelogUrl = (version: string): string => {
@@ -107,9 +109,11 @@ export const formatUpdateInstallLabel = (
 	downloadProgress: number | null,
 	installingText: string,
 	idleText: string,
+	locale?: string,
 ): string => {
 	if (isInstalling && downloadProgress !== null) {
-		return `${installingText} (${downloadProgress}%)`
+		const percent = formatPercent(downloadProgress / 100, locale, { maximumFractionDigits: 0 })
+		return i18n.t("common.labelWithPercent", { label: installingText, percent })
 	}
 	if (isInstalling) {
 		return installingText
@@ -177,7 +181,7 @@ export const useAppUpdateStore = create<AppUpdateStoreState>((set, get) => {
 			set({
 				availableUpdate: {
 					version: "0.5.18",
-					notes: "Improved shell animations, unified UI controls, and general stability fixes.",
+					notes: i18n.t("errors.updater.mockNotes"),
 					changelogUrl: "https://github.com/0deans/ingot/releases",
 				},
 				dismissed: false,
@@ -245,12 +249,12 @@ export const useAppUpdateStore = create<AppUpdateStoreState>((set, get) => {
 				const metadata = parseUpdaterMetadata(rawResult)
 				if (!metadata) {
 					void closeUpdateResource(readNumericRid(rawResult))
-					throw new Error("Received invalid update metadata from updater.")
+					throw new Error(i18n.t("errors.updater.invalidMetadata"))
 				}
 
 				void closeUpdateResource(previousRid)
 				const cleanVersion = metadata.version.replace(/^v/, "")
-				const notes = metadata.body?.trim() || "A new version of Ingot is ready to install."
+				const notes = metadata.body?.trim() || i18n.t("errors.updater.defaultNotes")
 
 				set({
 					availableUpdate: {
@@ -290,7 +294,7 @@ export const useAppUpdateStore = create<AppUpdateStoreState>((set, get) => {
 			}
 			if (update.rid === undefined) {
 				set({
-					installError: "This preview update cannot be installed. Check for updates first.",
+					installError: i18n.t("errors.updater.previewInstallBlocked"),
 				})
 				return
 			}
@@ -358,7 +362,7 @@ export const useAppUpdateStore = create<AppUpdateStoreState>((set, get) => {
 							downloadProgress: null,
 							availableUpdate: null,
 							checkStatus: "idle",
-							installError: "Update installed. Please restart Ingot to finish updating.",
+							installError: i18n.t("errors.updater.restartRequired"),
 						})
 					}
 				})

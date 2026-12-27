@@ -1,24 +1,32 @@
 import { RotateCcw } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { DEFAULT_WINDOW_PREFS } from "@/shared/stores/useLauncherPrefsStore"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 
+type ResolutionPresetTagKey =
+	| "settings.general.window.resolutionPresets.ratio4x3"
+	| "settings.general.window.resolutionPresets.hd720"
+	| "settings.general.window.resolutionPresets.fhd1080"
+	| "settings.general.window.resolutionPresets.qhd1440"
+
 interface ResolutionPreset {
 	width: number
 	height: number
-	tag?: string
+	tagKey?: ResolutionPresetTagKey
 	isDefault?: boolean
 }
 
 const RESOLUTION_PRESETS: readonly ResolutionPreset[] = [
 	{ width: 854, height: 480, isDefault: true },
-	{ width: 1024, height: 768, tag: "4:3" },
-	{ width: 1280, height: 720, tag: "720p HD" },
-	{ width: 1920, height: 1080, tag: "1080p FHD" },
-	{ width: 2560, height: 1440, tag: "1440p QHD" },
+	{ width: 1024, height: 768, tagKey: "settings.general.window.resolutionPresets.ratio4x3" },
+	{ width: 1280, height: 720, tagKey: "settings.general.window.resolutionPresets.hd720" },
+	{ width: 1920, height: 1080, tagKey: "settings.general.window.resolutionPresets.fhd1080" },
+	{ width: 2560, height: 1440, tagKey: "settings.general.window.resolutionPresets.qhd1440" },
 ]
 
 const MIN_WIDTH = 320
@@ -95,6 +103,7 @@ const WindowResolutionControl = ({
 	onResolutionChange,
 }: WindowResolutionControlProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	const [prevWidth, setPrevWidth] = useState(width)
 	const [prevHeight, setPrevHeight] = useState(height)
@@ -157,7 +166,7 @@ const WindowResolutionControl = ({
 				<div className="flex flex-wrap items-center gap-2">
 					<div className="flex items-center gap-1.5">
 						<DimensionInput
-							label="W"
+							label={t("settings.general.window.widthShort")}
 							value={widthInput}
 							min={MIN_WIDTH}
 							max={MAX_WIDTH}
@@ -172,7 +181,7 @@ const WindowResolutionControl = ({
 						<span className="text-[11px] text-muted-foreground">×</span>
 
 						<DimensionInput
-							label="H"
+							label={t("settings.general.window.heightShort")}
 							value={heightInput}
 							min={MIN_HEIGHT}
 							max={MAX_HEIGHT}
@@ -208,9 +217,12 @@ const WindowResolutionControl = ({
 				<div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @2xl:grid-cols-5">
 					{RESOLUTION_PRESETS.map((preset) => {
 						const isSelected = width === preset.width && height === preset.height
-						const tagLabel = preset.isDefault
-							? t("settings.general.window.presetDefault")
-							: preset.tag
+						let tagLabel: string | null = null
+						if (preset.isDefault) {
+							tagLabel = t("settings.general.window.presetDefault")
+						} else if (preset.tagKey) {
+							tagLabel = t(preset.tagKey)
+						}
 
 						return (
 							<button
@@ -228,7 +240,10 @@ const WindowResolutionControl = ({
 								)}
 							>
 								<span className="font-mono text-[12px] font-semibold">
-									{preset.width} × {preset.height}
+									{t("settings.general.window.dimensionsPair", {
+										width: formatNumber(preset.width, locale, { useGrouping: false }),
+										height: formatNumber(preset.height, locale, { useGrouping: false }),
+									})}
 								</span>
 								{tagLabel ? (
 									<span

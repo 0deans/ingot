@@ -63,27 +63,23 @@ const DiscordPresenceAppearance = ({
 	const fields = [
 		{
 			key: "hideInstanceName",
-			label: t("settings.network.instanceName", { defaultValue: "Instance name" }),
+			label: t("settings.network.instanceName"),
 		},
 		{
 			key: "hideGameVersion",
-			label: t("settings.network.gameVersion", { defaultValue: "Minecraft version" }),
+			label: t("settings.network.gameVersion"),
 		},
 		{
 			key: "hideElapsedTime",
-			label: t("settings.network.elapsedTime", { defaultValue: "Elapsed time" }),
+			label: t("settings.network.elapsedTime"),
 		},
 	] as const
 
 	return (
 		<div className="grid min-w-0 gap-3">
-			<div
-				role="group"
-				aria-label={t("settings.network.activityDetails", { defaultValue: "Activity details" })}
-				className="grid gap-2"
-			>
+			<div role="group" aria-label={t("settings.network.activityDetails")} className="grid gap-2">
 				<p className="text-xs font-medium text-muted-foreground">
-					{t("settings.network.activityDetails", { defaultValue: "Activity details" })}
+					{t("settings.network.activityDetails")}
 				</p>
 				<div className="-mx-2 flex flex-wrap gap-x-1 gap-y-1">
 					{fields.map(({ key, label }) => {
@@ -161,7 +157,7 @@ const DiscordPresenceAppearance = ({
 							id="discord-icon-url"
 							type="url"
 							value={inputUrl}
-							placeholder="https://example.com/icon.png"
+							placeholder={t("settings.network.iconUrlPlaceholder")}
 							aria-invalid={Boolean(inputUrl && !validUrl)}
 							onChange={(event) => {
 								setDraftUrl(event.target.value)
@@ -182,11 +178,11 @@ const DiscordPresenceAppearance = ({
 			</AnimatedCollapse>
 			<figure className="grid w-full min-w-0 gap-2">
 				<figcaption className="text-xs font-medium text-muted-foreground">
-					{t("settings.network.discordPreview", { defaultValue: "Example activity" })}
+					{t("settings.network.discordPreview")}
 				</figcaption>
 				<div className="grid min-w-0 gap-3 rounded-xl border border-border bg-muted/35 p-3 font-['Segoe_UI',system-ui,sans-serif]">
 					<p className="text-[0.75rem] leading-4 font-semibold">
-						{t("settings.network.discordPlaying", { defaultValue: "Playing" })}
+						{t("settings.network.discordPlaying")}
 					</p>
 					<div className="flex min-w-0 items-center gap-3">
 						<img
@@ -201,14 +197,10 @@ const DiscordPresenceAppearance = ({
 						<div className="grid min-w-0 flex-1 text-[0.75rem] leading-4 font-normal wrap-anywhere text-foreground">
 							<p className="text-[0.875rem] leading-4.5 font-semibold">Ingot</p>
 							<AnimatedCollapse show={!appearance?.hideInstanceName}>
-								<p>
-									{t("settings.network.discordExampleInstance", {
-										defaultValue: "Fabric 26.2",
-									})}
-								</p>
+								<p>{t("settings.network.discordExampleInstance")}</p>
 							</AnimatedCollapse>
 							<AnimatedCollapse show={!appearance?.hideGameVersion}>
-								<p>Minecraft 26.2</p>
+								<p>{t("settings.network.discordExampleGame")}</p>
 							</AnimatedCollapse>
 							<AnimatedCollapse show={!appearance?.hideElapsedTime}>
 								<p className="mt-0.5 flex items-center gap-1 font-mono text-[0.6875rem] text-primary tabular-nums">

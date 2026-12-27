@@ -50,7 +50,29 @@
 		"saveChanges": "変更を保存",
 		"none": "なし",
 		"showLess": "折りたたむ",
-		"browse": "参照"
+		"browse": "参照",
+		"previous": "前へ",
+		"next": "次へ",
+		"hide": "非表示",
+		"show": "表示",
+		"cancelling": "キャンセル中…",
+		"justNow": "たった今",
+		"never": "なし",
+		"versionPrefixed": "v{{version}}",
+		"parenthesized": "{{label}}（{{detail}}）",
+		"pairColon": "{{label}}：{{value}}",
+		"metaPair": "{{first}}・{{second}}",
+		"metaTriple": "{{first}}・{{second}}・{{third}}",
+		"valueWithCount": "{{label}}（{{count}}）",
+		"bracketedLabel": "【{{prefix}}】{{label}}",
+		"itemNumbered": "{{name}} #{{index}}",
+		"pidLabel": "PID {{pid}}",
+		"labelWithPercent": "{{label}}（{{percent}}）",
+		"progressWithPercent": "{{label}}・{{percent}}",
+		"labelColon": "{{label}}：",
+		"notAvailableShort": "—",
+		"unknownValueShort": "?",
+		"errorName": "エラー"
 	},
 	"nav": {
 		"badges": {
@@ -110,7 +132,6 @@
 		"mobileRam": "{{ramGb}} GB RAM",
 		"launcherSubtitle": "Ingot ランチャー",
 		"statusIdle": "待機中",
-		"statusActive": "{{count}} 件実行中",
 		"collapseSidebar": "サイドバーを折りたたむ",
 		"expandSidebar": "サイドバーを展開",
 		"collapseSidebarAria": "サイドバーレールを折りたたむ",
@@ -167,13 +188,26 @@
 			"ram": "RAM {{ram}}",
 			"cpu": "CPU {{cpu}}",
 			"closeAria": "実行中のプロセスを閉じる",
-			"dismissAria": "プロセス一覧を閉じる"
+			"dismissAria": "プロセス一覧を閉じる",
+			"waitingForPlayers": "プレイヤー待機中",
+			"installingPack": "Modパック",
+			"phaseLabels": {
+				"preparing": "準備中…",
+				"installing": "インストール中…",
+				"starting": "起動中…",
+				"downloading": "ダウンロード中…",
+				"verifying": "検証中…",
+				"stopping": "停止中…"
+			},
+			"playersRatio": "{{online}}/{{max}}",
+			"instanceNumbered": "{{name}} #{{index}}",
+			"serverSubtitle": "{{status}}・{{uptime}}",
+			"runningProcessMeta": "{{engine}}・{{uptime}}"
 		},
 		"notifications": {
 			"title": "通知",
 			"centerAria": "通知センター",
 			"dismissToastAria": "通知を閉じる",
-			"unreadAria": "通知（未読 {{count}} 件）",
 			"newCount": "新着 {{count}} 件",
 			"readAll": "すべて既読にする",
 			"clearAllAriaLabel": "すべての通知をクリア",
@@ -188,9 +222,12 @@
 			"dismissItemAria": "{{title}} を閉じる",
 			"timeAgo": {
 				"justNow": "たった今",
-				"minutesAgo": "{{count}}分前",
-				"hoursAgo": "{{count}}時間前",
-				"daysAgo": "{{count}}日前"
+				"minutesAgo_one": "{{count}}分前",
+				"minutesAgo_other": "{{count}}分前",
+				"hoursAgo_one": "{{count}}時間前",
+				"hoursAgo_other": "{{count}}時間前",
+				"daysAgo_one": "{{count}}日前",
+				"daysAgo_other": "{{count}}日前"
 			},
 			"categories": {
 				"instance": "インスタンス",
@@ -198,8 +235,17 @@
 				"download": "ダウンロード",
 				"auth": "アカウント",
 				"system": "システム"
-			}
-		}
+			},
+			"unreadBadgeOverflow": "{{max}}+",
+			"unreadAria_one": "通知（未読 {{count}} 件）",
+			"unreadAria_other": "通知（未読 {{count}} 件）"
+		},
+		"recoveryStatus": "復旧",
+		"titlebarFallback": "フォールバックタイトルバー",
+		"sidebarRecoveryAria": "サイドバー復旧",
+		"accountWithType": "{{username}}（{{accountType}}）",
+		"statusActive_one": "{{count}} 件稼働中",
+		"statusActive_other": "{{count}} 件稼働中"
 	},
 	"errors": {
 		"notFound": {
@@ -229,6 +275,93 @@
 				"backendDescription": "ランチャーのバックエンドとの通信中に予期しないエラーが発生しました。",
 				"renderDescription": "このページで描画エラーが発生しました。タイトルバーとナビゲーションは引き続き使用できるため、再試行または画面の切り替えができます。"
 			}
+		},
+		"unexpected": "予期しないエラーが発生しました。",
+		"openExternalLinkFailed": "外部リンクを開けませんでした",
+		"unsupportedExternalUrl": "サポートされていない外部 URL です",
+		"browserBlockedExternalLink": "ブラウザーによって外部リンクを開く操作がブロックされました",
+		"androidFilePickerUnavailable": "Android のファイルピッカーが利用できません。",
+		"androidFilePickerFailed": "ファイルを選択できませんでした。",
+		"deviceMemoryUnavailable": "デバイスのメモリ容量を取得できません。",
+		"remoteSessionMismatch": "リモート購読応答のメタデータが一致しません",
+		"remoteCatalogMismatch": "リモートカタログ応答がアクティブなピア／セッションと一致しませんでした",
+		"remoteSessionRetired": "ピア {{peerId}} のリモートセッション {{sessionId}} は終了しました",
+		"passwordInput": {
+			"show": "パスワードを表示",
+			"hide": "パスワードを非表示"
+		},
+		"icon": {
+			"readDataUrlFailed": "アイコンファイルをデータ URL として読み取れませんでした",
+			"readFailed": "アイコンファイルを読み取れませんでした",
+			"canvasUnavailable": "2D キャンバスコンテキストを作成できませんでした",
+			"invalidImage": "無効な画像ファイルです",
+			"mustBeImage": "アイコンファイルは画像である必要があります",
+			"tooLarge": "アイコンファイルは 4 MB 以下である必要があります"
+		},
+		"archive": {
+			"readChunkFailed": "アーカイブチャンクを読み取れませんでした。",
+			"invalidChunk": "無効なアーカイブチャンクです。",
+			"invalidEncoding": "無効なアーカイブエンコーディングです。"
+		},
+		"imageCopy": {
+			"readFailed": "画像を読み取れませんでした（HTTP {{status}}）",
+			"canvasUnavailable": "Canvas 2D コンテキストが利用できません",
+			"encodeFailed": "画像を PNG としてエンコードできませんでした"
+		},
+		"skinUpload": {
+			"readFailed": "スキンファイルを読み取れませんでした"
+		},
+		"updater": {
+			"checkFailed": "アップデートを確認できませんでした。",
+			"invalidMetadata": "アップデーターから無効なアップデートメタデータを受信しました。",
+			"defaultNotes": "Ingot の新しいバージョンをインストールできます。",
+			"previewInstallBlocked": "このプレビューアップデートはインストールできません。先にアップデートを確認してください。",
+			"restartRequired": "アップデートをインストールしました。更新を完了するには Ingot を再起動してください。",
+			"mockNotes": "シェルアニメーションの改善、UI コントロールの統一、全般的な安定性の修正を行いました。"
+		},
+		"qrScanner": {
+			"emptyCode": "スキャンした QR コードにテキストが含まれていませんでした。",
+			"unavailable": "このデバイスでは QR スキャナーが利用できません。",
+			"failed": "QR コードのスキャンに失敗しました。",
+			"unrecognized": "認識できない QR スキャン応答を受信しました。",
+			"startFailed": "QR スキャナーを開始できませんでした。"
+		},
+		"androidHost": {
+			"bridgeFailed": "Android フォアグラウンドサービスブリッジの呼び出しに失敗しました。",
+			"disposed": "Android ホストサービスコーディネーターは破棄されました。",
+			"multicastSyncFailed": "Android マルチキャスト検出ロックを同期できませんでした。",
+			"multicastUnavailable": "Android マルチキャスト検出ブリッジが利用できません。",
+			"notificationTitleServer": "Ingot サーバーホスト",
+			"notificationTitleTunnel": "Ingot トンネル稼働中",
+			"notificationTitleRemote": "Ingot リモートホスト",
+			"notificationRemoteActive": "リモートホスティング稼働中",
+			"notificationServersAndTunnels": "{{servers}}と{{tunnels}}が稼働中",
+			"notificationServersRunning_one": "{{count}} 台のサーバーが稼働中",
+			"notificationServersRunning_other": "{{count}} 台のサーバーが稼働中",
+			"notificationTunnelsActive_one": "{{count}} 個のトンネルが稼働中",
+			"notificationTunnelsActive_other": "{{count}} 個のトンネルが稼働中",
+			"serverCount_one": "{{count}} 台のサーバー",
+			"serverCount_other": "{{count}} 台のサーバー",
+			"tunnelCount_one": "{{count}} 個のトンネル",
+			"tunnelCount_other": "{{count}} 個のトンネル"
+		},
+		"customTheme": {
+			"invalidHex": "有効な 16 進カラー（#RGB、#RGBA、#RRGGBB、#RRGGBBAA）を使用してください。",
+			"unsupportedColor": "16 進数（#rrggbb）または有効な rgb()、hsl()、oklch()、oklab() カラー構文を使用してください。",
+			"invalidFunctionSyntax": "{{fnName}}() の構文が無効です。チャンネル値と任意のアルファ値を確認してください。",
+			"invalidAlpha": "{{fnName}}() のアルファ値「{{alpha}}」が無効です。0〜1 または 0%〜100% を使用してください。",
+			"invalidChannels": "{{fnName}}() のチャンネル値が無効か、範囲外の成分が含まれています。",
+			"colorRequired": "色コードは必須です。",
+			"colorTooLong": "色の値は 64 文字以下にしてください。",
+			"invalidColor": "無効な CSS カラー値です。",
+			"emptyJson": "テーマ JSON を空にすることはできません。",
+			"invalidJsonSyntax": "無効な JSON 構文です。",
+			"invalidJson": "無効な JSON：{{message}}",
+			"rootPath": "ルート",
+			"issueLine": "{{path}}：{{message}}"
+		},
+		"sonner": {
+			"hotkeyAria": "{{label}}（{{hotkey}}）"
 		}
 	},
 	"play": {
@@ -285,13 +418,21 @@
 			"today": "今日",
 			"yesterday": "昨日",
 			"lastWeek": "先週",
-			"hoursAgoShort": "{{count}}時間前",
-			"daysAgoShort": "{{count}}日前",
-			"weeksAgoShort": "{{count}}週間前",
-			"hoursAgoLong": "{{count}}時間前",
-			"daysAgoLong": "{{count}}日前",
-			"weeksAgoLong": "{{count}}週間前",
-			"weekAgoLong": "{{count}}週間前"
+			"justNow": "たった今",
+			"minutesAgoShort_one": "{{formattedCount}}分前",
+			"minutesAgoShort_other": "{{formattedCount}}分前",
+			"hoursAgoShort_one": "{{count}}時間前",
+			"hoursAgoShort_other": "{{count}}時間前",
+			"daysAgoShort_one": "{{count}}日前",
+			"daysAgoShort_other": "{{count}}日前",
+			"weeksAgoShort_one": "{{count}}週間前",
+			"weeksAgoShort_other": "{{count}}週間前",
+			"hoursAgoLong_one": "{{count}}時間前",
+			"hoursAgoLong_other": "{{count}}時間前",
+			"daysAgoLong_one": "{{count}}日前",
+			"daysAgoLong_other": "{{count}}日前",
+			"weeksAgoLong_one": "{{count}}週間前",
+			"weeksAgoLong_other": "{{count}}週間前"
 		},
 		"allInstancesHeading": "すべてのインスタンス",
 		"noMatchesTitle": "条件に一致するインスタンスがありません",
@@ -302,7 +443,8 @@
 			"cycleTagTitle": "クリックしてカラータグを切り替え",
 			"cycleTagAria": "{{name}} のタグカラーを切り替え",
 			"played": "プレイ時間 {{playtime}}",
-			"neverPlayed": "未プレイ"
+			"neverPlayed": "未プレイ",
+			"loaderWithVersion": "{{loader}} {{version}}"
 		},
 		"launchBar": {
 			"playingAs": "プレイヤー",
@@ -312,7 +454,10 @@
 			"launchAnother": "別のインスタンスを起動",
 			"stopAll": "すべて停止 ({{count}})",
 			"manageProcessesAria": "停止する実行中のプロセスを選択",
-			"runningProcessesTitle": "実行中のプロセス ({{count}})"
+			"runningProcessesTitle": "実行中のプロセス ({{count}})",
+			"playingAsNamed": "{{username}} としてプレイ中",
+			"bedrockEditionSuffix": "{{label}}・Bedrock Edition",
+			"runningMultiple": "{{count}}×・{{uptime}}"
 		},
 		"contextMenu": {
 			"closeAria": "インスタンスメニューを閉じる",
@@ -378,7 +523,40 @@
 			"deleting": "削除中...",
 			"confirmAction": "インスタンスを削除"
 		},
-		"ungroupedHeading": "未分類"
+		"ungroupedHeading": "未分類",
+		"loaders": {
+			"vanilla": "バニラ",
+			"rustBadge": "Rust",
+			"alt": {
+				"vanilla": "Minecraft バニラ",
+				"fabric": "Fabric",
+				"quilt": "Quilt",
+				"neoforge": "NeoForge",
+				"forge": "Forge",
+				"horizon": "Horizon",
+				"bedrock": "Bedrock Edition"
+			}
+		},
+		"versionTypes": {
+			"preRelease": "プレリリース",
+			"snapshot": "スナップショット",
+			"beta": "ベータ",
+			"alpha": "アルファ",
+			"release": "リリース"
+		},
+		"create": {
+			"loaderVersionRequired": "ローダーバージョンは必須です",
+			"exampleInstancePlaceholder": "Fabric 1.21.4",
+			"iconProcessError": "アイコンの処理に失敗しました",
+			"submitError": "インスタンスの作成に失敗しました"
+		},
+		"import": {
+			"submitError": "インスタンスのインポートに失敗しました"
+		},
+		"bedrock": {
+			"subtitleWithVersion": "{{edition}}・{{version}}",
+			"mobileSubtitle": "{{engine}}・{{version}}"
+		}
 	},
 	"instanceDetail": {
 		"backToPlayAria": "プレイに戻る",
@@ -445,7 +623,13 @@
 			"jumpToLatest": "最新へ移動",
 			"copied": "ログをクリップボードにコピーしました",
 			"copyError": "ログのコピーに失敗しました",
-			"shareError": "ログの共有に失敗しました"
+			"shareError": "ログの共有に失敗しました",
+			"uploaded": "ログをアップロードしました：",
+			"levels": {
+				"info": "INFO",
+				"warn": "WARN",
+				"error": "ERROR"
+			}
 		},
 		"content": {
 			"categories": {
@@ -457,7 +641,9 @@
 			"filters": {
 				"all": "すべて",
 				"enabled": "有効",
-				"disabled": "無効"
+				"disabled": "無効",
+				"modJar": "Mod JAR",
+				"packZip": "パック ZIP"
 			},
 			"loading": "コンテンツを読み込み中...",
 			"loadError": "コンテンツの読み込みに失敗しました: {{error}}",
@@ -497,7 +683,6 @@
 			"checkUpdates": "更新を確認",
 			"openFolder": "フォルダーを開く",
 			"updatesAvailable": "利用可能な更新があります",
-			"updatesDescription": "{{count}} 件のアイテムに更新があります。",
 			"updateCurrentLabel": "現在",
 			"updateLatestLabel": "最新",
 			"applyingUpdates": "更新を適用中...",
@@ -516,7 +701,32 @@
 			"openFolderError": "コンテンツフォルダーを開けませんでした",
 			"selectAllFiltered": "表示中をすべて選択",
 			"clearSelection": "選択をクリア",
-			"confirmDeleteItem": "{{name}} をディスクから削除しますか？"
+			"confirmDeleteItem": "{{name}} をディスクから削除しますか？",
+			"importLocalSuccess": "{{name}} をインポートしました",
+			"importLocalError": "ファイルをインポートできませんでした",
+			"importLocalFile": "ファイルをインポート…",
+			"originKinds": {
+				"modrinth": "Modrinth",
+				"curseforge": "CurseForge",
+				"ftb": "FTB",
+				"technic": "Technic",
+				"atlauncher": "ATLauncher",
+				"tracked": "追跡中",
+				"identified": "識別済み",
+				"local": "ローカル",
+				"manual": "手動",
+				"unknown": "不明"
+			},
+			"channels": {
+				"release": "リリース",
+				"beta": "ベータ",
+				"alpha": "アルファ",
+				"snapshot": "スナップショット",
+				"lts": "LTS"
+			},
+			"emptyCategory": "{{category}}はまだインストールされていません。",
+			"updatesDescription_one": "{{count}} 件の項目にアップデートがあります。",
+			"updatesDescription_other": "{{count}} 件の項目にアップデートがあります。"
 		},
 		"worlds": {
 			"loadingBackups": "バックアップを読み込み中...",
@@ -533,7 +743,7 @@
 			"quickPlay": "クイックプレイ",
 			"resetDimension": "ディメンションをリセット",
 			"openFolder": "フォルダーを開く",
-			"resetDimensionLabel": "{{dimension}} をリセット",
+			"resetDimensionLabel": "ディメンションをリセット：",
 			"dimensionNether": "ネザー",
 			"dimensionTheEnd": "ジ・エンド",
 			"confirmDeleteDimension": "{{dimension}} のディメンションデータを削除しますか？この操作は取り消せません。",
@@ -593,7 +803,12 @@
 		"channels": {
 			"Release": "リリース",
 			"Beta": "ベータ",
-			"LTS": "LTS"
+			"LTS": "LTS",
+			"release": "リリース",
+			"beta": "ベータ",
+			"alpha": "アルファ",
+			"snapshot": "スナップショット",
+			"lts": "LTS"
 		},
 		"tags": {
 			"Performance": "パフォーマンス",
@@ -631,7 +846,6 @@
 		},
 		"searchPlaceholder": "プロジェクトを検索...",
 		"byAuthor": "作者: {{author}}",
-		"downloadsCount": "{{downloads}} ダウンロード",
 		"backToModpacksAria": "Modパックに戻る",
 		"chooseVersion": "バージョンを選択",
 		"installTitle": "{{name}} をインストール",
@@ -651,7 +865,60 @@
 			"shaderPanorama": "シェーダーパノラマ",
 			"worldSpawn": "ワールドスポーン紹介",
 			"telemetry": "パフォーマンステレメトリ"
-		}
+		},
+		"openOriginal": "元のページを開く",
+		"loadError": "プロジェクトを読み込めませんでした。",
+		"noResults": "一致するプロジェクトがありません。",
+		"clearFilters": "フィルターをクリア",
+		"allVersions": "すべてのバージョン",
+		"importLocalSuccess": "Modパック {{name}} をインポートしました",
+		"importLocalError": "Modパックのアーカイブをインポートできませんでした",
+		"importLocal": "パックをインポート",
+		"targetInstance": "対象インスタンス",
+		"source": "ソース",
+		"version": "Minecraft バージョン",
+		"loader": "ローダー",
+		"allLoaders": "すべてのローダー",
+		"sort": "並び替え",
+		"aggregateLimit": "「すべてのソース」では Modrinth と CurseForge の結果を組み合わせて表示します。各プロバイダーで選択した並び順のまま統合しているため、プロバイダー間の順序は目安です。",
+		"noVersions": "利用できるリリースがありません。",
+		"versions": "バージョン",
+		"releaseUnavailable": "ダウンロード不可",
+		"instanceName": "インスタンス名",
+		"selectInstance": "インスタンスを選択",
+		"nameExists": "この名前のインスタンスは既に存在します。別の名前を入力してください。",
+		"createInstance": "インスタンスを作成",
+		"selectVersion": "リリースを選択",
+		"searchVersions": "リリース、ゲームバージョン、ローダーを検索",
+		"noMatchingVersions": "一致するリリースがありません",
+		"noCompatibleVersions": "このインスタンスの Minecraft バージョンおよびローダーに一致するリリースがありません。",
+		"replaceExisting": "ファイルは既に存在します",
+		"replaceExistingDescription": "この名前のファイルは既にインストールされています。置き換えますか？",
+		"replaceFile": "置き換える",
+		"replaceConflict": "この名前のファイルは既に存在します。",
+		"installFailed": "インストールに失敗しました。",
+		"overview": "概要",
+		"galleryTitle": "ギャラリー",
+		"providerPage": "プロバイダーページを開く",
+		"types": {
+			"modpack": "Modパック"
+		},
+		"filters": {
+			"archive": "Modパックアーカイブ"
+		},
+		"loaders": {
+			"vanilla": "バニラ",
+			"fabric": "Fabric",
+			"quilt": "Quilt",
+			"neoforge": "NeoForge",
+			"forge": "Forge",
+			"horizon": "Horizon"
+		},
+		"backAria": "一覧に戻る",
+		"authorWithSource": "{{author}}・{{source}}",
+		"targetSummary": "{{label}}：{{name}}・{{version}}・{{loader}}",
+		"downloadsCount_one": "{{downloads}} ダウンロード",
+		"downloadsCount_other": "{{downloads}} ダウンロード"
 	},
 	"news": {
 		"title": "ニュース＆イベント",
@@ -686,7 +953,8 @@
 			"createInstance": "インスタンスを作成",
 			"viewOnMinecraftNet": "Minecraft.net で見る",
 			"retry": "再試行",
-			"showMore": "もっと見る（残り {{count}} 件）"
+			"showMore_one": "もっと見る（残り {{count}} 件）",
+			"showMore_other": "もっと見る（残り {{count}} 件）"
 		},
 		"detail": {
 			"loading": "本文を読み込み中...",
@@ -711,7 +979,9 @@
 			"all": "すべてのワールド",
 			"survival": "サバイバル",
 			"creative": "クリエイティブ",
-			"hardcore": "ハードコア"
+			"hardcore": "ハードコア",
+			"adventure": "アドベンチャー",
+			"spectator": "スペクテイター"
 		},
 		"sorts": {
 			"lastPlayedDesc": "最近プレイした順",
@@ -745,7 +1015,8 @@
 		},
 		"dimensions": {
 			"nether": "ネザー",
-			"theEnd": "ジ・エンド"
+			"theEnd": "ジ・エンド",
+			"overworld": "オーバーワールド"
 		},
 		"importDialog": {
 			"title": "ワールドアーカイブをインポート",
@@ -759,7 +1030,9 @@
 			"submit": "ワールドをインポート",
 			"success": "ワールドをインポートしました",
 			"error": "ワールドのインポートに失敗しました",
-			"noInstances": "ワールドをインポートする前に Java インスタンスを作成してください。"
+			"noInstances": "ワールドをインポートする前に Java インスタンスを作成してください。",
+			"zipArchiveFilter": "ZIP アーカイブ",
+			"chooseArchivePlaceholder": ".zip ワールドアーカイブを選択"
 		},
 		"backupsDialog": {
 			"title": "ワールドバックアップ",
@@ -884,7 +1157,6 @@
 				"waiting": "ライブコンソール出力を待機中…",
 				"loadFailed": "リモートコンソールを購読できませんでした。",
 				"streamClosed": "コンソールストリームが閉じられました。",
-				"logGap": "[{{count}} 行のログが欠落しました]",
 				"truncated": "[省略されました]",
 				"commandsReadOnlyNotice": "リモートコンソール操作が有効になるまで、リモートからのコマンド送信は利用できません。",
 				"commandsUnsupported": "このサーバーではリモートコンソールコマンドはサポートされていません。",
@@ -898,7 +1170,10 @@
 					"tooLong": "コンソールコマンドが最大長を超えています。",
 					"invalidChars": "コンソールコマンドに改行や制御文字は含められません。",
 					"leadingSlash": "サーバーコンソールコマンドの先頭の '/' を削除してください。"
-				}
+				},
+				"logGap_one": "【ログ {{count}} 行をドロップしました】",
+				"logGap_other": "【ログ {{count}} 行をドロップしました】",
+				"truncatedInline": "{{message}} {{suffix}}"
 			},
 			"playerAdmin": {
 				"title": "プレイヤー管理",
@@ -1036,7 +1311,540 @@
 			"command": "サーバーコマンド",
 			"sendCommand": "コマンド送信",
 			"commandsUnavailable": "コマンドを送信するにはサーバーを起動してください。",
-			"commandFailed": "コマンドを送信できませんでした。"
+			"commandFailed": "コマンドを送信できませんでした。",
+			"openConsole": "コンソールを開く",
+			"previousOutput": "前回のセッション出力"
+		},
+		"addons": {
+			"previous": "前のページ",
+			"page": "{{page}} ページ",
+			"next": "次のページ",
+			"backToBrowse": "一覧に戻る",
+			"projectPage": "プロバイダーページ",
+			"installation": "インストール",
+			"release": "リリース",
+			"chooseRelease": "リリースを選択",
+			"supportedGameVersions_one": "Minecraft バージョン（{{count}}）",
+			"supportedGameVersions_other": "Minecraft バージョン（{{count}}）",
+			"externalDownload": "プロバイダーサイトでダウンロード",
+			"stopToInstall": "アドオンをインストールする前にサーバーを停止してください。",
+			"installFailed": "アドオンをインストールできませんでした。",
+			"loadFailed": "アドオンを読み込めませんでした。",
+			"search": "アドオンを検索",
+			"installedProject": "{{name}} をインストールしました。",
+			"noDownload": "ダウンロード可能なリリースがありません。提供状況はプロバイダーページでご確認ください。",
+			"restrictedPacks": "一部のリリースはプロバイダーページからのみダウンロードできます。",
+			"allPacks": "すべてのパック",
+			"behaviorPacks": "ビヘイビアーパック",
+			"resourcePacks": "リソースパック",
+			"relevance": "関連性",
+			"downloads": "ダウンロード数",
+			"updated": "最近の更新",
+			"newest": "新着順",
+			"category": "パックの種類",
+			"sort": "並び替え",
+			"installed": "インストール済み",
+			"openPackFolder": "{{label}} フォルダーを開く",
+			"actionFailed": "アドオンの操作に失敗しました。",
+			"noneInstalled": "インストールされているアドオンはありません。",
+			"browseCatalog": "カタログを見る",
+			"activeInWorld": "ワールドで有効",
+			"inactiveInWorld": "ワールドで無効",
+			"remove": "削除",
+			"installedAddons": "インストール済みのアドオン",
+			"checkUpdates": "アップデートを確認",
+			"noUpdates": "追跡中のアドオンにアップデートはありません。",
+			"noAdditionalAddons": "追加のアドオンはインストールされていません。",
+			"unknownVersion": "バージョン不明",
+			"enabled": "有効",
+			"disabled": "無効",
+			"updateTo": "{{version}} に更新",
+			"ingotIntegration": "Ingot 連携",
+			"companion": "Ingot コンパニオン",
+			"notInstalled": "未インストール",
+			"update": "更新",
+			"clientRequired": "参加するプレイヤーにもこの Mod が必要です。",
+			"noCompatibleReleases": "このサーバーに互換性のあるリリースは見つかりませんでした。",
+			"stars": "スター",
+			"provider": "プロバイダー",
+			"compatibleOnly": "互換ありのみ",
+			"removeTitle": "{{name}} を削除しますか？",
+			"removeDescription": "このサーバーからインストール済みファイルを削除します。",
+			"removeFailed": "アドオンを削除できませんでした。",
+			"unsupported": "{{core}} は管理アドオンに対応していません。",
+			"title": "サーバーアドオン",
+			"requiresStopped": "アドオンを変更する前にサーバーを停止する必要があります。",
+			"sources": {
+				"modrinth": "Modrinth",
+				"hangar": "Hangar"
+			},
+			"channels": {
+				"release": "リリース",
+				"beta": "ベータ",
+				"alpha": "アルファ"
+			},
+			"openBehaviorPacksFolder": "ビヘイビアーパックフォルダーを開く",
+			"openResourcePacksFolder": "リソースパックフォルダーを開く"
+		},
+		"players": {
+			"online": "オンライン",
+			"offline": "オフライン",
+			"lastSeen": "最終ログイン：{{date}}",
+			"all": "すべてのプレイヤー",
+			"access": "アクセス",
+			"search": "プレイヤーを検索",
+			"listFailed": "プレイヤー一覧を読み込めませんでした。",
+			"onlineUnavailable": "オンラインプレイヤーはサーバー稼働中に表示されます。",
+			"noneOnline": "オンラインのプレイヤーはいません。",
+			"empty": "まだ参加したプレイヤーはいません。",
+			"commandSent": "サーバーにコマンドを送信しました。",
+			"commandFailed": "プレイヤーコマンドを送信できませんでした。",
+			"ban": "BAN",
+			"kick": "キック",
+			"confirmBan": "{{name}} をこのサーバーから BAN しますか？",
+			"confirmKick": "{{name}} をこのサーバーから切断しますか？",
+			"moderation": "プレイヤー操作",
+			"gameMode": "ゲームモード",
+			"heal": "回復",
+			"feed": "満腹にする",
+			"emptyItems": "記録されているアイテムはありません。",
+			"durability": "耐久値 {{remaining}} / {{max}}",
+			"health": "体力",
+			"hunger": "空腹度",
+			"experience": "経験値レベル",
+			"showOnMap": "マップに表示",
+			"equipment": "装備",
+			"inventory": "インベントリ",
+			"enderChest": "エンダーチェスト",
+			"effects": "ステータス効果",
+			"live": "リアルタイムのプレイヤーデータ",
+			"saved": "最後に保存されたプレイヤーデータ",
+			"loadFailed": "プレイヤー詳細を読み込めませんでした。",
+			"bedrockNote": "Bedrock ではここにプレイヤーの完全なインベントリや統計は表示されません。",
+			"location": "{{dimension}}・{{x}}, {{y}}, {{z}}",
+			"enchantmentLevel": "{{name}} {{level}}",
+			"effectLevel": "{{name}}・{{level}}",
+			"itemCount": "×{{count}}"
+		},
+		"overview": {
+			"cpu": "CPU",
+			"memoryUsed": "使用メモリ",
+			"playerHistory": "オンラインプレイヤー",
+			"tps": "TPS",
+			"performance": "パフォーマンス",
+			"cannotConnect": "サーバーに接続できません",
+			"waitingForReply": "サーバーの応答を待機中…",
+			"previewLatency": "レイテンシ {{latency}} ms",
+			"latencyUnavailable": "レイテンシ取得不可",
+			"noPlayerSample": "サーバーはプレイヤー名を共有していません。",
+			"noPlayersOnline": "オンラインプレイヤーなし",
+			"previewPlayers": "オンライン {{online}} / {{max}} 人",
+			"previewConnection": "サーバー接続",
+			"chartLowLabel": "最小",
+			"chartAverageLabel": "平均",
+			"chartPeakLabel": "最大",
+			"noSamples": "サンプル待機中",
+			"preview": "サーバープレビュー",
+			"sleepingPreview": "プレイヤーが接続するとサーバーが起動します。",
+			"connect": "接続",
+			"previousRun": "前回の実行",
+			"statsFailed": "サーバー指標を読み込めませんでした。",
+			"statsOffline": "パフォーマンス履歴がまだありません。",
+			"storage": "ストレージ",
+			"storageFailed": "ストレージ容量を計測できませんでした。"
+		},
+		"companion": {
+			"title": "Ingot Companion",
+			"failed": "コンパニオンを読み込むかインストールできませんでした。",
+			"update": "コンパニオンを更新",
+			"stopFirst": "コンパニオンをインストールまたは更新するにはサーバーを停止してください。"
+		},
+		"addresses": {
+			"refresh": "ネットワークアドレスを更新",
+			"thisDevice": "このデバイス",
+			"networks": "ネットワークアドレス",
+			"failed": "ネットワークアドレスを取得できませんでした。",
+			"empty": "利用できるネットワークアドレスがありません。",
+			"choose": "両方のデバイスから到達できるネットワークのアドレスを使用してください。VPN や仮想アダプターも表示される場合があります。",
+			"action": "アドレス"
+		},
+		"import": {
+			"failed": "サーバーアーカイブをインポートできませんでした。",
+			"title": "サーバーアーカイブをインポート",
+			"archive": "Ingot エクスポート（.zip）",
+			"changeArchive": "ファイルを変更",
+			"chooseArchive": "ZIP を選択",
+			"installing": "アーカイブをインポート中…",
+			"reading": "アーカイブを準備中…",
+			"progress": "インポートの進行状況",
+			"action": "サーバーをインポート"
+		},
+		"join": {
+			"title": "{{name}} に参加",
+			"choose": "このサーバーに接続する互換性のある Java インスタンスを選択してください。",
+			"loadFailed": "インスタンスを読み込めませんでした。",
+			"accountFailed": "アクティブなアカウントを読み込めませんでした。",
+			"accountRequired": "インスタンスを起動するにはアクティブなアカウントを選択してください。",
+			"noMatch": "{{version}} に一致する Java インスタンスがありません。",
+			"createInstance": "インスタンスを作成",
+			"instance": "クライアントインスタンス",
+			"failed": "インスタンスを起動できませんでした。",
+			"bedrockManual": "Minecraft Bedrock を開き、このアドレスを手動で追加してください。"
+		},
+		"map": {
+			"title": "ワールドマップ",
+			"dimension": "ディメンション",
+			"loadFailed": "ワールド地形を読み取れませんでした。",
+			"noWorld": "ワールド地形がまだありません。サーバーが地形を生成して保存した後にマップを更新してください。",
+			"tileError": "地形を読み込めませんでした。",
+			"zoomOut": "縮小",
+			"zoomIn": "拡大",
+			"recenter": "マップを中央に戻す",
+			"terrain": "ワールド地形",
+			"unexplored": "表示範囲に地形がありません。マップを移動するか中央に戻してください。",
+			"coordinates": "X {{x}}・Z {{z}}・{{zoom}}",
+			"dimensions": {
+				"overworld": "オーバーワールド",
+				"the_nether": "ネザー",
+				"the_end": "ジ・エンド",
+				"nether": "ネザー",
+				"end": "エンド"
+			}
+		},
+		"removal": {
+			"title": "{{name}} を削除しますか？",
+			"settingsTitle": "サーバーの削除",
+			"description": "このサーバーを Ingot から削除します。削除を選択しない限り、ファイルとワールドは保持されます。",
+			"deleteFiles": "サーバーのファイルとワールドを完全に削除する",
+			"stopFirst": "削除する前にサーバーを停止する必要があります。",
+			"failed": "サーバーを削除できませんでした。",
+			"action": "サーバーを削除",
+			"settingsDescription": "続行する前に削除される内容を確認してください。"
+		},
+		"openSettings": "{{name}} の設定",
+		"storage": {
+			"worldBreakdown": "ワールドサイズ",
+			"empty": "計測されたサーバーファイルはまだありません。",
+			"deviceCapacity": "デバイスの空き容量 {{free}} / {{total}}",
+			"deviceFree": "デバイスの空き容量 {{size}}",
+			"worlds": "ワールド",
+			"plugins": "プラグイン",
+			"logs": "ログ",
+			"backups": "バックアップ",
+			"server": "サーバー",
+			"other": "その他",
+			"lessThan": "<{{percent}}"
+		},
+		"transfer": {
+			"defaultCopyName": "{{name}} のコピー",
+			"configs": "設定をエクスポート",
+			"configsDescription": "設定、アクセスリスト、アイコン。",
+			"full": "完全アーカイブをエクスポート",
+			"fullDescription": "ワールドとインストール済みアドオンを含みます。",
+			"failed": "転送に失敗しました。",
+			"title": "転送",
+			"exportTitle": "エクスポート",
+			"exporting": "エクスポート中…",
+			"savedArchive": "アーカイブを {{path}} に保存しました",
+			"copyTitle": "複製",
+			"copyName": "コピー名",
+			"duplicating": "複製中…",
+			"duplicate": "サーバーを複製",
+			"stopFirst": "複製またはワールドのエクスポートを行うにはサーバーを停止してください。"
+		},
+		"tunnel": {
+			"title": "公開共有",
+			"stop": "トンネルを停止",
+			"start": "トンネルを開始",
+			"publicAddress": "Playit 公開アドレス",
+			"claim": "Playit アカウントを連携",
+			"create": "Playit エージェントはオンラインですがトンネルがありません。割り当て可能なエージェントを使ってローカルポート {{port}} 用のトンネルを作成してください。",
+			"target": "Playit トンネルがこのサーバーのローカルポート（{{port}}）に向いていることを確認してください。",
+			"createLink": "トンネルを作成",
+			"manage": "トンネルを管理",
+			"description": "Playit を使ってローカルネットワーク外にサーバーを公開します。",
+			"connecting": "トンネル状態を確認中…",
+			"failed": "Playit トンネルを更新できませんでした。"
+		},
+		"versions": {
+			"title": "コアとバージョン",
+			"description": "停止中のサーバーを切り替える前に、ワールドとアドオンへの変更内容を確認してください。",
+			"stopFirst": "コアまたはバージョンを変更するにはサーバーを停止してください。",
+			"failed": "バージョン操作に失敗しました。",
+			"backup": "バージョンバックアップが利用できます。",
+			"check": "バージョン変更を確認",
+			"backupWorlds": "バージョン変更前にワールドをバックアップする",
+			"acceptDowngrade": "新しいバージョンで開いたワールドがダウングレード後に使用できなくなる可能性があることを理解しています。",
+			"confirm": "バージョン復旧操作を確認",
+			"confirmation": {
+				"recover": "保存されたバージョンバックアップからサーバーを復旧しますか？バックアップ以降に変更された現在のファイルは上書きされる可能性があります。",
+				"undo": "バージョン変更を取り消して保存されたバックアップからサーバーを復元しますか？",
+				"discard": "バージョンバックアップを完全に破棄しますか？バージョン変更を取り消せなくなります。"
+			},
+			"actions": {
+				"keep": "保持",
+				"update": "更新",
+				"disable": "無効化",
+				"add": "追加",
+				"skip": "スキップ"
+			},
+			"transition": "{{from}} → {{to}}"
+		},
+		"settings": {
+			"selectFile": "設定ファイルを選択",
+			"fileChanged": "このファイルは別の場所で変更されました。下書きを破棄して最新バージョンを確認してください。",
+			"saved": "サーバー設定を保存しました",
+			"fileSaveFailed": "設定ファイルを保存できませんでした。",
+			"configFiles": "設定ファイル",
+			"fileListFailed": "設定ファイルの一覧を取得できませんでした。",
+			"noFiles": "追加の設定ファイルはありません。",
+			"fileLoadFailed": "設定ファイルを読み取れませんでした。",
+			"fileDraft": "別のファイルを開く前にこの下書きを保存または破棄してください。",
+			"iconPreviewFailed": "アイコンプレビューを描画できませんでした。",
+			"iconDecodeFailed": "この画像を開けませんでした。",
+			"iconEncodeFailed": "アイコンを PNG に変換できませんでした。",
+			"iconSaveFailed": "サーバーアイコンを保存できませんでした。",
+			"iconPreview": "サーバーアイコンプレビュー",
+			"iconPadding": "余白",
+			"iconFit": "画像全体を収める",
+			"iconFitHelp": "長方形の画像の端が切れないように保ちます。",
+			"iconSolidBackground": "単色の背景",
+			"iconBackgroundColor": "背景色",
+			"changeIcon": "画像を変更",
+			"uploadIcon": "画像を選択",
+			"iconFormat": "4 MB 以下の PNG、JPEG、WebP、または GIF を選択してください。",
+			"iconSaved": "サーバーアイコンを保存しました",
+			"serverIcon": "サーバーアイコン",
+			"defaultIcon": "デフォルトアイコン",
+			"iconLoadFailed": "サーバーアイコンを読み取れませんでした。",
+			"name": "サーバー名",
+			"port": "サーバーポート",
+			"minimumMemory": "最小メモリ（MB）",
+			"maximumMemory": "最大メモリ（MB）",
+			"nameRequired": "サーバー名を入力してください。",
+			"invalidPort": "1024〜65534 の範囲でポートを入力してください。",
+			"wholeMemory": "MB 単位の正の整数を入力してください。",
+			"memoryOrder": "最大メモリは最小メモリ以上である必要があります。",
+			"serverMissing": "このサーバーは既に登録されていません。",
+			"concurrentChange": "これらの設定は別の場所で変更されました。下書きを破棄し、現在の設定を確認してから再編集してください。",
+			"saveFailed": "サーバー設定を保存できませんでした。",
+			"identity": "識別情報とランタイム",
+			"otherProperties": "その他のプロパティ",
+			"propertyInvalidCharacter": "この値から null 文字を削除してください。",
+			"propertyBoolean": "true または false を入力してください。",
+			"propertySha1": "40 桁の 16 進数 SHA-1 ハッシュを入力してください。",
+			"propertyUuid": "8-4-4-4-12 形式の UUID を入力してください。",
+			"propertyJson": "有効な JSON オブジェクトを入力してください。",
+			"propertyDecimal": "小数を入力してください。",
+			"propertyWholeNumber": "整数を入力してください。",
+			"propertyMinimum": "{{min}} 以上を入力してください。",
+			"propertyMaximum": "{{max}} 以下を入力してください。",
+			"propertiesLoadFailed": "サーバープロパティを読み取れませんでした。",
+			"properties": "サーバープロパティ",
+			"propertiesDescription": "変更内容は次回サーバー起動時に反映されます。",
+			"searchProperties": "プロパティを検索",
+			"propertyBooleanPlaceholder": "true または false を選択",
+			"propertyChoicePlaceholder": "値を選択",
+			"invalidSavedChoice": "保存された値が無効です。利用可能な選択肢を選んでください。",
+			"motdPreview": "MOTD プレビュー",
+			"motdEmpty": "メッセージなし",
+			"stopToEdit": "設定を編集する前にサーバーを停止してください。",
+			"sleepingToEdit": "このサーバーはまだ自動で起動できる状態です。設定編集のロックを解除するには上の「停止」を使用してください。",
+			"waitToEdit": "サーバーの停止が確認されると編集できるようになります。状態が取得できない場合は状態確認を再試行してください。",
+			"leftoverToEdit": "前回のセッションのサーバープロセスがまだ実行中です。編集する前に復旧プロンプトで解消してください。",
+			"advancedFiles": "高度な設定ファイル",
+			"unsavedTitle": "未保存のサーバー設定",
+			"unsavedDescription": "編集を続けるか、変更を破棄して離れてください。",
+			"keepEditing": "編集を続ける",
+			"discardAndLeave": "破棄して離れる",
+			"iconSpecs": "64 × 64 PNG",
+			"propertyGroups": {
+				"presentation": "サーバー一覧表示",
+				"players": "プレイヤーとアクセス",
+				"gameplay": "ゲームプレイ",
+				"world": "ワールド",
+				"performance": "パフォーマンス",
+				"resourcePacks": "リソースパック",
+				"network": "ネットワーク",
+				"remoteAccess": "リモートアクセス",
+				"scripting": "スクリプトと診断",
+				"advanced": "詳細"
+			},
+			"propertyLabels": {
+				"accepts-transfers": "転送を受け入れる",
+				"allow-flight": "飛行を許可",
+				"allow-inbound-script-debugging": "受信スクリプトデバッグを許可",
+				"allow-list": "許可リスト",
+				"allow-nether": "ネザーを許可",
+				"allow-outbound-script-debugging": "送信スクリプトデバッグを許可",
+				"block-network-ids-are-hashes": "ハッシュ化ブロックネットワーク ID を使用",
+				"broadcast-console-to-ops": "コンソール出力をオペレーターに通知",
+				"broadcast-rcon-to-ops": "RCON 出力をオペレーターに通知",
+				"bug-report-link": "バグ報告リンク",
+				"chat-restriction": "チャット制限",
+				"chat-spam-threshold-seconds": "チャットスパムしきい値（秒）",
+				"client-side-chunk-generation-enabled": "クライアント側チャンク生成",
+				"command-spam-threshold-seconds": "コマンドスパムしきい値（秒）",
+				"compression-algorithm": "圧縮アルゴリズム",
+				"compression-threshold": "圧縮しきい値",
+				"content-log-file-enabled": "コンテンツログファイルを有効化",
+				"default-player-permission-level": "デフォルトのプレイヤー権限レベル",
+				"diagnostics-capture-auto-start": "診断キャプチャを自動開始",
+				"diagnostics-capture-max-file-size": "診断ファイルの最大サイズ",
+				"diagnostics-capture-max-files": "診断ファイルの最大数",
+				"difficulty": "難易度",
+				"disable-client-vibrant-visuals": "クライアントの鮮やかなビジュアルを無効化",
+				"disable-custom-skins": "カスタムスキンを無効化",
+				"disable-player-interaction": "プレイヤー操作を無効化",
+				"enable-code-of-conduct": "行動規範を有効化",
+				"enable-command-block": "コマンドブロックを有効化",
+				"enable-jmx-monitoring": "JMX 監視を有効化",
+				"enable-lan-visibility": "LAN での表示を有効化",
+				"enable-query": "クエリを有効化",
+				"enable-rcon": "RCON を有効化",
+				"enable-status": "サーバーステータスを表示",
+				"enforce-secure-profile": "安全なプロファイルを強制",
+				"enforce-whitelist": "許可リストを強制",
+				"entity-broadcast-range-percentage": "エンティティ配信範囲（%）",
+				"force-gamemode": "ゲームモードを強制",
+				"force-inbound-debug-port": "受信デバッグポートを強制",
+				"function-permission-level": "ファンクション権限レベル",
+				"gamemode": "ゲームモード",
+				"generate-structures": "構造物を生成",
+				"generator-settings": "ジェネレーター設定",
+				"hardcore": "ハードコア",
+				"hide-online-players": "オンラインプレイヤーを非表示",
+				"initial-disabled-packs": "初期無効パック",
+				"initial-enabled-packs": "初期有効パック",
+				"level-name": "ワールド名",
+				"level-seed": "ワールドシード",
+				"level-type": "ワールドタイプ",
+				"log-ips": "プレイヤーの IP アドレスを記録",
+				"management-server-allowed-origins": "管理サーバーの許可オリジン",
+				"management-server-enabled": "管理サーバーを有効化",
+				"management-server-host": "管理サーバーホスト",
+				"management-server-port": "管理サーバーポート",
+				"management-server-secret": "管理サーバーシークレット",
+				"management-server-tls-enabled": "管理サーバーの TLS を有効化",
+				"management-server-tls-keystore": "管理サーバー TLS キーストア",
+				"management-server-tls-keystore-password": "管理サーバー TLS キーストアパスワード",
+				"max-chained-neighbor-updates": "最大連鎖隣接更新数",
+				"max-players": "最大プレイヤー数",
+				"max-threads": "最大スレッド数",
+				"max-tick-time": "最大ティック時間",
+				"max-world-size": "最大ワールドサイズ",
+				"motd": "MOTD",
+				"network-compression-threshold": "ネットワーク圧縮しきい値",
+				"online-mode": "オンラインモード",
+				"op-permission-level": "オペレーター権限レベル",
+				"pause-when-empty-seconds": "無人時の一時停止（秒）",
+				"player-idle-timeout": "プレイヤーアイドルタイムアウト",
+				"player-movement-action-direction-threshold": "移動方向しきい値",
+				"player-position-acceptance-threshold": "位置許容しきい値",
+				"prevent-proxy-connections": "プロキシ接続を防止",
+				"previews-chat": "チャットプレビュー",
+				"pvp": "PvP",
+				"rate-limit": "レート制限",
+				"region-file-compression": "リージョンファイル圧縮",
+				"require-resource-pack": "リソースパックを必須にする",
+				"resource-pack": "リソースパック URL",
+				"resource-pack-id": "リソースパック ID",
+				"resource-pack-prompt": "リソースパックプロンプト",
+				"resource-pack-sha1": "リソースパック SHA-1",
+				"script-debugger-auto-attach": "スクリプトデバッガー自動アタッチ",
+				"script-debugger-auto-attach-connect-address": "スクリプトデバッガー接続アドレス",
+				"script-debugger-auto-attach-timeout": "スクリプトデバッガーアタッチタイムアウト",
+				"script-debugger-passcode": "スクリプトデバッガーパスコード",
+				"script-watchdog-enable": "スクリプトウォッチドッグを有効化",
+				"script-watchdog-enable-exception-handling": "スクリプトウォッチドッグ例外処理",
+				"script-watchdog-enable-shutdown": "スクリプトウォッチドッグシャットダウン",
+				"script-watchdog-hang-exception": "スクリプトウォッチドッグハング例外",
+				"script-watchdog-hang-threshold": "スクリプトウォッチドッグハングしきい値",
+				"script-watchdog-memory-limit": "スクリプトウォッチドッグメモリ上限",
+				"script-watchdog-memory-warning": "スクリプトウォッチドッグメモリ警告",
+				"script-watchdog-slow-threshold": "スクリプトウォッチドッグ遅延しきい値",
+				"script-watchdog-spike-threshold": "スクリプトウォッチドッグスパイクしきい値",
+				"server-authoritative-block-breaking": "サーバー権威型ブロック破壊",
+				"server-authoritative-dismount-strict": "厳格なサーバー権威型降車",
+				"server-authoritative-entity-interactions-strict": "厳格なサーバー権威型エンティティ操作",
+				"server-authoritative-movement-strict": "厳格なサーバー権威型移動",
+				"server-name": "サーバー名",
+				"server-port": "サーバーポート",
+				"server-portv6": "サーバー IPv6 ポート",
+				"simulation-distance": "シミュレーション距離",
+				"spawn-animals": "動物のスポーン",
+				"spawn-monsters": "モンスターのスポーン",
+				"spawn-npcs": "NPC のスポーン",
+				"spawn-protection": "スポーン保護",
+				"status-heartbeat-interval": "ステータスハートビート間隔",
+				"sync-chunk-writes": "チャンク書き込みを同期",
+				"text-filtering-config": "テキストフィルタリング設定",
+				"text-filtering-version": "テキストフィルタリングバージョン",
+				"texturepack-required": "テクスチャパックを必須にする",
+				"tick-distance": "ティック距離",
+				"use-native-transport": "ネイティブトランスポートを使用",
+				"view-distance": "描画距離",
+				"white-list": "許可リスト",
+				"query_port": "クエリポート",
+				"rcon_password": "RCON パスワード",
+				"rcon_port": "RCON ポート"
+			},
+			"propertyOptions": {
+				"true": "はい",
+				"false": "いいえ",
+				"none": "なし",
+				"dropped": "ドロップ",
+				"disabled": "無効",
+				"adventure": "アドベンチャー",
+				"creative": "クリエイティブ",
+				"spectator": "スペクテイター",
+				"survival": "サバイバル",
+				"peaceful": "ピースフル",
+				"easy": "イージー",
+				"normal": "ノーマル",
+				"hard": "ハード",
+				"visitor": "ビジター",
+				"member": "メンバー",
+				"operator": "オペレーター",
+				"connect": "接続",
+				"listen": "待ち受け",
+				"deflate": "deflate",
+				"lz4": "LZ4",
+				"snappy": "Snappy",
+				"zlib": "zlib",
+				"minecraft_normal": "デフォルト",
+				"minecraft_flat": "スーパーフラット",
+				"minecraft_large_biomes": "大きなバイオーム",
+				"minecraft_amplified": "アンプリファイド"
+			}
+		},
+		"access": {
+			"updateFailed": "アクセスリストを更新できませんでした。",
+			"invalidName": "英字、数字、またはアンダースコアで Minecraft ユーザー名を入力してください。",
+			"confirmAdd": "{{name}} をこのリストに追加しますか？",
+			"confirmRemove": "{{name}} をこのリストから削除しますか？",
+			"loadFailed": "アクセスリストを読み込めませんでした。",
+			"playerName": "プレイヤー名",
+			"addPlayer": "プレイヤーを追加",
+			"empty": "このリストは空です。",
+			"noMatchingPlayers": "このリストに一致するプレイヤーはいません。",
+			"operatorLevel": "権限レベル {{level}}",
+			"removeNamed": "{{name}} をリストから削除",
+			"remove": "削除",
+			"whitelist": "許可リスト",
+			"operators": "オペレーター",
+			"bans": "BAN リスト",
+			"lists": "アクセスリスト",
+			"listType": "アクセスリストの種類",
+			"bedrockReadOnly": "ここでは Bedrock のアクセスリストは読み取り専用です。",
+			"waitToEdit": "サーバーの状態が確定し、状態遷移が完了するとアクセスリストを編集できます。"
+		},
+		"create": {
+			"tabs": {
+				"create": "新規作成",
+				"import": "既存をインポート"
+			},
+			"eulaUrl": "https://www.minecraft.net/eula"
 		}
 	},
 	"skins": {
@@ -1129,7 +1937,10 @@
 		"emptyCatalogTitle": "スキンが見つかりません",
 		"emptyCatalogDescription": "検索クエリやモデルフィルターを調整してみてください。",
 		"emptyMySkinsTitle": "保存済みスキンはまだありません",
-		"emptyMySkinsDescription": "現在のアカウントスキンや Ely.by へのアップロードがここに表示されます。"
+		"emptyMySkinsDescription": "現在のアカウントスキンや Ely.by へのアップロードがここに表示されます。",
+		"fallbackTitle": "スキン #{{id}}",
+		"dimensionsPng": "{{width}}×{{height}} PNG",
+		"defaultFilename": "skin"
 	},
 	"screenshots": {
 		"title": "スクリーンショット",
@@ -1161,11 +1972,12 @@
 			"copySuccess": "画像をクリップボードにコピーしました",
 			"copyError": "画像のコピーに失敗しました",
 			"delete": "削除",
-			"showMore": "もっと見る（残り {{count}} 件）",
 			"openFolderError": "スクリーンショットフォルダーを開けませんでした",
 			"revealError": "スクリーンショットファイルを表示できませんでした",
 			"deleteSuccess": "スクリーンショットを削除しました",
-			"deleteError": "スクリーンショットの削除に失敗しました"
+			"deleteError": "スクリーンショットの削除に失敗しました",
+			"showMore_one": "もっと見る（残り {{count}} 件）",
+			"showMore_other": "もっと見る（残り {{count}} 件）"
 		},
 		"deleteDialog": {
 			"title": "スクリーンショットを削除しますか？",
@@ -1308,7 +2120,8 @@
 				"mutedForeground": "控えめなテキスト",
 				"border": "境界線カラー",
 				"destructive": "危険 / 削除操作"
-			}
+			},
+			"revertFieldAria": "{{field}}を{{action}}"
 		},
 		"remote": {
 			"hosting": {
@@ -1364,6 +2177,11 @@
 					"trustStoreCorruptOrUnavailable": "リモート信頼ストアが破損しているか読み取れません。",
 					"inboundAccessHalted": "取り消し情報を保存できなかったため、受信リモートアクセスを停止しました。再度有効にする前に Ingot を再起動しストレージを確認してください。",
 					"endpointBindFailed": "リモートトランスポートエンドポイントのバインドに失敗しました。"
+				},
+				"advancedToggle": "ネットワーク詳細、カスタムリレー、デバイス ID",
+				"gatedReasons": {
+					"unsupportedTarget": "このターゲットではインターネットモードは制限されています。",
+					"publicRelaysGated": "パブリックリレーは検証されるまで制限されます。インターネットモードを有効にするにはカスタム HTTPS リレー URL を設定してください。"
 				}
 			},
 			"pairing": {
@@ -1453,7 +2271,10 @@
 				"clearAddressesButton": "クリア",
 				"invalidAddressesClientError": "カンマまたは改行で区切った有効な host:port を1つ以上入力するか（アドレス内に空白を含めないでください）、「クリア」をクリックして保存済みアドレスを削除してください。",
 				"addressesSaved": "復旧用アドレスを更新しました。",
-				"addressesUpdateError": "復旧用アドレスを更新できませんでした。"
+				"addressesUpdateError": "復旧用アドレスを更新できませんでした。",
+				"displayNamePlaceholder": "デバイス名（例：ゲーミング PC）",
+				"renameButton": "名前を変更",
+				"recoveryAddressesLabel": "フォールバックおよび既知のアドレス"
 			},
 			"reconciliation": {
 				"title": "操作の整合確認",
@@ -1524,6 +2345,11 @@
 					"cancelled": "キャンセル",
 					"uncertain": "不明"
 				}
+			},
+			"defaultDeviceName": "デバイス {{id}}",
+			"disconnectReasons": {
+				"timeout": "接続がタイムアウトしました",
+				"resetByPeer": "ピアによって接続がリセットされました"
 			}
 		},
 		"language": {
@@ -1597,7 +2423,13 @@
 		},
 		"java": {
 			"title": "デフォルトのメモリ割り当て ({{ramGb}} GB)",
-			"sliderAriaLabel": "割り当て RAM (GB)"
+			"sliderAriaLabel": "割り当て RAM (GB)",
+			"memoryUnavailable": "デバイスのメモリを検出できませんでした。メモリ設定は利用できません。",
+			"memorySaveError": "メモリ設定を保存できませんでした。",
+			"deviceRamLabel": "検出されたデバイス RAM",
+			"androidManagedDescription": "Horizon Android はゲームのメモリを自動で管理します。",
+			"deviceRamSummary": "デバイス RAM {{deviceGb}} GB を検出しました。Java に最大 {{maxGb}} GB まで割り当てられます。",
+			"androidJavaDescription": "Android 上の Java Edition インスタンスに適用されます。追加の RAM は OS と GPU 用に確保されます。メモリは Horizon が自動で管理します。"
 		},
 		"accounts": {
 			"title": "接続済みプロファイル",
@@ -1628,7 +2460,18 @@
 			"invalidIconUrl": "認証情報、クエリ、フラグメントを含まない256文字以内の HTTPS 画像リンクを指定してください。",
 			"discordDescription": "実行中のインスタンス、Minecraft バージョン、経過プレイ時間を Discord に表示します。",
 			"workersTitle": "アセット同時ダウンロード数",
-			"workersDescription": "起動ごとに同時にダウンロードする Minecraft アセットの最大数です。次回の起動から適用されます。"
+			"workersDescription": "起動ごとに同時にダウンロードする Minecraft アセットの最大数です。次回の起動から適用されます。",
+			"instanceName": "インスタンス名",
+			"gameVersion": "Minecraft バージョン",
+			"elapsedTime": "経過時間",
+			"activityDetails": "アクティビティ詳細",
+			"discordPreview": "アクティビティの例",
+			"discordPlaying": "プレイ中",
+			"discordExampleInstance": "Fabric 26.2",
+			"discordUnavailable": "このビルドでは Discord プレゼンスは利用できません。",
+			"preferencesFailed": "連携設定を更新できませんでした。",
+			"iconUrlPlaceholder": "https://example.com/icon.png",
+			"discordExampleGame": "Minecraft 26.2"
 		},
 		"general": {
 			"behavior": {
@@ -1660,7 +2503,16 @@
 				"heightAriaLabel": "デフォルトウィンドウ高さ",
 				"resetAriaLabel": "ウィンドウ解像度をデフォルトにリセット",
 				"presetsLabel": "プリセット:",
-				"presetDefault": "デフォルト"
+				"presetDefault": "デフォルト",
+				"resolutionPresets": {
+					"ratio4x3": "4:3",
+					"hd720": "720p HD",
+					"fhd1080": "1080p FHD",
+					"qhd1440": "1440p QHD"
+				},
+				"widthShort": "幅",
+				"heightShort": "高",
+				"dimensionsPair": "{{width}} × {{height}}"
 			},
 			"sync": {
 				"title": "ゲームデータ同期",
@@ -1714,7 +2566,7 @@
 	},
 	"uiLab": {
 		"title": "UI デザインラボ",
-		"devOnlyBadge": "DEV ONLY",
+		"devOnlyBadge": "開発専用",
 		"subtitle": "テーマ、シェルナビゲーションのバリエーション、スプリングピル、ライブプロセスバッジを試せる対話型サンドボックス。",
 		"liveShellControls": "ライブシェル操作",
 		"navigationVariant": "ナビゲーション形式",
@@ -1864,8 +2716,93 @@
 				"bellPackAction": "パックを開く",
 				"bellAuthTitle": "Microsoft セッションの有効期限が切れました",
 				"bellAuthMessage": "オンラインで起動する前に Alex_Craft の認証情報を更新してください。",
-				"bellAuthAction": "アカウント"
+				"bellAuthAction": "アカウント",
+				"screenshotSavedDetail": "horizon_sunset_2140.png (3840x2160)"
+			},
+			"durationSeconds": "{{value}}秒"
+		},
+		"controlsHeading": "コントロールとフォーム項目",
+		"buttonDefault": "デフォルト",
+		"buttonSecondary": "セカンダリ",
+		"buttonOutline": "アウトライン",
+		"buttonGhost": "ゴースト",
+		"buttonDestructive": "破壊的",
+		"buttonLink": "リンク",
+		"disabled": "無効",
+		"surfacesHeading": "メニュー、オーバーレイ、モーション",
+		"tokensHeading": "テーマとタイポグラフィ",
+		"controls": {
+			"iconButtonAria": "アイコンボタン",
+			"sizeXs": "XS",
+			"sizeSmall": "小",
+			"sizeDefault": "デフォルト",
+			"sizeLarge": "大",
+			"inputLabel": "入力",
+			"inputPlaceholder": "値を入力",
+			"disabledInputLabel": "無効な入力",
+			"disabledInputValue": "利用不可",
+			"passwordLabel": "パスワード",
+			"passwordPlaceholder": "パスワードを入力",
+			"invalidInputLabel": "無効な入力",
+			"invalidInputValue": "無効な値",
+			"inputGroupLabel": "入力グループ",
+			"searchPlaceholder": "検索",
+			"searchInputLabel": "検索入力",
+			"selectLabel": "選択",
+			"searchableSelectLabel": "検索可能な選択",
+			"textareaLabel": "テキストエリア",
+			"textareaPlaceholder": "メッセージを入力",
+			"switchLabel": "スイッチ",
+			"switchEnabled": "有効",
+			"switchDisabled": "無効"
+		},
+		"surfaces": {
+			"dropdownLabel": "ドロップダウンメニュー",
+			"actionsButton": "操作",
+			"openItem": "開く",
+			"unavailableItem": "利用不可",
+			"removeItem": "削除",
+			"popoverLabel": "ポップオーバー",
+			"popoverTitle": "ポップオーバーの内容",
+			"popoverDescription": "小さな固定表示のサーフェスです。",
+			"dialogLabel": "ダイアログ",
+			"dialogTitle": "ダイアログの例",
+			"dialogDescription": "タイトル、説明、操作を含むダイアログです。",
+			"continueButton": "続行",
+			"drawerLabel": "ドロワー",
+			"drawerTitle": "ドロワーの例",
+			"drawerDescription": "レスポンシブな下部サーフェスです。",
+			"toggleAnimation": "アニメーション切り替え",
+			"animatedContent": "アニメーションコンテンツ",
+			"commandLabel": "コマンド",
+			"commandPlaceholder": "コマンドを検索",
+			"commandEmpty": "結果なし",
+			"commandGroup": "例",
+			"commandSettings": "設定",
+			"scrollAreaLabel": "スクロール領域",
+			"scrollItems": {
+				"one": "1",
+				"two": "2",
+				"three": "3",
+				"four": "4",
+				"five": "5",
+				"six": "6",
+				"seven": "7",
+				"eight": "8"
 			}
+		},
+		"tokens": {
+			"background": "背景",
+			"card": "カード",
+			"popover": "ポップオーバー",
+			"primary": "プライマリ",
+			"secondary": "セカンダリ",
+			"muted": "ミュート",
+			"accent": "アクセント",
+			"destructive": "破壊的",
+			"headingSample": "見出し",
+			"bodySample": "本文テキスト",
+			"supportingSample": "補足テキスト"
 		}
 	},
 	"onboarding": {
@@ -1890,7 +2827,8 @@
 			"getStarted": "はじめる",
 			"pillFast": "高速なネイティブ起動",
 			"pillModpacks": "Modパック＆ワールド",
-			"pillThemes": "カスタムテーマ＆レイアウト"
+			"pillThemes": "カスタムテーマ＆レイアウト",
+			"title": "{{appName}} へようこそ"
 		},
 		"remote": {
 			"hosting": {
@@ -2123,7 +3061,8 @@
 		"gameplay": {
 			"title": "ゲームのデフォルト設定",
 			"subtitle": "新しい Minecraft インスタンスのデフォルトメモリ割り当てを設定します。",
-			"ramLabel": "デフォルト RAM 割り当て"
+			"ramLabel": "デフォルト RAM 割り当て",
+			"deviceRamLine": "{{label}}：{{size}}"
 		}
 	},
 	"accounts": {
@@ -2152,7 +3091,8 @@
 				"pendingTitle": "保留中の Microsoft サインインが見つかりました",
 				"pendingDescription": "前回のサインインが中断されました。続きから再開するか、破棄してやり直してください。",
 				"resume": "サインインを再開",
-				"discard": "破棄"
+				"discard": "破棄",
+				"copyCodeAria": "デバイスコード {{code}} をコピー"
 			},
 			"ely": {
 				"title": "Ely.by アカウント",
@@ -2238,7 +3178,6 @@
 		"import": {
 			"pastePathHint": "インスタンスフォルダーのフルパスを貼り付けて「スキャン」をクリックしてください。",
 			"launchersLabel": "検出されたランチャー",
-			"launcherCount": "{{count}} 件のインスタンス",
 			"notDetected": "未検出",
 			"customPathLabel": "またはカスタムフォルダーからインポート",
 			"customPathPlaceholder": "インスタンスフォルダーのパス (例: .../instances/MyPack)",
@@ -2250,7 +3189,17 @@
 			"targetNameLabel": "インスタンス名",
 			"moreOptions": "追加でコピーするファイル",
 			"submit": "インスタンスをインポート",
-			"successToast": "インスタンスをインポートしました"
+			"successToast": "インスタンスをインポートしました",
+			"copyMods": "Mod をコピー",
+			"copyConfigs": "設定をコピー",
+			"copySaves": "ワールドをコピー",
+			"copyResourcePacks": "リソースパックをコピー",
+			"copyOptions": "options.txt をコピー",
+			"copyServers": "サーバーリストをコピー",
+			"copyScreenshots": "スクリーンショットをコピー",
+			"copyExtraData": "追加パックデータをコピー",
+			"launcherCount_one": "{{count}} 件のインスタンス",
+			"launcherCount_other": "{{count}} 件のインスタンス"
 		},
 		"newPage": {
 			"tabs": {
@@ -2266,7 +3215,7 @@
 		"title": "Minecraft: Bedrock Edition",
 		"installed": "インストール済み",
 		"notInstalled": "未インストール",
-		"editionPreview": "Preview",
+		"editionPreview": "プレビュー",
 		"editionRetail": "製品版",
 		"subtitle": "Windows 版 Bedrock Edition を起動・管理します。",
 		"openWorlds": "ワールドを開く",
@@ -2275,7 +3224,7 @@
 		"play": "プレイ",
 		"msStoreEdition": "Microsoft Store 版",
 		"installStore": "Microsoft Store からインストール",
-		"editionPreviewShort": "Preview",
+		"editionPreviewShort": "プレビュー",
 		"editionRetailShort": "製品版",
 		"selectAria": "Minecraft: Bedrock Edition を選択",
 		"actionsAria": "Bedrock Edition の操作",
@@ -2326,7 +3275,29 @@
 		"noMatchingVersions": "一致するバージョンがありません",
 		"loaderVersionNotNeeded": "ローダーバージョン",
 		"searchLoaderVersion": "ローダーバージョンを検索...",
-		"notRequiredForLoader": "{{loader}} では不要です"
+		"notRequiredForLoader": "{{loader}} では不要です",
+		"groups": {
+			"snapshots": "スナップショット",
+			"older": "古いバージョン",
+			"releases": "リリース",
+			"majorMinor": "Minecraft {{major}}.x"
+		},
+		"types": {
+			"snapshot": "スナップショット",
+			"old_beta": "旧ベータ",
+			"old_alpha": "旧アルファ",
+			"pre_release": "プレリリース",
+			"release": "リリース"
+		},
+		"pinnedHorizonNotice": "Horizon インスタンスはそのリリースに固定されています。別のリリースを使用するには新しい Horizon インスタンスを作成してください。",
+		"currentSummary": "{{label}} {{loader}} {{gameVersion}}",
+		"currentSummaryWithLoader": "{{label}} {{loader}} {{gameVersion}}（{{loaderVersion}}）",
+		"planTransition": "{{from}} → {{to}}",
+		"keywords": {
+			"latest": "最新",
+			"recommended": "推奨",
+			"auto": "自動"
+		}
 	},
 	"instanceExport": {
 		"successToast": "インスタンスをエクスポートしました。",
@@ -2351,7 +3322,6 @@
 		"summaryPlaceholder": "このパックの簡単な説明",
 		"includedContent": "含めるコンテンツ",
 		"includedContentDesc": "カテゴリ全体を切り替えるか、下で個別ファイルを調整できます。",
-		"selectedSummary": "{{count}} ファイル · {{size}}",
 		"partial": "一部",
 		"sections": {
 			"mods": "Mod",
@@ -2376,9 +3346,13 @@
 		},
 		"completeTitle": "エクスポート完了",
 		"completeStats": "合計ファイル: {{total}} · 解決済み: {{resolved}} · 埋め込み: {{embedded}}",
-		"stickySummary": "{{count}} ファイル ({{size}}) のエクスポート準備完了",
 		"exporting": "エクスポート中...",
-		"exportButton": "インスタンスをエクスポート"
+		"exportButton": "インスタンスをエクスポート",
+		"selectedSummary_one": "{{count}} ファイル・{{size}}",
+		"selectedSummary_other": "{{count}} ファイル・{{size}}",
+		"stickySummary_one": "{{count}} 件のファイル（{{size}}）をエクスポートできます",
+		"stickySummary_other": "{{count}} 件のファイル（{{size}}）をエクスポートできます",
+		"shareTitle": "{{name}}（{{version}}）"
 	},
 	"instanceSettings": {
 		"memory": {
@@ -2391,7 +3365,12 @@
 			"description": "インスタンスの RAM 上限、Java 実行ファイル、JVM 引数を設定します。",
 			"overrideLabel": "グローバルメモリ設定を上書き",
 			"minRam": "最小 RAM",
-			"maxRam": "最大 RAM"
+			"maxRam": "最大 RAM",
+			"androidRenderer": "Android レンダラー",
+			"androidRenderers": {
+				"opengles3_ltw": "LTW（OpenGL ES 3.2 — MC 1.17+）",
+				"opengles2": "GL4ES 1.1.4（OpenGL ES 2 — 旧 MC）"
+			}
 		},
 		"identity": {
 			"invalidIcon": "無効なアイコンファイルです",
@@ -2429,7 +3408,14 @@
 			"exportedCategory": "{{label}} を共有へエクスポートしました",
 			"exportError": "エクスポートに失敗しました",
 			"inheritedSummary": "グローバルデフォルトを使用（5カテゴリ中 {{count}} 件有効）",
-			"overrideLabel": "グローバル同期設定を上書き"
+			"overrideLabel": "グローバル同期設定を上書き",
+			"categories": {
+				"options": "オプション",
+				"servers": "サーバー",
+				"resourcePacks": "リソースパック",
+				"commandHistory": "コマンド履歴",
+				"creativeHotbars": "クリエイティブホットバー"
+			}
 		},
 		"unsavedChanges": "未保存の変更があります",
 		"versionCard": {
@@ -2446,5 +3432,29 @@
 			"overrideLabel": "グローバルウィンドウ設定を上書き"
 		},
 		"runningReadOnly": "このインスタンスは現在実行中です。設定を変更するには停止してください。"
+	},
+	"units": {
+		"bytes": {
+			"b": "{{value}} B",
+			"kb": "{{value}} KB",
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"tb": "{{value}} TB"
+		},
+		"duration": {
+			"minutes": "{{value}}分",
+			"hours": "{{value}}時間",
+			"hoursMinutes": "{{hours}}時間{{minutes}}分"
+		},
+		"memory": {
+			"mb": "{{value}} MB",
+			"gb": "{{value}} GB",
+			"gbWithMb": "{{gb}} GB（{{mb}} MB）"
+		},
+		"pixels": "{{value}} px",
+		"rem": "{{value}}rem",
+		"multiplier": "{{count}}×",
+		"ratio": "{{current}} / {{total}}",
+		"lessThan": "<{{value}}"
 	}
 }

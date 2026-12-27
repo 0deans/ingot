@@ -13,6 +13,8 @@ import {
 	type ScreenshotSortOption,
 } from "@/features/screenshots/screenshotsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -24,6 +26,7 @@ const ALL_SOURCES_VALUE = "__all__"
 
 const ScreenshotsHeader = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const navigate = useNavigate({ from: "/screenshots" })
 	const search = useSearch({ from: "/screenshots" })
 	const { data: screenshots = [], isFetching, refetch } = useAllScreenshots()
@@ -48,13 +51,19 @@ const ScreenshotsHeader = () => {
 		"size-asc": t("screenshots.sorts.sizeAsc"),
 	}
 
-	let selectedSourceLabel = `${t("screenshots.allSources")} (${screenshots.length})`
+	let selectedSourceLabel = t("common.valueWithCount", {
+		label: t("screenshots.allSources"),
+		count: formatNumber(screenshots.length, locale),
+	})
 	if (selectedInstanceId !== null) {
 		const matchedSource = sourceOptions.find((option) => {
 			return option.id === selectedInstanceId
 		})
 		if (matchedSource) {
-			selectedSourceLabel = `${matchedSource.name} (${matchedSource.count})`
+			selectedSourceLabel = t("common.valueWithCount", {
+				label: matchedSource.name,
+				count: formatNumber(matchedSource.count, locale),
+			})
 		}
 	}
 
@@ -179,12 +188,18 @@ const ScreenshotsHeader = () => {
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value={ALL_SOURCES_VALUE}>
-							{t("screenshots.allSources")} ({screenshots.length})
+							{t("common.valueWithCount", {
+								label: t("screenshots.allSources"),
+								count: formatNumber(screenshots.length, locale),
+							})}
 						</SelectItem>
 						{sourceOptions.map((option) => {
 							return (
 								<SelectItem key={option.id} value={option.id}>
-									{option.name} ({option.count})
+									{t("common.valueWithCount", {
+										label: option.name,
+										count: formatNumber(option.count, locale),
+									})}
 								</SelectItem>
 							)
 						})}

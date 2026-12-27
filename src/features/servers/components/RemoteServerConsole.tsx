@@ -304,7 +304,7 @@ const RemoteServerConsole = ({
 								setFollowTail(true)
 							}}
 						>
-							{t("servers.console.jumpToLatest", { defaultValue: "Jump to latest" })}
+							{t("servers.console.jumpToLatest")}
 						</Button>
 					)}
 					<Button
@@ -374,8 +374,12 @@ const RemoteServerConsole = ({
 										entry.severity === "error" && "text-destructive",
 									)}
 								>
-									{entry.text}
-									{entry.truncated ? ` ${t("servers.remote.console.truncated")}` : null}
+									{entry.truncated
+										? t("servers.remote.console.truncatedInline", {
+												message: entry.text,
+												suffix: t("servers.remote.console.truncated"),
+											})
+										: entry.text}
 								</pre>
 							)
 						})}

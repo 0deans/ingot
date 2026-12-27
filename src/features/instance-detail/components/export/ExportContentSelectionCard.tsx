@@ -17,6 +17,8 @@ import {
 	toggleSectionPaths,
 	toggleSinglePath,
 } from "@/features/instance-detail/components/export/exportModel"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Switch } from "@/shared/ui/switch"
 
 interface ExportContentSelectionCardProps {
@@ -37,6 +39,7 @@ const ExportContentSelectionCard = ({
 	onFileSidesChange,
 }: ExportContentSelectionCardProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const previewQuery = useInstanceExportPreview(instanceId)
 
 	const entries = useMemo(() => {
@@ -113,7 +116,13 @@ const ExportContentSelectionCard = ({
 							<div className="min-w-0">
 								<span className="font-medium text-foreground">{getSectionLabel(t, sectionId)}</span>
 								<span className="ml-1.5 font-mono text-[10.5px] text-muted-foreground tabular-nums">
-									({stats.selected}/{stats.total})
+									{t("common.parenthesized", {
+										label: "",
+										detail: t("units.ratio", {
+											current: formatNumber(stats.selected, locale),
+											total: formatNumber(stats.total, locale),
+										}),
+									}).trim()}
 								</span>
 								{isPartial ? (
 									<span className="ml-1 text-[10px] text-primary">

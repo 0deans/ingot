@@ -44,23 +44,14 @@ const RemoveAddonDialog = ({
 			>
 				<DialogHeader>
 					<DialogTitle className="leading-snug wrap-anywhere">
-						{t("servers.addons.removeTitle", { defaultValue: "Remove {{name}}?", name })}
+						{t("servers.addons.removeTitle", { name })}
 					</DialogTitle>
-					<DialogDescription>
-						{t("servers.addons.removeDescription", {
-							defaultValue: "This removes the installed files from this server.",
-						})}
-					</DialogDescription>
+					<DialogDescription>{t("servers.addons.removeDescription")}</DialogDescription>
 				</DialogHeader>
 
 				{error && (
 					<p role="alert" className="text-sm wrap-anywhere text-destructive">
-						{getApiErrorMessage(
-							error,
-							t("servers.addons.removeFailed", {
-								defaultValue: "The add-on could not be removed.",
-							}),
-						)}
+						{getApiErrorMessage(error, t("servers.addons.removeFailed"))}
 					</p>
 				)}
 
@@ -81,7 +72,7 @@ const RemoveAddonDialog = ({
 						onClick={confirm}
 						className="min-h-11 pointer-fine:min-h-0"
 					>
-						{pending ? t("common.loading") : t("servers.addons.remove", { defaultValue: "Remove" })}
+						{pending ? t("common.loading") : t("servers.addons.remove")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -21,8 +21,8 @@ const CreateServerPage = () => {
 
 	const [tab, setTab] = useState<ServerCreationTab>("create")
 	const tabs: SegmentedOption<ServerCreationTab>[] = [
-		{ value: "create", label: t("instances.newPage.tabs.create") },
-		{ value: "import", label: t("instances.newPage.tabs.import") },
+		{ value: "create", label: t("servers.create.tabs.create") },
+		{ value: "import", label: t("servers.create.tabs.import") },
 	]
 
 	const cancel = () => {
@@ -48,7 +48,7 @@ const CreateServerPage = () => {
 				</Button>
 				<div className="min-w-0 flex-1">
 					<h1 className="text-lg font-semibold tracking-tight text-foreground">
-						{t("servers.creatorModal.title", { defaultValue: "Create local server" })}
+						{t("servers.creatorModal.title")}
 					</h1>
 					<p className="text-xs text-muted-foreground">{t("servers.creatorModal.description")}</p>
 				</div>
@@ -64,7 +64,7 @@ const CreateServerPage = () => {
 			<section
 				role="tabpanel"
 				aria-label={
-					tab === "create" ? t("instances.newPage.tabs.create") : t("instances.newPage.tabs.import")
+					tab === "create" ? t("servers.create.tabs.create") : t("servers.create.tabs.import")
 				}
 				className="rounded-2xl border border-border bg-card p-4 @md:p-6"
 			>

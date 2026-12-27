@@ -113,29 +113,20 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 				const port = parseInteger(value.port)
 				const memory = parseInteger(value.memoryMb)
 				if (!value.name.trim()) {
-					fields.name = t("servers.creatorModal.nameRequired", {
-						defaultValue: "Enter a server name.",
-					})
+					fields.name = t("servers.creatorModal.nameRequired")
 				}
 				if (!value.acceptedEula) {
-					fields.acceptedEula = t("servers.creatorModal.eulaRequired", {
-						defaultValue: "Accept the Minecraft EULA to create the server.",
-					})
+					fields.acceptedEula = t("servers.creatorModal.eulaRequired")
 				}
 				if (desktopPlatform && value.port.trim()) {
 					if (port === null || port < MIN_SERVER_PORT || port > MAX_SERVER_PORT) {
-						fields.port = t("servers.creatorModal.invalidPort", {
-							defaultValue: "Enter a port between 1024 and 65534.",
-						})
+						fields.port = t("servers.creatorModal.invalidPort")
 					} else if (
 						servers.some((server) => {
 							return server.port === port
 						})
 					) {
-						fields.port = t("servers.creatorModal.portInUse", {
-							defaultValue:
-								"Another managed server uses this port. Choose another port or leave it blank.",
-						})
+						fields.port = t("servers.creatorModal.portInUse")
 					}
 				}
 				if (
@@ -144,7 +135,6 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 					(memory === null || memory <= 0 || memory > systemMemoryMb)
 				) {
 					fields.memoryMb = t("servers.creatorModal.invalidMemory", {
-						defaultValue: "Enter a whole number from 1 to {{maximum}} MB.",
 						maximum: systemMemoryMb,
 					})
 				}
@@ -242,12 +232,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 			})
 		} catch (error: unknown) {
 			if (sessionRef.current === session) {
-				setSubmitError(
-					getApiErrorMessage(
-						error,
-						t("servers.creatorModal.createError", { defaultValue: "Could not create the server." }),
-					),
-				)
+				setSubmitError(getApiErrorMessage(error, t("servers.creatorModal.createError")))
 			}
 			return
 		} finally {
@@ -260,14 +245,14 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 		}
 	}
 
-	const title = t("servers.creatorModal.title", { defaultValue: "Create local server" })
+	const title = t("servers.creatorModal.title")
 	const nameId = fieldId + "-name"
 	const coreId = fieldId + "-core"
 	const versionId = fieldId + "-version"
 	const portId = fieldId + "-port"
 	const memoryId = fieldId + "-memory"
 	const eulaId = fieldId + "-eula"
-	const versionLabel = t("servers.creatorModal.versionLabel", { defaultValue: "Version" })
+	const versionLabel = t("servers.creatorModal.versionLabel")
 
 	return (
 		<form
@@ -281,9 +266,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 		>
 			<div className="flex min-w-0 flex-col gap-4 [&_button[data-size=default]]:min-h-11 pointer-fine:[&_button[data-size=default]]:min-h-0 [&_input:not([type=checkbox])]:min-h-11 pointer-fine:[&_input:not([type=checkbox])]:min-h-0">
 				<div className="flex min-w-0 flex-col gap-1.5">
-					<label htmlFor={nameId}>
-						{t("servers.creatorModal.nameLabel", { defaultValue: "Server name" })}
-					</label>
+					<label htmlFor={nameId}>{t("servers.creatorModal.nameLabel")}</label>
 					<form.Field name="name">
 						{(field) => {
 							const error = field.state.meta.errors.find((message) => {
@@ -317,9 +300,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 
 				<div className="grid min-w-0 gap-3 @md:grid-cols-2">
 					<div className="flex min-w-0 flex-col gap-1.5">
-						<label htmlFor={coreId}>
-							{t("servers.creatorModal.coreLabel", { defaultValue: "Server core" })}
-						</label>
+						<label htmlFor={coreId}>{t("servers.creatorModal.coreLabel")}</label>
 						<Select<ServerCoreType>
 							value={core}
 							disabled={pending}
@@ -370,18 +351,14 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 
 				<AnimatedCollapse show={!coreSupported && platformQuery.isPending}>
 					<p role="status" className="text-xs text-muted-foreground">
-						{t("servers.creatorModal.checkingPlatform", {
-							defaultValue: "Checking platform support…",
-						})}
+						{t("servers.creatorModal.checkingPlatform")}
 					</p>
 				</AnimatedCollapse>
 				<AnimatedCollapse show={!coreSupported && platformQuery.isError}>
 					<CreationQueryError
 						message={getApiErrorMessage(
 							platformQuery.error,
-							t("servers.creatorModal.platformError", {
-								defaultValue: "Could not check platform support.",
-							}),
+							t("servers.creatorModal.platformError"),
 						)}
 						retrying={platformQuery.isFetching || pending}
 						onRetry={() => {
@@ -392,25 +369,20 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 				<AnimatedCollapse show={!coreSupported && platformQuery.isSuccess}>
 					<p role="alert" className="text-xs text-destructive">
 						{t("servers.creatorModal.unsupportedCore", {
-							defaultValue: "{{core}} hosting is unavailable on this platform.",
 							core: SERVER_CORE_LABELS[core],
 						})}
 					</p>
 				</AnimatedCollapse>
 				<AnimatedCollapse show={coreSupported && versionsQuery.isPending}>
 					<p role="status" className="text-xs text-muted-foreground">
-						{t("servers.creatorModal.loadingVersions", {
-							defaultValue: "Loading available versions…",
-						})}
+						{t("servers.creatorModal.loadingVersions")}
 					</p>
 				</AnimatedCollapse>
 				<AnimatedCollapse show={versionsQuery.isError}>
 					<CreationQueryError
 						message={getApiErrorMessage(
 							versionsQuery.error,
-							t("servers.creatorModal.versionsError", {
-								defaultValue: "Could not load available versions.",
-							}),
+							t("servers.creatorModal.versionsError"),
 						)}
 						retrying={versionsQuery.isFetching || pending}
 						onRetry={() => {
@@ -422,24 +394,18 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 					show={coreSupported && versionsQuery.isSuccess && versionOptions.length === 0}
 				>
 					<p role="status" className="text-xs text-muted-foreground">
-						{t("servers.creatorModal.noVersions", {
-							defaultValue: "No versions are available for this core.",
-						})}
+						{t("servers.creatorModal.noVersions")}
 					</p>
 				</AnimatedCollapse>
 				<AnimatedCollapse show={core === "pumpkin" && coreSupported}>
 					<p className="text-xs text-muted-foreground">
-						{t("servers.creatorModal.pumpkinVersionNote", {
-							defaultValue: "Pumpkin uses the latest available runtime when first started.",
-						})}
+						{t("servers.creatorModal.pumpkinVersionNote")}
 					</p>
 				</AnimatedCollapse>
 
 				<AnimatedCollapse show={desktopPlatform}>
 					<div className="flex min-w-0 flex-col gap-1.5">
-						<label htmlFor={portId}>
-							{t("servers.creatorModal.portLabel", { defaultValue: "Port" })}
-						</label>
+						<label htmlFor={portId}>{t("servers.creatorModal.portLabel")}</label>
 						<form.Field name="port">
 							{(field) => {
 								const error = field.state.meta.errors.find((message) => {
@@ -456,7 +422,6 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 											value={field.state.value}
 											disabled={pending}
 											placeholder={t("servers.creatorModal.automaticPort", {
-												defaultValue: "Automatic (from {{port}})",
 												port: startingPort,
 											})}
 											onChange={(event) => {
@@ -477,18 +442,10 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 				</AnimatedCollapse>
 
 				{nativeCore ? (
-					<p className="text-xs text-muted-foreground">
-						{t("servers.creatorModal.nativeMemory", {
-							defaultValue: "This core manages its own memory.",
-						})}
-					</p>
+					<p className="text-xs text-muted-foreground">{t("servers.creatorModal.nativeMemory")}</p>
 				) : (
 					<div className="flex min-w-0 flex-col gap-1.5">
-						<label htmlFor={memoryId}>
-							{t("servers.creatorModal.memoryLabel", {
-								defaultValue: "Maximum JVM memory (MB)",
-							})}
-						</label>
+						<label htmlFor={memoryId}>{t("servers.creatorModal.memoryLabel")}</label>
 						<form.Field name="memoryMb">
 							{(field) => {
 								const error = field.state.meta.errors.find((message) => {
@@ -521,9 +478,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 						</form.Field>
 						<AnimatedCollapse show={memoryQuery.isPending}>
 							<p role="status" className="text-xs text-muted-foreground">
-								{t("servers.creatorModal.loadingMemory", {
-									defaultValue: "Checking device memory…",
-								})}
+								{t("servers.creatorModal.loadingMemory")}
 							</p>
 						</AnimatedCollapse>
 						<AnimatedCollapse
@@ -532,9 +487,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 							<CreationQueryError
 								message={getApiErrorMessage(
 									memoryQuery.error,
-									t("servers.creatorModal.memoryError", {
-										defaultValue: "Could not read device memory.",
-									}),
+									t("servers.creatorModal.memoryError"),
 								)}
 								retrying={memoryQuery.isFetching || pending}
 								onRetry={() => {
@@ -554,12 +507,12 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 
 			<div className="flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-background/40 p-3">
 				<a
-					href="https://www.minecraft.net/en-us/eula"
+					href={t("servers.create.eulaUrl")}
 					target="_blank"
 					rel="noopener noreferrer"
 					className="inline-flex w-fit items-center gap-1 self-start rounded-sm text-xs text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
 				>
-					{t("servers.creatorModal.readEula", { defaultValue: "Read the Minecraft EULA" })}
+					{t("servers.creatorModal.readEula")}
 					<ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
 				</a>
 				<form.Field name="acceptedEula">
@@ -590,9 +543,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 									>
 										<Check className="size-3" />
 									</span>
-									{t("servers.creatorModal.acceptEula", {
-										defaultValue: "I agree to the Minecraft EULA.",
-									})}
+									{t("servers.creatorModal.acceptEula")}
 								</label>
 								<AnimatedCollapse show={Boolean(error)}>
 									<p id={`${eulaId}-error`} role="alert" className="text-xs text-destructive">
@@ -615,9 +566,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 					{t("common.cancel")}
 				</Button>
 				<Button type="submit" disabled={createDisabled} className="min-h-11 pointer-fine:min-h-0">
-					{pending
-						? t("servers.creatorModal.creating", { defaultValue: "Creating server…" })
-						: t("servers.creatorModal.create", { defaultValue: "Create server" })}
+					{pending ? t("servers.creatorModal.creating") : t("servers.creatorModal.create")}
 				</Button>
 			</footer>
 		</form>

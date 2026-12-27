@@ -62,7 +62,7 @@ describe("contentModel & formatBytes", () => {
 		expect(prepared[0]?.displayName).toBe("Sodium")
 		expect(prepared[0]?.cleanDescription).toBe("Modern rendering engine")
 		expect(prepared[0]?.formattedSize).toBe("1.5 KB")
-		expect(prepared[1]?.authorsLabel).toBe("2No2Name, jellysquid3")
+		expect(prepared[1]?.authorsLabel).toBe("2No2Name and jellysquid3")
 		expect(prepared[1]?.formattedSize).toBe("2.0 MB")
 
 		expect(filterContentItems(prepared, "all", "")).toHaveLength(2)

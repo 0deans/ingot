@@ -4,6 +4,7 @@ import { memo } from "react"
 import type { NewsArticle } from "@/bindings"
 import { formatNewsDate } from "@/features/news/newsModel"
 import { SMOOTH_EASE } from "@/shared/components/motion/motionTokens"
+import { useAppLocale } from "@/shared/i18n/locale"
 
 const CARD_TRANSITION: Transition = { duration: 0.24, ease: SMOOTH_EASE }
 
@@ -13,7 +14,8 @@ interface NewsArticleCardProps {
 }
 
 const NewsArticleCard = ({ article, onReadArticle }: NewsArticleCardProps) => {
-	const formattedDate = formatNewsDate(article.date)
+	const locale = useAppLocale()
+	const formattedDate = formatNewsDate(article.date, locale)
 
 	return (
 		<motion.article

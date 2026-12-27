@@ -20,6 +20,7 @@ import {
 } from "@/features/instance-detail/components/export/exportModel"
 import ExportReportBanner from "@/features/instance-detail/components/export/ExportReportBanner"
 import { useInstanceById, useIsInstanceRunning } from "@/features/play/hooks/useInstanceRuntime"
+import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
@@ -120,7 +121,10 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 						window.IngotHost?.shareFile?.(
 							nextReport.outputPath,
 							"application/zip",
-							`${metadata.name.trim() || instance.name} (${metadata.version.trim() || "1.0.0"})`,
+							t("instanceExport.shareTitle", {
+								name: metadata.name.trim() || instance.name,
+								version: metadata.version.trim() || "1.0.0",
+							}),
 						)
 					}
 					toast.success(t("instanceExport.successToast"), {
@@ -129,7 +133,7 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 				},
 				onError: (err) => {
 					toast.error(t("instanceExport.errorToast"), {
-						description: String(err),
+						description: getApiErrorMessage(err, t("instanceExport.errorToast")),
 					})
 				},
 			},

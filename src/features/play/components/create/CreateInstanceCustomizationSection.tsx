@@ -11,6 +11,7 @@ import {
 } from "@/features/play/instanceModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
@@ -61,7 +62,7 @@ const CustomizationFields = ({
 				onChange({ iconSpec: dataUrl })
 			} catch (err: unknown) {
 				toast.error(t("instances.create.iconError"), {
-					description: getApiErrorMessage(err, "Failed to process icon"),
+					description: getApiErrorMessage(err, t("play.create.iconProcessError")),
 				})
 			}
 		},
@@ -122,7 +123,7 @@ const CustomizationFields = ({
 							<button
 								key={tag.id}
 								type="button"
-								aria-label={tag.label}
+								aria-label={t(tag.labelKey)}
 								onClick={() => {
 									onChange({ colorTag: tag.id })
 								}}
@@ -180,7 +181,7 @@ const CustomizationFields = ({
 								<button
 									key={preset.id}
 									type="button"
-									aria-label={preset.label}
+									aria-label={formatLoaderLabel(preset.id, t)}
 									onClick={() => {
 										onChange({ iconSpec: preset.spec })
 									}}

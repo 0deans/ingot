@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next"
 import type { ContentCategory, InstalledContent } from "@/bindings"
 import type { PreparedContentItem } from "@/features/instance-detail/components/content/ContentItemRow"
-import { formatBytes } from "@/shared/lib/formatBytes"
+import { formatBytes, formatList } from "@/shared/i18n/formatters"
 
 export type StateFilter = "all" | "enabled" | "disabled"
 
@@ -20,7 +20,7 @@ export const prepareContentItems = (items: InstalledContent[]): PreparedContentI
 		const cleanDescription = item.metadata.description
 			? stripMinecraftFormatting(item.metadata.description)
 			: ""
-		const authorsLabel = (item.metadata.authors ?? []).join(", ")
+		const authorsLabel = formatList(item.metadata.authors ?? [])
 		const formattedSize = formatBytes(item.sizeBytes)
 		const searchHaystack = `${displayName} ${item.fileName} ${authorsLabel}`.toLowerCase()
 		return {

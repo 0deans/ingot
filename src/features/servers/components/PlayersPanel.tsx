@@ -9,13 +9,13 @@ import {
 } from "@/features/servers/api/serverPlayersAndMapApi"
 import PlayerProfileDialog from "@/features/servers/components/world/PlayerProfileDialog"
 import ServerAccessPanel from "@/features/servers/components/world/ServerAccessPanel"
-import {
-	formatWorldId,
-	type ServerMapFocus,
-} from "@/features/servers/components/world/worldMapModel"
+import { type ServerMapFocus } from "@/features/servers/components/world/worldMapModel"
 import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
+import { formatDimensionName } from "@/shared/i18n/domainLabels"
+import { formatDateTime, formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import SearchInput from "@/shared/ui/search-input"
@@ -71,11 +71,8 @@ interface PlayerListProps {
 }
 
 const PlayerList = ({ players, bedrock, onSelect }: PlayerListProps) => {
-	const { t, i18n } = useTranslation()
-	const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-		dateStyle: "medium",
-		timeStyle: "short",
-	})
+	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	return (
 		<ul className="min-w-0 divide-y divide-border rounded-xl border border-border bg-background/45">
@@ -106,22 +103,23 @@ const PlayerList = ({ players, bedrock, onSelect }: PlayerListProps) => {
 											player.online ? "bg-primary/10 text-primary" : "text-muted-foreground",
 										)}
 									>
-										{player.online
-											? t("servers.players.online", { defaultValue: "Online" })
-											: t("servers.players.offline", { defaultValue: "Offline" })}
+										{player.online ? t("servers.players.online") : t("servers.players.offline")}
 									</span>
 								</div>
 								{player.details && !bedrock && (
 									<p className="mt-1 text-xs wrap-anywhere text-muted-foreground">
-										{formatWorldId(player.details.dimension)} · {Math.floor(player.details.x)},{" "}
-										{Math.floor(player.details.y)}, {Math.floor(player.details.z)}
+										{t("servers.players.location", {
+											dimension: formatDimensionName(player.details.dimension, t),
+											x: formatNumber(Math.floor(player.details.x), locale, { useGrouping: false }),
+											y: formatNumber(Math.floor(player.details.y), locale, { useGrouping: false }),
+											z: formatNumber(Math.floor(player.details.z), locale, { useGrouping: false }),
+										})}
 									</p>
 								)}
 								{!player.online && validDate && (
 									<p className="mt-1 text-xs text-muted-foreground">
 										{t("servers.players.lastSeen", {
-											defaultValue: "Last seen {{date}}",
-											date: dateFormat.format(lastSeen),
+											date: formatDateTime(lastSeen, locale),
 										})}
 									</p>
 								)}
@@ -164,9 +162,9 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 	const loading = (tab === "all" && known.isPending) || (running && online.isPending)
 	const showOnlineUnavailable = tab === "online" && !running
 	const tabs: SegmentedOption<PlayerView>[] = [
-		{ value: "all", label: t("servers.players.all", { defaultValue: "All players" }) },
-		{ value: "online", label: t("servers.players.online", { defaultValue: "Online" }) },
-		{ value: "access", label: t("servers.players.access", { defaultValue: "Access" }) },
+		{ value: "all", label: t("servers.players.all") },
+		{ value: "online", label: t("servers.players.online") },
+		{ value: "access", label: t("servers.players.access") },
 	]
 
 	const refresh = () => {
@@ -181,7 +179,7 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 	return (
 		<section
 			className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3 @sm:p-4"
-			aria-label={t("servers.tabs.players", { defaultValue: "Players" })}
+			aria-label={t("servers.tabs.players")}
 		>
 			<div className="flex min-w-0 flex-wrap items-center gap-2">
 				<SegmentedControl
@@ -194,7 +192,7 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 					<SearchInput
 						value={search}
 						onChange={setSearch}
-						placeholder={t("servers.players.search", { defaultValue: "Search players" })}
+						placeholder={t("servers.players.search")}
 					/>
 					{tab !== "access" && !showOnlineUnavailable && (
 						<Button
@@ -215,12 +213,7 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 				<>
 					{error && (
 						<p role="alert" className="text-sm wrap-anywhere text-destructive">
-							{getApiErrorMessage(
-								error,
-								t("servers.players.listFailed", {
-									defaultValue: "Could not load the player list.",
-								}),
-							)}
+							{getApiErrorMessage(error, t("servers.players.listFailed"))}
 						</p>
 					)}
 					{loading && players.length === 0 && (
@@ -231,9 +224,7 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 					{showOnlineUnavailable && (
 						<p className="flex items-center gap-2 rounded-xl border border-dashed border-border p-3 text-sm text-muted-foreground">
 							<UsersRound aria-hidden="true" className="size-4 shrink-0" />
-							{t("servers.players.onlineUnavailable", {
-								defaultValue: "Live players are shown when the server is running.",
-							})}
+							{t("servers.players.onlineUnavailable")}
 						</p>
 					)}
 					{!loading && !error && !showOnlineUnavailable && visible.length === 0 && (
@@ -242,8 +233,8 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 							{players.length > 0
 								? t("common.noResults")
 								: tab === "online"
-									? t("servers.players.noneOnline", { defaultValue: "No players are online." })
-									: t("servers.players.empty", { defaultValue: "No players have joined yet." })}
+									? t("servers.players.noneOnline")
+									: t("servers.players.empty")}
 						</p>
 					)}
 					{visible.length > 0 && (

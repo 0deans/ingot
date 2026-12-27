@@ -11,6 +11,9 @@ import {
 } from "@/features/servers/components/world/worldMapModel"
 import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatDimensionName, formatWorldGameMode } from "@/shared/i18n/domainLabels"
+import { formatList, formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import {
 	Dialog,
@@ -35,22 +38,27 @@ interface ItemListProps {
 
 const ItemList = ({ title, items }: ItemListProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	return (
 		<details className="min-w-0 rounded-xl border border-border p-3">
 			<summary className="cursor-pointer text-sm font-medium">
-				{title} <span className="text-muted-foreground">({items.length})</span>
+				{t("common.valueWithCount", {
+					label: title,
+					count: formatNumber(items.length, locale),
+				})}
 			</summary>
 			{items.length === 0 && (
-				<p className="mt-2 text-xs text-muted-foreground">
-					{t("servers.players.emptyItems", { defaultValue: "No items recorded." })}
-				</p>
+				<p className="mt-2 text-xs text-muted-foreground">{t("servers.players.emptyItems")}</p>
 			)}
 			<ul className="mt-2 grid min-w-0 gap-2 sm:grid-cols-2">
 				{items.map((item, index) => {
-					const label = item.customName || formatWorldId(item.id)
+					const label = item.customName || formatWorldId(item.id, t)
 					const enchantments = item.enchantments.map((enchantment) => {
-						return `${formatWorldId(enchantment.id)} ${enchantment.level}`
+						return t("servers.players.enchantmentLevel", {
+							name: formatWorldId(enchantment.id, t),
+							level: formatNumber(enchantment.level, locale),
+						})
 					})
 					return (
 						<li
@@ -58,19 +66,21 @@ const ItemList = ({ title, items }: ItemListProps) => {
 							className="rounded-lg bg-foreground/5 p-2 text-xs wrap-anywhere"
 						>
 							<p>
-								{label} <span className="text-muted-foreground">×{item.count}</span>
+								{label}{" "}
+								<span className="text-muted-foreground">
+									{t("servers.players.itemCount", { count: formatNumber(item.count, locale) })}
+								</span>
 							</p>
 							{item.maxDamage !== null && (
 								<p className="text-muted-foreground">
 									{t("servers.players.durability", {
-										defaultValue: "Durability {{remaining}} / {{max}}",
-										remaining: Math.max(0, item.maxDamage - item.damage),
-										max: item.maxDamage,
+										remaining: formatNumber(Math.max(0, item.maxDamage - item.damage), locale),
+										max: formatNumber(item.maxDamage, locale),
 									})}
 								</p>
 							)}
 							{enchantments.length > 0 && (
-								<p className="text-primary">{enchantments.join(" · ")}</p>
+								<p className="text-primary">{formatList(enchantments, locale)}</p>
 							)}
 						</li>
 					)
@@ -87,6 +97,7 @@ interface PlayerDetailsViewProps {
 
 const PlayerDetailsView = ({ player, onShowOnMap }: PlayerDetailsViewProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const coordinates = [player.x, player.y, player.z]
 	const hasLocation = Boolean(player.dimension) && coordinates.every(Number.isFinite)
 	const equipment = [player.head, player.chest, player.legs, player.feet, player.offhand].filter(
@@ -97,23 +108,29 @@ const PlayerDetailsView = ({ player, onShowOnMap }: PlayerDetailsViewProps) => {
 	const facts = [
 		{
 			key: "gamemode",
-			title: t("servers.players.gameMode", { defaultValue: "Game mode" }),
-			value: player.gamemode,
+			title: t("servers.players.gameMode"),
+			value: formatWorldGameMode(player.gamemode, t),
 		},
 		{
 			key: "health",
-			title: t("servers.players.health", { defaultValue: "Health" }),
-			value: `${player.health} / ${player.maxHealth}`,
+			title: t("servers.players.health"),
+			value: t("units.ratio", {
+				current: formatNumber(player.health, locale),
+				total: formatNumber(player.maxHealth, locale),
+			}),
 		},
 		{
 			key: "hunger",
-			title: t("servers.players.hunger", { defaultValue: "Hunger" }),
-			value: `${player.food} / 20`,
+			title: t("servers.players.hunger"),
+			value: t("units.ratio", {
+				current: formatNumber(player.food, locale),
+				total: formatNumber(20, locale),
+			}),
 		},
 		{
 			key: "experience",
-			title: t("servers.players.experience", { defaultValue: "Experience level" }),
-			value: player.xpLevel,
+			title: t("servers.players.experience"),
+			value: formatNumber(player.xpLevel, locale),
 		},
 	]
 
@@ -132,7 +149,12 @@ const PlayerDetailsView = ({ player, onShowOnMap }: PlayerDetailsViewProps) => {
 			{hasLocation && (
 				<div className="flex flex-wrap items-center justify-between gap-2 text-xs">
 					<span className="wrap-anywhere text-muted-foreground">
-						{formatWorldId(player.dimension)} · {coordinates.map(Math.floor).join(", ")}
+						{t("servers.players.location", {
+							dimension: formatDimensionName(player.dimension, t),
+							x: formatNumber(Math.floor(player.x), locale, { useGrouping: false }),
+							y: formatNumber(Math.floor(player.y), locale, { useGrouping: false }),
+							z: formatNumber(Math.floor(player.z), locale, { useGrouping: false }),
+						})}
 					</span>
 					{onShowOnMap && (
 						<Button
@@ -144,33 +166,27 @@ const PlayerDetailsView = ({ player, onShowOnMap }: PlayerDetailsViewProps) => {
 							}}
 						>
 							<MapPin aria-hidden="true" />
-							{t("servers.players.showOnMap", { defaultValue: "Show on map" })}
+							{t("servers.players.showOnMap")}
 						</Button>
 					)}
 				</div>
 			)}
-			<ItemList
-				title={t("servers.players.equipment", { defaultValue: "Equipment" })}
-				items={equipment}
-			/>
-			<ItemList
-				title={t("servers.players.inventory", { defaultValue: "Inventory" })}
-				items={player.inventory}
-			/>
-			<ItemList
-				title={t("servers.players.enderChest", { defaultValue: "Ender chest" })}
-				items={player.enderItems}
-			/>
+			<ItemList title={t("servers.players.equipment")} items={equipment} />
+			<ItemList title={t("servers.players.inventory")} items={player.inventory} />
+			<ItemList title={t("servers.players.enderChest")} items={player.enderItems} />
 			{player.effects.length > 0 && (
 				<details className="rounded-xl border border-border p-3">
 					<summary className="cursor-pointer text-sm font-medium">
-						{t("servers.players.effects", { defaultValue: "Status effects" })}
+						{t("servers.players.effects")}
 					</summary>
 					<ul className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
 						{player.effects.map((effect) => {
 							return (
 								<li key={effect.id}>
-									{formatWorldId(effect.id)} · {effect.amplifier + 1}
+									{t("servers.players.effectLevel", {
+										name: formatWorldId(effect.id, t),
+										level: formatNumber(effect.amplifier + 1, locale),
+									})}
 								</li>
 							)
 						})}
@@ -208,19 +224,14 @@ const PlayerProfileDialog = ({
 				<DialogHeader className="pr-8">
 					<DialogTitle className="wrap-anywhere">{name}</DialogTitle>
 					<DialogDescription>
-						{online
-							? t("servers.players.live", { defaultValue: "Live player data" })
-							: t("servers.players.saved", { defaultValue: "Last saved player data" })}
+						{online ? t("servers.players.live") : t("servers.players.saved")}
 					</DialogDescription>
 				</DialogHeader>
 				{profile.isPending && <p role="status">{t("common.loading")}</p>}
 				{profile.isError && (
 					<div className="flex flex-wrap items-center gap-2">
 						<p role="alert" className="text-sm wrap-anywhere text-destructive">
-							{getApiErrorMessage(
-								profile.error,
-								t("servers.players.loadFailed", { defaultValue: "Could not load player details." }),
-							)}
+							{getApiErrorMessage(profile.error, t("servers.players.loadFailed"))}
 						</p>
 						<Button
 							type="button"
@@ -235,11 +246,7 @@ const PlayerProfileDialog = ({
 					</div>
 				)}
 				{player && bedrock && (
-					<p className="text-sm text-muted-foreground">
-						{t("servers.players.bedrockNote", {
-							defaultValue: "Bedrock does not provide full player inventory or statistics here.",
-						})}
-					</p>
+					<p className="text-sm text-muted-foreground">{t("servers.players.bedrockNote")}</p>
 				)}
 				{player && !bedrock && <PlayerDetailsView player={player} onShowOnMap={onShowOnMap} />}
 				{allowModeration && <PlayerModeration serverId={server.id} name={name} />}

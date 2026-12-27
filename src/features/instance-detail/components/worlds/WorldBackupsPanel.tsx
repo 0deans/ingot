@@ -7,18 +7,11 @@ import {
 	useDeleteWorldBackup,
 	useWorldBackups,
 } from "@/features/worlds/api/worldsApi"
+import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatBytes } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
-
-const formatBytes = (bytes: number): string => {
-	if (bytes < 1024) {
-		return `${bytes} B`
-	}
-	if (bytes < 1024 * 1024) {
-		return `${(bytes / 1024).toFixed(1)} KB`
-	}
-	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
 
 interface WorldBackupsListProps {
 	instanceId: string
@@ -27,6 +20,7 @@ interface WorldBackupsListProps {
 
 const WorldBackupsList = ({ instanceId, folderName }: WorldBackupsListProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const { data: backups, isLoading, isError } = useWorldBackups(instanceId, folderName)
 	const deleteBackupMutation = useDeleteWorldBackup()
 
@@ -62,7 +56,10 @@ const WorldBackupsList = ({ instanceId, folderName }: WorldBackupsListProps) => 
 						<div className="min-w-0 flex-1">
 							<p className="truncate font-mono text-[11px] text-foreground">{backup.fileName}</p>
 							<p className="text-[11px] text-muted-foreground">
-								{formatBytes(backup.sizeBytes)} • {formatRelativeTimestamp(backup.createdAt)}
+								{t("common.metaPair", {
+									first: formatBytes(backup.sizeBytes, locale, t),
+									second: formatRelativeTimestamp(backup.createdAt, undefined, t, locale),
+								})}
 							</p>
 						</div>
 						{isConfirming ? (
@@ -92,7 +89,10 @@ const WorldBackupsList = ({ instanceId, folderName }: WorldBackupsListProps) => 
 												},
 												onError: (err) => {
 													toast.error(t("instanceDetail.worlds.deleteBackupError"), {
-														description: String(err),
+														description: getApiErrorMessage(
+															err,
+															t("instanceDetail.worlds.deleteBackupError"),
+														),
 													})
 												},
 											},
@@ -150,7 +150,10 @@ const WorldBackupsPanel = ({ instanceId, folderName }: WorldBackupsPanelProps) =
 							{
 								onError: (err) => {
 									toast.error(t("instanceDetail.worlds.createBackupError"), {
-										description: String(err),
+										description: getApiErrorMessage(
+											err,
+											t("instanceDetail.worlds.createBackupError"),
+										),
 									})
 								},
 							},

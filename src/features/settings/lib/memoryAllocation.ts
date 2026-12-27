@@ -1,3 +1,5 @@
+import { formatGigabytesNumber } from "@/shared/i18n/formatters"
+
 export const RAM_PRESETS_GB = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32] as const
 
 export interface JavaMemoryRangeValue {
@@ -55,8 +57,8 @@ export const getPlatformMaxAllocatableMemoryMb = (
 	return getMaxAllocatableMemoryMb(totalMemoryMb)
 }
 
-export const formatRamGb = (memoryMb: number): string => {
-	return (memoryMb / 1024).toFixed(1).replace(/\.0$/, "")
+export const formatRamGb = (memoryMb: number, locale?: string): string => {
+	return formatGigabytesNumber(memoryMb, locale)
 }
 
 export const clampMemoryRange = (

@@ -127,7 +127,7 @@ const CapsuleGroupMenu = ({
 									{activeGroupSection.items.map((item) => {
 										const ItemIcon = item.icon
 										const itemLabel = t(item.labelKey)
-										const itemBadge = item.badgeKey ? t(item.badgeKey) : item.badge
+										const itemBadge = item.badgeKey ? t(item.badgeKey) : undefined
 										const itemActive = isNavItemActive(currentPath, item.path)
 
 										return (

@@ -9,6 +9,8 @@ import {
 } from "@/features/play/hooks/useSelectedLaunchTarget"
 import { getColorTagDefinition } from "@/features/play/instanceModel"
 import { useMemorySettings } from "@/features/settings/api/settingsApi"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 
@@ -25,10 +27,13 @@ const buildLaunchStripViewModel = (
 	target: SelectedLaunchTarget,
 	ramGb: number | undefined,
 	t: TFunction,
+	locale: string,
 ): LaunchStripViewModel => {
 	if (target.kind === "bedrock") {
 		const versionLabel =
-			target.isInstalled && target.version ? `v${target.version}` : t("bedrock.notInstalled")
+			target.isInstalled && target.version
+				? t("common.versionPrefixed", { version: target.version })
+				: t("bedrock.notInstalled")
 
 		let playLabel = t("common.install")
 		if (target.isLaunching) {
@@ -41,7 +46,10 @@ const buildLaunchStripViewModel = (
 			dotClassName: "bg-emerald-500",
 			dotStyle: undefined,
 			title: t("bedrock.title"),
-			subtitle: `${t("play.engines.bedrock", "Bedrock")} · ${versionLabel}`,
+			subtitle: t("play.bedrock.mobileSubtitle", {
+				engine: t("play.engines.bedrock"),
+				version: versionLabel,
+			}),
 			isRunning: false,
 			playLabel,
 		}
@@ -51,7 +59,12 @@ const buildLaunchStripViewModel = (
 	const playLabel = target.isLaunching ? t("common.launching") : t("common.play")
 	let subtitle = target.instance.gameVersion
 	if (ramGb !== undefined) {
-		subtitle = `${subtitle} · ${t("shell.mobileRam", { ramGb })}`
+		subtitle = t("common.metaPair", {
+			first: subtitle,
+			second: t("shell.mobileRam", {
+				ramGb: formatNumber(ramGb, locale, { maximumFractionDigits: 1 }),
+			}),
+		})
 	}
 
 	return {
@@ -66,6 +79,7 @@ const buildLaunchStripViewModel = (
 
 const MobileLaunchStrip = () => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const isAndroid = isAndroidApp()
 	const { target, actions } = useSelectedLaunchTarget()
 	const isAndroidHorizon =
@@ -80,7 +94,7 @@ const MobileLaunchStrip = () => {
 		return null
 	}
 
-	const view = buildLaunchStripViewModel(target, maxRamGb, t)
+	const view = buildLaunchStripViewModel(target, maxRamGb, t, locale)
 
 	const identityContent = (
 		<>

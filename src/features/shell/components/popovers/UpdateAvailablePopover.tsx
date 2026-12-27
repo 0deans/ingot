@@ -6,6 +6,7 @@ import {
 	resolveCenteredTitlebarPopoverStyle,
 	type PopoverAnchorRect,
 } from "@/features/shell/components/popovers/AccountSwitcherPopover"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { cn } from "@/shared/lib/utils"
 import {
 	formatUpdateInstallLabel,
@@ -40,6 +41,7 @@ const UpdateAvailablePopover = ({
 	onDismiss,
 }: UpdateAvailablePopoverProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 
 	useEffect(() => {
 		if (!open) {
@@ -64,6 +66,7 @@ const UpdateAvailablePopover = ({
 		downloadProgress,
 		t("shell.update.installing"),
 		t("shell.update.updateNow"),
+		locale,
 	)
 
 	return (

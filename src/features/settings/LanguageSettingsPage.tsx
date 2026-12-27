@@ -51,8 +51,10 @@ const LanguageSettingsPage = () => {
 		return resolveEffectiveLocale(language, systemLocale)
 	}, [language, systemLocale])
 	const filteredLanguages = useMemo(() => {
-		return filterLanguages(searchQuery)
-	}, [searchQuery])
+		return filterLanguages(searchQuery, (code) => {
+			return t(LANGUAGE_NAME_KEYS[code])
+		})
+	}, [searchQuery, t])
 	const formatPreview = useMemo(() => {
 		return formatLocalePreview(effectiveLocale)
 	}, [effectiveLocale])
@@ -90,7 +92,10 @@ const LanguageSettingsPage = () => {
 	const systemLocaleLabel =
 		systemLanguageMeta.nativeName === systemTranslatedName
 			? systemLanguageMeta.nativeName
-			: `${systemLanguageMeta.nativeName} (${systemTranslatedName})`
+			: t("common.parenthesized", {
+					label: systemLanguageMeta.nativeName,
+					detail: systemTranslatedName,
+				})
 
 	const handleSelectLanguage = (nextPreference: LauncherLanguagePreference) => {
 		setLanguage(nextPreference)

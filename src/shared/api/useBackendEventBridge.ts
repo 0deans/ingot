@@ -8,6 +8,7 @@ import { remoteKeys } from "@/features/settings/api/remoteApi"
 import { settingsKeys } from "@/features/settings/api/settingsApi"
 import { appKeys } from "@/features/shell/api/appApi"
 import { rpc } from "@/shared/api/rpc"
+import { formatList } from "@/shared/i18n/formatters"
 import { i18n } from "@/shared/i18n/i18n"
 import { notifyBackgroundEvent } from "@/shared/lib/notify"
 import { isAndroidApp } from "@/shared/lib/platform"
@@ -66,7 +67,7 @@ export const useBackendEventBridge = () => {
 						const instanceName = foundInstance?.name ?? event.instanceId
 						const title = i18n.t("play.crashAlert.title", {
 							name: instanceName,
-							code: event.exitCode ?? "?",
+							code: event.exitCode ?? i18n.t("common.unknownValueShort"),
 						})
 						const fallbackExcerpt = firstNonEmptyLine(event.excerpt)
 						notifyBackgroundEvent({
@@ -84,7 +85,6 @@ export const useBackendEventBridge = () => {
 					rpc.events.on_version_change_crash.on((event) => {
 						const isServer = event.targetKind === "server"
 						const title = i18n.t("play.crashAlert.afterUpdateTitle", {
-							defaultValue: "{{name}} crashed after updating to {{version}}",
 							name: event.name,
 							version: event.toGameVersion,
 						})
@@ -95,8 +95,7 @@ export const useBackendEventBridge = () => {
 						const message =
 							suspectTitles.length > 0
 								? i18n.t("play.crashAlert.suspects", {
-										defaultValue: "Possible culprits: {{names}}",
-										names: suspectTitles.join(", "),
+										names: formatList(suspectTitles),
 									})
 								: firstExcerptLine
 						notifyBackgroundEvent({
@@ -119,7 +118,7 @@ export const useBackendEventBridge = () => {
 					rpc.events.on_server_crash.on((event) => {
 						const title = i18n.t("play.crashAlert.title", {
 							name: event.serverName,
-							code: event.exitCode ?? "?",
+							code: event.exitCode ?? i18n.t("common.unknownValueShort"),
 						})
 						const fallbackExcerpt = firstNonEmptyLine(event.excerpt)
 						notifyBackgroundEvent({

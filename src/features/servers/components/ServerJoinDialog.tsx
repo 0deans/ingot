@@ -77,51 +77,28 @@ const ServerJoinDialog = ({ server, ready, onClose }: ServerJoinDialogProps) => 
 				showCloseButton={!launch.isPending}
 			>
 				<DialogHeader>
-					<DialogTitle>
-						{t("servers.join.title", { name: server.name, defaultValue: "Join {{name}}" })}
-					</DialogTitle>
-					<DialogDescription>
-						{t("servers.join.choose", {
-							defaultValue: "Choose a matching Java instance to connect to this server.",
-						})}
-					</DialogDescription>
+					<DialogTitle>{t("servers.join.title", { name: server.name })}</DialogTitle>
+					<DialogDescription>{t("servers.join.choose")}</DialogDescription>
 				</DialogHeader>
 				{instances.isPending && <p role="status">{t("common.loading")}</p>}
 				{instances.isError && (
-					<p role="alert">
-						{getApiErrorMessage(
-							instances.error,
-							t("servers.join.loadFailed", { defaultValue: "Could not load your instances." }),
-						)}
-					</p>
+					<p role="alert">{getApiErrorMessage(instances.error, t("servers.join.loadFailed"))}</p>
 				)}
 				{account.isError && (
-					<p role="alert">
-						{getApiErrorMessage(
-							account.error,
-							t("servers.join.accountFailed", {
-								defaultValue: "Could not load your active account.",
-							}),
-						)}
-					</p>
+					<p role="alert">{getApiErrorMessage(account.error, t("servers.join.accountFailed"))}</p>
 				)}
 				{!account.isLoading && !account.isError && !account.activeAccount && (
-					<p className="text-muted-foreground">
-						{t("servers.join.accountRequired", {
-							defaultValue: "Select an active account to launch an instance.",
-						})}
-					</p>
+					<p className="text-muted-foreground">{t("servers.join.accountRequired")}</p>
 				)}
 				{instances.isSuccess && matching.length === 0 ? (
 					<div className="flex flex-col items-start gap-2">
 						<p className="text-muted-foreground">
 							{t("servers.join.noMatch", {
 								version: server.gameVersion,
-								defaultValue: "No Java instance matches {{version}}.",
 							})}
 						</p>
 						<Link to="/instances/new" className={buttonVariants({ variant: "outline" })}>
-							{t("servers.join.createInstance", { defaultValue: "Create instance" })}
+							{t("servers.join.createInstance")}
 						</Link>
 					</div>
 				) : (
@@ -131,10 +108,7 @@ const ServerJoinDialog = ({ server, ready, onClose }: ServerJoinDialogProps) => 
 							onValueChange={setPickedId}
 							disabled={launch.isPending}
 						>
-							<SelectTrigger
-								aria-label={t("servers.join.instance", { defaultValue: "Client instance" })}
-								className="w-full min-w-0"
-							>
+							<SelectTrigger aria-label={t("servers.join.instance")} className="w-full min-w-0">
 								<SelectValue>{selected?.name}</SelectValue>
 							</SelectTrigger>
 							<SelectContent>
@@ -150,12 +124,7 @@ const ServerJoinDialog = ({ server, ready, onClose }: ServerJoinDialogProps) => 
 					)
 				)}
 				{launch.isError && (
-					<p role="alert">
-						{getApiErrorMessage(
-							launch.error,
-							t("servers.join.failed", { defaultValue: "Could not launch the instance." }),
-						)}
-					</p>
+					<p role="alert">{getApiErrorMessage(launch.error, t("servers.join.failed"))}</p>
 				)}
 				<Button
 					disabled={!canJoin}

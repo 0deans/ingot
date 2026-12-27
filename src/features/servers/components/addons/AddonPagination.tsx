@@ -24,10 +24,10 @@ const AddonPagination = ({ page, hasNext, changePage }: AddonPaginationProps) =>
 				}}
 				className="min-h-11 pointer-fine:min-h-0"
 			>
-				{t("servers.addons.previous", { defaultValue: "Previous page" })}
+				{t("servers.addons.previous")}
 			</Button>
 			<span className="px-1 text-xs text-muted-foreground">
-				{t("servers.addons.page", { defaultValue: "Page {{page}}", page: page + 1 })}
+				{t("servers.addons.page", { page: page + 1 })}
 			</span>
 			<Button
 				type="button"
@@ -38,7 +38,7 @@ const AddonPagination = ({ page, hasNext, changePage }: AddonPaginationProps) =>
 				}}
 				className="min-h-11 pointer-fine:min-h-0"
 			>
-				{t("servers.addons.next", { defaultValue: "Next page" })}
+				{t("servers.addons.next")}
 			</Button>
 		</div>
 	)
