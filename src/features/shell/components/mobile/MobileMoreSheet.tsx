@@ -92,7 +92,7 @@ const MobileMoreSheet = ({
 											onClose()
 										}}
 										className={cn(
-											"flex items-center gap-2.5 rounded-2xl border px-3 py-2.5",
+											"flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5",
 											isLastOddItem && "col-span-2",
 											isActive
 												? "border-primary/40 bg-primary/14 text-foreground"
@@ -100,11 +100,11 @@ const MobileMoreSheet = ({
 										)}
 									>
 										<Icon className="size-4 shrink-0 text-primary" />
-										<span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">
+										<span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-tight font-medium">
 											{t(item.labelKey)}
 										</span>
 										{badgeText ? (
-											<span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+											<span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-primary">
 												{badgeText}
 											</span>
 										) : null}

@@ -884,7 +884,7 @@
 		"chooseVersion": "Vybrat verzi",
 		"installTitle": "Instalovat {{name}}",
 		"installing": "Instalace…",
-		"installingPercent": "Instalace… {{percent}}%",
+		"installingPercent": "Instalace… {{percent}}",
 		"installingNamed": "Instalace {{name}}…",
 		"installingPackSubtitle": "Stahování a nastavení modpacku…",
 		"installingFileSubtitle": "Instalace do {{instance}}…",

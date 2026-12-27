@@ -884,7 +884,7 @@
 		"chooseVersion": "Выбраць версію",
 		"installTitle": "Усталяваць {{name}}",
 		"installing": "Усталяванне…",
-		"installingPercent": "Усталяванне… {{percent}}%",
+		"installingPercent": "Усталяванне… {{percent}}",
 		"installingNamed": "Усталяванне {{name}}…",
 		"installingPackSubtitle": "Спампоўванне і наладка модпака…",
 		"installingFileSubtitle": "Усталяванне ў {{instance}}…",

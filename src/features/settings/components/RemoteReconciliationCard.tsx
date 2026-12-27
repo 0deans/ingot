@@ -228,7 +228,7 @@ const RemoteReconciliationCard = () => {
 			return (
 				<div
 					role="alert"
-					className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-3"
+					className="flex flex-col items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-3 sm:flex-row sm:items-start sm:justify-between"
 				>
 					<div className="flex min-w-0 flex-1 items-start gap-2.5">
 						<AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />

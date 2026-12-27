@@ -850,7 +850,7 @@
 		"chooseVersion": "Нұсқаны таңдау",
 		"installTitle": "{{name}} орнату",
 		"installing": "Орнатылуда…",
-		"installingPercent": "Орнатылуда… {{percent}}%",
+		"installingPercent": "Орнатылуда… {{percent}}",
 		"installingNamed": "{{name}} орнатылуда…",
 		"installingPackSubtitle": "Модпак жүктеліп, бапталуда…",
 		"installingFileSubtitle": "{{instance}} данасына орнатылуда…",

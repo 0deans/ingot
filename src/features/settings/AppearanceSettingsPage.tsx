@@ -205,7 +205,7 @@ const AppearanceSettingsPage = () => {
 					</div>
 
 					{isMobile ? (
-						<span className="inline-flex items-center gap-1 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[10.5px] font-medium text-muted-foreground">
+						<span className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-border bg-foreground/5 px-2.5 py-1.5 text-[10.5px] leading-snug font-medium text-muted-foreground">
 							<Monitor className="size-3 shrink-0" />
 							<span>{t("settings.appearance.mobileLayoutOnly")}</span>
 						</span>

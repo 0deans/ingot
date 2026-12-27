@@ -884,7 +884,7 @@
 		"chooseVersion": "Wybierz wersję",
 		"installTitle": "Zainstaluj {{name}}",
 		"installing": "Instalowanie…",
-		"installingPercent": "Instalowanie… {{percent}}%",
+		"installingPercent": "Instalowanie… {{percent}}",
 		"installingNamed": "Instalowanie {{name}}…",
 		"installingPackSubtitle": "Pobieranie i konfigurowanie paczki modów…",
 		"installingFileSubtitle": "Instalowanie do {{instance}}…",

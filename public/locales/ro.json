@@ -867,7 +867,7 @@
 		"chooseVersion": "Alege versiunea",
 		"installTitle": "Instalează {{name}}",
 		"installing": "Se instalează…",
-		"installingPercent": "Se instalează… {{percent}}%",
+		"installingPercent": "Se instalează… {{percent}}",
 		"installingNamed": "Se instalează {{name}}…",
 		"installingPackSubtitle": "Se descarcă și se configurează modpack-ul…",
 		"installingFileSubtitle": "Se instalează în {{instance}}…",

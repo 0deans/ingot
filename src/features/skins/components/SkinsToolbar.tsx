@@ -187,13 +187,13 @@ const SkinsToolbar = () => {
 					options={tabOptions}
 					tone="emerald"
 					layoutId="skins-page-tabs"
-					className="w-full overflow-x-auto sm:w-fit [&>button]:flex-1 [&>button]:justify-center sm:[&>button]:flex-none"
+					className="w-full overflow-x-auto sm:w-fit"
 				/>
 			</div>
 
 			<AnimatedCollapse show={tab !== "upload"}>
-				<div className="flex flex-col gap-2 p-0.5 sm:flex-row sm:items-center">
-					<div className="min-w-0 flex-1">
+				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-0.5 sm:flex sm:flex-nowrap">
+					<div className="min-w-0 sm:flex-1">
 						<SearchInput
 							value={queryInput}
 							onChange={handleSearchChange}
@@ -201,10 +201,27 @@ const SkinsToolbar = () => {
 						/>
 					</div>
 
-					<div className="flex items-center">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						disabled={isRefreshing}
+						aria-label={t("skins.refreshAria")}
+						onClick={() => {
+							void handleRefresh()
+						}}
+						className="h-9 shrink-0 cursor-pointer rounded-xl px-3 text-xs sm:order-last md:h-8"
+					>
+						<RefreshCw className={cn("size-3.5 shrink-0", isRefreshing && "animate-spin")} />
+						<span className="hidden md:inline">{t("skins.refresh")}</span>
+					</Button>
+
+					<div className="col-span-2 flex min-w-0 items-center gap-2 sm:contents">
 						<Select value={model} onValueChange={handleModelChange}>
 							<SelectTrigger className="h-9 min-w-0 flex-1 rounded-xl text-xs sm:w-40 sm:flex-none md:h-8">
-								<SelectValue>{modelLabels[model]}</SelectValue>
+								<SelectValue className="min-w-0 flex-1 truncate text-left">
+									{modelLabels[model]}
+								</SelectValue>
 							</SelectTrigger>
 							<SelectContent>
 								<SelectItem value="any">{t("skins.modelFilter.any")}</SelectItem>
@@ -217,45 +234,28 @@ const SkinsToolbar = () => {
 							{tab === "catalog" ? (
 								<motion.div
 									key="skins-sort-slot"
-									initial={{ width: 0, opacity: 0 }}
-									animate={{ width: 168, opacity: 1 }}
-									exit={{ width: 0, opacity: 0 }}
+									initial={{ opacity: 0, scale: 0.96 }}
+									animate={{ opacity: 1, scale: 1 }}
+									exit={{ opacity: 0, scale: 0.96 }}
 									transition={SORT_TRANSITION}
-									className="shrink-0 overflow-hidden"
+									className="min-w-0 flex-1 sm:w-48 sm:flex-none"
 								>
-									<div className="pl-2">
-										<Select value={sort} onValueChange={handleSortChange}>
-											<SelectTrigger className="h-9 w-full min-w-0 rounded-xl text-xs md:h-8">
-												<SelectValue className="min-w-0 flex-1 truncate text-left">
-													{sortLabels[sort]}
-												</SelectValue>
-											</SelectTrigger>
-											<SelectContent>
-												<SelectItem value="wearers">{t("skins.sorts.wearers")}</SelectItem>
-												<SelectItem value="latest">{t("skins.sorts.latest")}</SelectItem>
-												<SelectItem value="views">{t("skins.sorts.views")}</SelectItem>
-												<SelectItem value="cubes">{t("skins.sorts.cubes")}</SelectItem>
-											</SelectContent>
-										</Select>
-									</div>
+									<Select value={sort} onValueChange={handleSortChange}>
+										<SelectTrigger className="h-9 w-full min-w-0 rounded-xl text-xs md:h-8">
+											<SelectValue className="min-w-0 flex-1 truncate text-left">
+												{sortLabels[sort]}
+											</SelectValue>
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="wearers">{t("skins.sorts.wearers")}</SelectItem>
+											<SelectItem value="latest">{t("skins.sorts.latest")}</SelectItem>
+											<SelectItem value="views">{t("skins.sorts.views")}</SelectItem>
+											<SelectItem value="cubes">{t("skins.sorts.cubes")}</SelectItem>
+										</SelectContent>
+									</Select>
 								</motion.div>
 							) : null}
 						</AnimatePresence>
-
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={isRefreshing}
-							aria-label={t("skins.refreshAria")}
-							onClick={() => {
-								void handleRefresh()
-							}}
-							className="ml-2 h-9 shrink-0 cursor-pointer rounded-xl px-3 text-xs md:h-8"
-						>
-							<RefreshCw className={cn("size-3.5 shrink-0", isRefreshing && "animate-spin")} />
-							<span className="hidden md:inline">{t("skins.refresh")}</span>
-						</Button>
 					</div>
 				</div>
 			</AnimatedCollapse>

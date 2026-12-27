@@ -22,16 +22,18 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 	let statusBadge: ReactNode = null
 	if (isIncomplete) {
 		statusBadge = (
-			<span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-				<AlertTriangle className="size-3" />
-				<span>{t("instanceSettings.versionCard.recoveryNeeded")}</span>
+			<span className="inline-flex max-w-full shrink-0 items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300">
+				<AlertTriangle className="size-3 shrink-0" />
+				<span className="min-w-0 truncate">{t("instanceSettings.versionCard.recoveryNeeded")}</span>
 			</span>
 		)
 	} else if (hasBackup) {
 		statusBadge = (
-			<span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-				<RotateCcw className="size-3" />
-				<span>{t("instanceSettings.versionCard.backupAvailable")}</span>
+			<span className="inline-flex max-w-full shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-primary">
+				<RotateCcw className="size-3 shrink-0" />
+				<span className="min-w-0 truncate">
+					{t("instanceSettings.versionCard.backupAvailable")}
+				</span>
 			</span>
 		)
 	}

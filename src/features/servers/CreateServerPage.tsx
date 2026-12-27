@@ -73,20 +73,22 @@ const CreateServerPage = () => {
 					className="motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0"
 				>
 					{registry.isError && !registry.data ? (
-						<section className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
-							<p role="alert" className="min-w-0 flex-1 text-sm">
+						<section className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center">
+							<p role="alert" className="min-w-0 flex-1 text-sm wrap-anywhere">
 								{getApiErrorMessage(registry.error, t("servers.loadFailed"))}
 							</p>
-							<Button variant="outline" onClick={cancel}>
-								{t("common.cancel")}
-							</Button>
-							<Button
-								onClick={() => {
-									void registry.refetch()
-								}}
-							>
-								{t("common.retry")}
-							</Button>
+							<div className="flex shrink-0 flex-wrap items-center gap-2">
+								<Button variant="outline" onClick={cancel}>
+									{t("common.cancel")}
+								</Button>
+								<Button
+									onClick={() => {
+										void registry.refetch()
+									}}
+								>
+									{t("common.retry")}
+								</Button>
+							</div>
 						</section>
 					) : registry.data ? (
 						<ServerCreationForm

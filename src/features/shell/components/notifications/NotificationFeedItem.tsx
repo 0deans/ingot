@@ -102,17 +102,17 @@ const NotificationFeedItem = ({
 					}
 				}}
 			>
-				<div className="flex items-center gap-1.5">
+				<div className="flex flex-wrap items-center gap-1.5">
 					{!item.read ? (
 						<span
 							aria-label={t("shell.notifications.unreadDotAria")}
 							className={cn("size-1.5 shrink-0 rounded-full", LEVEL_DOT_CLASS[item.level])}
 						/>
 					) : null}
-					<span className="rounded bg-foreground/8 px-1.5 py-0.5 text-[9.5px] font-semibold text-muted-foreground">
+					<span className="shrink-0 rounded bg-foreground/8 px-1.5 py-0.5 text-[9.5px] font-semibold whitespace-nowrap text-muted-foreground">
 						{t(CATEGORY_LABEL_KEYS[item.category])}
 					</span>
-					<span className="text-[10px] text-muted-foreground tabular-nums">
+					<span className="shrink-0 text-[10px] whitespace-nowrap text-muted-foreground tabular-nums">
 						{formatNotificationTimeAgo(item.createdAt, undefined, t)}
 					</span>
 				</div>
@@ -135,10 +135,10 @@ const NotificationFeedItem = ({
 								onNavigateAction(item.id, item.action.route)
 							}
 						}}
-						className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-foreground/6 px-2.5 py-1 text-[10.5px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/14 hover:text-primary"
+						className="mt-2 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-full border border-border bg-foreground/6 px-2.5 py-1 text-[10.5px] font-semibold whitespace-nowrap text-foreground transition-colors hover:border-primary/40 hover:bg-primary/14 hover:text-primary"
 					>
-						<span>{item.action.label}</span>
-						<ArrowUpRight className="size-3" />
+						<span className="min-w-0 truncate">{item.action.label}</span>
+						<ArrowUpRight className="size-3 shrink-0" />
 					</button>
 				) : null}
 			</div>

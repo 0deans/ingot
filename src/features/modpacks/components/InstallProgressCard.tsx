@@ -20,11 +20,11 @@ const InstallProgressCard = ({ detail, percentage, hint, className }: InstallPro
 			role="status"
 			aria-live="polite"
 			className={cn(
-				"flex flex-col gap-2.5 rounded-xl border border-primary/25 bg-primary/7 p-3.5",
+				"flex w-full min-w-0 flex-col gap-2.5 overflow-hidden rounded-xl border border-primary/25 bg-primary/7 p-3.5",
 				className,
 			)}
 		>
-			<div className="flex items-center justify-between gap-2.5">
+			<div className="flex min-w-0 items-center justify-between gap-2.5">
 				<div className="flex min-w-0 items-center gap-2">
 					<Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin text-primary" />
 					<p className="min-w-0 truncate text-xs font-medium text-foreground">{detail}</p>

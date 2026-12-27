@@ -850,7 +850,7 @@
 		"chooseVersion": "Pilih Versi",
 		"installTitle": "Pasang {{name}}",
 		"installing": "Memasang…",
-		"installingPercent": "Memasang… {{percent}}%",
+		"installingPercent": "Memasang… {{percent}}",
 		"installingNamed": "Memasang {{name}}…",
 		"installingPackSubtitle": "Mengunduh dan menyiapkan modpack…",
 		"installingFileSubtitle": "Memasang ke {{instance}}…",

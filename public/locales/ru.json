@@ -884,7 +884,7 @@
 		"chooseVersion": "Выбрать версию",
 		"installTitle": "Установить {{name}}",
 		"installing": "Установка…",
-		"installingPercent": "Установка… {{percent}}%",
+		"installingPercent": "Установка… {{percent}}",
 		"installingNamed": "Установка {{name}}…",
 		"installingPackSubtitle": "Загрузка и настройка сборки…",
 		"installingFileSubtitle": "Установка в {{instance}}…",

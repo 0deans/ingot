@@ -850,7 +850,7 @@
 		"chooseVersion": "Sürüm Seç",
 		"installTitle": "{{name}} kur",
 		"installing": "Kuruluyor…",
-		"installingPercent": "Kuruluyor… %{{percent}}",
+		"installingPercent": "Kuruluyor… {{percent}}",
 		"installingNamed": "{{name}} kuruluyor…",
 		"installingPackSubtitle": "Mod paketi indiriliyor ve hazırlanıyor…",
 		"installingFileSubtitle": "{{instance}} profiline kuruluyor…",

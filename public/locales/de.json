@@ -850,7 +850,7 @@
 		"chooseVersion": "Version wählen",
 		"installTitle": "{{name}} installieren",
 		"installing": "Wird installiert…",
-		"installingPercent": "Wird installiert… {{percent}} %",
+		"installingPercent": "Wird installiert… {{percent}}",
 		"installingNamed": "{{name}} wird installiert…",
 		"installingPackSubtitle": "Modpack wird heruntergeladen und eingerichtet…",
 		"installingFileSubtitle": "Wird in {{instance}} installiert…",

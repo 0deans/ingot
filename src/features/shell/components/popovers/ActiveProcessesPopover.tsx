@@ -151,7 +151,7 @@ const ActiveProcessesPopover = ({
 	const stoppableCount = processes.filter((proc) => {
 		return !proc.isPendingInstall && !(proc.progress && proc.serverStatus === "starting")
 	}).length
-	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 384)
+	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 432)
 	const fallbackClass = anchoredStyle ? "" : "top-11 right-4"
 
 	return (
@@ -177,48 +177,49 @@ const ActiveProcessesPopover = ({
 						exit={{ opacity: 0, y: -8, scale: 0.97 }}
 						transition={{ duration: 0.16, ease: "easeOut" }}
 						className={cn(
-							"ingot-glass-elevated fixed z-60 flex w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl",
 							fallbackClass,
 						)}
 					>
-						<div className="flex items-center justify-between gap-2.5 border-b border-border px-3 py-2.5 sm:px-3.5">
+						<div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
 							<div className="flex min-w-0 items-center gap-2">
 								<Activity className="size-3.5 shrink-0 text-primary" />
 								<span className="truncate text-[12.5px] font-semibold text-popover-foreground">
 									{t("shell.processes.title")}
 								</span>
-								<span className="shrink-0 rounded-full bg-foreground/8 px-1.5 py-0.5 text-[10px] font-medium text-foreground/75">
+								<span className="shrink-0 rounded-full bg-foreground/8 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-foreground/75 tabular-nums">
 									{processes.length}
 								</span>
 							</div>
-							<div className="flex shrink-0 items-center gap-1.5">
-								{stoppableCount > 1 ? (
-									<button
-										type="button"
-										disabled={isStoppingAll || (stoppingIds !== undefined && stoppingIds.size > 0)}
-										onClick={onStopAll}
-										className="flex cursor-pointer items-center gap-1 rounded-lg bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-rose-600 transition-colors hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300"
-									>
-										{isStoppingAll ? (
-											<>
-												<Loader2 className="size-3 animate-spin" />
-												<span>{t("shell.processes.stopping")}</span>
-											</>
-										) : (
-											t("shell.processes.stopAll")
-										)}
-									</button>
-								) : null}
+							<button
+								type="button"
+								onClick={onClose}
+								aria-label={t("shell.processes.dismissAria")}
+								className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+							>
+								<X className="size-3.5" />
+							</button>
+						</div>
+
+						{stoppableCount > 1 ? (
+							<div className="flex flex-wrap items-center justify-end gap-2 border-b border-border/60 bg-foreground/2 px-3 py-1.5">
 								<button
 									type="button"
-									onClick={onClose}
-									aria-label={t("shell.processes.dismissAria")}
-									className="shrink-0 cursor-pointer rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+									disabled={isStoppingAll || (stoppingIds !== undefined && stoppingIds.size > 0)}
+									onClick={onStopAll}
+									className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-rose-600 transition-colors hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:text-rose-300"
 								>
-									<X className="size-3.5" />
+									{isStoppingAll ? (
+										<>
+											<Loader2 className="size-3 shrink-0 animate-spin" />
+											<span>{t("shell.processes.stopping")}</span>
+										</>
+									) : (
+										t("shell.processes.stopAll")
+									)}
 								</button>
 							</div>
-						</div>
+						) : null}
 
 						<div className="custom-scrollbar flex max-h-[min(60dvh,22rem)] flex-col gap-1.5 overflow-y-auto p-2">
 							<AnimatePresence initial={false}>
@@ -350,12 +351,12 @@ const ActiveProcessesPopover = ({
 													>
 														{isStopping ? (
 															<>
-																<Loader2 className="size-2.5 animate-spin" />
+																<Loader2 className="size-2.5 shrink-0 animate-spin" />
 																<span>{stoppingLabel}</span>
 															</>
 														) : (
 															<>
-																<Square className="size-2.5 fill-current" />
+																<Square className="size-2.5 shrink-0 fill-current" />
 																<span>{actionLabel}</span>
 															</>
 														)}

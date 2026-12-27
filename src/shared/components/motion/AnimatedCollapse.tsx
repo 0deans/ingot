@@ -80,7 +80,7 @@ const AnimatedCollapse = ({
 			aria-hidden={!show}
 			inert={!show}
 			className={cn(
-				"grid ease-[cubic-bezier(0.22,1,0.36,1)]",
+				"grid w-full min-w-0 grid-cols-1 ease-[cubic-bezier(0.22,1,0.36,1)]",
 				shouldReduceMotion
 					? "transition-none"
 					: "transition-[grid-template-rows,opacity] duration-200",
@@ -88,8 +88,10 @@ const AnimatedCollapse = ({
 				className,
 			)}
 		>
-			<div className={cn("min-h-0 overflow-clip", isExpanded && "[overflow-clip-margin:4px]")}>
-				<div className={innerClassName}>{children}</div>
+			<div
+				className={cn("min-h-0 min-w-0 overflow-clip", isExpanded && "[overflow-clip-margin:4px]")}
+			>
+				<div className={cn("min-w-0", innerClassName)}>{children}</div>
 			</div>
 		</div>
 	)

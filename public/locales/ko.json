@@ -850,7 +850,7 @@
 		"chooseVersion": "버전 선택",
 		"installTitle": "{{name}} 설치",
 		"installing": "설치 중…",
-		"installingPercent": "설치 중… {{percent}}%",
+		"installingPercent": "설치 중… {{percent}}",
 		"installingNamed": "{{name}} 설치 중…",
 		"installingPackSubtitle": "모드팩을 다운로드하고 설정하는 중…",
 		"installingFileSubtitle": "{{instance}}에 설치하는 중…",

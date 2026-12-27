@@ -850,7 +850,7 @@
 		"chooseVersion": "Chọn phiên bản",
 		"installTitle": "Cài đặt {{name}}",
 		"installing": "Đang cài đặt…",
-		"installingPercent": "Đang cài đặt… {{percent}}%",
+		"installingPercent": "Đang cài đặt… {{percent}}",
 		"installingNamed": "Đang cài đặt {{name}}…",
 		"installingPackSubtitle": "Đang tải và thiết lập modpack…",
 		"installingFileSubtitle": "Đang cài vào {{instance}}…",

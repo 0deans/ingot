@@ -850,7 +850,7 @@
 		"chooseVersion": "Verzió kiválasztása",
 		"installTitle": "{{name}} telepítése",
 		"installing": "Telepítés…",
-		"installingPercent": "Telepítés… {{percent}}%",
+		"installingPercent": "Telepítés… {{percent}}",
 		"installingNamed": "{{name}} telepítése…",
 		"installingPackSubtitle": "Modpack letöltése és beállítása…",
 		"installingFileSubtitle": "Telepítés ide: {{instance}}…",

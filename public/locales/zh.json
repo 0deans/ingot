@@ -850,7 +850,7 @@
 		"chooseVersion": "选择版本",
 		"installTitle": "安装 {{name}}",
 		"installing": "正在安装…",
-		"installingPercent": "正在安装… {{percent}}%",
+		"installingPercent": "正在安装… {{percent}}",
 		"installingNamed": "正在安装 {{name}}…",
 		"installingPackSubtitle": "正在下载并配置整合包…",
 		"installingFileSubtitle": "正在安装到 {{instance}}…",

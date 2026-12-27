@@ -850,7 +850,7 @@
 		"chooseVersion": "バージョンを選択",
 		"installTitle": "{{name}} をインストール",
 		"installing": "インストール中…",
-		"installingPercent": "インストール中… {{percent}}%",
+		"installingPercent": "インストール中… {{percent}}",
 		"installingNamed": "{{name}} をインストール中…",
 		"installingPackSubtitle": "Modパックをダウンロードしてセットアップしています…",
 		"installingFileSubtitle": "{{instance}} にインストール中…",
