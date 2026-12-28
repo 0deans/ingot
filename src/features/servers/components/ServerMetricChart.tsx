@@ -17,25 +17,23 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 
 	const [hoverSlot, setHoverSlot] = useState<number>()
 
-	const start = historyLength - values.length
 	let path = ""
 	let hasPrevious = false
 	let latestPoint: { x: number; y: number } | undefined
-	for (const [index, value] of values.entries()) {
+	for (const [x, value] of values.entries()) {
 		if (value === null) {
 			hasPrevious = false
 			continue
 		}
 
 		const y = chartHeight - 2 - (Math.min(Math.max(value, 0), max) / max) * (chartHeight - 4)
-		const x = start + index
 		path += `${hasPrevious ? "L" : "M"}${x},${y} `
 		hasPrevious = true
 		latestPoint = { x, y }
 	}
 
-	const latest = values.at(-1)
-	const active = hoverSlot === undefined ? latest : values[hoverSlot - start]
+	const hoverIndex = hoverSlot !== undefined && hoverSlot < values.length ? hoverSlot : undefined
+	const active = hoverIndex === undefined ? values.at(-1) : values[hoverIndex]
 	const observed = values.filter((value) => {
 		return value !== null
 	})
@@ -69,7 +67,8 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 					const bounds = event.currentTarget.getBoundingClientRect()
 					if (bounds.width > 0) {
 						const fraction = (event.clientX - bounds.left) / bounds.width
-						setHoverSlot(Math.round(fraction * chartWidth))
+						const position = Math.max(0, Math.min(1, fraction))
+						setHoverSlot(Math.round(position * chartWidth))
 					}
 				}}
 				onPointerLeave={() => {
@@ -100,7 +99,7 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 					/>
 					{latestPoint && (
 						<line
-							x1={latestPoint.x - 0.2}
+							x1={latestPoint.x === 0 ? 0.2 : latestPoint.x - 0.2}
 							x2={latestPoint.x}
 							y1={latestPoint.y}
 							y2={latestPoint.y}
@@ -110,10 +109,10 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 							vectorEffect="non-scaling-stroke"
 						/>
 					)}
-					{hoverSlot !== undefined && (
+					{hoverIndex !== undefined && (
 						<line
-							x1={hoverSlot}
-							x2={hoverSlot}
+							x1={hoverIndex}
+							x2={hoverIndex}
 							y1={0}
 							y2={chartHeight}
 							className="stroke-muted-foreground"
