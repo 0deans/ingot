@@ -1,11 +1,12 @@
 use jni::objects::{JClass, JObject, JValue};
 use jni::{errors::Result, JavaVM};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, RunEvent, WebviewWindowBuilder};
 
 pub(crate) use super::host_lifetime::LauncherLifetime;
-use super::host_lifetime::{lan_health, listener_health, ListenerHealth};
+use super::host_lifetime::{lan_health, listener_health, HostCheck, ListenerHealth, RelayRecovery};
 use super::AppRemoteManager;
+use ingot_remote::transport::HostRelayStatus;
 use ingot_remote::{ConnectivityMode, LanBindScope, RemoteRuntimeSnapshot};
 
 impl LauncherLifetime {
@@ -18,11 +19,17 @@ impl LauncherLifetime {
                 let requested = *remote.persistent_host.borrow();
                 if self.retain_host(requested, crate::app::lifecycle::is_quitting(app)) {
                     api.prevent_exit();
+                    remote.launcher_changed.notify_one();
                 }
             }
             // A fresh Activity has no Tauri window ID yet, so its Resume event is
             // not dispatched to window listeners. Attach after Tao drains its events.
-            RunEvent::MainEventsCleared if self.needs_window() => self.attach_launcher(app),
+            RunEvent::MainEventsCleared if self.needs_window() => {
+                self.attach_launcher(app);
+                if !self.needs_window() {
+                    crate::app::state(app).remote.launcher_changed.notify_one();
+                }
+            }
             RunEvent::Exit => crate::app::state(app).remote.bridge_cancel.cancel(),
             _ => {}
         }
@@ -64,25 +71,28 @@ pub(crate) fn supervise(app: AppHandle) {
     let mut demand = remote.persistent_host.subscribe();
     tauri::async_runtime::spawn(async move {
         let remote = &crate::app::state(&app).remote;
+        let mut recovery = RelayRecovery::default();
         loop {
             let enabled = *demand.borrow_and_update();
-            tokio::select! {
+            let check = tokio::select! {
                 biased;
                 _ = cancel.cancelled() => break,
                 changed = demand.changed() => {
                     if changed.is_err() {
                         break;
                     }
+                    recovery = RelayRecovery::default();
                     continue;
                 }
-                _ = tokio::time::sleep(Duration::from_secs(5)), if enabled => {}
-            }
-            inspect_host(remote).await;
+                _ = remote.launcher_changed.notified() => HostCheck::LauncherChanged,
+                _ = tokio::time::sleep(Duration::from_secs(5)), if enabled => HostCheck::Periodic,
+            };
+            inspect_host(remote, &mut recovery, check).await;
         }
     });
 }
 
-async fn inspect_host(remote: &AppRemoteManager) {
+async fn inspect_host(remote: &AppRemoteManager, recovery: &mut RelayRecovery, check: HostCheck) {
     // Serialize checks and rebinds with user opt-out and transport changes.
     let _transition = remote.host_transition.lock().await;
     if !*remote.persistent_host.borrow() || remote.bridge_cancel.is_cancelled() {
@@ -98,6 +108,31 @@ async fn inspect_host(remote: &AppRemoteManager) {
     };
     let health = current_health(&snapshot);
     publish_health(health == ListenerHealth::Listening);
+    if snapshot.host_state.is_listening()
+        && snapshot.effective_mode == Some(ConnectivityMode::Internet)
+    {
+        if snapshot.active_inbound_sessions > 0 || snapshot.pairing_active {
+            return;
+        }
+        if recovery.should_refresh(snapshot.host_relay_status, check, Instant::now())
+            || health == ListenerHealth::Rebind
+        {
+            let result = remote
+                .backend
+                .refresh_idle_internet_host(snapshot.host_generation)
+                .await;
+            match result {
+                Ok(updated) => {
+                    publish_health(current_health(&updated) == ListenerHealth::Listening)
+                }
+                Err(error) => {
+                    publish_health(false);
+                    eprintln!("[Remote] Internet listener refresh failed: {error}");
+                }
+            }
+        }
+        return;
+    }
     match health {
         ListenerHealth::Unavailable | ListenerHealth::Listening => return,
         ListenerHealth::NetworkChanged => {
@@ -127,6 +162,11 @@ fn current_health(snapshot: &RemoteRuntimeSnapshot) -> ListenerHealth {
     let health = listener_health(snapshot.host_state, snapshot.has_host_listener);
     if health != ListenerHealth::Listening {
         return health;
+    }
+    if snapshot.effective_mode == Some(ConnectivityMode::Internet)
+        && snapshot.host_relay_status != Some(HostRelayStatus::Connected)
+    {
+        return ListenerHealth::Unavailable;
     }
     if snapshot.effective_mode == Some(ConnectivityMode::LanOnly)
         && snapshot.lan_scope == LanBindScope::LocalInterfaces

@@ -122,9 +122,7 @@ jobs:
           releaseName: "Ingot v__VERSION__"
           releaseBody: "Download Ingot for Windows, Linux, macOS, and Android below."
           releaseDraft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft || false }}
-          # Point the Windows updater at the NSIS installer instead of the MSI:
-          # an MSI upgrade reinstalls every component, recreating the desktop
-          # shortcut, while NSIS in update mode only refreshes existing ones.
+          # Prefer NSIS for clients without a bundle-specific updater target.
           updaterJsonPreferNsis: true
           mobile: ${{ matrix.mobile || '' }}
           uploadUpdaterJson: ${{ matrix.mobile != 'android' }}

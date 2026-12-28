@@ -914,6 +914,88 @@ mod e2_custom_relay {
         (dir, manager, local_id)
     }
 
+    async fn check_control_handshake(endpoint: &iroh::Endpoint, allowed: bool) {
+        let peer = super::bind_loopback_endpoint(Vec::new()).await;
+        let sockets = endpoint.bound_sockets();
+        let port = sockets.iter().find(|addr| addr.is_ipv4()).unwrap().port();
+        let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+        let target =
+            iroh::EndpointAddr::from_parts(endpoint.id(), [iroh::TransportAddr::Ip(address)]);
+        let accept = async { endpoint.accept().await.unwrap().await };
+        let dial = peer.connect(target, CONTROL_ALPN);
+        let (accepted, connected) =
+            tokio::time::timeout(super::TIMEOUT, async { tokio::join!(accept, dial) })
+                .await
+                .unwrap();
+        assert_eq!(accepted.is_ok(), allowed);
+        assert_eq!(connected.is_ok(), allowed);
+        peer.close().await;
+    }
+
+    #[tokio::test]
+    async fn closing_host_ends_pending_accept_without_closing_shared_client() {
+        use ingot_remote::IdentityKeyProvider;
+        let relay = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url =
+            CustomRelayUrl::parse(&format!("https://{}", relay.local_addr().unwrap())).unwrap();
+        let transport = IrohTransport::default().with_default_relay_url(url);
+        let seed = IrohIdentityKeyProvider.generate_seed().unwrap();
+        let mode = ConnectivityMode::Internet;
+        let (host, client) = tokio::join!(
+            transport.bind_host(&seed, mode, vec![CONTROL_ALPN.to_vec()]),
+            transport.bind_client(&seed, mode)
+        );
+        let host = host.unwrap();
+        let client = client.unwrap();
+        assert_eq!(
+            host.endpoint().bound_sockets(),
+            client.endpoint().bound_sockets()
+        );
+        let mut waiting = host.accept();
+        tokio::select! {
+            biased;
+            _ = &mut waiting => panic!("accept must wait for a connection"),
+            _ = std::future::ready(()) => {}
+        }
+        host.close(super::TIMEOUT).await;
+        assert!(tokio::time::timeout(super::TIMEOUT, waiting)
+            .await
+            .unwrap()
+            .is_none());
+        assert!(!client.endpoint().is_closed());
+        client.close(super::TIMEOUT).await;
+    }
+
+    #[tokio::test]
+    async fn default_relay_shares_registration_and_revokes_host_admission() {
+        use ingot_remote::IdentityKeyProvider;
+        let relay = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url =
+            CustomRelayUrl::parse(&format!("https://{}", relay.local_addr().unwrap())).unwrap();
+        let transport = IrohTransport::default().with_default_relay_url(url);
+        let seed = IrohIdentityKeyProvider.generate_seed().unwrap();
+        let mode = ConnectivityMode::Internet;
+        let client = transport.bind_client(&seed, mode).await.unwrap();
+        let bind_host = || transport.bind_host(&seed, mode, vec![CONTROL_ALPN.to_vec()]);
+        let host = bind_host().await.unwrap();
+        assert_eq!(
+            host.endpoint().bound_sockets(),
+            client.endpoint().bound_sockets()
+        );
+        let timeout = ConnectivityPolicy::default().shutdown_timeout;
+        host.close(timeout).await;
+        assert!(!client.endpoint().is_closed());
+        host.set_alpns(vec![CONTROL_ALPN.to_vec()]);
+        check_control_handshake(client.endpoint(), false).await;
+        let replacement = bind_host().await.unwrap();
+        host.close(timeout).await;
+        client.close(timeout).await;
+        assert!(!replacement.endpoint().is_closed());
+        check_control_handshake(replacement.endpoint(), true).await;
+        replacement.close(timeout).await;
+        assert!(client.endpoint().is_closed());
+    }
+
     #[tokio::test]
     async fn custom_only_iroh_endpoint_configures_only_custom_relay_and_zero_n0_relays() {
         let policy = ConnectivityPolicy::loopback_only();
@@ -942,6 +1024,10 @@ mod e2_custom_relay {
             .bind_client_with_relay(&identity.seed, ConnectivityMode::Internet, &relay_policy)
             .await
             .expect("custom-only client binds");
+        assert_eq!(
+            host.endpoint().bound_sockets(),
+            client.endpoint().bound_sockets()
+        );
 
         let host_relays: Vec<String> = host
             .endpoint()

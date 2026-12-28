@@ -16,7 +16,9 @@ use crate::ids::PeerId;
 use crate::lan::filter_addrs_for_scope;
 use crate::protocol::{RemoteProtocol, CONTROL_ALPN, PAIRING_ALPN};
 use crate::relay::{CustomRelayUrl, RelayPolicy};
-use crate::transport::{RemoteClientEndpoint, RemoteConnection, RemoteHostEndpoint};
+use crate::transport::{
+    HostRelayStatus, RemoteClientEndpoint, RemoteConnection, RemoteHostEndpoint,
+};
 
 /// Error returned when parsing a [`SessionId`] from untrusted string input.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -134,6 +136,7 @@ pub struct RemoteRuntimeSnapshot {
     pub client_generation: u64,
     pub pairing_active: bool,
     pub has_host_listener: bool,
+    pub host_relay_status: Option<HostRelayStatus>,
     pub has_client_endpoint: bool,
     pub host_direct_addrs: Vec<SocketAddr>,
     pub client_direct_addrs: Vec<SocketAddr>,
@@ -256,6 +259,37 @@ where
         alpns
     }
 
+    pub(super) fn idle_relay_policy(&self, generation: u64) -> Option<RelayPolicy> {
+        if self.host_generation != generation
+            || !self.host_enabled
+            || self.host_state != HostState::Listening
+        {
+            return None;
+        }
+        if self.pairing_active || !self.inbound_sessions.is_empty() {
+            return None;
+        }
+        let listener = self.active_listener.as_ref()?;
+        if listener.mode != ConnectivityMode::Internet
+            || listener.endpoint.relay_status() == HostRelayStatus::Rejected
+        {
+            return None;
+        }
+        Some(listener.relay_policy.clone())
+    }
+
+    pub(super) fn take_idle_internet_client(&mut self) -> Option<ActiveClient<C>> {
+        if !self.outbound_sessions.is_empty() {
+            return None;
+        }
+        // Every dial clones the endpoint under the same state lock and holds
+        // that clone until the session has been registered or dialing fails.
+        self.active_client.take_if(|client| {
+            client.mode == ConnectivityMode::Internet
+                && Arc::get_mut(&mut client.endpoint).is_some()
+        })
+    }
+
     pub(super) fn snapshot(&self) -> RemoteRuntimeSnapshot {
         let raw_host_addrs = self
             .active_listener
@@ -279,6 +313,11 @@ where
             raw_client_addrs
         };
         let relay_policy = self.snapshot_relay_policy();
+        let host_relay_status = self
+            .active_listener
+            .as_ref()
+            .filter(|listener| listener.mode == ConnectivityMode::Internet)
+            .map(|listener| listener.endpoint.relay_status());
 
         RemoteRuntimeSnapshot {
             host_state: self.host_state,
@@ -292,6 +331,7 @@ where
             host_generation: self.host_generation,
             client_generation: self.client_generation,
             pairing_active: self.pairing_active,
+            host_relay_status,
             has_host_listener: self
                 .active_listener
                 .as_ref()

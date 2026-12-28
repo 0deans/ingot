@@ -1,5 +1,47 @@
+use ingot_remote::transport::HostRelayStatus;
 use ingot_remote::{HostState, HostUnavailableReason};
 use std::net::{IpAddr, SocketAddr};
+use std::time::{Duration, Instant};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum HostCheck {
+    LauncherChanged,
+    Periodic,
+}
+
+#[derive(Default)]
+pub(super) struct RelayRecovery {
+    retry_at: Option<Instant>,
+}
+
+impl RelayRecovery {
+    pub(super) fn should_refresh(
+        &mut self,
+        status: Option<HostRelayStatus>,
+        check: HostCheck,
+        now: Instant,
+    ) -> bool {
+        match status {
+            Some(HostRelayStatus::Connected) => {
+                self.retry_at = None;
+                // A half-open relay socket may still look connected during an activity change.
+                return check == HostCheck::LauncherChanged;
+            }
+            Some(HostRelayStatus::Offline) => {}
+            None | Some(HostRelayStatus::Rejected) => {
+                self.retry_at = None;
+                return false;
+            }
+        }
+        let due = self.retry_at.get_or_insert(now + Duration::from_secs(15));
+        if check == HostCheck::Periodic && now < *due {
+            return false;
+        }
+        // Give iroh's own reconnect loop time to recover during an extended outage.
+        self.retry_at = Some(now + Duration::from_secs(60));
+        true
+    }
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum ListenerHealth {
@@ -55,6 +97,25 @@ impl LauncherLifetime {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn idle_relay_refresh_is_bounded_and_respects_rejections() {
+        use HostCheck::*;
+        use HostRelayStatus::*;
+        let mut recovery = RelayRecovery::default();
+        let now = Instant::now();
+        let later = |seconds| now + Duration::from_secs(seconds);
+        assert!(!recovery.should_refresh(None, LauncherChanged, now));
+        assert!(!recovery.should_refresh(Some(Connected), Periodic, now));
+        assert!(recovery.should_refresh(Some(Connected), LauncherChanged, now));
+        assert!(!recovery.should_refresh(Some(Offline), Periodic, now));
+        assert!(!recovery.should_refresh(Some(Offline), Periodic, later(14)));
+        assert!(recovery.should_refresh(Some(Offline), Periodic, later(15)));
+        assert!(!recovery.should_refresh(Some(Offline), Periodic, later(30)));
+        assert!(recovery.should_refresh(Some(Offline), Periodic, later(75)));
+        assert!(!recovery.should_refresh(Some(Rejected), LauncherChanged, later(80)));
+        assert!(recovery.should_refresh(Some(Offline), LauncherChanged, later(85)));
+    }
 
     #[test]
     fn local_host_waits_for_wifi_and_rebinds_after_address_change() {

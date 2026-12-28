@@ -63,6 +63,11 @@ pub(crate) trait RemoteControlBackend: Send + Sync {
     fn policy(&self) -> &ConnectivityPolicy;
     fn load_trust_state(&self) -> BoxFuture<'_, Result<TrustLoadOutcome, RemoteError>>;
     fn enable_host(&self) -> BoxFuture<'_, Result<RemoteRuntimeSnapshot, RemoteError>>;
+    #[cfg(target_os = "android")]
+    fn refresh_idle_internet_host(
+        &self,
+        generation: u64,
+    ) -> BoxFuture<'_, Result<RemoteRuntimeSnapshot, RemoteError>>;
 
     fn disable_host(&self) -> BoxFuture<'_, Result<RemoteRuntimeSnapshot, RemoteError>>;
     fn set_connectivity_mode(
@@ -166,6 +171,14 @@ where
 
     fn enable_host(&self) -> BoxFuture<'_, Result<RemoteRuntimeSnapshot, RemoteError>> {
         Box::pin(RemoteManager::enable_host(self))
+    }
+
+    #[cfg(target_os = "android")]
+    fn refresh_idle_internet_host(
+        &self,
+        generation: u64,
+    ) -> BoxFuture<'_, Result<RemoteRuntimeSnapshot, RemoteError>> {
+        Box::pin(RemoteManager::refresh_idle_internet_host(self, generation))
     }
 
     fn disable_host(&self) -> BoxFuture<'_, Result<RemoteRuntimeSnapshot, RemoteError>> {
@@ -337,6 +350,8 @@ where
 pub(crate) struct AppRemoteManager {
     #[cfg(target_os = "android")]
     persistent_host: watch::Sender<bool>,
+    #[cfg(target_os = "android")]
+    launcher_changed: tokio::sync::Notify,
     host_transition: tokio::sync::Mutex<()>,
     backend: Arc<dyn RemoteControlBackend>,
     stream_hub: Arc<HostStreamHub>,
@@ -385,6 +400,8 @@ impl AppRemoteManager {
         Self {
             #[cfg(target_os = "android")]
             persistent_host: watch::Sender::new(false),
+            #[cfg(target_os = "android")]
+            launcher_changed: tokio::sync::Notify::new(),
             host_transition: tokio::sync::Mutex::new(()),
             backend: Arc::new(manager),
             stream_hub,

@@ -1,3 +1,6 @@
+mod internet;
+
+use self::internet::{InternetEndpoints, Lease, Role};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, SocketAddrV6};
 use std::sync::Arc;
 use std::time::Duration;
@@ -20,9 +23,9 @@ use crate::lan::{
 };
 use crate::relay::{CustomRelayUrl, RelayPolicy, DEFAULT_RELAY_URL};
 use crate::transport::{
-    BoxFuture, ConnectionPathKind, IncomingConnection, PeerDialTarget, PendingIncoming,
-    RemoteBiStream, RemoteClientEndpoint, RemoteConnection, RemoteHostEndpoint, RemoteSendStream,
-    RemoteTransport, TransportError,
+    BoxFuture, ConnectionPathKind, HostRelayStatus, IncomingConnection, PeerDialTarget,
+    PendingIncoming, RemoteBiStream, RemoteClientEndpoint, RemoteConnection, RemoteHostEndpoint,
+    RemoteSendStream, RemoteTransport, TransportError,
 };
 
 /// Real `iroh = "=1.7.0"` transport implementation enforcing [`ConnectivityPolicy`].
@@ -30,6 +33,7 @@ use crate::transport::{
 pub struct IrohTransport {
     policy: ConnectivityPolicy,
     default_relay_override: Option<RelayUrl>,
+    internet: Arc<InternetEndpoints>,
 }
 
 impl IrohTransport {
@@ -37,6 +41,7 @@ impl IrohTransport {
         Self {
             policy,
             default_relay_override: None,
+            internet: Arc::default(),
         }
     }
 
@@ -61,7 +66,6 @@ impl IrohTransport {
         seed: &DeviceSeed,
         mode: ConnectivityMode,
         relay_policy: &RelayPolicy,
-        alpns: Vec<Vec<u8>>,
         memory_lookup: Option<MemoryLookup>,
     ) -> Result<iroh::endpoint::Builder, TransportError> {
         let validated_policy = self
@@ -75,7 +79,7 @@ impl IrohTransport {
         let secret_key = SecretKey::from_bytes(seed.as_bytes());
         let mut builder = Endpoint::builder(presets::Minimal)
             .secret_key(secret_key)
-            .alpns(alpns)
+            .alpns(Vec::new())
             .portmapper_config(PortmapperConfig::Disabled);
 
         match (mode, relay_policy) {
@@ -128,6 +132,58 @@ impl IrohTransport {
         Ok(builder)
     }
 
+    async fn bind_role(
+        &self,
+        seed: &DeviceSeed,
+        mode: ConnectivityMode,
+        relay_policy: &RelayPolicy,
+        role: Role,
+        alpns: Vec<Vec<u8>>,
+    ) -> Result<BoundEndpoint, TransportError> {
+        let lookup = MemoryLookup::new();
+        let default_relay = self.resolve_default_relay_url()?;
+        let memory_lookup =
+            (mode == ConnectivityMode::Internet || role == Role::Client).then(|| lookup.clone());
+        let builder = self.build_endpoint_builder(seed, mode, relay_policy, memory_lookup)?;
+        let bind = bind_verified(
+            builder,
+            mode,
+            relay_policy,
+            self.policy.lan_scope,
+            &default_relay,
+        );
+        if mode == ConnectivityMode::LanOnly {
+            let endpoint = bind.await?;
+            if role == Role::Host {
+                endpoint.set_alpns(alpns);
+            }
+            return Ok(BoundEndpoint {
+                endpoint,
+                lookup,
+                lease: None,
+            });
+        }
+
+        let id = SecretKey::from_bytes(seed.as_bytes()).public();
+        let relay = relay_policy
+            .custom_relay_url()
+            .map(CustomRelayUrl::to_iroh_relay_url)
+            .unwrap_or_else(|| default_relay.clone());
+        let registration = self.internet.get_or_bind(id, relay, lookup, bind).await?;
+        let endpoint = registration.endpoint.clone();
+        let lookup = registration.lookup.clone();
+        let hosting = role == Role::Host;
+        let lease = Lease::acquire(registration, role)?;
+        if hosting {
+            lease.set_alpns(alpns);
+        }
+        Ok(BoundEndpoint {
+            endpoint,
+            lookup,
+            lease: Some(Arc::new(lease)),
+        })
+    }
+
     async fn bind_host_internal(
         &self,
         seed: &DeviceSeed,
@@ -144,28 +200,16 @@ impl IrohTransport {
                 _ => TransportError::ModeGated(mode),
             })?;
 
-        let builder = self.build_endpoint_builder(seed, mode, relay_policy, alpns, None)?;
-        let endpoint = builder
-            .bind()
-            .await
-            .map_err(|err| TransportError::BindFailed(err.to_string()))?;
-
-        let expected_default_relay = self.resolve_default_relay_url()?;
-        if let Err(err) = verify_endpoint_isolation(
-            &endpoint,
-            mode,
-            relay_policy,
-            self.policy.lan_scope,
-            &expected_default_relay,
-        ) {
-            endpoint.close().await;
-            return Err(err);
-        }
-
+        let BoundEndpoint {
+            endpoint, lease, ..
+        } = self
+            .bind_role(seed, mode, relay_policy, Role::Host, alpns)
+            .await?;
         let local_peer_id = endpoint_id_to_peer_id(endpoint.id())
             .map_err(|err| TransportError::BindFailed(err.to_string()))?;
         Ok(IrohHostEndpoint {
             endpoint,
+            lease,
             local_peer_id,
             mode,
             lan_scope: self.policy.lan_scope,
@@ -178,37 +222,20 @@ impl IrohTransport {
         mode: ConnectivityMode,
         relay_policy: &RelayPolicy,
     ) -> Result<IrohClientEndpoint, TransportError> {
-        let lookup = MemoryLookup::new();
-        // Client-only endpoint intentionally binds with empty ALPNs so incoming
-        // `ingot/remote/1` and `ingot/pair/1` handshakes are rejected at TLS.
-        let builder = self.build_endpoint_builder(
-            seed,
-            mode,
-            relay_policy,
-            Vec::new(),
-            Some(lookup.clone()),
-        )?;
-        let endpoint = builder
-            .bind()
-            .await
-            .map_err(|err| TransportError::BindFailed(err.to_string()))?;
-
+        let BoundEndpoint {
+            endpoint,
+            lookup,
+            lease,
+        } = self
+            .bind_role(seed, mode, relay_policy, Role::Client, Vec::new())
+            .await?;
         let expected_default_relay = self.resolve_default_relay_url()?;
-        if let Err(err) = verify_endpoint_isolation(
-            &endpoint,
-            mode,
-            relay_policy,
-            self.policy.lan_scope,
-            &expected_default_relay,
-        ) {
-            endpoint.close().await;
-            return Err(err);
-        }
 
         let local_peer_id = endpoint_id_to_peer_id(endpoint.id())
             .map_err(|err| TransportError::BindFailed(err.to_string()))?;
         Ok(IrohClientEndpoint {
             endpoint,
+            lease,
             lookup,
             local_peer_id,
             mode,
@@ -293,6 +320,46 @@ impl RemoteTransport for IrohTransport {
         let seed = seed.clone();
         let relay_policy = relay_policy.clone();
         Box::pin(async move { this.bind_client_internal(&seed, mode, &relay_policy).await })
+    }
+}
+
+struct BoundEndpoint {
+    endpoint: Endpoint,
+    lookup: MemoryLookup,
+    lease: Option<Arc<Lease>>,
+}
+
+async fn bind_verified(
+    builder: iroh::endpoint::Builder,
+    mode: ConnectivityMode,
+    relay_policy: &RelayPolicy,
+    scope: LanBindScope,
+    default_relay: &RelayUrl,
+) -> Result<Endpoint, TransportError> {
+    let endpoint = builder
+        .bind()
+        .await
+        .map_err(|err| TransportError::BindFailed(err.to_string()))?;
+    if let Err(error) =
+        verify_endpoint_isolation(&endpoint, mode, relay_policy, scope, default_relay)
+    {
+        endpoint.close().await;
+        return Err(error);
+    }
+    Ok(endpoint)
+}
+
+async fn close_role(endpoint: &Endpoint, lease: Option<&Lease>, timeout: Duration) {
+    if let Some(lease) = lease {
+        if lease.release().is_none() {
+            return;
+        }
+    }
+    if tokio::time::timeout(timeout, endpoint.close())
+        .await
+        .is_err()
+    {
+        eprintln!("[Remote] Endpoint shutdown exceeded its drain timeout");
     }
 }
 
@@ -394,6 +461,7 @@ fn verify_single_relay_isolation(
 #[derive(Debug, Clone)]
 pub struct IrohHostEndpoint {
     endpoint: Endpoint,
+    lease: Option<Arc<Lease>>,
     local_peer_id: PeerId,
     mode: ConnectivityMode,
     lan_scope: LanBindScope,
@@ -427,6 +495,20 @@ impl RemoteHostEndpoint for IrohHostEndpoint {
             .collect()
     }
 
+    fn relay_status(&self) -> HostRelayStatus {
+        let statuses = self.endpoint.home_relay_status().get();
+        if statuses.iter().any(|relay| relay.is_connected()) {
+            return HostRelayStatus::Connected;
+        }
+        if statuses
+            .iter()
+            .any(|relay| relay.auth_denied_reason().is_some() || relay.is_protocol_incompatible())
+        {
+            return HostRelayStatus::Rejected;
+        }
+        HostRelayStatus::Offline
+    }
+
     fn wait_online(&self, timeout: Duration) -> BoxFuture<'_, ()> {
         let endpoint = self.endpoint.clone();
         let mode = self.mode;
@@ -438,12 +520,17 @@ impl RemoteHostEndpoint for IrohHostEndpoint {
     }
 
     fn set_alpns(&self, alpns: Vec<Vec<u8>>) {
-        self.endpoint.set_alpns(alpns);
+        if let Some(lease) = &self.lease {
+            lease.set_alpns(alpns);
+        } else {
+            self.endpoint.set_alpns(alpns);
+        }
     }
 
     fn accept(&self) -> BoxFuture<'_, Option<Box<dyn PendingIncoming>>> {
         Box::pin(async move {
-            let incoming = self.endpoint.accept().await?;
+            let incoming =
+                Lease::while_open(self.lease.as_deref(), self.endpoint.accept()).await??;
             let boxed: Box<dyn PendingIncoming> = Box::new(IrohPendingIncoming {
                 incoming,
                 mode: self.mode,
@@ -454,9 +541,7 @@ impl RemoteHostEndpoint for IrohHostEndpoint {
     }
 
     fn close(&self, timeout: Duration) -> BoxFuture<'_, ()> {
-        Box::pin(async move {
-            let _ = tokio::time::timeout(timeout, self.endpoint.close()).await;
-        })
+        Box::pin(close_role(&self.endpoint, self.lease.as_deref(), timeout))
     }
 }
 
@@ -558,6 +643,7 @@ async fn enforce_lan_paths(conn: &Connection, scope: LanBindScope) -> Result<(),
 #[derive(Debug, Clone)]
 pub struct IrohClientEndpoint {
     endpoint: Endpoint,
+    lease: Option<Arc<Lease>>,
     lookup: MemoryLookup,
     local_peer_id: PeerId,
     mode: ConnectivityMode,
@@ -600,7 +686,7 @@ impl RemoteClientEndpoint for IrohClientEndpoint {
         alpn: Vec<u8>,
         timeout: Duration,
     ) -> BoxFuture<'_, Result<Arc<dyn RemoteConnection>, TransportError>> {
-        Box::pin(async move {
+        let dial = async move {
             let direct_addrs = if self.mode == ConnectivityMode::LanOnly {
                 let first = target.direct_addrs.first().ok_or_else(|| {
                     TransportError::ConnectFailed("no direct LAN address is available".to_owned())
@@ -667,13 +753,16 @@ impl RemoteClientEndpoint for IrohClientEndpoint {
                 remote_peer_id: actual_peer_id,
             });
             Ok(connection)
+        };
+        Box::pin(async move {
+            Lease::while_open(self.lease.as_deref(), dial)
+                .await
+                .ok_or(TransportError::StreamClosed)?
         })
     }
 
     fn close(&self, timeout: Duration) -> BoxFuture<'_, ()> {
-        Box::pin(async move {
-            let _ = tokio::time::timeout(timeout, self.endpoint.close()).await;
-        })
+        Box::pin(close_role(&self.endpoint, self.lease.as_deref(), timeout))
     }
 }
 

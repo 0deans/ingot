@@ -383,6 +383,7 @@ mod remote_lifecycle_tests {
             client_generation: 0,
             pairing_active: false,
             has_host_listener: matches!(host_state, HostState::Listening),
+            host_relay_status: None,
             has_client_endpoint: active_outbound_sessions > 0,
             host_direct_addrs: Vec::new(),
             client_direct_addrs: Vec::new(),

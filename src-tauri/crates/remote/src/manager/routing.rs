@@ -166,15 +166,6 @@ where
 {
     tokio::spawn(async move {
         loop {
-            let permit = tokio::select! {
-                biased;
-                _ = accept_cancel.cancelled() => break,
-                permit = handshake_permits.clone().acquire_owned() => match permit {
-                    Ok(permit) => permit,
-                    Err(_) => break,
-                },
-            };
-
             let incoming_opt = tokio::select! {
                 biased;
                 _ = accept_cancel.cancelled() => None,
@@ -182,8 +173,24 @@ where
             };
 
             let Some(pending) = incoming_opt else {
-                drop(permit);
                 break;
+            };
+
+            // An idle accept must leave every permit available. Relay recovery
+            // uses these permits to protect handshakes before session registration.
+            let permit = tokio::select! {
+                biased;
+                _ = accept_cancel.cancelled() => {
+                    pending.refuse();
+                    break;
+                }
+                permit = handshake_permits.clone().acquire_owned() => match permit {
+                    Ok(permit) => permit,
+                    Err(_) => {
+                        pending.refuse();
+                        break;
+                    }
+                },
             };
 
             let coordinator = coordinator.clone();

@@ -136,12 +136,23 @@ pub trait PendingIncoming: Send {
     fn refuse(self: Box<Self>);
 }
 
+/// Home relay connectivity, independent of direct QUIC sessions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostRelayStatus {
+    Offline,
+    Connected,
+    Rejected,
+}
+
 /// Inbound listener endpoint owned by the host manager.
 pub trait RemoteHostEndpoint: Send + Sync {
     fn local_peer_id(&self) -> &PeerId;
     fn direct_addrs(&self) -> Vec<SocketAddr>;
     fn relay_urls(&self) -> Vec<String> {
         Vec::new()
+    }
+    fn relay_status(&self) -> HostRelayStatus {
+        HostRelayStatus::Offline
     }
     fn wait_online(&self, _timeout: Duration) -> BoxFuture<'_, ()> {
         Box::pin(async {})

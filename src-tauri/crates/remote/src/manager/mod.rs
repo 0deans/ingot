@@ -59,6 +59,51 @@ pub struct OutboundSessionHandle {
     pub cancel: CancelToken,
 }
 
+/// A dial becomes visible to shutdown and revocation before the reachability
+/// write completes. Until the caller receives a handle, cancellation owns cleanup.
+struct PendingOutbound<'a, H, C> {
+    state: &'a Mutex<ManagerState<H, C>>,
+    session_id: SessionId,
+    connection: &'a Arc<dyn RemoteConnection>,
+    rollback_reason: Option<&'static [u8]>,
+}
+
+impl<H, C> PendingOutbound<'_, H, C> {
+    fn commit(mut self) -> Result<CancelToken, RemoteError> {
+        let state = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
+        let entry = state
+            .outbound_sessions
+            .get(&self.session_id)
+            .filter(|entry| Arc::ptr_eq(&entry.connection, self.connection))
+            .ok_or(RemoteError::OperationCancelled)?;
+        self.rollback_reason = None;
+        Ok(entry.cancel.clone())
+    }
+}
+
+impl<H, C> Drop for PendingOutbound<'_, H, C> {
+    fn drop(&mut self) {
+        let Some(reason) = self.rollback_reason else {
+            return;
+        };
+        let removed = {
+            let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+            if !state
+                .outbound_sessions
+                .get(&self.session_id)
+                .is_some_and(|entry| Arc::ptr_eq(&entry.connection, self.connection))
+            {
+                return;
+            }
+            state.outbound_sessions.remove(&self.session_id)
+        };
+        if let Some(entry) = removed {
+            entry.cancel.cancel();
+            entry.connection.close(CLOSE_SESSION_RETIRED, reason);
+        }
+    }
+}
+
 /// Application-independent owner of remote endpoints, connectivity policy, ALPN routing,
 /// generation retirement, and bounded cancellation.
 ///
@@ -123,21 +168,18 @@ where
         custom_relay: Option<CustomRelayUrl>,
     ) -> Self {
         if let Ok(mut guard) = self.state.lock() {
-            let allowed_relay = if self.policy.custom_relay_enabled {
-                custom_relay
-            } else {
-                None
-            };
+            // Validate the saved choice before filtering unsupported settings.
+            // Removing a custom URL first would silently select the default relay.
             let allowed_mode = if self
                 .policy
-                .validate_client_connectivity(mode, allowed_relay.as_ref())
+                .validate_client_connectivity(mode, custom_relay.as_ref())
                 .is_ok()
             {
                 mode
             } else {
                 ConnectivityMode::LanOnly
             };
-            guard.custom_relay = allowed_relay;
+            guard.custom_relay = custom_relay.filter(|_| self.policy.custom_relay_enabled);
             guard.requested_mode = allowed_mode;
         }
         self
@@ -507,7 +549,21 @@ where
             }
         };
 
-        let start_handle = self.prepare_host_enable(mode, relay_policy).await?;
+        self.start_host(HostStart::Enable { mode, relay_policy })
+            .await
+    }
+
+    /// Refreshes a potentially stale relay registration without retiring live clients.
+    pub async fn refresh_idle_internet_host(
+        &self,
+        generation: u64,
+    ) -> Result<RemoteRuntimeSnapshot, RemoteError> {
+        self.start_host(HostStart::RefreshIdleRelay { generation })
+            .await
+    }
+
+    async fn start_host(&self, request: HostStart) -> Result<RemoteRuntimeSnapshot, RemoteError> {
+        let start_handle = self.prepare_host_enable(request)?;
         match start_handle {
             HostEnablePlan::AlreadyReady(snapshot) => Ok(snapshot),
             HostEnablePlan::WaitInFlight(mut rx) | HostEnablePlan::Spawned(mut rx) => {
@@ -520,7 +576,7 @@ where
     /// pending bind while leaving independent outbound client sessions intact.
     pub async fn disable_host(&self) -> Result<RemoteRuntimeSnapshot, RemoteError> {
         let inbound_halted = self.coordinator.trust_store().is_inbound_halted();
-        let cleanup = {
+        let cleanup: HostCleanup<T::Host, T::Client> = {
             let mut guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
             guard.host_enabled = false;
             guard.host_state = if inbound_halted {
@@ -548,25 +604,19 @@ where
                 guard.active_listener.take()
             };
 
-            (
+            HostCleanup {
                 in_flight,
-                control_sessions,
-                listener_to_close,
-                discovery_to_stop,
-            )
+                sessions: control_sessions,
+                listener: listener_to_close,
+                discovery: discovery_to_stop,
+                idle_client: None,
+            }
         };
 
-        let (in_flight, control_sessions, listener_to_close, discovery_to_stop) = cleanup;
         if let Some(ref hub) = self.stream_hub {
             hub.shutdown();
         }
-        self.finish_host_cleanup(
-            in_flight,
-            control_sessions,
-            listener_to_close,
-            discovery_to_stop,
-        )
-        .await;
+        cleanup.finish(self.policy.shutdown_timeout).await;
         self.snapshot()
     }
 
@@ -1122,6 +1172,12 @@ where
             }
         }
 
+        let mut pending = PendingOutbound {
+            state: &self.state,
+            session_id,
+            connection: &connection,
+            rollback_reason: Some(b"session-retired"),
+        };
         if !self.coordinator.trust_store().is_inbound_halted() {
             let coord = self.coordinator.clone();
             let peer_for_update = target.peer_id.clone();
@@ -1138,26 +1194,20 @@ where
             match update_res {
                 Ok(()) | Err(TrustStoreError::InboundAccessHalted) => {}
                 Err(err) => {
-                    if let Ok(mut guard) = self.state.lock() {
-                        guard.outbound_sessions.remove(&session_id);
-                    }
-                    connection.close(CLOSE_SESSION_RETIRED, b"reachability-persist-failed");
+                    pending.rollback_reason = Some(b"reachability-persist-failed");
                     return Err(RemoteError::Trust(err));
                 }
             }
         }
 
-        let guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
-        let Some(entry) = guard.outbound_sessions.get(&session_id) else {
-            return Err(RemoteError::OperationCancelled);
-        };
+        let cancel = pending.commit()?;
         Ok(OutboundSessionHandle {
             session_id,
             generation: client_gen,
             peer_id: target.peer_id,
             protocol,
             connection,
-            cancel: entry.cancel.clone(),
+            cancel,
         })
     }
 
@@ -1392,19 +1442,33 @@ where
         Ok(())
     }
 
-    async fn prepare_host_enable(
-        &self,
-        mode: ConnectivityMode,
-        relay_policy: RelayPolicy,
-    ) -> Result<HostEnablePlan, RemoteError> {
+    fn prepare_host_enable(&self, request: HostStart) -> Result<HostEnablePlan, RemoteError> {
         let mut to_retire = None;
-        let plan = {
+        let (start, result_rx) = {
             let mut guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
-            let listener_matches = guard.active_listener.as_ref().is_some_and(|listener| {
-                listener.mode == mode
-                    && listener.relay_policy == relay_policy
-                    && listener.is_accepting()
-            });
+            // Admission also holds this lock. A connection registered after the
+            // supervisor's snapshot must prevent the refresh from retiring it.
+            let refresh = matches!(request, HostStart::RefreshIdleRelay { .. });
+            let (mode, relay_policy) = match request {
+                HostStart::Enable { mode, relay_policy } => (mode, relay_policy),
+                HostStart::RefreshIdleRelay { generation } => {
+                    let Some(policy) = guard.idle_relay_policy(generation) else {
+                        return Ok(HostEnablePlan::AlreadyReady(guard.snapshot()));
+                    };
+                    if self.handshake_permits.available_permits()
+                        < self.policy.max_pending_handshakes.max(1)
+                    {
+                        return Ok(HostEnablePlan::AlreadyReady(guard.snapshot()));
+                    }
+                    (ConnectivityMode::Internet, policy)
+                }
+            };
+            let listener_matches = !refresh
+                && guard.active_listener.as_ref().is_some_and(|listener| {
+                    listener.mode == mode
+                        && listener.relay_policy == relay_policy
+                        && listener.is_accepting()
+                });
             if guard.host_enabled
                 && guard.host_state == HostState::Listening
                 && guard.effective_mode == Some(mode)
@@ -1430,10 +1494,18 @@ where
                 if let Some(ref start) = in_flight {
                     start.cancel.cancel();
                 }
-                let inbound = guard.drain_all_inbound();
-                let listener = guard.active_listener.take();
-                let discovery = guard.active_discovery.take();
-                to_retire = Some((in_flight, inbound, listener, discovery));
+                let idle_client = if refresh {
+                    guard.take_idle_internet_client()
+                } else {
+                    None
+                };
+                to_retire = Some(HostCleanup {
+                    in_flight,
+                    sessions: guard.drain_all_inbound(),
+                    listener: guard.active_listener.take(),
+                    discovery: guard.active_discovery.take(),
+                    idle_client,
+                });
             }
 
             guard.host_enabled = true;
@@ -1454,42 +1526,25 @@ where
                 cleanup_done_rx,
             });
 
-            (
+            let start = ListenerStart {
                 generation,
                 cancel,
                 result_tx,
-                result_rx,
                 cleanup_done_tx,
+                mode,
                 relay_policy,
-            )
+                to_retire,
+            };
+            (start, result_rx)
         };
 
-        if let Some((in_flight, inbound, listener, discovery)) = to_retire {
-            self.finish_host_cleanup(in_flight, inbound, listener, discovery)
-                .await;
-        }
-
-        let (generation, cancel, result_tx, result_rx, cleanup_done_tx, relay_policy) = plan;
-        self.spawn_listener_start(
-            generation,
-            mode,
-            relay_policy,
-            cancel,
-            result_tx,
-            cleanup_done_tx,
-        );
+        // Once Starting is visible, dropping the caller must not cancel retirement
+        // and strand subsequent callers on a start with no producer.
+        self.spawn_listener_start(start);
         Ok(HostEnablePlan::Spawned(result_rx))
     }
 
-    fn spawn_listener_start(
-        &self,
-        generation: u64,
-        mode: ConnectivityMode,
-        relay_policy: RelayPolicy,
-        cancel: CancelToken,
-        result_tx: watch::Sender<Option<StartOutcome>>,
-        cleanup_done_tx: watch::Sender<bool>,
-    ) {
+    fn spawn_listener_start(&self, start: ListenerStart<T::Host, T::Client>) {
         let coordinator = self.coordinator.clone();
         let transport = self.transport.clone();
         let state = self.state.clone();
@@ -1506,7 +1561,19 @@ where
                     let _ = self.0.send(true);
                 }
             }
+            let ListenerStart {
+                generation,
+                mode,
+                relay_policy,
+                cancel,
+                result_tx,
+                cleanup_done_tx,
+                to_retire,
+            } = start;
             let _cleanup_guard = CleanupSignalGuard(cleanup_done_tx);
+            if let Some(cleanup) = to_retire {
+                cleanup.finish(policy.shutdown_timeout).await;
+            }
 
             let outcome = run_host_start(
                 &coordinator,
@@ -1543,6 +1610,11 @@ where
                     let _ = result_tx.send(Some(StartOutcome::Unavailable(reason)));
                 }
                 Err(_) => {
+                    publish_start_failure(
+                        &state,
+                        generation,
+                        HostUnavailableReason::EndpointBindFailed,
+                    );
                     let _ = result_tx.send(Some(StartOutcome::Unavailable(
                         HostUnavailableReason::EndpointBindFailed,
                     )));
@@ -1649,7 +1721,8 @@ where
             let mut guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
             if guard.client_generation != current_gen
                 || guard.requested_mode != mode
-                || guard.custom_relay.as_ref() != relay_policy.custom_relay_url()
+                || (mode == ConnectivityMode::Internet
+                    && guard.custom_relay.as_ref() != relay_policy.custom_relay_url())
             {
                 Err(RemoteError::OperationCancelled)
             } else if let Some(ref existing) = guard.active_client {
@@ -1691,25 +1764,8 @@ where
         }
     }
 
-    async fn finish_host_cleanup(
-        &self,
-        in_flight: Option<InFlightStart>,
-        control_sessions: Vec<ActiveSessionEntry>,
-        listener_to_close: Option<ActiveListener<T::Host>>,
-        discovery_to_stop: Option<LanDiscoveryService>,
-    ) {
-        if let Some(start) = in_flight {
-            wait_cleanup_done(start.cleanup_done_rx, self.policy.shutdown_timeout).await;
-        }
-        if let Some(discovery) = discovery_to_stop {
-            discovery.shutdown(self.policy.shutdown_timeout).await;
-        }
-        retire_sessions(control_sessions, CLOSE_HOST_DISABLED, b"host-disabled");
-        close_listener(listener_to_close, self.policy.shutdown_timeout).await;
-    }
-
     async fn halt_inbound_access(&self, reason: HostUnavailableReason) -> Result<(), RemoteError> {
-        let cleanup = {
+        let cleanup: HostCleanup<T::Host, T::Client> = {
             let mut guard = self.state.lock().map_err(|_| RemoteError::LockPoisoned)?;
             guard.host_enabled = false;
             guard.host_state = HostState::Unavailable(reason);
@@ -1718,15 +1774,51 @@ where
             if let Some(ref start) = in_flight {
                 start.cancel.cancel();
             }
-            let inbound = guard.drain_all_inbound();
             guard.effective_mode = None;
-            let listener = guard.active_listener.take();
-            let discovery = guard.active_discovery.take();
-            (in_flight, inbound, listener, discovery)
+            HostCleanup {
+                in_flight,
+                sessions: guard.drain_all_inbound(),
+                listener: guard.active_listener.take(),
+                discovery: guard.active_discovery.take(),
+                idle_client: None,
+            }
         };
-        self.finish_host_cleanup(cleanup.0, cleanup.1, cleanup.2, cleanup.3)
-            .await;
+        cleanup.finish(self.policy.shutdown_timeout).await;
         Ok(())
+    }
+}
+
+struct ListenerStart<H, C> {
+    generation: u64,
+    mode: ConnectivityMode,
+    relay_policy: RelayPolicy,
+    cancel: CancelToken,
+    result_tx: watch::Sender<Option<StartOutcome>>,
+    cleanup_done_tx: watch::Sender<bool>,
+    to_retire: Option<HostCleanup<H, C>>,
+}
+
+struct HostCleanup<H, C> {
+    in_flight: Option<InFlightStart>,
+    sessions: Vec<ActiveSessionEntry>,
+    listener: Option<ActiveListener<H>>,
+    discovery: Option<LanDiscoveryService>,
+    idle_client: Option<ActiveClient<C>>,
+}
+
+impl<H: RemoteHostEndpoint, C: RemoteClientEndpoint> HostCleanup<H, C> {
+    async fn finish(self, timeout: Duration) {
+        if let Some(start) = self.in_flight {
+            wait_cleanup_done(start.cleanup_done_rx, timeout).await;
+        }
+        if let Some(discovery) = self.discovery {
+            discovery.shutdown(timeout).await;
+        }
+        retire_sessions(self.sessions, CLOSE_HOST_DISABLED, b"host-disabled");
+        if let Some(client) = self.idle_client {
+            client.endpoint.close(timeout).await;
+        }
+        close_listener(self.listener, timeout).await;
     }
 }
 
@@ -1752,6 +1844,16 @@ fn is_retriable_connect_error(err: &RemoteError) -> bool {
                 | TransportError::Timeout(_)
         )
     )
+}
+
+enum HostStart {
+    Enable {
+        mode: ConnectivityMode,
+        relay_policy: RelayPolicy,
+    },
+    RefreshIdleRelay {
+        generation: u64,
+    },
 }
 
 enum HostEnablePlan {
@@ -1929,6 +2031,8 @@ where
             }
             false
         } else {
+            // Pairing can open or close while the transport bind is pending.
+            endpoint.set_alpns(guard.desired_alpns());
             let accept_cancel = CancelToken::new();
             let accept_task = spawn_accept_loop(
                 endpoint.clone(),

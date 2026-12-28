@@ -359,8 +359,10 @@ struct FakeTransport {
     close_host_count: Arc<AtomicUsize>,
     close_client_count: Arc<AtomicUsize>,
     bind_barrier: Arc<Mutex<Option<Arc<FakeBindBarrier>>>>,
+    close_barrier: Arc<Mutex<Option<Arc<FakeBindBarrier>>>>,
     client_rejected_inbound: Arc<AtomicUsize>,
     bound_host_policies: Arc<Mutex<Vec<RelayPolicy>>>,
+    listener_alpns: Arc<Mutex<Vec<Vec<u8>>>>,
     bound_client_policies: Arc<Mutex<Vec<RelayPolicy>>>,
     fail_next_connects: Arc<AtomicUsize>,
 }
@@ -375,8 +377,10 @@ impl FakeTransport {
             close_host_count: Arc::new(AtomicUsize::new(0)),
             close_client_count: Arc::new(AtomicUsize::new(0)),
             bind_barrier: Arc::new(Mutex::new(None)),
+            close_barrier: Arc::new(Mutex::new(None)),
             client_rejected_inbound: Arc::new(AtomicUsize::new(0)),
             bound_host_policies: Arc::new(Mutex::new(Vec::new())),
+            listener_alpns: Arc::default(),
             bound_client_policies: Arc::new(Mutex::new(Vec::new())),
             fail_next_connects: Arc::new(AtomicUsize::new(0)),
         }
@@ -388,6 +392,7 @@ impl FakeTransport {
 }
 
 struct FakeHostEndpoint {
+    close_barrier: Arc<Mutex<Option<Arc<FakeBindBarrier>>>>,
     local_peer_id: PeerId,
     addr: SocketAddr,
     alpns: Arc<Mutex<Vec<Vec<u8>>>>,
@@ -418,6 +423,11 @@ impl RemoteHostEndpoint for FakeHostEndpoint {
 
     fn close(&self, _timeout: Duration) -> BoxFuture<'_, ()> {
         Box::pin(async move {
+            let barrier = self.close_barrier.lock().unwrap().take();
+            if let Some(barrier) = barrier {
+                barrier.entered.notify_one();
+                barrier.release.notified().await;
+            }
             self.close_count.fetch_add(1, Ordering::SeqCst);
             self.network
                 .hosts
@@ -550,10 +560,12 @@ impl RemoteTransport for FakeTransport {
                 .expect("lock hosts")
                 .insert(addr, tx);
 
+            *this.listener_alpns.lock().unwrap() = alpns;
             Ok(FakeHostEndpoint {
+                close_barrier: this.close_barrier.clone(),
                 local_peer_id: this.local_peer_id.clone(),
                 addr,
-                alpns: Arc::new(Mutex::new(alpns)),
+                alpns: this.listener_alpns.clone(),
                 rx: tokio::sync::Mutex::new(rx),
                 network: this.network.clone(),
                 close_count: this.close_host_count.clone(),
@@ -1084,6 +1096,277 @@ async fn disable_host_during_pending_bind_cancels_and_settles_to_disabled() {
     );
 }
 
+struct PendingHandshake(Arc<Notify>);
+
+impl PendingIncoming for PendingHandshake {
+    fn finish_handshake(
+        self: Box<Self>,
+    ) -> BoxFuture<'static, Result<IncomingConnection, TransportError>> {
+        Box::pin(async move {
+            self.0.notify_one();
+            std::future::pending().await
+        })
+    }
+
+    fn refuse(self: Box<Self>) {
+        panic!("expected handshake admission");
+    }
+}
+
+#[tokio::test]
+async fn idle_refresh_does_not_cancel_the_first_handshake() {
+    let net = FakeNetwork::new();
+    let host = build_node(net.clone(), 0x62, ConnectivityPolicy::default());
+    let listening = host
+        .manager
+        .enable_host_with_mode(ConnectivityMode::Internet)
+        .await
+        .unwrap();
+    let entered = Arc::new(Notify::new());
+    let tx = net.hosts.lock().unwrap()[&listening.host_direct_addrs[0]].clone();
+    tx.send(Box::new(PendingHandshake(entered.clone())))
+        .unwrap();
+    tokio::time::timeout(Duration::from_secs(2), entered.notified())
+        .await
+        .unwrap();
+
+    let refreshed = host
+        .manager
+        .refresh_idle_internet_host(listening.host_generation)
+        .await
+        .unwrap();
+    assert_eq!(refreshed, listening);
+    host.manager.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn saved_custom_relay_does_not_cancel_first_lan_dial() {
+    let net = FakeNetwork::new();
+    let host = build_node(net.clone(), 0x63, ConnectivityPolicy::loopback_only());
+    let client = build_node(net, 0x64, ConnectivityPolicy::loopback_only());
+    let listening = host.manager.enable_host().await.unwrap();
+    host.manager
+        .coordinator()
+        .trust_store()
+        .register_peer(client.peer_id.clone(), None, None)
+        .unwrap();
+    let relay = CustomRelayUrl::parse("https://relay.example.com").unwrap();
+    client.manager.set_custom_relay(relay).await.unwrap();
+    let target = PeerDialTarget::new(host.peer_id.clone(), listening.host_direct_addrs);
+    client
+        .manager
+        .connect_peer(target, RemoteProtocol::Control)
+        .await
+        .unwrap();
+    assert_eq!(
+        *client.transport.bound_client_policies.lock().unwrap(),
+        [RelayPolicy::Disabled]
+    );
+    client.manager.shutdown().await.unwrap();
+    host.manager.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn pairing_started_during_refresh_is_admitted_on_the_new_listener() {
+    let host = Arc::new(build_node(
+        FakeNetwork::new(),
+        0x67,
+        ConnectivityPolicy::default(),
+    ));
+    let listening = host
+        .manager
+        .enable_host_with_mode(ConnectivityMode::Internet)
+        .await
+        .unwrap();
+    let barrier = FakeBindBarrier::new();
+    host.transport.set_bind_barrier(Some(barrier.clone()));
+    let refresh = tokio::spawn({
+        let host = host.clone();
+        async move {
+            host.manager
+                .refresh_idle_internet_host(listening.host_generation)
+                .await
+        }
+    });
+    tokio::time::timeout(Duration::from_secs(2), barrier.entered.notified())
+        .await
+        .unwrap();
+    host.manager.set_pairing_admission(true).await.unwrap();
+    barrier.release.notify_one();
+    assert!(refresh.await.unwrap().unwrap().pairing_active);
+    assert!(host
+        .transport
+        .listener_alpns
+        .lock()
+        .unwrap()
+        .contains(&PAIRING_ALPN.to_vec()));
+    host.manager.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn unavailable_custom_relay_on_restore_does_not_select_the_default_relay() {
+    let policy = ConnectivityPolicy {
+        custom_relay_enabled: false,
+        ..ConnectivityPolicy::default()
+    };
+    let host = build_node(FakeNetwork::new(), 0x68, policy);
+    let relay = CustomRelayUrl::parse("https://relay.example.com").unwrap();
+    let manager = host
+        .manager
+        .with_initial_connectivity(ConnectivityMode::Internet, Some(relay));
+    let restored = manager.enable_host().await.unwrap();
+    assert_eq!(restored.effective_mode, Some(ConnectivityMode::LanOnly));
+    assert_eq!(
+        *host.transport.bound_host_policies.lock().unwrap(),
+        [RelayPolicy::Disabled]
+    );
+    manager.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn dropping_refresh_during_teardown_does_not_strand_host_in_starting() {
+    let host = build_node(FakeNetwork::new(), 0x65, ConnectivityPolicy::default());
+    let listening = host
+        .manager
+        .enable_host_with_mode(ConnectivityMode::Internet)
+        .await
+        .unwrap();
+    let barrier = FakeBindBarrier::new();
+    *host.transport.close_barrier.lock().unwrap() = Some(barrier.clone());
+    let mut refresh = Box::pin(
+        host.manager
+            .refresh_idle_internet_host(listening.host_generation),
+    );
+    tokio::select! {
+        result = &mut refresh => panic!("unexpected completion: {result:?}"),
+        _ = barrier.entered.notified() => {}
+    }
+    drop(refresh);
+    barrier.release.notify_one();
+    let resumed = tokio::time::timeout(Duration::from_secs(3), host.manager.enable_host())
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(resumed.has_host_listener);
+    assert!(resumed.host_generation > listening.host_generation);
+    assert_eq!(host.transport.network.hosts.lock().unwrap().len(), 1);
+    host.manager.shutdown().await.unwrap();
+}
+
+#[test]
+fn cancelling_a_dial_during_reachability_persistence_releases_the_relay() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .max_blocking_threads(1)
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let net = FakeNetwork::new();
+        let host = build_node(net.clone(), 0x69, ConnectivityPolicy::default());
+        let peer = build_node(net, 0x6a, ConnectivityPolicy::default());
+        let listening = host
+            .manager
+            .enable_host_with_mode(ConnectivityMode::Internet)
+            .await
+            .unwrap();
+        let remote = peer
+            .manager
+            .enable_host_with_mode(ConnectivityMode::Internet)
+            .await
+            .unwrap();
+        let target = PeerDialTarget::new(peer.peer_id.clone(), remote.host_direct_addrs);
+        host.transport.fail_next_connects.store(1, Ordering::SeqCst);
+        assert!(host
+            .manager
+            .connect_peer(target.clone(), RemoteProtocol::Control)
+            .await
+            .is_err());
+
+        // With the endpoint already bound, the next blocking operation is the
+        // reachability write. Hold the only worker until the dial is dropped.
+        let (release, blocked) = std::sync::mpsc::channel();
+        let worker = tokio::task::spawn_blocking(move || blocked.recv());
+        let mut dial = Box::pin(host.manager.connect_peer(target, RemoteProtocol::Control));
+        tokio::select! {
+            biased;
+            _ = &mut dial => panic!("dial finished before the reachability write"),
+            _ = std::future::ready(()) => {}
+        }
+        assert_eq!(host.manager.snapshot().unwrap().active_outbound_sessions, 1);
+        drop(dial);
+        release.send(()).unwrap();
+        worker.await.unwrap().unwrap();
+        assert_eq!(host.manager.snapshot().unwrap().active_outbound_sessions, 0);
+        let refreshed = host
+            .manager
+            .refresh_idle_internet_host(listening.host_generation)
+            .await
+            .unwrap();
+        assert!(!refreshed.has_client_endpoint);
+        host.manager.shutdown().await.unwrap();
+        peer.manager.shutdown().await.unwrap();
+    });
+}
+
+#[tokio::test]
+async fn refresh_releases_a_cached_client_after_a_failed_internet_dial() {
+    let host = build_node(FakeNetwork::new(), 0x66, ConnectivityPolicy::default());
+    let listening = host
+        .manager
+        .enable_host_with_mode(ConnectivityMode::Internet)
+        .await
+        .unwrap();
+    host.transport.fail_next_connects.store(1, Ordering::SeqCst);
+    let target = PeerDialTarget::new(host.peer_id.clone(), Vec::new());
+    let dial = host
+        .manager
+        .connect_peer(target, RemoteProtocol::Control)
+        .await;
+    assert!(matches!(
+        dial,
+        Err(RemoteError::Transport(TransportError::ConnectFailed(_)))
+    ));
+    assert!(host.manager.snapshot().unwrap().has_client_endpoint);
+    let refreshed = host
+        .manager
+        .refresh_idle_internet_host(listening.host_generation)
+        .await
+        .unwrap();
+    assert!(!refreshed.has_client_endpoint);
+    assert_eq!(host.transport.close_client_count.load(Ordering::SeqCst), 1);
+    assert!(refreshed.has_host_listener);
+    host.manager.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn idle_relay_refresh_replaces_only_the_requested_internet_listener() {
+    let policy = ConnectivityPolicy {
+        internet_enabled: true,
+        ..ConnectivityPolicy::loopback_only()
+    };
+    let host = build_node(FakeNetwork::new(), 0x61, policy);
+    let lan = host.manager.enable_host().await.unwrap();
+    let refresh = |generation| host.manager.refresh_idle_internet_host(generation);
+    assert_eq!(refresh(lan.host_generation).await.unwrap(), lan);
+    let internet = host
+        .manager
+        .enable_host_with_mode(ConnectivityMode::Internet)
+        .await
+        .unwrap();
+    let refreshed = refresh(internet.host_generation).await.unwrap();
+    assert!(refreshed.host_generation > internet.host_generation);
+    assert_eq!(refreshed.relay_policy, internet.relay_policy);
+    assert_eq!(refresh(internet.host_generation).await.unwrap(), refreshed);
+    host.manager.set_pairing_admission(true).await.unwrap();
+    let pairing = host.manager.snapshot().unwrap();
+    assert_eq!(refresh(pairing.host_generation).await.unwrap(), pairing);
+    host.manager.set_pairing_admission(false).await.unwrap();
+    let disabled = host.manager.disable_host().await.unwrap();
+    assert_eq!(refresh(disabled.host_generation).await.unwrap(), disabled);
+    assert_eq!(host.transport.bind_host_count.load(Ordering::SeqCst), 3);
+    host.manager.shutdown().await.unwrap();
+}
+
 #[tokio::test]
 async fn stricter_mode_transition_and_revoke_retire_sessions_and_advance_generation() {
     let net = FakeNetwork::new();
@@ -1126,7 +1409,7 @@ async fn stricter_mode_transition_and_revoke_retire_sessions_and_advance_generat
         .register_peer(host.peer_id.clone(), None, None)
         .unwrap();
 
-    let _inbound_from_b = peer_b
+    let inbound_from_b = peer_b
         .manager
         .connect_peer(
             PeerDialTarget::new(
@@ -1149,6 +1432,16 @@ async fn stricter_mode_transition_and_revoke_retire_sessions_and_advance_generat
     tokio::time::timeout(Duration::from_secs(2), rec.wait_entered())
         .await
         .unwrap();
+
+    let active = host.manager.snapshot().unwrap();
+    assert_eq!(active.active_inbound_sessions, 1);
+    let unchanged = host
+        .manager
+        .refresh_idle_internet_host(active.host_generation)
+        .await
+        .unwrap();
+    assert_eq!(unchanged, active);
+    assert!(!inbound_from_b.connection.is_closed());
 
     // Downgrade connectivity mode from Internet -> LanOnly (stricter).
     let snap_lan = host
