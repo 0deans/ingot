@@ -23,11 +23,11 @@ const AddonRequestState = ({
 
 	if (error) {
 		return (
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-card p-3">
+			<div className="flex flex-col items-start gap-3 rounded-xl border border-destructive/25 bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
 				<p role="alert" className="min-w-0 flex-1 text-sm wrap-anywhere text-destructive">
 					{getApiErrorMessage(error, t("servers.addons.loadFailed"))}
 				</p>
-				<Button type="button" variant="outline" onClick={retry}>
+				<Button type="button" variant="outline" onClick={retry} className="shrink-0">
 					{t("common.retry")}
 				</Button>
 			</div>

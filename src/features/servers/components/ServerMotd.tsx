@@ -72,7 +72,9 @@ const ServerMotd = ({ motd, compact = false }: ServerMotdProps) => {
 			.join("")
 
 		return (
-			<p className="truncate text-xs text-muted-foreground">{text.replace(/\s+/g, " ").trim()}</p>
+			<p className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
+				{text.replace(/\s+/g, " ").trim()}
+			</p>
 		)
 	}
 

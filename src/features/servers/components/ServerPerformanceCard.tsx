@@ -65,7 +65,7 @@ const ServerPerformanceCard = ({ server, status, playerHistory }: ServerPerforma
 				<div
 					className={cn(
 						"grid min-w-0 grid-cols-1 gap-3 @md:grid-cols-2",
-						showTps ? "@4xl:grid-cols-4" : "@3xl:grid-cols-3",
+						showTps ? "@5xl:grid-cols-4" : "@3xl:grid-cols-3",
 					)}
 				>
 					<ServerMetricChart

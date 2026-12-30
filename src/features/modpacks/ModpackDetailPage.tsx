@@ -174,53 +174,59 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 
 	return (
 		<ModpacksPageLayout>
-			<DetailHeader>
-				<div className="flex min-w-0 flex-1 items-center gap-3">
-					<Link
-						to="/modpacks"
-						search={search}
-						aria-label={t("modpacks.backToModpacksAria")}
-						className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground md:size-8"
+			<DetailHeader className="items-center justify-start @lg:items-start">
+				<Link
+					to="/modpacks"
+					search={search}
+					aria-label={t("modpacks.backToModpacksAria")}
+					className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground md:size-8 @lg:mt-1"
+				>
+					<ArrowLeft className="size-4" />
+				</Link>
+				<div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-foreground/5 md:size-10">
+					{project.iconUrl ? (
+						<img src={project.iconUrl} alt="" decoding="async" className="size-full object-cover" />
+					) : (
+						<Package aria-hidden="true" className="size-6 text-muted-foreground" />
+					)}
+				</div>
+				<div className="order-last min-w-0 basis-full @lg:order-0 @lg:flex-1">
+					<h1
+						title={project.title}
+						className="line-clamp-2 text-base leading-snug font-semibold tracking-tight wrap-break-word text-foreground @md:text-lg"
 					>
-						<ArrowLeft className="size-4" />
-					</Link>
-					<div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-foreground/5 md:size-10">
-						{project.iconUrl ? (
-							<img
-								src={project.iconUrl}
-								alt=""
-								decoding="async"
-								className="size-full object-cover"
-							/>
+						{project.title}
+					</h1>
+					<div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground @md:text-xs">
+						{project.author ? (
+							<div className="flex max-w-full min-w-0 items-center gap-1.5">
+								<span title={project.author} className="max-w-full min-w-0 truncate">
+									{project.author}
+								</span>
+								<span aria-hidden="true" className="shrink-0">
+									·
+								</span>
+								<span className="shrink-0 whitespace-nowrap">
+									{formatContentSource(project.source, t)}
+								</span>
+							</div>
 						) : (
-							<Package aria-hidden="true" className="size-6 text-muted-foreground" />
-						)}
-					</div>
-					<div className="min-w-0 flex-1">
-						<h1 className="max-w-full truncate text-base font-semibold tracking-tight text-foreground @md:text-lg">
-							{project.title}
-						</h1>
-						<div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground @md:text-xs">
-							<span className="wrap-break-word">
-								{project.author
-									? t("modpacks.authorWithSource", {
-											author: project.author,
-											source: formatContentSource(project.source, t),
-										})
-									: formatContentSource(project.source, t)}
+							<span className="shrink-0 whitespace-nowrap">
+								{formatContentSource(project.source, t)}
 							</span>
-							<DownloadCount count={project.downloads} />
-						</div>
+						)}
+						<DownloadCount count={project.downloads} className="shrink-0 whitespace-nowrap" />
 					</div>
 				</div>
-				<div className="flex w-full shrink-0 items-center justify-end gap-2 @sm:w-auto">
+				<div className="ml-auto shrink-0 @lg:mt-1">
 					<Button
 						type="button"
+						size="sm"
 						variant={isInstalling ? "secondary" : "default"}
 						onClick={() => {
 							setDrawerVersion("")
 						}}
-						className="cursor-pointer rounded-xl font-medium tabular-nums"
+						className="cursor-pointer rounded-xl font-medium whitespace-nowrap tabular-nums"
 					>
 						{isInstalling ? (
 							<Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin text-primary" />
@@ -243,7 +249,7 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 				options={sectionOptions}
 				onChange={setSection}
 				tone="emerald"
-				className="max-w-full"
+				className="max-w-full max-sm:w-full max-sm:[&_[role=tab]]:flex-1 max-sm:[&_[role=tab]]:min-w-fit"
 			/>
 
 			<AnimatePresence initial={false} mode="wait">
@@ -264,7 +270,7 @@ const ModpackDetailPage = ({ source, projectId }: ModpackDetailPageProps) => {
 									href={providerWebsite}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="text-sm text-primary"
+									className="inline-flex w-fit items-center text-sm text-primary hover:underline"
 								>
 									{t("modpacks.providerPage")}
 								</a>

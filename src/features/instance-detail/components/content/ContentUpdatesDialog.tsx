@@ -112,7 +112,7 @@ const ContentUpdatesDialog = () => {
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent
 				showCloseButton={!isApplying}
-				className="ingot-glass-elevated flex flex-col gap-4 overflow-clip rounded-2xl border border-border/80 bg-transparent p-5 text-foreground shadow-2xl sm:max-w-xl"
+				className="ingot-glass-elevated flex flex-col gap-4 overflow-clip rounded-2xl border border-border/80 bg-popover p-4 text-foreground shadow-2xl sm:max-w-xl sm:p-5"
 			>
 				<DialogHeader className="flex shrink-0 flex-row items-start gap-3.5 pr-6 text-left">
 					<div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/12 text-primary">
@@ -128,9 +128,9 @@ const ContentUpdatesDialog = () => {
 					</div>
 				</DialogHeader>
 
-				<div className="flex shrink-0 items-center justify-between gap-2 border-y border-border/70 py-2 text-xs">
-					<div className="flex items-center gap-2">
-						<span className="font-medium text-muted-foreground tabular-nums">
+				<div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-y border-border/70 py-2 text-xs">
+					<div className="flex flex-wrap items-center gap-2">
+						<span className="font-medium whitespace-nowrap text-muted-foreground tabular-nums">
 							{t("instanceDetail.content.selectedCount", {
 								count: selectedCount,
 							})}
@@ -177,58 +177,61 @@ const ContentUpdatesDialog = () => {
 									handleToggleFile(candidate.fileName)
 								}}
 								className={cn(
-									"group flex min-w-0 cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none",
+									"group flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg border px-3.5 py-2.5 text-left text-xs transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none",
 									checked
 										? "border-primary/20 bg-primary/5 hover:border-primary/30 hover:bg-primary/8"
 										: "border-border/50 bg-background/35 opacity-70 hover:border-border/80 hover:bg-background/60 hover:opacity-100",
 									isApplying && "cursor-not-allowed opacity-70",
 								)}
 							>
-								<span
-									aria-hidden="true"
-									className={cn(
-										"mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
-										checked
-											? "border-primary bg-primary text-primary-foreground"
-											: "border-border/80 bg-background/60 text-transparent group-hover:border-primary/50",
-									)}
-								>
-									<Check className="size-3 stroke-3" />
-								</span>
-								<div className="flex min-w-0 flex-1 flex-col gap-1.5">
-									<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-										<span className="text-[13px] leading-snug font-semibold wrap-break-word text-foreground">
-											{candidate.title}
+								<div className="flex min-w-0 items-center gap-2.5">
+									<span
+										aria-hidden="true"
+										className={cn(
+											"flex size-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
+											checked
+												? "border-primary bg-primary text-primary-foreground"
+												: "border-border/80 bg-background/60 text-transparent group-hover:border-primary/50",
+										)}
+									>
+										<Check className="size-3 stroke-3" />
+									</span>
+									<span
+										title={candidate.title}
+										className="min-w-0 flex-1 truncate text-[13px] leading-snug font-semibold text-foreground"
+									>
+										{candidate.title}
+									</span>
+									{showChannelBadge ? (
+										<span
+											className={cn(
+												"inline-flex shrink-0 items-center rounded-[5px] border px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap uppercase",
+												getChannelBadgeClassName(candidate.channel),
+											)}
+										>
+											{formatReleaseChannel(candidate.channel, t)}
 										</span>
-										{showChannelBadge ? (
-											<span
-												className={cn(
-													"inline-flex items-center rounded-[5px] border px-1.5 py-0.5 text-[10px] font-medium uppercase",
-													getChannelBadgeClassName(candidate.channel),
-												)}
-											>
-												{formatReleaseChannel(candidate.channel, t)}
-											</span>
-										) : null}
-									</div>
-									<div className="grid grid-cols-1 gap-y-1.5 text-[11px] leading-snug sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 sm:gap-y-1">
-										<div className="flex min-w-0 flex-col gap-0.5 sm:contents">
-											<span className="text-[10px] font-medium tracking-wide text-muted-foreground/75 uppercase sm:text-[11px] sm:tracking-normal sm:normal-case">
-												{t("instanceDetail.content.updateCurrentLabel")}
-											</span>
-											<span className="font-mono wrap-anywhere text-muted-foreground">
-												{currentVersionLabel}
-											</span>
-										</div>
-										<div className="flex min-w-0 flex-col gap-0.5 sm:contents">
-											<span className="text-[10px] font-medium tracking-wide text-primary/85 uppercase sm:text-[11px] sm:tracking-normal sm:normal-case">
-												{t("instanceDetail.content.updateLatestLabel")}
-											</span>
-											<span className="font-mono font-medium wrap-anywhere text-primary">
-												{candidate.latestVersion}
-											</span>
-										</div>
-									</div>
+									) : null}
+								</div>
+								<div className="grid min-w-0 grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1 text-[11px] leading-snug sm:pl-6.5">
+									<span className="font-medium text-muted-foreground/75">
+										{t("instanceDetail.content.updateCurrentLabel")}
+									</span>
+									<span
+										title={currentVersionLabel}
+										className="min-w-0 truncate font-mono text-muted-foreground"
+									>
+										{currentVersionLabel}
+									</span>
+									<span className="font-medium text-primary/85">
+										{t("instanceDetail.content.updateLatestLabel")}
+									</span>
+									<span
+										title={candidate.latestVersion}
+										className="min-w-0 truncate font-mono font-medium text-primary"
+									>
+										{candidate.latestVersion}
+									</span>
 								</div>
 							</button>
 						)
@@ -254,9 +257,9 @@ const ContentUpdatesDialog = () => {
 						onClick={() => {
 							void handleApply()
 						}}
-						className="h-9 justify-center overflow-hidden rounded-xl px-4 text-xs font-semibold"
+						className="h-9 max-w-full justify-center overflow-hidden rounded-xl px-4 text-xs font-semibold"
 					>
-						<AnimatedWidth>
+						<AnimatedWidth className="max-w-full">
 							<AnimatePresence mode="wait" initial={false}>
 								{isApplying ? (
 									<motion.span
@@ -265,10 +268,10 @@ const ContentUpdatesDialog = () => {
 										animate={{ opacity: 1, y: 0 }}
 										exit={{ opacity: 0, y: -6 }}
 										transition={SWAP_TRANSITION}
-										className="inline-flex items-center gap-1.5"
+										className="inline-flex max-w-full items-center gap-1.5"
 									>
-										<Loader2 className="size-3.5 animate-spin" />
-										<span>{t("instanceDetail.content.applyingUpdates")}</span>
+										<Loader2 className="size-3.5 shrink-0 animate-spin" />
+										<span className="truncate">{t("instanceDetail.content.applyingUpdates")}</span>
 									</motion.span>
 								) : (
 									<motion.span

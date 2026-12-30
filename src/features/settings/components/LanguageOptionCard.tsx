@@ -21,6 +21,7 @@ const LanguageOptionCard = ({
 	onSelect,
 }: LanguageOptionCardProps) => {
 	const { t } = useTranslation()
+	const translatedName = t(LANGUAGE_NAME_KEYS[language.code])
 
 	return (
 		<button
@@ -49,17 +50,20 @@ const LanguageOptionCard = ({
 
 			<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-1.5">
-					<span className="truncate text-[12.5px] font-semibold text-foreground">
+					<span
+						title={language.nativeName}
+						className="truncate text-[12.5px] font-semibold text-foreground"
+					>
 						{language.nativeName}
 					</span>
 					{isSystemDetected ? (
-						<span className="shrink-0 rounded-full border border-border bg-foreground/5 px-1.5 py-0.5 text-[9.5px] font-medium text-muted-foreground">
+						<span className="shrink-0 rounded-full border border-border bg-foreground/5 px-1.5 py-0.5 text-[9.5px] font-medium whitespace-nowrap text-muted-foreground">
 							{t("settings.language.systemBadge")}
 						</span>
 					) : null}
 				</div>
-				<span className="block truncate text-[11px] text-muted-foreground">
-					{t(LANGUAGE_NAME_KEYS[language.code])}
+				<span title={translatedName} className="block truncate text-[11px] text-muted-foreground">
+					{translatedName}
 				</span>
 			</div>
 

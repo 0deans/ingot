@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router"
-import { Copy, Loader2, PackageOpen, Trash2 } from "lucide-react"
+import { Copy, Loader2, PackageOpen, Trash2, Wrench } from "lucide-react"
 import { AnimatePresence, motion, type Transition } from "motion/react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -63,20 +63,27 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 
 	return (
 		<section className="rounded-2xl border border-border bg-card p-4 @md:p-5">
-			<h2 className="text-sm font-semibold text-foreground">
-				{t("instanceSettings.management.title")}
-			</h2>
-			<p className="mt-0.5 text-xs text-muted-foreground">
-				{t("instanceSettings.management.description")}
-			</p>
+			<div className="min-w-0">
+				<div className="flex min-w-0 items-center gap-2.5">
+					<div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
+						<Wrench className="size-4" />
+					</div>
+					<h2 className="min-w-0 text-sm font-semibold text-foreground">
+						{t("instanceSettings.management.title")}
+					</h2>
+				</div>
+				<p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+					{t("instanceSettings.management.description")}
+				</p>
+			</div>
 
-			<div className="mt-4 flex flex-wrap items-center gap-2">
+			<div className="mt-4 grid grid-cols-1 gap-2 @sm:flex @sm:flex-wrap @sm:items-center">
 				<Link
 					to="/instances/$instanceId/export"
 					params={{ instanceId: instance.id }}
-					className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-foreground/5 px-3 text-xs font-medium text-foreground transition-colors hover:bg-foreground/10"
+					className="inline-flex h-8 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-foreground/5 px-3 text-xs font-medium whitespace-nowrap text-foreground transition-colors hover:bg-foreground/10 @sm:w-auto"
 				>
-					<PackageOpen className="size-3.5" />
+					<PackageOpen className="size-3.5 shrink-0" />
 					<span>{t("instanceSettings.management.exportPack")}</span>
 				</Link>
 
@@ -87,7 +94,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 					disabled={duplicateMutation.isPending}
 					aria-busy={duplicateMutation.isPending}
 					onClick={handleDuplicate}
-					className="h-8 justify-center overflow-hidden rounded-xl text-xs"
+					className="h-8 w-full justify-center overflow-hidden rounded-xl text-xs @sm:w-auto"
 				>
 					<AnimatedWidth>
 						<AnimatePresence mode="wait" initial={false}>
@@ -128,7 +135,7 @@ const ManagementCard = ({ instance, isRunning }: ManagementCardProps) => {
 					onClick={() => {
 						setConfirmDelete(true)
 					}}
-					className="h-8 rounded-xl text-xs"
+					className="h-8 w-full justify-center rounded-xl text-xs @sm:w-auto"
 				>
 					<Trash2 className="size-3.5" />
 					<span>{t("common.delete")}</span>

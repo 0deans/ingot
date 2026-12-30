@@ -124,14 +124,6 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 					<PlayCard.Title>{instance.name}</PlayCard.Title>
 				</PlayCard.Identity>
 				<PlayCard.Actions>
-					{isRunning ? (
-						<span className="flex h-4 items-center gap-1 rounded border border-primary/30 bg-primary/20 px-1.5 font-mono text-[9px] leading-none text-primary uppercase">
-							<span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-							{runningCount > 1
-								? t("play.launchBar.runningMultiple", { count: runningCount, uptime })
-								: uptime}
-						</span>
-					) : null}
 					<InstanceCardMenu
 						instance={instance}
 						isRunning={isRunning}
@@ -148,6 +140,14 @@ const InstanceCardBase = ({ instance }: InstanceCardProps) => {
 				<PlayCard.Subtitle>
 					{t("common.metaPair", { first: loaderLabel, second: instance.gameVersion })}
 				</PlayCard.Subtitle>
+				{isRunning ? (
+					<span className="flex h-4 shrink-0 items-center gap-1 rounded border border-primary/30 bg-primary/20 px-1.5 font-mono text-[9px] leading-none whitespace-nowrap text-primary uppercase tabular-nums">
+						<span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-primary" />
+						{runningCount > 1
+							? t("play.launchBar.runningMultiple", { count: runningCount, uptime })
+							: uptime}
+					</span>
+				) : null}
 			</PlayCard.Meta>
 
 			<PlayCard.Footer>

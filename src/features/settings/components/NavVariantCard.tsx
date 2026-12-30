@@ -30,8 +30,13 @@ const NavVariantCard = ({ variant, isSelected, onSelect }: NavVariantCardProps) 
 			)}
 		>
 			<div className="flex w-full items-center justify-between gap-2">
-				<span className="text-[13px] font-semibold text-foreground">{variant.title}</span>
-				{isSelected ? <Check className="size-3.5 text-primary" /> : null}
+				<span
+					title={variant.title}
+					className="min-w-0 truncate text-[13px] font-semibold text-foreground"
+				>
+					{variant.title}
+				</span>
+				{isSelected ? <Check className="size-3.5 shrink-0 text-primary" /> : null}
 			</div>
 			<p className="text-[11.5px] leading-relaxed text-muted-foreground">{variant.description}</p>
 		</button>

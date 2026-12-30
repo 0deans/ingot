@@ -2,6 +2,15 @@ name: CI
 
 # Fast checks on every push to main and all pull requests, so breakage shows up before a release
 on:
+  workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: macOS runner for Rust tests
+        type: choice
+        default: macos-26-intel
+        options:
+          - macos-26-intel
+          - macos-latest
   push:
     branches:
       - main
@@ -15,9 +24,9 @@ on:
       - "LICENSE"
       - ".gitignore"
 
-# A newer push to the same branch or PR makes the older run pointless
+# A [skip-tests] release push must not cancel the checks for the preceding commit.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[skip-tests]') }}
   cancel-in-progress: true
 
 permissions:
@@ -59,7 +68,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [ubuntu-22.04, windows-latest, macos-latest]
+        platform:
+          - ubuntu-22.04
+          - windows-latest
+          # The hosted ARM64 pool has repeatedly failed to acquire a runner.
+          - ${{ inputs.macos_runner || 'macos-26-intel' }}
     runs-on: ${{ matrix.platform }}
     timeout-minutes: 30
     steps:

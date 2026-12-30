@@ -14,6 +14,7 @@ import {
 } from "@/features/news/newsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 
 const NEWS_PAGE_SIZE = 24
@@ -119,6 +120,7 @@ const NewsFeedSection = () => {
 		void refetch()
 	}, [refetch])
 
+	const singlePair = visiblePatchNotes.length === 1 && visibleArticles.length === 1
 	const hasItems = filteredPatchNotes.length > 0 || filteredArticles.length > 0
 
 	if (isLoading && !feed) {
@@ -175,7 +177,12 @@ const NewsFeedSection = () => {
 
 	return (
 		<ContentStateTransition stateKey={`news-list-${deferredFilter}`}>
-			<div className="flex flex-col gap-6">
+			<div
+				className={cn(
+					"grid grid-cols-1 gap-6",
+					singlePair && "grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))]",
+				)}
+			>
 				{filteredPatchNotes.length > 0 ? (
 					<section className="flex flex-col gap-3">
 						<div className="flex items-center gap-2">
@@ -186,7 +193,7 @@ const NewsFeedSection = () => {
 								{filteredPatchNotes.length}
 							</span>
 						</div>
-						<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+						<div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
 							{visiblePatchNotes.map((note) => {
 								return <PatchNoteCard key={note.id} note={note} onReadNotes={handleReadPatchNote} />
 							})}
@@ -219,7 +226,7 @@ const NewsFeedSection = () => {
 								{filteredArticles.length}
 							</span>
 						</div>
-						<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+						<div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
 							{visibleArticles.map((article) => {
 								return (
 									<NewsArticleCard

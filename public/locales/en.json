@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Background & Game Processes",
+			"shortTitle": "Processes",
 			"emptyTitle": "No active processes",
 			"emptyDescription": "Launch an instance or server, or install content to monitor it here.",
 			"stop": "Stop",

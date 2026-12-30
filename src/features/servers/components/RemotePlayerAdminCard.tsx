@@ -74,8 +74,8 @@ const RemotePlayerAdminCard = ({
 	return (
 		<section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
 			<div className="flex items-center gap-2">
-				<ShieldAlert aria-hidden="true" className="size-4 text-muted-foreground" />
-				<h2 className="text-sm font-semibold">{t("servers.remote.playerAdmin.title")}</h2>
+				<ShieldAlert aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+				<h2 className="min-w-0 text-sm font-semibold">{t("servers.remote.playerAdmin.title")}</h2>
 			</div>
 
 			{!mutationsSupported && (
@@ -105,7 +105,7 @@ const RemotePlayerAdminCard = ({
 							<Input
 								aria-label={t("servers.remote.playerAdmin.targetLabel")}
 								placeholder={t("servers.remote.playerAdmin.targetPlaceholder")}
-								className="min-h-11 min-w-0 font-mono pointer-fine:min-h-0"
+								className="min-w-0 font-mono"
 								autoComplete="off"
 								disabled={actionPending || !isRunning}
 								value={target}
@@ -127,10 +127,7 @@ const RemotePlayerAdminCard = ({
 								}
 							}}
 						>
-							<SelectTrigger
-								aria-label={t("servers.remote.playerAdmin.actionLabel")}
-								className="min-h-11 pointer-fine:min-h-0"
-							>
+							<SelectTrigger aria-label={t("servers.remote.playerAdmin.actionLabel")}>
 								<SelectValue>{verbLabels[verb]}</SelectValue>
 							</SelectTrigger>
 							<SelectContent align="end">
@@ -143,12 +140,7 @@ const RemotePlayerAdminCard = ({
 								})}
 							</SelectContent>
 						</Select>
-						<Button
-							type="submit"
-							variant="outline"
-							disabled={!canSubmit}
-							className="min-h-11 pointer-fine:min-h-0"
-						>
+						<Button type="submit" variant="outline" disabled={!canSubmit}>
 							{t("servers.remote.playerAdmin.submit")}
 						</Button>
 					</form>

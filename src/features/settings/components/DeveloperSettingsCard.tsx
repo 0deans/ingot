@@ -1,6 +1,7 @@
 import { Code2, RotateCcw } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
+import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
 import { Button } from "@/shared/ui/button"
@@ -40,71 +41,56 @@ const DeveloperSettingsCard = () => {
 	}
 
 	return (
-		<section className="@container flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3.5 backdrop-blur-md sm:p-4">
-			<div className="flex items-center gap-2.5">
-				<div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-foreground/5 text-primary">
-					<Code2 className="size-4" />
-				</div>
-				<h2 className="text-[13.5px] font-semibold text-foreground">
-					{t("settings.developer.title")}
-				</h2>
-			</div>
+		<SettingsSectionCard>
+			<SettingsSectionCard.Header>
+				<SettingsSectionCard.Heading icon={Code2} title={t("settings.developer.title")} />
+			</SettingsSectionCard.Header>
 
-			<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5">
-				<div className="min-w-0 flex-1">
-					<p className="text-[12.5px] font-medium text-foreground">
-						{t("settings.developer.showPagesTitle")}
-					</p>
-					<p className="text-[11px] leading-relaxed text-muted-foreground">
-						{t("settings.developer.showPagesDescription")}
-					</p>
-				</div>
-				<Switch
-					checked={showDeveloperPages}
-					onCheckedChange={handleToggleDeveloperPages}
-					aria-label={t("settings.developer.showPagesTitle")}
-				/>
-			</div>
-
-			{!isAndroid && (
-				<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5">
-					<div className="min-w-0 flex-1">
-						<p className="text-[12.5px] font-medium text-foreground">
-							{t("settings.developer.contextMenuTitle")}
-						</p>
-						<p className="text-[11px] leading-relaxed text-muted-foreground">
-							{t("settings.developer.contextMenuDescription")}
-						</p>
-					</div>
-					<Switch
-						checked={enableDevContextMenu}
-						onCheckedChange={handleToggleContextMenu}
-						aria-label={t("settings.developer.contextMenuTitle")}
-					/>
-				</div>
-			)}
-
-			<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5">
-				<div className="min-w-0 flex-1">
-					<p className="text-[12.5px] font-medium text-foreground">
-						{t("settings.developer.replayOnboardingTitle")}
-					</p>
-					<p className="text-[11px] leading-relaxed text-muted-foreground">
-						{t("settings.developer.replayOnboardingDescription")}
-					</p>
-				</div>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={handleReplayOnboarding}
-					className="shrink-0 cursor-pointer"
+			<SettingsSectionCard.Body className="grid gap-3">
+				<SettingsSectionCard.Row
+					layout="inline"
+					title={t("settings.developer.showPagesTitle")}
+					description={t("settings.developer.showPagesDescription")}
 				>
-					<RotateCcw className="size-3.5" />
-					<span>{t("settings.developer.replayAction")}</span>
-				</Button>
-			</div>
-		</section>
+					<Switch
+						checked={showDeveloperPages}
+						onCheckedChange={handleToggleDeveloperPages}
+						aria-label={t("settings.developer.showPagesTitle")}
+					/>
+				</SettingsSectionCard.Row>
+
+				{!isAndroid && (
+					<SettingsSectionCard.Row
+						layout="inline"
+						title={t("settings.developer.contextMenuTitle")}
+						description={t("settings.developer.contextMenuDescription")}
+					>
+						<Switch
+							checked={enableDevContextMenu}
+							onCheckedChange={handleToggleContextMenu}
+							aria-label={t("settings.developer.contextMenuTitle")}
+						/>
+					</SettingsSectionCard.Row>
+				)}
+
+				<SettingsSectionCard.Row
+					layout="stack"
+					title={t("settings.developer.replayOnboardingTitle")}
+					description={t("settings.developer.replayOnboardingDescription")}
+				>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={handleReplayOnboarding}
+						className="w-full shrink-0 cursor-pointer @md:w-auto"
+					>
+						<RotateCcw className="size-3.5" />
+						<span>{t("settings.developer.replayAction")}</span>
+					</Button>
+				</SettingsSectionCard.Row>
+			</SettingsSectionCard.Body>
+		</SettingsSectionCard>
 	)
 }
 

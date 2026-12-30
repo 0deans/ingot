@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="544" height="244" viewBox="0 0 544 244" role="img" aria-labelledby="title description">
+  <title id="title">Ingot architecture</title>
+  <desc id="description">The React interface uses TauRPC and Specta to communicate with the Tauri shell. The shell calls Rust services for game instances, servers and remote access, and integrates Horizon on Android.</desc>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1">
+      <stop stop-color="#211836"/>
+      <stop offset="1" stop-color="#100d1c"/>
+    </linearGradient>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; fill: #faf7ff; font-size: 19px; font-weight: 600 }
+      .detail { font-size: 16px; font-weight: 400; fill: #ccc4de }
+      .card { fill: #261f39; stroke: #493e61 }
+      .line { fill: none; stroke: #ae91f5; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+    </style>
+    <path id="exchange" d="M0 0h26M5-5 0 0l5 5m16-10 5 5-5 5"/>
+  </defs>
+  <rect width="544" height="244" rx="20" fill="url(#surface)"/>
+  <g class="line">
+    <use href="#exchange" x="168" y="65"/>
+    <use href="#exchange" x="350" y="65"/>
+    <path d="M454 114v30m-5-5 5 5 5-5m-5-20q0 10-10 10H192q-10 0-10 10v5m-5-5 5 5 5-5"/>
+  </g>
+  <rect class="card" x="16" y="16" width="148" height="98" rx="14"/>
+  <rect class="card" x="198" y="16" width="148" height="98" rx="14"/>
+  <rect x="380" y="16" width="148" height="98" rx="14" fill="#38265c" stroke="#9065d6"/>
+  <g class="line">
+    <g stroke="#7edbff" transform="translate(90 41)">
+      <ellipse rx="15" ry="5.5"/>
+      <ellipse rx="15" ry="5.5" transform="rotate(60)"/>
+      <ellipse rx="15" ry="5.5" transform="rotate(120)"/>
+      <circle r="1.5" fill="#7edbff"/>
+    </g>
+    <path stroke="#cbacff" d="m265 34-8 7 8 7m14-14 8 7-8 7m-4-18-6 22"/>
+    <g stroke="#e3ceff">
+      <rect x="440" y="30" width="28" height="22" rx="4"/>
+      <path d="M440 37h28m-23-3.5h1m4 0h1m-5 8 3 3-3 3m7 0h5"/>
+    </g>
+  </g>
+  <text x="90" y="76">React UI</text>
+  <text x="272" y="76">TauRPC</text>
+  <text x="454" y="76">Tauri v2</text>
+  <text class="detail" x="90" y="99">TypeScript</text>
+  <text class="detail" x="272" y="99">Specta types</text>
+  <text class="detail" x="454" y="99">Rust shell</text>
+  <rect class="card" x="16" y="150" width="330" height="78" rx="14"/>
+  <rect class="card" x="380" y="150" width="148" height="78" rx="14"/>
+  <path class="line" style="stroke:#ffb68b" transform="translate(42 -2)" d="m41 174 12-6 12 6-12 6zM41 180l12 6 12-6m-24 6 12 6 12-6"/>
+  <text x="199" y="185">Rust workspace</text>
+  <text class="detail" x="181" y="211">Games · Servers · Iroh P2P</text>
+  <g class="line" transform="translate(411 178)" style="stroke:#91e7bd">
+    <path d="M-10 5a10 10 0 0 1 20 0zM-5-4l-3-5m13 5 3-5"/>
+    <path d="M-4 1h.2M4 1h.2"/>
+  </g>
+  <text x="469" y="185">Android</text>
+  <text class="detail" x="454" y="211">Horizon</text>
+</svg>

@@ -84,6 +84,7 @@ const AppearanceStep = ({ isMobile }: AppearanceStepProps) => {
 				<div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
 					{ONBOARDING_THEMES.map((option) => {
 						const isSelected = theme === option.id
+						const themeLabel = t(option.labelKey)
 
 						return (
 							<button
@@ -109,8 +110,11 @@ const AppearanceStep = ({ isMobile }: AppearanceStepProps) => {
 									{isSelected ? <SelectionCheckBadge size="sm" className="hidden sm:flex" /> : null}
 								</div>
 
-								<span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground sm:flex-initial sm:text-[12px]">
-									{t(option.labelKey)}
+								<span
+									title={themeLabel}
+									className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground sm:flex-initial sm:text-[12px]"
+								>
+									{themeLabel}
 								</span>
 
 								{isSelected ? <SelectionCheckBadge size="md" className="sm:hidden" /> : null}
@@ -127,9 +131,10 @@ const AppearanceStep = ({ isMobile }: AppearanceStepProps) => {
 						{t("onboarding.appearance.navHeading")}
 					</span>
 
-					<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+					<div className="grid grid-cols-2 gap-2 md:grid-cols-4">
 						{ONBOARDING_NAV_VARIANTS.map((option) => {
 							const isSelected = navVariant === option.id
+							const navLabel = t(option.labelKey)
 
 							return (
 								<button
@@ -146,8 +151,11 @@ const AppearanceStep = ({ isMobile }: AppearanceStepProps) => {
 									)}
 								>
 									<NavMiniPreview variant={option.id} />
-									<span className="truncate text-[11.5px] font-medium text-foreground">
-										{t(option.labelKey)}
+									<span
+										title={navLabel}
+										className="line-clamp-2 text-[11.5px] leading-tight font-medium text-foreground"
+									>
+										{navLabel}
 									</span>
 								</button>
 							)

@@ -28,6 +28,12 @@ const ModpacksResults = () => {
 
 	const page = search.page ?? 1
 	const items = results.data?.items ?? []
+	const hasActiveFilters = Boolean(
+		search.q?.trim() ||
+		(search.source && search.source !== "all") ||
+		search.version ||
+		search.loader,
+	)
 
 	if (results.isPending) {
 		return (
@@ -64,19 +70,29 @@ const ModpacksResults = () => {
 	if (items.length === 0) {
 		return (
 			<ContentStateTransition stateKey="modpacks-empty">
-				<div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/45 p-8 text-center">
-					<PackageSearch className="size-5 text-muted-foreground" />
-					<p>{t("modpacks.noResults")}</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						onClick={() => {
-							void navigate({ search: { instance: search.instance } })
-						}}
-					>
-						{t("modpacks.clearFilters")}
-					</Button>
+				<div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/45 px-6 py-12 text-center">
+					<div className="flex size-10 items-center justify-center rounded-xl bg-foreground/6 text-muted-foreground">
+						<PackageSearch className="size-5" />
+					</div>
+					<p className="text-sm font-semibold text-foreground">{t("modpacks.noResults")}</p>
+					{hasActiveFilters ? (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => {
+								void navigate({
+									search: {
+										category: search.category,
+										instance: search.instance,
+									},
+								})
+							}}
+							className="cursor-pointer rounded-xl px-3.5 text-xs"
+						>
+							{t("modpacks.clearFilters")}
+						</Button>
+					) : null}
 				</div>
 			</ContentStateTransition>
 		)
@@ -116,7 +132,7 @@ const ModpacksResults = () => {
 						)
 					})}
 				</div>
-				<div className="flex items-center justify-center gap-3">
+				<div className="flex flex-wrap items-center justify-center gap-3">
 					<Button
 						type="button"
 						variant="outline"

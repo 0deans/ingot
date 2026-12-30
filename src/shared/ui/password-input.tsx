@@ -2,7 +2,12 @@ import { Eye, EyeOff } from "lucide-react"
 import { type ComponentProps, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { cn } from "@/shared/lib/utils"
-import { Input } from "@/shared/ui/input"
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "@/shared/ui/input-group"
 
 interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"> {
 	showLabel?: string
@@ -26,17 +31,17 @@ const PasswordInput = ({
 	const toggleLabel = isVisible ? resolvedHideLabel : resolvedShowLabel
 
 	return (
-		<div className="relative">
-			<Input
+		<InputGroup data-disabled={disabled ? "true" : undefined} className={cn(className)}>
+			<InputGroupInput
 				ref={ref}
 				type={isVisible ? "text" : "password"}
 				disabled={disabled}
-				className={cn("pr-10", className)}
+				className="h-full"
 				{...props}
 			/>
-			<div className="absolute inset-y-0 right-1 flex items-center">
-				<button
-					type="button"
+			<InputGroupAddon align="inline-end">
+				<InputGroupButton
+					size="icon-xs"
 					disabled={disabled}
 					aria-label={toggleLabel}
 					aria-pressed={isVisible}
@@ -48,12 +53,12 @@ const PasswordInput = ({
 							return !prev
 						})
 					}}
-					className="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+					className="text-muted-foreground hover:text-foreground"
 				>
 					{isVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-				</button>
-			</div>
-		</div>
+				</InputGroupButton>
+			</InputGroupAddon>
+		</InputGroup>
 	)
 }
 

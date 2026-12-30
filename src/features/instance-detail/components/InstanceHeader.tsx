@@ -128,10 +128,10 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				variant="outline"
 				size="sm"
 				onClick={handleCancelLaunch}
-				className="h-9 w-full rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 md:h-8 @sm:w-auto dark:text-amber-300"
+				className="h-9 min-w-0 flex-1 rounded-xl border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 md:h-8 @xl:flex-initial dark:text-amber-300"
 			>
-				<Loader2 className="size-3.5 animate-spin" />
-				<span>
+				<Loader2 className="size-3.5 shrink-0 animate-spin" />
+				<span className="truncate">
 					{progressPct !== null
 						? t("common.progressWithPercent", {
 								label: t("common.cancel"),
@@ -139,7 +139,7 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 							})
 						: t("common.cancel")}
 				</span>
-				<X className="size-3.5" />
+				<X className="size-3.5 shrink-0" />
 			</Button>
 		)
 	} else if (isRunning) {
@@ -150,10 +150,10 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				size="sm"
 				disabled={killMutation.isPending}
 				onClick={handleStop}
-				className="h-9 w-full rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 md:h-8 @sm:w-auto dark:text-rose-300"
+				className="h-9 min-w-0 flex-1 rounded-xl border-rose-500/35 bg-rose-500/12 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 md:h-8 @xl:flex-initial dark:text-rose-300"
 			>
-				<Square className="size-3 fill-current" />
-				<span>{t("common.stop")}</span>
+				<Square className="size-3 shrink-0 fill-current" />
+				<span className="truncate">{t("common.stop")}</span>
 			</Button>
 		)
 	} else {
@@ -162,26 +162,28 @@ const InstanceHeaderActions = ({ instance, onOpenFolder }: InstanceHeaderActions
 				type="button"
 				size="sm"
 				onClick={handleLaunch}
-				className="h-9 w-full rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 md:h-8 @sm:w-auto"
+				className="h-9 min-w-0 flex-1 rounded-xl px-3.5 text-xs font-semibold shadow-sm shadow-primary/20 md:h-8 @xl:flex-initial"
 			>
-				<Play className="size-3.5 fill-current" />
-				<span>{t("common.play")}</span>
+				<Play className="size-3.5 shrink-0 fill-current" />
+				<span className="truncate">{t("common.play")}</span>
 			</Button>
 		)
 	}
 
 	return (
-		<div className="flex min-w-0 flex-1 items-center gap-2 @sm:flex-initial @sm:shrink-0">
+		<div className="flex min-w-0 flex-1 items-center gap-2 @xl:flex-initial @xl:shrink-0">
 			{!isAndroid ? (
 				<Button
 					type="button"
 					variant="outline"
 					size="sm"
 					onClick={onOpenFolder}
-					className="hidden h-8 rounded-xl border-border bg-foreground/5 px-3 text-xs font-medium text-foreground hover:bg-foreground/10 @md:inline-flex"
+					title={t("instanceDetail.folder")}
+					aria-label={t("instanceDetail.folder")}
+					className="hidden size-8 rounded-xl border-border bg-foreground/5 p-0 text-xs font-medium text-foreground hover:bg-foreground/10 md:inline-flex @2xl:w-auto @2xl:px-3"
 				>
 					<FolderOpen className="size-3.5" />
-					<span>{t("instanceDetail.folder")}</span>
+					<span className="hidden @2xl:inline">{t("instanceDetail.folder")}</span>
 				</Button>
 			) : null}
 
@@ -223,12 +225,17 @@ const InstanceHeader = ({
 
 	const tagMeta = getColorTagDefinition(instance.colorTag)
 	const loaderLabel = formatLoaderLabel(instance.loader, t)
+	const loaderVersionLabel = instance.loaderVersion
+		? `${loaderLabel} ${instance.loaderVersion}`
+		: loaderLabel
 	const engineLabel = formatEngineLabel(getLoaderEngine(instance.loader), t)
 	const playtimeLabel = formatPlaytimeSeconds(instance.totalPlayTimeSeconds, t, locale)
 
+	const versionSummary = `${loaderVersionLabel} · ${instance.gameVersion}`
+
 	return (
-		<DetailHeader>
-			<div className="flex min-w-0 flex-1 items-start gap-2.5 @sm:items-center @sm:gap-3">
+		<DetailHeader className="grid grid-cols-1 items-center justify-normal gap-2.5 @xl:grid-cols-[minmax(0,1fr)_auto]">
+			<div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2.5">
 				<Link
 					to="/"
 					aria-label={t("instanceDetail.backToPlayAria")}
@@ -236,7 +243,7 @@ const InstanceHeader = ({
 				>
 					<ArrowLeft className="size-4" />
 				</Link>
-				<div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 md:size-10 @sm:size-11">
+				<div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 @xl:size-10">
 					<InstanceIcon icon={instance.icon} loader={instance.loader} size={22} />
 					<span
 						className={cn(
@@ -246,61 +253,56 @@ const InstanceHeader = ({
 						style={tagMeta.isCustom ? { backgroundColor: tagMeta.hex } : undefined}
 					/>
 				</div>
-				<div className="min-w-0 flex-1">
-					<div className="flex min-w-0 items-center gap-2">
-						<h1 className="min-w-0 truncate text-sm font-semibold tracking-tight text-foreground @sm:text-base @md:text-lg">
-							{instance.name}
-						</h1>
-						<span className="shrink-0 rounded-md border border-border bg-foreground/6 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
-							{engineLabel}
+				<div className="flex min-w-0 flex-1 items-center gap-2">
+					<h1
+						title={instance.name}
+						className="min-w-0 truncate text-sm font-semibold tracking-tight text-foreground @xl:text-base @2xl:text-lg"
+					>
+						{instance.name}
+					</h1>
+					{isRunning ? (
+						<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+							<span className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+							<span>{t("instanceDetail.statusRunning")}</span>
 						</span>
-						{isRunning ? (
-							<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
-								<span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
-								<span className="hidden @sm:inline">{t("instanceDetail.statusRunning")}</span>
-							</span>
-						) : null}
-					</div>
-					<div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground @md:text-xs">
-						{isAndroid ? (
-							<span className="inline-flex min-w-0 items-center gap-1">
-								<span className="truncate">
-									{loaderLabel}
-									{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
-								</span>
-								<span aria-hidden="true" className="shrink-0">
-									·
-								</span>
-								<span className="shrink-0">{instance.gameVersion}</span>
-							</span>
-						) : (
-							<Link
-								to="/instances/$instanceId/version"
-								params={{ instanceId: instance.id }}
-								title={t("instanceDetail.changeVersionLink")}
-								className="-ml-1.5 inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground"
-							>
-								<span className="truncate">
-									{loaderLabel}
-									{instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
-								</span>
-								<span aria-hidden="true" className="shrink-0">
-									·
-								</span>
-								<span className="shrink-0">{instance.gameVersion}</span>
-							</Link>
-						)}
-						<span aria-hidden="true" className="shrink-0">
-							·
-						</span>
-						<span className="shrink-0">
-							{t("instanceDetail.played", { playtime: playtimeLabel })}
-						</span>
-					</div>
+					) : null}
 				</div>
 			</div>
 
-			<div className="flex w-full shrink-0 items-center gap-2 @sm:w-auto @sm:justify-end">
+			<div className="col-span-full row-start-2 flex min-w-0 items-center justify-between gap-3 text-[11px] text-muted-foreground @md:text-xs">
+				<div className="flex min-w-0 flex-1 items-center gap-1.5">
+					<span className="inline-flex shrink-0 rounded-md border border-border bg-foreground/6 px-1.5 py-0.5 font-mono text-[10px] leading-tight whitespace-nowrap text-foreground/80">
+						{engineLabel}
+					</span>
+					{isAndroid ? (
+						<span title={versionSummary} className="inline-flex min-w-0 items-center gap-1">
+							<span className="truncate">{isMobile ? loaderLabel : loaderVersionLabel}</span>
+							<span aria-hidden="true" className="shrink-0">
+								·
+							</span>
+							<span className="shrink-0">{instance.gameVersion}</span>
+						</span>
+					) : (
+						<Link
+							to="/instances/$instanceId/version"
+							params={{ instanceId: instance.id }}
+							title={versionSummary}
+							className="inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:bg-foreground/8 hover:text-foreground @md:-ml-1.5"
+						>
+							<span className="truncate">{isMobile ? loaderLabel : loaderVersionLabel}</span>
+							<span aria-hidden="true" className="shrink-0">
+								·
+							</span>
+							<span className="shrink-0">{instance.gameVersion}</span>
+						</Link>
+					)}
+				</div>
+				<span className="shrink-0 whitespace-nowrap" title={playtimeLabel}>
+					{t("instanceDetail.played", { playtime: playtimeLabel })}
+				</span>
+			</div>
+
+			<div className="col-start-1 row-start-3 flex w-full max-w-full items-center gap-2 border-t border-border/70 pt-2.5 @xl:col-start-2 @xl:row-start-1 @xl:w-auto @xl:shrink-0 @xl:border-t-0 @xl:pt-0">
 				<MemoizedInstanceHeaderActions instance={instance} onOpenFolder={onOpenFolder} />
 
 				<DropdownMenu>
@@ -317,7 +319,12 @@ const InstanceHeader = ({
 					>
 						<MoreVertical className="size-4" />
 					</DropdownMenuTrigger>
-					<DropdownMenuContent align="end" sideOffset={6} collisionPadding={12} className="w-52">
+					<DropdownMenuContent
+						align="end"
+						sideOffset={6}
+						collisionPadding={12}
+						className="w-max max-w-[min(22rem,var(--available-width))] min-w-52"
+					>
 						{!isAndroid ? (
 							<>
 								<DropdownMenuItem onClick={onOpenFolder} className="md:hidden">

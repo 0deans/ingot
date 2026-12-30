@@ -56,13 +56,7 @@ const RemoveAddonDialog = ({
 				)}
 
 				<DialogFooter>
-					<Button
-						type="button"
-						variant="outline"
-						disabled={pending}
-						onClick={close}
-						className="min-h-11 pointer-fine:min-h-0"
-					>
+					<Button type="button" variant="outline" disabled={pending} onClick={close}>
 						{t("common.cancel")}
 					</Button>
 					<Button
@@ -70,7 +64,6 @@ const RemoveAddonDialog = ({
 						variant="destructive"
 						disabled={pending || !canChange}
 						onClick={confirm}
-						className="min-h-11 pointer-fine:min-h-0"
 					>
 						{pending ? t("common.loading") : t("servers.addons.remove")}
 					</Button>

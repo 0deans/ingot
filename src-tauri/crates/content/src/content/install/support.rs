@@ -169,7 +169,9 @@ pub(super) async fn fetch_with_progress(
         .host_str()
         .is_some_and(|host| host == "curseforge.com" || host.ends_with(".curseforge.com"))
     {
-        request = request.header("x-api-key", CURSEFORGE_API_KEY);
+        if let Some(api_key) = CURSEFORGE_API_KEY.filter(|key| !key.is_empty()) {
+            request = request.header("x-api-key", api_key);
+        }
     }
     let mut response = request.send().await.map_err(ContentError::Transport)?;
     if !response.status().is_success() {

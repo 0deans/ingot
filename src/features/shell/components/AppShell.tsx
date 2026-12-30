@@ -142,7 +142,10 @@ const AppShell = () => {
 					<div className={contentColumnClass}>
 						<main
 							ref={handleMainRef}
-							className="custom-scrollbar min-h-0 min-w-0 flex-1 scrollbar-gutter-stable overflow-x-clip overflow-y-auto px-3 py-4 [overflow-anchor:none] md:px-4 md:py-5"
+							className={cn(
+								"custom-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto px-3.5 py-4 [overflow-anchor:none] md:px-4 md:py-5",
+								!isMobile && "scrollbar-gutter-stable",
+							)}
 						>
 							<MainScrollContainerProvider value={mainEl}>
 								<ErrorBoundary resetKey={pageTransitionKey} fallback={renderMainFallback}>

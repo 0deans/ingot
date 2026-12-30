@@ -64,41 +64,64 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 				) : (
 					<Package className="size-12 shrink-0 rounded-xl bg-foreground/5 p-3" />
 				)}
-				<div className="min-w-0">
+				<div className="min-w-0 flex-1">
 					{interactive ? (
 						<Link
 							to="/modpacks/$source/$projectId"
 							params={{ source: item.source, projectId: item.id }}
 							search={search}
-							className="font-semibold wrap-break-word text-foreground hover:text-primary"
+							title={item.title}
+							className="line-clamp-2 text-sm leading-snug font-semibold wrap-break-word text-foreground hover:text-primary"
 						>
 							{item.title}
 						</Link>
 					) : (
-						<span className="font-semibold wrap-break-word text-foreground">{item.title}</span>
+						<span
+							title={item.title}
+							className="line-clamp-2 text-sm leading-snug font-semibold wrap-break-word text-foreground"
+						>
+							{item.title}
+						</span>
 					)}
-					<p className="text-xs wrap-break-word text-muted-foreground">
-						{t("modpacks.authorWithSource", {
-							author: item.author,
-							source: formatContentSource(item.source, t),
-						})}
+					<p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+						{item.author ? (
+							<>
+								<span title={item.author} className="min-w-0 truncate">
+									{item.author}
+								</span>
+								<span aria-hidden="true" className="shrink-0">
+									·
+								</span>
+							</>
+						) : null}
+						<span className="shrink-0 whitespace-nowrap">
+							{formatContentSource(item.source, t)}
+						</span>
 					</p>
 				</div>
 			</div>
-			<p className="line-clamp-3 flex-1 text-xs text-muted-foreground">{item.description}</p>
+			<p className="line-clamp-3 flex-1 text-xs wrap-break-word text-muted-foreground">
+				{item.description}
+			</p>
 			<div className="flex flex-wrap gap-1">
 				{item.categories.slice(0, 3).map((category) => {
 					return (
-						<span key={category} className="rounded-md bg-foreground/5 px-1.5 py-0.5 text-[10px]">
+						<span
+							key={category}
+							title={category}
+							className="max-w-full truncate rounded-md bg-foreground/5 px-1.5 py-0.5 text-[10px]"
+						>
 							{category}
 						</span>
 					)
 				})}
 			</div>
-			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-				<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+			<div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+				<div className="flex min-w-0 flex-col gap-0.5">
 					<DownloadCount count={item.downloads} />
-					{item.dateModified ? <span>{formatDate(item.dateModified, locale)}</span> : null}
+					{item.dateModified ? (
+						<span className="truncate">{formatDate(item.dateModified, locale)}</span>
+					) : null}
 				</div>
 				<Button
 					type="button"
@@ -108,7 +131,7 @@ const ModpackCard = ({ item, search, interactive, onInstall }: ModpackCardProps)
 					onClick={() => {
 						onInstall(item)
 					}}
-					className="cursor-pointer rounded-xl text-xs font-medium tabular-nums"
+					className="shrink-0 cursor-pointer rounded-xl text-xs font-medium whitespace-nowrap tabular-nums"
 				>
 					{isInstalling ? (
 						<Loader2 aria-hidden="true" className="size-3.5 shrink-0 animate-spin text-primary" />

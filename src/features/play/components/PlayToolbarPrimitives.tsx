@@ -135,6 +135,7 @@ export const PopoverSection = ({
 
 interface FilterOptionButtonProps {
 	isActive: boolean
+	title?: string
 	className?: string
 	onClick: () => void
 	children: ReactNode
@@ -142,6 +143,7 @@ interface FilterOptionButtonProps {
 
 export const FilterOptionButton = ({
 	isActive,
+	title,
 	className,
 	onClick,
 	children,
@@ -149,9 +151,10 @@ export const FilterOptionButton = ({
 	return (
 		<button
 			type="button"
+			title={title}
 			onClick={onClick}
 			className={cn(
-				"flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+				"flex h-7.5 min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
 				isActive
 					? "border-primary/45 bg-primary/15 text-foreground"
 					: "border-border bg-foreground/4 text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
@@ -175,10 +178,10 @@ export const ActiveFilterChip = ({ ariaLabel, onClear, children }: ActiveFilterC
 			type="button"
 			onClick={onClear}
 			aria-label={ariaLabel}
-			className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/15"
+			className="inline-flex h-7 max-w-full shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-2.5 text-xs font-medium whitespace-nowrap text-foreground transition-colors hover:bg-primary/15"
 		>
 			{children}
-			<X className="size-3 text-muted-foreground" />
+			<X className="size-3 shrink-0 text-muted-foreground" />
 		</button>
 	)
 }

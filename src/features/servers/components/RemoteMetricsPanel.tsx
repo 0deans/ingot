@@ -129,7 +129,7 @@ const RemoteMetricsPanel = ({
 						"grid min-w-0 grid-cols-1 gap-3",
 						visibleCharts.length > 1 && "@md:grid-cols-2",
 						visibleCharts.length === 3 && "@3xl:grid-cols-3",
-						visibleCharts.length === 4 && "@4xl:grid-cols-4",
+						visibleCharts.length === 4 && "@5xl:grid-cols-4",
 					)}
 				>
 					{visibleCharts.map((chart) => {

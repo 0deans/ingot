@@ -516,10 +516,14 @@ test("shows and stops a managed server in the background processes popup", async
 		</QueryClientProvider>,
 	)
 
-	expect(await screen.findByText("Alpha")).toBeTruthy()
+	const stop = await screen.findByRole("button", { name: "Stop", description: "Alpha" })
 	expect(screen.queryByText("Port 25565")).toBeNull()
 	expect(screen.queryByRole("button", { name: "Stop All" })).toBeNull()
-	await userEvent.setup().click(screen.getByRole("button", { name: "Stop" }))
+	const user = userEvent.setup()
+	await user.click(stop)
+	expect(rpc.servers.stop_server).not.toHaveBeenCalled()
+	const prompt = screen.getByRole("group", { name: "Stop Process" })
+	await user.click(within(prompt).getByRole("button", { name: "Stop" }))
 	await waitFor(() => {
 		expect(rpc.servers.stop_server).toHaveBeenCalledWith("alpha")
 	})

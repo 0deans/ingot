@@ -100,7 +100,10 @@ const WorldCardActionsMenu = ({
 			>
 				<MoreHorizontal className="size-4" />
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end" className="w-48">
+			<DropdownMenuContent
+				align="end"
+				className="w-max max-w-[min(20rem,var(--available-width))] min-w-48"
+			>
 				{!isAndroid ? (
 					<DropdownMenuItem onClick={handleOpenFolder}>
 						<FolderOpen className="size-3.5" />

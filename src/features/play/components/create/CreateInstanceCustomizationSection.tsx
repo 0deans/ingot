@@ -49,6 +49,11 @@ const CustomizationFields = ({
 
 	const { group, colorTag, iconSpec } = value
 	const resolvedTag = getColorTagDefinition(colorTag)
+	const isCustomUploadedIcon =
+		iconSpec !== null &&
+		!PRESET_ICONS.some((preset) => {
+			return preset.spec === iconSpec
+		})
 
 	const handleUploadIconChange = useCallback(
 		async (e: ChangeEvent<HTMLInputElement>) => {
@@ -88,23 +93,24 @@ const CustomizationFields = ({
 					placeholder={t("instances.create.groupPlaceholder")}
 				/>
 				{existingGroups.length > 0 ? (
-					<div className="flex flex-wrap gap-1.5 pt-1">
+					<div className="flex max-w-full min-w-0 flex-wrap gap-1.5 pt-1">
 						{existingGroups.map((existingGroup) => {
 							return (
 								<button
 									key={existingGroup}
 									type="button"
+									title={existingGroup}
 									onClick={() => {
 										onChange({ group: existingGroup })
 									}}
 									className={cn(
-										"h-7 cursor-pointer rounded-full border px-2.5 text-xs transition-colors md:h-6",
+										"inline-flex h-7 max-w-full min-w-0 cursor-pointer items-center rounded-full border px-2.5 text-xs whitespace-nowrap transition-colors md:h-6",
 										group === existingGroup
 											? "border-primary bg-primary/15 text-primary"
 											: "border-border bg-background/50 text-muted-foreground hover:text-foreground",
 									)}
 								>
-									{existingGroup}
+									<span className="min-w-0 truncate">{existingGroup}</span>
 								</button>
 							)
 						})}
@@ -116,19 +122,21 @@ const CustomizationFields = ({
 				<span className="text-xs font-medium text-foreground">
 					{t("instances.create.colorTagLabel")}
 				</span>
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex flex-wrap items-center gap-1.5">
 					{PRESET_COLOR_TAGS.map((tag) => {
 						const isSelected = resolvedTag.id === tag.id
+						const tagLabel = t(tag.labelKey)
 						return (
 							<button
 								key={tag.id}
 								type="button"
-								aria-label={t(tag.labelKey)}
+								title={tagLabel}
+								aria-label={tagLabel}
 								onClick={() => {
 									onChange({ colorTag: tag.id })
 								}}
 								className={cn(
-									"flex size-8 cursor-pointer items-center justify-center rounded-full border border-border transition-transform hover:scale-105",
+									"flex size-7 cursor-pointer items-center justify-center rounded-full border border-border transition-transform hover:scale-105",
 									isSelected && tag.activeRingClass,
 								)}
 								style={{ backgroundColor: tag.hex }}
@@ -139,7 +147,7 @@ const CustomizationFields = ({
 					})}
 					<label
 						className={cn(
-							"flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+							"flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2 text-xs font-medium whitespace-nowrap transition-colors",
 							resolvedTag.isCustom
 								? "border-primary/50 bg-primary/15 text-foreground"
 								: "border-border text-muted-foreground hover:text-foreground",
@@ -154,7 +162,7 @@ const CustomizationFields = ({
 							className="sr-only"
 						/>
 						<span
-							className="size-3.5 shrink-0 rounded-full border border-border/70"
+							className="size-3 shrink-0 rounded-full border border-border/70"
 							style={{ backgroundColor: resolvedTag.hex }}
 						/>
 						<span>{t("common.custom")}</span>
@@ -167,21 +175,27 @@ const CustomizationFields = ({
 					{t("instances.create.iconLabel")}
 				</span>
 				<div className="flex flex-wrap items-center gap-2">
-					<div
-						title={t("instances.create.iconPreview")}
-						className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background/60"
-					>
-						<InstanceIcon icon={iconSpec} loader={loader} size={24} />
-					</div>
+					{isCustomUploadedIcon ? (
+						<div
+							title={t("instances.create.iconPreview")}
+							className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary bg-primary/15"
+						>
+							<InstanceIcon icon={iconSpec} loader={loader} size={22} />
+						</div>
+					) : null}
 
 					<div className="flex flex-wrap items-center gap-1.5">
 						{PRESET_ICONS.map((preset) => {
-							const isSelected = iconSpec === preset.spec
+							const isSelected =
+								iconSpec === preset.spec || (iconSpec === null && preset.id === loader)
+							const presetLabel = formatLoaderLabel(preset.id, t)
 							return (
 								<button
 									key={preset.id}
 									type="button"
-									aria-label={formatLoaderLabel(preset.id, t)}
+									title={presetLabel}
+									aria-label={presetLabel}
+									aria-pressed={isSelected}
 									onClick={() => {
 										onChange({ iconSpec: preset.spec })
 									}}
@@ -270,10 +284,10 @@ const CreateInstanceCustomizationSection = ({
 					}}
 					className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5 text-left text-xs font-medium text-foreground"
 				>
-					<span>{t("instances.create.customizeAppearance")}</span>
+					<span className="min-w-0">{t("instances.create.customizeAppearance")}</span>
 					<ChevronDown
 						className={cn(
-							"size-4 text-muted-foreground transition-transform duration-200",
+							"size-4 shrink-0 text-muted-foreground transition-transform duration-200",
 							showMobile && "rotate-180",
 						)}
 					/>

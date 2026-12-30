@@ -56,12 +56,16 @@ const LightboxModal = ({
 	}, [screenshot, disabledKeyboard, onRequestDelete])
 
 	const header = screenshot ? (
-		<span className="flex min-w-0 items-center gap-2">
-			<span className="inline-flex shrink-0 items-center gap-1 rounded-md border bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
+		<span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+			<span className="inline-flex max-w-full shrink-0 items-center gap-1 rounded-md border bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
 				<HardDrive className="size-3 shrink-0" />
-				<span className="max-w-44 truncate">{screenshot.instanceName}</span>
+				<span title={screenshot.instanceName} className="max-w-44 truncate">
+					{screenshot.instanceName}
+				</span>
 			</span>
-			<span className="truncate">{screenshot.fileName}</span>
+			<span title={screenshot.fileName} className="max-w-full truncate">
+				{screenshot.fileName}
+			</span>
 		</span>
 	) : undefined
 

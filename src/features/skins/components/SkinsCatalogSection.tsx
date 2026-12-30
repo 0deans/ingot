@@ -18,6 +18,7 @@ import {
 } from "@/features/skins/skinsModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 
 interface SkinsCatalogSectionProps {
@@ -188,11 +189,10 @@ const SkinsCatalogSection = ({ selectedSkinKey, onSelectSkin }: SkinsCatalogSect
 		<ContentStateTransition stateKey="skins-list">
 			<div className="flex flex-col gap-4">
 				<div
-					className={
-						isPlaceholderData
-							? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,155px),1fr))] gap-3 opacity-60 transition-opacity"
-							: "grid grid-cols-[repeat(auto-fill,minmax(min(100%,155px),1fr))] gap-3 transition-opacity"
-					}
+					className={cn(
+						"grid grid-cols-[repeat(auto-fill,minmax(min(100%,172px),1fr))] gap-3 transition-opacity",
+						isPlaceholderData && "opacity-60",
+					)}
 				>
 					{items.map((skin) => {
 						return (
@@ -207,7 +207,7 @@ const SkinsCatalogSection = ({ selectedSkinKey, onSelectSkin }: SkinsCatalogSect
 				</div>
 
 				{tab === "catalog" && lastPage > 1 ? (
-					<div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card/65 px-3 py-2">
+					<div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card/65 px-3 py-2">
 						<Button
 							type="button"
 							variant="outline"
@@ -222,7 +222,7 @@ const SkinsCatalogSection = ({ selectedSkinKey, onSelectSkin }: SkinsCatalogSect
 							<span>{t("skins.pagination.previous")}</span>
 						</Button>
 
-						<span className="text-xs font-medium text-muted-foreground tabular-nums">
+						<span className="text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">
 							{t("skins.pagination.pageOf", { page, total: lastPage })}
 						</span>
 

@@ -29,7 +29,7 @@ const ContentListEmptyState = () => {
 		: categoryCopy.description
 
 	return (
-		<div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-10 text-center">
+		<div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 text-center @md:p-10">
 			<Package className="size-8 text-muted-foreground/60" />
 			<p className="text-sm font-medium text-foreground">{emptyTitle}</p>
 			<p className="text-xs text-muted-foreground">{emptyDescription}</p>
@@ -80,7 +80,7 @@ const ContentListItems = ({ headerStackEl }: ContentListItemsProps) => {
 			return filteredItems[index]?.item.fileName ?? index
 		},
 		estimateSize: () => {
-			return 96
+			return 116
 		},
 		overscan: 8,
 		scrollMargin,

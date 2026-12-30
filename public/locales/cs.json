@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Procesy na pozadí a hry",
+			"shortTitle": "Procesy",
 			"emptyTitle": "Žádné aktivní procesy",
 			"emptyDescription": "Spusťte instanci nebo server, nebo nainstalujte obsah a sledujte ho zde.",
 			"stop": "Zastavit",

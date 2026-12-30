@@ -23,6 +23,7 @@ import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import { Slider } from "@/shared/ui/slider"
 import { toast } from "@/shared/ui/sonner"
 
 interface GameplayStepProps {
@@ -56,6 +57,12 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 		(savedRange && maxAllocatableMemoryMb > 0
 			? clampMemoryRange(savedRange, maxAllocatableMemoryMb)
 			: { minRamMb: 2048, maxRamMb: 4096 })
+	const ramLabel = formatGigabytes(
+		rangeValue.maxRamMb / 1024,
+		locale,
+		{ maximumFractionDigits: 2 },
+		t,
+	)
 	const availablePresets = RAM_PRESETS_GB.filter((preset) => {
 		return preset * 1024 <= maxAllocatableMemoryMb
 	})
@@ -141,33 +148,24 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 							})}
 						</p>
 						<div className="flex items-center justify-between gap-2">
-							<span className="text-[12.5px] font-medium text-foreground">
+							<span className="min-w-0 text-[12.5px] font-medium text-foreground">
 								{t("onboarding.gameplay.ramLabel")}
 							</span>
-							<span className="rounded-md bg-primary/15 px-2 py-0.5 font-mono text-[12px] font-semibold text-primary">
-								{formatGigabytes(
-									rangeValue.maxRamMb / 1024,
-									locale,
-									{ maximumFractionDigits: 2 },
-									t,
-								)}
+							<span className="shrink-0 rounded-md bg-primary/15 px-2 py-0.5 font-mono text-[12px] font-semibold whitespace-nowrap text-primary tabular-nums">
+								{ramLabel}
 							</span>
 						</div>
 
-						<input
-							type="range"
+						<Slider
+							aria-valuetext={ramLabel}
 							min={256}
 							max={maxAllocatableMemoryMb}
 							step={256}
 							value={rangeValue.maxRamMb}
 							disabled={updateMemorySettings.isPending}
 							aria-label={t("onboarding.gameplay.ramLabel")}
-							onChange={(event) => {
-								handleSliderChange(Number(event.target.value))
-							}}
-							onPointerUp={handleSliderCommit}
-							onKeyUp={handleSliderCommit}
-							className="h-1.5 w-full cursor-pointer accent-primary disabled:cursor-not-allowed"
+							onValueChange={handleSliderChange}
+							onCommit={handleSliderCommit}
 						/>
 
 						<div className="flex flex-wrap gap-1.5">
@@ -208,6 +206,7 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 					<div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
 						{ONBOARDING_BEHAVIORS.map((option) => {
 							const isSelected = launcherBehavior === option.id
+							const optionTitle = t(option.titleKey)
 
 							return (
 								<button
@@ -227,15 +226,18 @@ const GameplayStep = ({ isMobile }: GameplayStepProps) => {
 										})
 									}}
 									className={cn(
-										"flex cursor-pointer flex-col gap-1 rounded-xl border p-3 text-left backdrop-blur-md outline-none disabled:cursor-not-allowed disabled:opacity-60",
+										"flex min-w-0 cursor-pointer flex-col gap-1 rounded-xl border p-3 text-left backdrop-blur-md outline-none disabled:cursor-not-allowed disabled:opacity-60",
 										isSelected
 											? "border-primary/50 bg-primary/14 text-foreground"
 											: "border-border/80 bg-card/55 text-muted-foreground hover:bg-card/80 hover:text-foreground",
 									)}
 								>
-									<div className="flex items-center justify-between gap-2">
-										<span className="text-[12.5px] font-medium text-foreground">
-											{t(option.titleKey)}
+									<div className="flex min-w-0 items-center justify-between gap-2">
+										<span
+											title={optionTitle}
+											className="min-w-0 truncate text-[12.5px] font-medium text-foreground"
+										>
+											{optionTitle}
 										</span>
 										{isSelected ? <SelectionCheckBadge size="sm" /> : null}
 									</div>

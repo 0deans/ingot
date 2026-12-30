@@ -84,7 +84,7 @@ const ServerTunnelSharing = ({ server }: ServerTunnelSharingProps) => {
 						className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-muted/40 px-2.5 py-2 text-xs font-medium text-primary hover:underline"
 					>
 						{t("servers.tunnel.claim")}
-						<ArrowUpRight aria-hidden="true" className="size-3.5" />
+						<ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
 					</a>
 				)}
 				{(address || needsTunnel) && (

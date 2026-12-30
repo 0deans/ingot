@@ -277,7 +277,9 @@ const PositionSlotButton = ({
 			onClick={onSelect}
 			className={cn(
 				"flex cursor-pointer items-center justify-center rounded-lg border border-border/75 bg-background/55 px-1.5 font-medium text-muted-foreground/85 transition-[transform,border-color,background-color,color,box-shadow] duration-150 ease-out hover:scale-[1.04] hover:border-primary/65 hover:bg-primary/14 hover:text-foreground hover:shadow-[0_0_12px_color-mix(in_srgb,var(--primary)_24%,transparent)] focus-visible:ring-1 focus-visible:ring-primary/70 focus-visible:outline-none active:scale-95",
-				fullWidth ? "h-8 w-full text-[10px]" : "h-7.5 w-19 text-[10px]",
+				fullWidth
+					? "h-8 w-full text-[10px]"
+					: "h-7.5 w-auto min-w-19 px-2 text-[10px] whitespace-nowrap",
 			)}
 		>
 			{shortLabel}
@@ -311,11 +313,11 @@ const ToastPositionPicker = ({
 
 	return (
 		<div className="flex min-w-0 flex-col gap-2">
-			<div className="flex items-center justify-between gap-3">
-				<span className="text-[11.5px] font-medium text-foreground/90">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<span className="min-w-0 text-[11.5px] font-medium text-foreground/90">
 					{t("toastPicker.screenPosition")}
 				</span>
-				<span className="rounded-full border border-primary/25 bg-primary/14 px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+				<span className="shrink-0 rounded-full border border-primary/25 bg-primary/14 px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-primary">
 					{activeLabel}
 				</span>
 			</div>
@@ -324,7 +326,7 @@ const ToastPositionPicker = ({
 				<div
 					role="group"
 					aria-label={groupAria}
-					className="relative mx-auto flex h-76 w-46 max-w-full flex-col overflow-hidden rounded-3xl border-2 border-border/90 bg-background/90 shadow-inner select-none"
+					className="relative mx-auto flex h-60 w-44 max-w-full flex-col overflow-hidden rounded-3xl border-2 border-border/90 bg-background/90 shadow-inner select-none"
 				>
 					<MiniMobileShellChrome />
 

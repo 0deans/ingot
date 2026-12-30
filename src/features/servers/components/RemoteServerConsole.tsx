@@ -299,7 +299,7 @@ const RemoteServerConsole = ({
 						<Button
 							type="button"
 							variant="outline"
-							className="min-h-11 pointer-fine:min-h-0"
+
 							onClick={() => {
 								setFollowTail(true)
 							}}
@@ -310,7 +310,7 @@ const RemoteServerConsole = ({
 					<Button
 						type="button"
 						variant="outline"
-						className="min-h-11 pointer-fine:min-h-0"
+
 						onClick={onClose}
 					>
 						{t("servers.remote.console.closeConsole")}
@@ -341,7 +341,7 @@ const RemoteServerConsole = ({
 					const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
 					setFollowTail(scrollHeight - scrollTop - clientHeight <= FOLLOW_TAIL_THRESHOLD_PX)
 				}}
-				className="custom-scrollbar h-[clamp(9rem,calc(100dvh-33rem),36rem)] min-w-0 overflow-auto overscroll-contain rounded-lg border border-border bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring @xl:h-[clamp(12rem,calc(100dvh-18rem),48rem)]"
+				className="custom-scrollbar h-[clamp(7.5rem,calc(100dvh-30.5rem),24rem)] min-w-0 overflow-auto overscroll-contain rounded-lg border border-border bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring @xl:h-[clamp(10rem,calc(100dvh-24.5rem),38rem)]"
 			>
 				{snapshot.status === "subscribing" && (
 					<p role="status" className="text-sm text-muted-foreground">
@@ -369,7 +369,7 @@ const RemoteServerConsole = ({
 								<pre
 									key={`line-${entry.sequence}`}
 									className={cn(
-										"font-mono text-xs wrap-anywhere whitespace-pre-wrap",
+										"font-mono text-xs wrap-break-word whitespace-pre-wrap",
 										entry.severity === "warn" && "text-amber-600 dark:text-amber-300",
 										entry.severity === "error" && "text-destructive",
 									)}
@@ -396,7 +396,7 @@ const RemoteServerConsole = ({
 						<Input
 							aria-label={t("servers.remote.console.commandLabel")}
 							placeholder={t("servers.remote.console.commandPlaceholder")}
-							className="min-h-11 min-w-0 font-mono pointer-fine:min-h-0"
+							className="min-w-0 font-mono"
 							disabled={!isRunning}
 							readOnly={actionPending}
 							autoComplete="off"
@@ -408,11 +408,7 @@ const RemoteServerConsole = ({
 								}
 							}}
 						/>
-						<Button
-							type="submit"
-							disabled={!canSubmitCommand}
-							className="min-h-11 pointer-fine:min-h-0"
-						>
+						<Button type="submit" disabled={!canSubmitCommand}>
 							{t("servers.remote.console.sendCommand")}
 						</Button>
 					</form>

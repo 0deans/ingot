@@ -6,13 +6,13 @@ const NotFoundView = () => {
 	const { t } = useTranslation()
 
 	return (
-		<div className="flex h-full w-full flex-col items-center justify-center p-6 text-center select-none">
-			<div className="ingot-glass flex max-w-md flex-col items-center rounded-2xl p-6">
-				<div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/15 text-amber-500">
-					<Compass className="h-5 w-5" />
+		<div className="flex min-h-full w-full flex-1 flex-col items-center justify-center py-4 text-center select-none sm:p-6">
+			<div className="ingot-glass flex w-full max-w-md flex-col items-center rounded-2xl p-5 sm:p-6">
+				<div className="flex size-11 items-center justify-center rounded-2xl border border-amber-500/25 bg-amber-500/15 text-amber-500">
+					<Compass className="size-5" />
 				</div>
 
-				<span className="mt-4 rounded-full bg-black/5 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground dark:bg-white/6">
+				<span className="mt-4 max-w-full rounded-lg bg-black/5 px-2.5 py-0.5 font-mono text-[11px] leading-snug font-semibold text-muted-foreground dark:bg-white/6">
 					{t("errors.notFound.badge")}
 				</span>
 
@@ -20,16 +20,17 @@ const NotFoundView = () => {
 					{t("errors.notFound.title")}
 				</h1>
 
-				<p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+				<p className="mt-1.5 text-xs leading-relaxed text-balance text-muted-foreground">
 					{t("errors.notFound.description")}
 				</p>
 
 				<Link
 					to="/"
-					className="mt-5 inline-flex h-8 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+					title={t("errors.notFound.returnToPlay")}
+					className="mt-5 inline-flex h-8 max-w-full shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
 				>
-					<ArrowLeft className="h-3.5 w-3.5" />
-					<span>{t("errors.notFound.returnToPlay")}</span>
+					<ArrowLeft className="size-3.5 shrink-0" />
+					<span className="truncate">{t("errors.notFound.returnToPlay")}</span>
 				</Link>
 			</div>
 		</div>

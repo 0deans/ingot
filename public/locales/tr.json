@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Arka Plan ve Oyun İşlemleri",
+			"shortTitle": "İşlemler",
 			"emptyTitle": "Etkin işlem yok",
 			"emptyDescription": "Burada izlemek için bir profil veya sunucu başlatın ya da içerik kurun.",
 			"stop": "Durdur",

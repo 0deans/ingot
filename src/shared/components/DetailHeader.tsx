@@ -10,7 +10,7 @@ const DetailHeader = ({ children, className }: DetailHeaderProps) => {
 	return (
 		<header
 			className={cn(
-				"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 @sm:flex-nowrap @md:p-4 @xl:p-5",
+				"flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 @md:p-4 @lg:flex-nowrap @xl:p-5",
 				className,
 			)}
 		>

@@ -100,7 +100,7 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 			type="button"
 			variant="outline"
 			size="sm"
-			className="max-w-full whitespace-normal pointer-coarse:min-h-11"
+			className="h-auto min-h-7 max-w-full py-1 text-left whitespace-normal"
 			disabled={!editable || saving || icon.isPending}
 			onClick={() => {
 				fileInputRef.current?.click()
@@ -132,9 +132,13 @@ const ServerIconSettings = ({ serverId, editable }: ServerIconSettingsProps) => 
 					}}
 				/>
 			) : (
-				<div className="flex items-center gap-2 text-sm text-muted-foreground">
-					<Server aria-hidden="true" className="size-4 shrink-0" />
-					{t("servers.settings.defaultIcon")}
+				<div className="flex items-center gap-3 text-sm text-muted-foreground">
+					<span className="grid size-14 shrink-0 place-items-center rounded-xl border border-dashed border-border bg-background/60 text-muted-foreground">
+						<Server aria-hidden="true" className="size-6" />
+					</span>
+					<p className="min-w-0 text-xs leading-relaxed text-muted-foreground">
+						{t("servers.settings.defaultIcon")}
+					</p>
 				</div>
 			)}
 			<input

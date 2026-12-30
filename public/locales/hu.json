@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Háttér- és játékfolyamatok",
+			"shortTitle": "Folyamatok",
 			"emptyTitle": "Nincs aktív folyamat",
 			"emptyDescription": "Indíts egy példányt vagy szervert, vagy telepíts tartalmat, hogy itt követhesd.",
 			"stop": "Leállítás",

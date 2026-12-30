@@ -35,7 +35,7 @@ const ProjectDescription = ({ body, source, sanitizedHtml }: ProjectDescriptionP
 
 	return (
 		<div
-			className="news-prose rounded-2xl border border-border bg-card/65 p-5 text-sm"
+			className="news-prose min-w-0 overflow-hidden rounded-2xl border border-border bg-card/65 p-4 text-sm @lg:p-5"
 			dangerouslySetInnerHTML={{ __html: html }}
 		/>
 	)

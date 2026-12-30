@@ -95,7 +95,7 @@ const IdentityCard = ({
 			</div>
 
 			<div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
-				<div className="flex flex-col gap-1.5">
+				<div className="flex min-w-0 flex-col gap-1.5">
 					<div className="flex min-h-6 items-center">
 						<label htmlFor="instance-settings-name" className="text-xs font-medium text-foreground">
 							{t("instanceSettings.identity.nameLabel")}
@@ -124,40 +124,14 @@ const IdentityCard = ({
 					</AnimatedCollapse>
 				</div>
 
-				<div className="flex flex-col gap-1.5">
-					<div className="flex min-h-6 flex-wrap items-center justify-between gap-1.5">
+				<div className="flex min-w-0 flex-col gap-1.5">
+					<div className="flex min-h-6 items-center">
 						<label
 							htmlFor="instance-settings-group"
 							className="text-xs font-medium text-foreground"
 						>
 							{t("instanceSettings.identity.groupLabel")}
 						</label>
-						{existingGroups.length > 0 ? (
-							<div className="flex flex-wrap items-center gap-1">
-								{existingGroups.map((existingGroup) => {
-									return (
-										<Button
-											key={existingGroup}
-											type="button"
-											variant="outline"
-											size="xs"
-											disabled={disabled}
-											onClick={() => {
-												onChange({ group: existingGroup })
-											}}
-											className={cn(
-												"h-7 rounded-lg px-2.5 text-[11px] md:h-6",
-												group === existingGroup
-													? "border-primary/40 bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
-													: "border-border bg-foreground/5 text-muted-foreground hover:text-foreground",
-											)}
-										>
-											{existingGroup}
-										</Button>
-									)
-								})}
-							</div>
-						) : null}
 					</div>
 					<Input
 						id="instance-settings-group"
@@ -168,6 +142,33 @@ const IdentityCard = ({
 						}}
 						placeholder={t("instanceSettings.identity.groupPlaceholder")}
 					/>
+					{existingGroups.length > 0 ? (
+						<div className="flex max-w-full min-w-0 flex-wrap items-center gap-1 pt-0.5">
+							{existingGroups.map((existingGroup) => {
+								return (
+									<Button
+										key={existingGroup}
+										type="button"
+										variant="outline"
+										size="xs"
+										title={existingGroup}
+										disabled={disabled}
+										onClick={() => {
+											onChange({ group: existingGroup })
+										}}
+										className={cn(
+											"h-7 max-w-full min-w-0 overflow-hidden rounded-lg px-2.5 text-[11px] md:h-6",
+											group === existingGroup
+												? "border-primary/40 bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
+												: "border-border bg-foreground/5 text-muted-foreground hover:text-foreground",
+										)}
+									>
+										<span className="block min-w-0 truncate">{existingGroup}</span>
+									</Button>
+								)
+							})}
+						</div>
+					) : null}
 				</div>
 			</div>
 
@@ -206,7 +207,7 @@ const IdentityCard = ({
 						})}
 						<label
 							className={cn(
-								"flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-colors",
+								"flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors",
 								disabled && "pointer-events-none opacity-50",
 								resolvedColor.isCustom
 									? "border-primary/50 bg-primary/15 text-foreground"
@@ -320,9 +321,9 @@ const IdentityCard = ({
 					}}
 					className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-1 py-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 				>
-					<span className="flex items-center gap-2">
-						<Clock className="size-3.5" />
-						<span>
+					<span className="flex min-w-0 items-center gap-2">
+						<Clock className="size-3.5 shrink-0" />
+						<span className="min-w-0">
 							{t("instanceSettings.identity.editPlaytime", {
 								playtime: formattedPlaytime,
 							})}
@@ -330,7 +331,7 @@ const IdentityCard = ({
 					</span>
 					<ChevronDown
 						className={cn(
-							"size-4 transition-transform duration-200",
+							"size-4 shrink-0 transition-transform duration-200",
 							showPlaytimeEditor && "rotate-180",
 						)}
 					/>

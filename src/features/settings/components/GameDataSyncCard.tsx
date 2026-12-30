@@ -107,32 +107,27 @@ export const GameDataSyncControls = ({
 				return (
 					<div
 						key={item.key}
-						className="flex items-start justify-between gap-2.5 px-3 py-2.5 @sm:items-center @sm:gap-3 @sm:px-3.5"
+						className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 px-3 py-2.5 @sm:gap-x-3 @sm:gap-y-0.5 @sm:px-3.5"
 					>
-						<div className="flex min-w-0 flex-1 items-start gap-2.5 @sm:items-center @sm:gap-3">
-							<div
-								className={cn(
-									"mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border @sm:mt-0",
-									item.iconClassName,
-								)}
-							>
-								<Icon className="size-4" />
-							</div>
-
-							<div className="min-w-0 flex-1">
-								<div className="flex flex-wrap items-center gap-1.5 @sm:gap-2">
-									<p className="text-[12.5px] font-medium text-foreground">{t(item.titleKey)}</p>
-									<span className="rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">
-										{item.fileBadge}
-									</span>
-								</div>
-								<p className="text-[11px] leading-relaxed text-muted-foreground">
-									{t(item.descriptionKey)}
-								</p>
-							</div>
+						<div
+							className={cn(
+								"flex size-8 shrink-0 items-center justify-center rounded-lg border @sm:row-span-2",
+								item.iconClassName,
+							)}
+						>
+							<Icon className="size-4" />
 						</div>
 
-						<div className="flex shrink-0 items-center gap-2.5 pt-0.5 @sm:pt-0">
+						<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+							<p className="min-w-0 text-[12.5px] font-medium text-foreground">
+								{t(item.titleKey)}
+							</p>
+							<span className="hidden rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground @sm:inline-flex">
+								{item.fileBadge}
+							</span>
+						</div>
+
+						<div className="flex shrink-0 items-center gap-2.5 @sm:row-span-2">
 							<Cloud
 								aria-hidden="true"
 								className={cn(
@@ -148,6 +143,15 @@ export const GameDataSyncControls = ({
 								}}
 								aria-label={t(item.titleKey)}
 							/>
+						</div>
+
+						<div className="col-span-3 flex min-w-0 flex-col gap-1 @sm:col-span-1 @sm:col-start-2">
+							<span className="w-fit rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground @sm:hidden">
+								{item.fileBadge}
+							</span>
+							<p className="text-[11px] leading-relaxed text-muted-foreground">
+								{t(item.descriptionKey)}
+							</p>
 						</div>
 					</div>
 				)

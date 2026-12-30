@@ -15,7 +15,7 @@ const ExportReportBanner = ({ report }: ExportReportBannerProps) => {
 			{report ? (
 				<section className="rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs text-emerald-700 dark:text-emerald-200">
 					<div className="flex items-center gap-2 font-semibold">
-						<CheckCircle2 className="size-4" />
+						<CheckCircle2 className="size-4 shrink-0" />
 						<span>{t("instanceExport.completeTitle")}</span>
 					</div>
 					<p className="mt-1 font-mono text-[11px] break-all">{report.outputPath}</p>

@@ -1,3 +1,4 @@
+import { ChevronDown, FolderOpen } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { BedrockPackInfo } from "@/bindings"
@@ -11,8 +12,16 @@ import AddonRequestState from "@/features/servers/components/addons/AddonRequest
 import AddonRow from "@/features/servers/components/addons/AddonRow"
 import RemoveAddonDialog from "@/features/servers/components/addons/RemoveAddonDialog"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { formatNumber } from "@/shared/i18n/formatters"
+import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
+import {
+	DropdownMenu,
+	DropdownMenuTrigger,
+	DropdownMenuContent,
+	DropdownMenuItem,
+} from "@/shared/ui/dropdown-menu"
 
 interface InstalledBedrockPacksProps {
 	serverId: string
@@ -22,6 +31,7 @@ interface InstalledBedrockPacksProps {
 
 const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedrockPacksProps) => {
 	const { t } = useTranslation()
+	const locale = useAppLocale()
 	const isAndroid = isAndroidApp()
 	const installed = useBedrockPacks(serverId)
 	const remove = useDeleteBedrockPack()
@@ -66,30 +76,53 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 
 	return (
 		<div className="flex min-w-0 flex-col gap-3">
-			<div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-				<h3 className="text-sm font-semibold">{t("servers.addons.installed")}</h3>
+			<div className="flex min-w-0 items-center justify-between gap-2">
+				<div className="flex min-w-0 items-center gap-2">
+					<h3 className="truncate text-sm font-semibold" title={t("servers.addons.installed")}>
+						{t("servers.addons.installed")}
+					</h3>
+					{installed.isSuccess && (
+						<span className="shrink-0 rounded-full bg-foreground/8 px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+							{formatNumber(userPacks.length, locale)}
+						</span>
+					)}
+				</div>
 				{!isAndroid && (
-					<div className="flex flex-wrap gap-2">
-						{locations.map(({ folder, label }) => {
-							return (
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							render={
 								<Button
-									key={folder}
 									type="button"
 									variant="outline"
 									disabled={openFolder.isPending}
-									onClick={() => {
-										openFolder.mutate({ serverId, subfolder: folder })
-									}}
-									className="min-h-11 pointer-fine:min-h-0"
-								>
-									{label}
-								</Button>
-							)
-						})}
-					</div>
+									className="rounded-xl text-xs"
+									aria-label={t("instanceDetail.content.openFolder")}
+									title={t("instanceDetail.content.openFolder")}
+								/>
+							}
+						>
+							<FolderOpen aria-hidden="true" />
+							<span className="hidden @lg:inline">{t("instanceDetail.content.openFolder")}</span>
+							<ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" className="w-max max-w-[calc(100vw-2rem)]">
+							{locations.map(({ folder, label }) => {
+								return (
+									<DropdownMenuItem
+										key={folder}
+										disabled={openFolder.isPending}
+										onClick={() => {
+											openFolder.mutate({ serverId, subfolder: folder })
+										}}
+									>
+										{label}
+									</DropdownMenuItem>
+								)
+							})}
+						</DropdownMenuContent>
+					</DropdownMenu>
 				)}
 			</div>
-
 			{actionError && (
 				<p role="alert" className="text-sm wrap-anywhere text-destructive">
 					{getApiErrorMessage(actionError, t("servers.addons.actionFailed"))}
@@ -140,7 +173,7 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 											onClick={() => {
 												togglePack(pack)
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
+											className="h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal"
 										>
 											{pack.enabled ? t("common.disable") : t("common.enable")}
 										</Button>
@@ -152,7 +185,7 @@ const InstalledBedrockPacks = ({ serverId, canChange, onBrowse }: InstalledBedro
 												remove.reset()
 												setRemoving(pack)
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
+											className="h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal"
 										>
 											{t("servers.addons.remove")}
 										</Button>

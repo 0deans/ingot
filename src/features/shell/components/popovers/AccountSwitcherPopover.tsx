@@ -62,6 +62,10 @@ const AccountSwitcherList = ({
 		<>
 			{accounts.map((account) => {
 				const isActive = activeAccountId !== null && account.id === activeAccountId
+				const accountMeta = t("common.metaPair", {
+					first: t(ACCOUNT_TYPE_LABEL_KEYS[account.type]),
+					second: account.uuid.slice(0, 8),
+				})
 				return (
 					<button
 						key={account.id}
@@ -83,16 +87,18 @@ const AccountSwitcherList = ({
 						/>
 						<div className="min-w-0 flex-1">
 							<div className="flex items-center gap-1.5">
-								<span className="truncate text-[12.5px] font-medium">{account.username}</span>
+								<span title={account.username} className="truncate text-[12.5px] font-medium">
+									{account.username}
+								</span>
 								{account.type === "Microsoft" ? (
 									<ShieldCheck className="size-3 shrink-0 text-primary" />
 								) : null}
 							</div>
-							<span className="block truncate text-[10.5px] text-muted-foreground">
-								{t("common.metaPair", {
-									first: t(ACCOUNT_TYPE_LABEL_KEYS[account.type]),
-									second: account.uuid.slice(0, 8),
-								})}
+							<span
+								title={accountMeta}
+								className="block truncate text-[10.5px] text-muted-foreground"
+							>
+								{accountMeta}
 							</span>
 						</div>
 						{isActive ? <Check className="size-3.5 shrink-0 text-primary" /> : null}
@@ -201,6 +207,8 @@ const AccountSwitcherPopover = ({
 
 	const anchoredStyle = resolveAccountPopoverStyle(anchorMode, anchorRect)
 	const fallbackClass = anchoredStyle ? "" : ANCHOR_POSITION_CLASS[anchorMode]
+	const headerTitle = t("shell.accountSwitcher.title")
+	const addAccountLabel = t("shell.accountSwitcher.addAccount")
 
 	return (
 		<AnimatePresence>
@@ -237,18 +245,21 @@ const AccountSwitcherPopover = ({
 							fallbackClass,
 						)}
 					>
-						<div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
-							<div className="flex items-center gap-2">
-								<User className="size-3.5 text-primary" />
-								<span className="text-[12.5px] font-semibold text-popover-foreground">
-									{t("shell.accountSwitcher.title")}
+						<div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+							<div className="flex min-w-0 items-center gap-2">
+								<User className="size-3.5 shrink-0 text-primary" />
+								<span
+									title={headerTitle}
+									className="truncate text-[12.5px] font-semibold text-popover-foreground"
+								>
+									{headerTitle}
 								</span>
 							</div>
 							<button
 								type="button"
 								onClick={onClose}
 								aria-label={t("shell.accountSwitcher.dismissAria")}
-								className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
+								className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
 							>
 								<X className="size-3.5" />
 							</button>
@@ -272,10 +283,12 @@ const AccountSwitcherPopover = ({
 								onClick={() => {
 									onAddAccount()
 								}}
-								className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-foreground/8 px-2.5 py-1.5 text-[11.5px] font-medium text-popover-foreground transition-colors hover:bg-foreground/14"
+								className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-foreground/8 px-2.5 py-1.5 text-[11.5px] font-medium whitespace-nowrap text-popover-foreground transition-colors hover:bg-foreground/14"
 							>
-								<Plus className="size-3.5" />
-								<span>{t("shell.accountSwitcher.addAccount")}</span>
+								<Plus className="size-3.5 shrink-0" />
+								<span title={addAccountLabel} className="truncate">
+									{addAccountLabel}
+								</span>
 							</button>
 						</div>
 					</motion.div>

@@ -249,42 +249,53 @@ const ContentToolbar = () => {
 		? t("instanceDetail.content.identifying")
 		: t("instanceDetail.content.identifyMetadata")
 
+	const addContentLabel = t("instanceDetail.content.addContent")
+
 	return (
 		<InstanceTabToolbar>
-			<div className="flex flex-col gap-2.5 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+			<div className="flex flex-col gap-2.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:justify-between">
 				<SegmentedControl
 					layoutId="instance-content-category"
 					options={categoryOptions}
 					value={category}
 					onChange={setCategory}
 					onOptionHover={handleCategoryHover}
-					className="w-full @3xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @3xl:[&>button]:flex-none"
+					className="w-full @2xl:w-fit [&_button]:px-1.5 [&_button]:text-[11px] @sm:[&_button]:px-2.5 @sm:[&_button]:text-xs"
 				/>
 
-				<div className="flex w-full shrink-0 items-center gap-1.5 @3xl:w-auto @3xl:justify-end">
+				<div className="grid w-full max-w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 @sm:flex @sm:flex-wrap @2xl:ml-auto @2xl:w-auto @2xl:justify-end">
 					<Button
 						type="button"
 						size="sm"
+						title={addContentLabel}
 						onClick={handleAddContent}
-						className="h-8 flex-1 rounded-xl text-xs @3xl:flex-none"
+						className="h-8 w-full min-w-0 rounded-xl px-2.5 text-xs @sm:w-auto @sm:flex-1 @2xl:flex-none"
 					>
-						<Plus className="size-3.5" />
-						<span>{t("instanceDetail.content.addContent")}</span>
+						<Plus className="size-3.5 shrink-0" />
+						<span className="truncate">{addContentLabel}</span>
 					</Button>
 
 					<Button
 						type="button"
 						variant="outline"
 						size="sm"
+						aria-label={updatesButtonLabel}
+						title={updatesButtonLabel}
 						disabled={isCheckingUpdates || isPlaceholderData || !hasItems}
 						onClick={updates.openOrCheck}
 						className={cn(
-							"h-8 flex-1 rounded-xl text-xs @3xl:flex-none",
+							"h-8 shrink-0 rounded-xl px-2.5 text-xs @sm:w-auto @sm:flex-1 @2xl:flex-none",
+							updateCount === 0 && "size-8 p-0 @sm:h-8 @sm:w-auto @sm:px-2.5",
 							updateCount > 0 && "border-primary/35 bg-primary/10 text-primary hover:bg-primary/15",
 						)}
 					>
-						<RefreshCw className={cn("size-3.5", isCheckingUpdates && "animate-spin")} />
-						<span>{updatesButtonLabel}</span>
+						<RefreshCw className={cn("size-3.5 shrink-0", isCheckingUpdates && "animate-spin")} />
+						{updateCount > 0 ? (
+							<span className="font-mono text-[11px] font-semibold tabular-nums @sm:hidden">
+								{updateCount}
+							</span>
+						) : null}
+						<span className="hidden truncate @sm:inline">{updatesButtonLabel}</span>
 					</Button>
 
 					<DropdownMenu>
@@ -301,7 +312,11 @@ const ContentToolbar = () => {
 						>
 							<MoreVertical className="size-3.5" />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" sideOffset={6} className="w-52">
+						<DropdownMenuContent
+							align="end"
+							sideOffset={6}
+							className="w-max max-w-[min(22rem,var(--available-width))] min-w-52"
+						>
 							{category !== "dataPack" ? (
 								<DropdownMenuItem
 									disabled={importLocalMutation.isPending}
@@ -362,7 +377,7 @@ const ContentToolbar = () => {
 					options={stateFilterOptions}
 					value={filters.stateFilter}
 					onChange={filters.setStateFilter}
-					className="w-full shrink-0 @2xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @2xl:[&>button]:flex-none"
+					className="w-full max-w-full @2xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @2xl:[&>button]:flex-none"
 				/>
 			</div>
 		</InstanceTabToolbar>

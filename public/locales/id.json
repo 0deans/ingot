@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Proses Latar Belakang & Game",
+			"shortTitle": "Proses",
 			"emptyTitle": "Tidak ada proses aktif",
 			"emptyDescription": "Luncurkan instance atau server, atau pasang konten untuk memantaunya di sini.",
 			"stop": "Hentikan",

@@ -71,13 +71,9 @@ const ServerList = ({ servers, getStatus }: ServerListProps) => {
 					value={query}
 					onChange={updateQuery}
 					placeholder={t("servers.searchPlaceholder")}
-					className="[&_input]:min-h-11 pointer-fine:[&_input]:min-h-0"
 				/>
 				<Select<ServerCoreType | "all"> value={core} onValueChange={updateCore}>
-					<SelectTrigger
-						aria-label={t("servers.coreFilter")}
-						className="min-h-11 w-full min-w-0 rounded-xl pointer-fine:min-h-0"
-					>
+					<SelectTrigger aria-label={t("servers.coreFilter")} className="w-full min-w-0 rounded-xl">
 						<SelectValue>
 							{core !== "all" && <LoaderIcon loader={core} size={16} alt="" />}
 							<span>{core === "all" ? t("servers.allCores") : SERVER_CORE_LABELS[core]}</span>

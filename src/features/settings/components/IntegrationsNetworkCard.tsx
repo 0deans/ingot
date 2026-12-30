@@ -73,6 +73,7 @@ const IntegrationsNetworkCard = () => {
 					</SettingsSectionCard.Row>
 				)}
 				<SettingsSectionCard.Row
+					layout="stack"
 					title={t("settings.network.workersTitle")}
 					description={t("settings.network.workersDescription")}
 				>

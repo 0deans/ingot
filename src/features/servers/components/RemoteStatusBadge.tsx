@@ -12,7 +12,7 @@ const RemoteStatusBadge = ({ status }: RemoteStatusBadgeProps) => {
 	return (
 		<span
 			className={cn(
-				"inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium wrap-anywhere text-muted-foreground",
+				"inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-muted-foreground",
 				status === "running" && "border-primary/25 bg-primary/10 text-primary",
 				status === "sleeping" &&
 					"border-violet-500/25 bg-violet-500/10 text-violet-600 dark:text-violet-300",

@@ -43,7 +43,7 @@ const ServerConnectionAddresses = ({ server, heading, action }: ServerConnection
 						type="button"
 						variant="outline"
 						size="icon-sm"
-						className="pointer-coarse:size-11"
+
 						aria-label={t("servers.addresses.refresh")}
 						disabled={networks.isFetching}
 						onClick={() => {

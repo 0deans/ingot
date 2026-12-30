@@ -53,6 +53,8 @@ const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 
 	const notificationsOpen = isAnchoredOverlayOpen(activeOverlay, "notifications", layoutKey)
 	const updateOpen = isAnchoredOverlayOpen(activeOverlay, "update", layoutKey)
+	const processesOpen = isAnchoredOverlayOpen(activeOverlay, "processes", layoutKey)
+	const accountOpen = isAnchoredOverlayOpen(activeOverlay, "account", layoutKey)
 	const showUpdatePill = availableUpdate !== null && !dismissed
 	const unreadCount = useMemo(() => {
 		return countUnreadNotifications(notifications)
@@ -65,22 +67,27 @@ const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 	}, [notifications])
 
 	const currentItem = findNavItem(currentPath)
+	const currentItemLabel = t(currentItem.labelKey)
+	const launcherSubtitle = t("shell.launcherSubtitle")
 	const accountAriaLabel = activeAccount
 		? t("shell.switchAccountAria", { username: activeAccount.username })
 		: t("accounts.empty.signIn")
 
 	return (
-		<header className="relative z-50 flex shrink-0 items-center justify-between border-b border-border bg-sidebar/85 px-3.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl">
+		<header className="relative z-50 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-sidebar/85 px-3.5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl">
 			<div className="flex min-w-0 items-center gap-2.5">
 				<div className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-primary/18 text-primary ring-1 ring-primary/30">
 					<Boxes className="size-3.5" />
 				</div>
 				<div className="min-w-0">
-					<p className="truncate text-[13.5px] font-semibold text-foreground">
-						{t(currentItem.labelKey)}
+					<p
+						title={currentItemLabel}
+						className="truncate text-[13.5px] font-semibold text-foreground"
+					>
+						{currentItemLabel}
 					</p>
-					<p className="truncate text-[10px] text-muted-foreground">
-						{t("shell.launcherSubtitle")}
+					<p title={launcherSubtitle} className="truncate text-[10px] text-muted-foreground">
+						{launcherSubtitle}
 					</p>
 				</div>
 			</div>
@@ -101,12 +108,15 @@ const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 					onClick={(event) => {
 						toggleAnchored("processes", layoutKey, event.currentTarget)
 					}}
+					data-overlay-trigger="processes"
 					aria-label={t("shell.toggleActiveProcesses")}
-					className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 text-[11px] font-medium text-foreground transition-colors hover:bg-foreground/10"
+					aria-expanded={processesOpen}
+					aria-haspopup="dialog"
+					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 text-[11px] font-medium whitespace-nowrap text-foreground transition-colors hover:bg-foreground/10"
 				>
 					<span
 						className={cn(
-							"size-1.5 rounded-full",
+							"size-1.5 shrink-0 rounded-full",
 							activeProcessesCount > 0 ? "animate-pulse bg-primary" : "bg-muted-foreground",
 						)}
 					/>
@@ -130,8 +140,10 @@ const MobileTopBar = ({ currentPath, layoutKey }: MobileTopBarProps) => {
 						toggleAnchored("account", layoutKey, event.currentTarget)
 					}}
 					aria-label={accountAriaLabel}
+					aria-expanded={accountOpen}
+					aria-haspopup="dialog"
 					className={cn(
-						"flex size-8 cursor-pointer items-center justify-center rounded-full shadow-inner ring-1 ring-border",
+						"flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-inner ring-1 ring-border",
 						!activeAccount && "bg-foreground/10 text-muted-foreground",
 					)}
 				>

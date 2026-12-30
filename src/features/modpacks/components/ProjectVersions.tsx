@@ -6,9 +6,24 @@ import { INSTANT_TRANSITION, SMOOTH_EASE } from "@/shared/components/motion/moti
 import { formatLoaderLabel, formatReleaseChannel } from "@/shared/i18n/domainLabels"
 import { formatDate, formatList, formatNumber } from "@/shared/i18n/formatters"
 import { useAppLocale } from "@/shared/i18n/locale"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 
 const PAGE_SIZE = 25
+
+const getReleaseChannelBadgeClass = (channel: string): string => {
+	const normalized = channel.trim().toLowerCase()
+	if (normalized === "release" || normalized === "lts") {
+		return "border-emerald-500/30 bg-emerald-500/12 text-emerald-400"
+	}
+	if (normalized === "beta") {
+		return "border-amber-500/30 bg-amber-500/12 text-amber-400"
+	}
+	if (normalized === "alpha" || normalized === "snapshot") {
+		return "border-rose-500/30 bg-rose-500/12 text-rose-400"
+	}
+	return "border-border/80 bg-foreground/4 text-muted-foreground"
+}
 
 interface ProjectVersionsProps {
 	versions: UnifiedContentVersion[]
@@ -63,17 +78,29 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 					return (
 						<div
 							key={version.id}
-							className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/65 p-3"
+							className="flex min-w-0 flex-col items-stretch gap-2 rounded-xl border border-border bg-card/65 p-3 @md:flex-row @md:items-center @md:gap-3"
 						>
 							<div className="min-w-0 flex-1">
-								<p className="text-sm font-medium wrap-break-word">
-									{t("common.metaPair", {
-										first: version.name,
-										second: formatReleaseChannel(version.versionType, t),
-									})}
-								</p>
+								<div className="flex min-w-0 items-center gap-2">
+									<p
+										title={version.name}
+										className="min-w-0 truncate text-sm font-medium text-foreground"
+									>
+										{version.name}
+									</p>
+									<span
+										className={cn(
+											"shrink-0 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium whitespace-nowrap",
+											getReleaseChannelBadgeClass(version.versionType),
+										)}
+									>
+										{formatReleaseChannel(version.versionType, t)}
+									</span>
+								</div>
 								{metadataLabel ? (
-									<p className="text-xs wrap-break-word text-muted-foreground">{metadataLabel}</p>
+									<p title={metadataLabel} className="mt-1 truncate text-xs text-muted-foreground">
+										{metadataLabel}
+									</p>
 								) : null}
 							</div>
 							<Button
@@ -84,6 +111,7 @@ const ProjectVersions = ({ versions, projectType, onInstall }: ProjectVersionsPr
 								onClick={() => {
 									onInstall(version.id)
 								}}
+								className="shrink-0 cursor-pointer"
 							>
 								{t("common.install")}
 							</Button>

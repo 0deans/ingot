@@ -88,18 +88,18 @@ const OfflineAuthPanel = ({ onSuccess }: OfflineAuthPanelProps) => {
 			}}
 			className="flex flex-col gap-4"
 		>
-			<div className="flex items-start gap-3">
-				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background/60 text-primary">
-					<UserPlus className="size-4" />
-				</div>
-				<div className="flex min-w-0 flex-col gap-0.5">
-					<h2 className="text-sm font-semibold text-foreground">
+			<div className="flex flex-col gap-1.5">
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background/60 text-primary">
+						<UserPlus className="size-4" />
+					</div>
+					<h2 className="min-w-0 text-sm font-semibold text-foreground">
 						{t("accounts.auth.offline.title")}
 					</h2>
-					<p className="text-xs leading-relaxed text-muted-foreground">
-						{t("accounts.auth.offline.description")}
-					</p>
 				</div>
+				<p className="text-xs leading-relaxed text-muted-foreground">
+					{t("accounts.auth.offline.description")}
+				</p>
 			</div>
 
 			<form.Field name="username">

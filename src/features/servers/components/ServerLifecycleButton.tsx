@@ -39,7 +39,7 @@ const ServerLifecycleButton = ({
 		<Button
 			type="button"
 			size="sm"
-			className="min-h-11 max-w-full min-w-11 whitespace-normal pointer-fine:min-h-0"
+			className="h-auto min-h-7 max-w-full py-1 whitespace-normal"
 			variant={running ? "outline" : "default"}
 			disabled={!canChangeState || pending}
 			onClick={() => {

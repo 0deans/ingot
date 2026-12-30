@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Achtergrond- en gameprocessen",
+			"shortTitle": "Processen",
 			"emptyTitle": "Geen actieve processen",
 			"emptyDescription": "Start een instantie of server, of installeer inhoud om deze hier te volgen.",
 			"stop": "Stoppen",

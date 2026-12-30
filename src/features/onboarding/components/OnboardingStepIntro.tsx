@@ -8,14 +8,14 @@ interface OnboardingStepIntroProps {
 
 const OnboardingStepIntro = ({ icon: Icon, title, subtitle }: OnboardingStepIntroProps) => {
 	return (
-		<div className="flex items-start gap-3">
-			<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
-				<Icon className="size-4.5" />
+		<div className="min-w-0">
+			<div className="flex min-w-0 items-center gap-3">
+				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+					<Icon className="size-4.5" />
+				</div>
+				<h2 className="min-w-0 text-base font-semibold text-foreground sm:text-lg">{title}</h2>
 			</div>
-			<div className="min-w-0">
-				<h2 className="text-base font-semibold text-foreground sm:text-lg">{title}</h2>
-				<p className="text-[12.5px] text-muted-foreground">{subtitle}</p>
-			</div>
+			<p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">{subtitle}</p>
 		</div>
 	)
 }

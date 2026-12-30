@@ -42,7 +42,7 @@ const CreateServerPage = () => {
 					size="icon"
 					aria-label={t("servers.backToList")}
 					onClick={cancel}
-					className="mt-0.5 size-8 shrink-0 rounded-xl pointer-coarse:size-11"
+					className="mt-0.5 size-8 shrink-0 rounded-xl"
 				>
 					<ArrowLeft aria-hidden="true" />
 				</Button>
@@ -77,7 +77,7 @@ const CreateServerPage = () => {
 							<p role="alert" className="min-w-0 flex-1 text-sm wrap-anywhere">
 								{getApiErrorMessage(registry.error, t("servers.loadFailed"))}
 							</p>
-							<div className="flex shrink-0 flex-wrap items-center gap-2">
+							<div className="flex max-w-full flex-wrap items-center gap-2">
 								<Button variant="outline" onClick={cancel}>
 									{t("common.cancel")}
 								</Button>

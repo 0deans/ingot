@@ -114,7 +114,7 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 
 		if (filteredWorlds.length === 0) {
 			return (
-				<div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-10 text-center">
+				<div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-card p-6 text-center @md:p-10">
 					<Globe2 className="size-8 text-muted-foreground/60" />
 					<p className="text-sm font-medium text-foreground">
 						{t("instanceDetail.worlds.emptyTitle")}
@@ -164,7 +164,7 @@ const InstanceWorldsTabPage = ({ instanceId }: InstanceWorldsTabPageProps) => {
 								setSortMode(nextSort)
 							})
 						}}
-						className="w-full shrink-0 @xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @xl:[&>button]:flex-none"
+						className="w-full max-w-full @xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @xl:[&>button]:flex-none"
 					/>
 				</div>
 			</InstanceTabToolbar>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import ActiveProcessesPopover from "@/features/shell/components/popovers/ActiveProcessesPopover"
 import type { RunningProcess } from "@/shared/stores/useProcessStore"
@@ -44,23 +44,82 @@ describe("ActiveProcessesPopover downloads", () => {
 })
 
 describe("ActiveProcessesPopover servers", () => {
-	it("keeps player counts visible without the server port", () => {
-		const server: RunningProcess = {
-			id: "server:local:42",
-			name: "Local",
-			kind: "server",
-			engine: "Paper",
-			account: "",
-			playersLabel: "2/10",
-			pid: 42,
-			ram: "—",
-			cpu: "—",
-			uptime: "1m",
-			colorDot: "bg-sky-500",
-			logs: [],
-			serverStatus: "running",
-		}
+	const server: RunningProcess = {
+		id: "server:local:42",
+		name: "Local",
+		kind: "server",
+		engine: "Paper",
+		account: "",
+		playersLabel: "2/10",
+		pid: 42,
+		ram: "—",
+		cpu: "—",
+		uptime: "1m",
+		colorDot: "bg-sky-500",
+		logs: [],
+		serverStatus: "running",
+	}
 
+	it("distinguishes stopping one process from stopping all processes", () => {
+		const second = { ...server, id: "creative", name: "Creative", pid: 43 }
+		const onStopProcess = vi.fn()
+		const onStopAll = vi.fn()
+		render(
+			<ActiveProcessesPopover
+				open
+				anchorRect={null}
+				processes={[server, second]}
+				onClose={vi.fn()}
+				onStopProcess={onStopProcess}
+				onStopAll={onStopAll}
+			/>,
+		)
+
+		fireEvent.click(screen.getByRole("button", { name: "Stop", description: "Creative" }))
+		expect(onStopProcess).not.toHaveBeenCalled()
+		expect(
+			screen.getByRole("group", { name: "Stop Process", description: "Creative" }),
+		).toBeTruthy()
+		fireEvent.click(screen.getByRole("button", { name: "Stop", description: "Creative" }))
+		expect(onStopProcess).toHaveBeenCalledWith("creative")
+		expect(onStopAll).not.toHaveBeenCalled()
+
+		fireEvent.click(screen.getByRole("button", { name: "Stop All" }))
+		expect(onStopAll).not.toHaveBeenCalled()
+		const bulkPrompt = screen.getByRole("group", { name: "Stop All" })
+		expect(bulkPrompt.textContent).toContain("Running Processes (2)")
+		fireEvent.click(within(bulkPrompt).getByRole("button", { name: "Stop All" }))
+		expect(onStopAll).toHaveBeenCalledTimes(1)
+		expect(onStopProcess).toHaveBeenCalledTimes(1)
+	})
+
+	it("dismisses a confirmation without closing the popup or stopping the process", () => {
+		const onStopProcess = vi.fn()
+		const onClose = vi.fn()
+		render(
+			<ActiveProcessesPopover
+				open
+				anchorRect={null}
+				processes={[server]}
+				onClose={onClose}
+				onStopProcess={onStopProcess}
+				onStopAll={vi.fn()}
+			/>,
+		)
+		const stop = screen.getByRole("button", { name: "Stop" })
+		fireEvent.click(stop)
+		const cancel = screen.getByRole("button", { name: "Cancel" })
+		expect(document.activeElement).toBe(cancel)
+		fireEvent.keyDown(cancel, { key: "Escape" })
+		expect(document.activeElement).toBe(stop)
+		expect(screen.queryByRole("group", { name: "Stop Process" })).toBeNull()
+		fireEvent.click(stop)
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+		expect(onClose).not.toHaveBeenCalled()
+		expect(onStopProcess).not.toHaveBeenCalled()
+	})
+
+	it("keeps player counts visible without the server port", () => {
 		render(
 			<ActiveProcessesPopover
 				open
@@ -74,5 +133,28 @@ describe("ActiveProcessesPopover servers", () => {
 
 		expect(screen.queryByText(/25565/)).toBeNull()
 		expect(screen.getByText("2/10")).toBeTruthy()
+	})
+
+	it("keeps the full process name available when similar names are shortened visually", () => {
+		const prefix = "Modrinth synchronization server ".repeat(5)
+		const first = { ...server, name: `${prefix}A` }
+		const second = { ...server, id: "second", name: `${prefix}B`, pid: 43 }
+		const onStopProcess = vi.fn()
+		render(
+			<ActiveProcessesPopover
+				open
+				anchorRect={null}
+				processes={[first, second]}
+				onClose={vi.fn()}
+				onStopProcess={onStopProcess}
+				onStopAll={vi.fn()}
+			/>,
+		)
+
+		const stop = screen.getByRole("button", { name: "Stop", description: second.name })
+		expect(stop.title).toContain(second.name)
+		fireEvent.click(stop)
+		fireEvent.click(screen.getByRole("button", { name: "Stop", description: second.name }))
+		expect(onStopProcess).toHaveBeenCalledWith(second.id)
 	})
 })

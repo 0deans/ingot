@@ -13,7 +13,24 @@ import {
 } from "@/features/instance-detail/components/export/exportModel"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import FileName from "@/shared/ui/file-name"
 import SearchInput from "@/shared/ui/search-input"
+
+interface SplitEntryPath {
+	dirPath: string | null
+	fileName: string
+}
+
+const splitEntryPath = (rawPath: string): SplitEntryPath => {
+	const lastSlashIndex = Math.max(rawPath.lastIndexOf("/"), rawPath.lastIndexOf("\\"))
+	if (lastSlashIndex < 0) {
+		return { dirPath: null, fileName: rawPath }
+	}
+	return {
+		dirPath: rawPath.slice(0, lastSlashIndex + 1),
+		fileName: rawPath.slice(lastSlashIndex + 1),
+	}
+}
 
 interface ExportFileListProps {
 	instanceId: string
@@ -23,6 +40,52 @@ interface ExportFileListProps {
 	fileSides: Readonly<Record<string, FileSideOverride>>
 	onTogglePath: (path: string) => void
 	onCycleSide: (path: string, target: "client" | "server") => void
+}
+
+interface ExportSideControlsProps {
+	path: string
+	sides: FileSideOverride
+	onCycleSide: ExportFileListProps["onCycleSide"]
+}
+
+const ExportSideControls = ({ path, sides, onCycleSide }: ExportSideControlsProps) => {
+	const { t } = useTranslation()
+	return (
+		<div className="col-span-full row-start-2 grid min-w-0 grid-cols-2 gap-1.5 pl-6 @2xl:col-span-1 @2xl:row-start-auto @2xl:flex @2xl:pl-0">
+			<Button
+				type="button"
+				variant="outline"
+				size="xs"
+				title={t("instanceExport.clientEnvTooltip")}
+				onClick={() => {
+					onCycleSide(path, "client")
+				}}
+				className="h-7 min-w-0 rounded-md px-1.5 text-[10px] text-muted-foreground hover:text-foreground md:h-6"
+			>
+				<span className="truncate">
+					{t("instanceExport.clientEnvBadge", {
+						support: getEnvSupportLabel(t, sides.client),
+					})}
+				</span>
+			</Button>
+			<Button
+				type="button"
+				variant="outline"
+				size="xs"
+				title={t("instanceExport.serverEnvTooltip")}
+				onClick={() => {
+					onCycleSide(path, "server")
+				}}
+				className="h-7 min-w-0 rounded-md px-1.5 text-[10px] text-muted-foreground hover:text-foreground md:h-6"
+			>
+				<span className="truncate">
+					{t("instanceExport.serverEnvBadge", {
+						support: getEnvSupportLabel(t, sides.server),
+					})}
+				</span>
+			</Button>
+		</div>
+	)
 }
 
 const ExportFileList = ({
@@ -61,7 +124,7 @@ const ExportFileList = ({
 			return filteredEntries[index]?.entry.path ?? index
 		},
 		estimateSize: () => {
-			return format === "modrinth" ? 44 : 36
+			return format === "modrinth" ? 64 : 44
 		},
 		overscan: 12,
 	})
@@ -125,6 +188,7 @@ const ExportFileList = ({
 					}
 
 					const { entry, supportsSides } = prepared
+					const { dirPath, fileName } = splitEntryPath(entry.path)
 					const isChecked = selectedPaths.has(entry.path)
 					const sides = fileSides[entry.path] ?? DEFAULT_FILE_SIDES
 					const showSides = format === "modrinth" && supportsSides
@@ -147,58 +211,42 @@ const ExportFileList = ({
 								width: "100%",
 								transform: `translateY(${virtualRow.start}px)`,
 							}}
-							className="flex flex-col gap-1.5 rounded-lg px-2 py-1.5 text-xs hover:bg-foreground/5 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-2"
+							className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-lg px-2 py-2 text-xs hover:bg-foreground/5 @2xl:grid-cols-[minmax(0,1fr)_auto_auto]"
 						>
 							<button
 								type="button"
 								onClick={() => {
 									onTogglePath(entry.path)
 								}}
-								className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+								aria-label={entry.path}
+								aria-pressed={isChecked}
+								className="flex min-w-0 cursor-pointer items-center gap-2 text-left"
 							>
 								<span className={checkboxClassName}>
 									{isChecked ? <Check className="size-3 stroke-[2.5]" /> : null}
 								</span>
-								<span className="truncate font-mono text-[11px]">{entry.path}</span>
+								<span
+									title={entry.path}
+									className="flex min-w-0 flex-1 flex-col @2xl:flex-row @2xl:items-baseline"
+								>
+									<FileName
+										name={fileName}
+										className="order-1 font-mono text-[11px] font-medium text-foreground @2xl:order-2"
+									/>
+									{dirPath !== null ? (
+										<span className="order-2 min-w-0 truncate font-mono text-[10px] leading-tight text-muted-foreground @2xl:order-1 @2xl:max-w-[45%] @2xl:shrink-0 @2xl:text-[11px]">
+											{dirPath}
+										</span>
+									) : null}
+								</span>
 							</button>
 
-							<div className="flex shrink-0 items-center justify-end gap-1.5 pl-6 @sm:pl-0">
-								{showSides ? (
-									<>
-										<Button
-											type="button"
-											variant="outline"
-											size="xs"
-											title={t("instanceExport.clientEnvTooltip")}
-											onClick={() => {
-												onCycleSide(entry.path, "client")
-											}}
-											className="h-7 rounded-md px-1.5 text-[10px] text-muted-foreground hover:text-foreground md:h-6"
-										>
-											{t("instanceExport.clientEnvBadge", {
-												support: getEnvSupportLabel(t, sides.client),
-											})}
-										</Button>
-										<Button
-											type="button"
-											variant="outline"
-											size="xs"
-											title={t("instanceExport.serverEnvTooltip")}
-											onClick={() => {
-												onCycleSide(entry.path, "server")
-											}}
-											className="h-7 rounded-md px-1.5 text-[10px] text-muted-foreground hover:text-foreground md:h-6"
-										>
-											{t("instanceExport.serverEnvBadge", {
-												support: getEnvSupportLabel(t, sides.server),
-											})}
-										</Button>
-									</>
-								) : null}
-								<span className="w-14 text-right font-mono text-[10px] text-muted-foreground tabular-nums">
-									{formatExportBytes(entry.sizeBytes)}
-								</span>
-							</div>
+							{showSides ? (
+								<ExportSideControls path={entry.path} sides={sides} onCycleSide={onCycleSide} />
+							) : null}
+							<span className="col-start-2 row-start-1 text-right font-mono text-[10px] whitespace-nowrap text-muted-foreground tabular-nums @2xl:col-start-3">
+								{formatExportBytes(entry.sizeBytes)}
+							</span>
 						</div>
 					)
 				})}
@@ -216,7 +264,7 @@ const ExportFileList = ({
 
 			<div
 				ref={fileListParentRef}
-				className="custom-scrollbar h-72 overflow-y-auto rounded-xl border border-border bg-background/60 p-2"
+				className="custom-scrollbar scroll-fade-y-sm h-72 overflow-y-auto rounded-xl border border-border bg-background/60 p-2"
 			>
 				{renderFileListBody()}
 			</div>

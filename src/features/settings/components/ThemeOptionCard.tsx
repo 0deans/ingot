@@ -33,32 +33,34 @@ const ThemeOptionCard = ({ option, colors, isSelected, onSelect }: ThemeOptionCa
 			)}
 		>
 			<div className="flex w-full items-center justify-between gap-2">
-				<div className="flex items-center gap-1.5">
-					{isCustom ? <Sparkles className="size-3.5 text-primary" /> : null}
-					<span className="text-[13px] font-semibold text-foreground">{option.title}</span>
+				<div className="flex min-w-0 items-center gap-1.5">
+					{isCustom ? <Sparkles className="size-3.5 shrink-0 text-primary" /> : null}
+					<span title={option.title} className="truncate text-[13px] font-semibold text-foreground">
+						{option.title}
+					</span>
 				</div>
-				{isSelected ? <Check className="size-3.5 text-primary" /> : null}
+				{isSelected ? <Check className="size-3.5 shrink-0 text-primary" /> : null}
 			</div>
 
 			<div className="flex flex-wrap items-center gap-1.5">
 				<span
 					aria-hidden="true"
-					className="h-4 w-8 shrink-0 rounded-full border border-border"
+					className="h-4 w-8 shrink-0 rounded-full border border-foreground/20"
 					style={{ backgroundColor: colors.background }}
 				/>
 				<span
 					aria-hidden="true"
-					className="h-4 w-8 shrink-0 rounded-full border border-border"
+					className="h-4 w-8 shrink-0 rounded-full border border-foreground/20"
 					style={{ backgroundColor: colors.sidebar }}
 				/>
 				<span
 					aria-hidden="true"
-					className="h-4 w-8 shrink-0 rounded-full border border-border"
+					className="h-4 w-8 shrink-0 rounded-full border border-foreground/20"
 					style={{ backgroundColor: colors.card }}
 				/>
 				<span
 					aria-hidden="true"
-					className="h-4 w-8 shrink-0 rounded-full border border-border"
+					className="h-4 w-8 shrink-0 rounded-full border border-foreground/20"
 					style={{ backgroundColor: colors.primary }}
 				/>
 			</div>

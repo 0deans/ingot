@@ -119,10 +119,19 @@ const CustomThemeColorField = ({
 			)}
 		>
 			<div className="flex items-center justify-between gap-2">
-				<label htmlFor={inputId} className="text-[12px] font-medium text-foreground">
+				<label
+					htmlFor={inputId}
+					title={fieldLabel}
+					className="min-w-0 truncate text-[12px] font-medium text-foreground"
+				>
 					{fieldLabel}
 				</label>
-				<span className="font-mono text-[10px] text-muted-foreground">{field.token}</span>
+				<span
+					title={field.token}
+					className="max-w-[55%] shrink-0 truncate font-mono text-[10px] whitespace-nowrap text-muted-foreground"
+				>
+					{field.token}
+				</span>
 			</div>
 
 			<div className="flex items-center gap-2">

@@ -179,7 +179,7 @@ const RemoteHostingCard = () => {
 		}
 
 		return (
-			<div className="grid gap-2">
+			<div className="mt-2.5 grid gap-2 empty:hidden">
 				{settings.publicInternetSupported &&
 					!settings.customRelayUrl &&
 					settings.requestedMode === "internet" && (
@@ -188,14 +188,20 @@ const RemoteHostingCard = () => {
 						</p>
 					)}
 				{settings.customRelayUrl && settings.relayPolicy === "customOnly" && (
-					<p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+					<p
+						title={settings.customRelayUrl}
+						className="min-w-0 text-[11px] wrap-break-word text-emerald-700 dark:text-emerald-400"
+					>
 						{t("settings.remote.hosting.customRelayActiveNotice", {
 							url: settings.customRelayUrl,
 						})}
 					</p>
 				)}
 				{settings.customRelayUrl && settings.requestedMode === "lanOnly" && (
-					<p className="text-[11px] text-muted-foreground">
+					<p
+						title={settings.customRelayUrl}
+						className="min-w-0 text-[11px] wrap-break-word text-muted-foreground"
+					>
 						{t("settings.remote.hosting.customRelaySavedNotice", {
 							url: settings.customRelayUrl,
 						})}
@@ -338,45 +344,41 @@ const RemoteHostingCard = () => {
 				</SettingsSectionCard.Row>
 
 				<SettingsSectionCard.Row
+					layout="stack"
 					title={t("settings.remote.hosting.connectivityLabel")}
 					description={t("settings.remote.hosting.connectivityDescription")}
-					footer={
-						<div className="mt-2.5 grid gap-2">
-							<div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5">
-								<Button
-									type="button"
-									size="sm"
-									variant={settings?.requestedMode === "lanOnly" ? "default" : "secondary"}
-									aria-pressed={settings?.requestedMode === "lanOnly"}
-									disabled={!settings || busy}
-									onClick={() => {
-										handleSelectMode("lanOnly")
-									}}
-									className="cursor-pointer rounded-lg px-3 text-xs font-semibold"
-								>
-									<Wifi className="size-3.5 shrink-0" />
-									<span>{t("settings.remote.hosting.modeLanOnly")}</span>
-								</Button>
-								<Button
-									type="button"
-									size="sm"
-									variant={settings?.requestedMode === "internet" ? "default" : "secondary"}
-									aria-pressed={settings?.requestedMode === "internet"}
-									disabled={internetButtonDisabled}
-									onClick={() => {
-										handleSelectMode("internet")
-									}}
-									className="cursor-pointer rounded-lg px-3 text-xs font-semibold"
-								>
-									<Globe className="size-3.5 shrink-0" />
-									<span>{t("settings.remote.hosting.modeInternet")}</span>
-								</Button>
-							</div>
-							{renderConnectivityFooter()}
-						</div>
-					}
+					footer={renderConnectivityFooter()}
 				>
-					{null}
+					<div className="flex flex-wrap items-center gap-2 sm:gap-1.5">
+						<Button
+							type="button"
+							size="sm"
+							variant={settings?.requestedMode === "lanOnly" ? "default" : "secondary"}
+							aria-pressed={settings?.requestedMode === "lanOnly"}
+							disabled={!settings || busy}
+							onClick={() => {
+								handleSelectMode("lanOnly")
+							}}
+							className="cursor-pointer rounded-lg px-3 text-xs font-semibold"
+						>
+							<Wifi className="size-3.5 shrink-0" />
+							<span>{t("settings.remote.hosting.modeLanOnly")}</span>
+						</Button>
+						<Button
+							type="button"
+							size="sm"
+							variant={settings?.requestedMode === "internet" ? "default" : "secondary"}
+							aria-pressed={settings?.requestedMode === "internet"}
+							disabled={internetButtonDisabled}
+							onClick={() => {
+								handleSelectMode("internet")
+							}}
+							className="cursor-pointer rounded-lg px-3 text-xs font-semibold"
+						>
+							<Globe className="size-3.5 shrink-0" />
+							<span>{t("settings.remote.hosting.modeInternet")}</span>
+						</Button>
+					</div>
 				</SettingsSectionCard.Row>
 
 				<button
@@ -400,6 +402,7 @@ const RemoteHostingCard = () => {
 					<div className="grid gap-3">
 						{settings ? (
 							<SettingsSectionCard.Row
+								layout="stack"
 								title={t("settings.remote.hosting.lanScopeLabel")}
 								footer={
 									settings.lanScope === "loopbackOnly" ? (
@@ -413,17 +416,18 @@ const RemoteHostingCard = () => {
 											</p>
 										</div>
 									) : settings.hostState.status === "listening" ? (
-										<div className="mt-2 grid gap-1 text-[11px]">
+										<div className="mt-2 grid min-w-0 gap-1 text-[11px]">
 											<span className="font-medium text-muted-foreground">
 												{t("settings.remote.hosting.localListenAddressesLabel")}:
 											</span>
 											{settings.localListenAddresses.length > 0 ? (
-												<div className="flex flex-wrap items-center gap-1.5">
+												<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 													{settings.localListenAddresses.map((address) => {
 														return (
 															<code
 																key={address}
-																className="max-w-full rounded border border-border/70 bg-background/80 px-1.5 py-0.5 font-mono text-[10.5px] break-all text-foreground"
+																title={address}
+																className="max-w-full min-w-0 truncate rounded border border-border/70 bg-background/80 px-1.5 py-0.5 font-mono text-[10.5px] text-foreground"
 															>
 																{address}
 															</code>
@@ -522,13 +526,17 @@ const RemoteHostingCard = () => {
 						</SettingsSectionCard.Row>
 
 						<SettingsSectionCard.Row
+							layout={settings?.localPeerId ? "stack" : "inline"}
 							title={t("settings.remote.hosting.localPeerIdLabel")}
 							description={
 								settings?.localPeerId ? undefined : t("settings.remote.hosting.localPeerIdPending")
 							}
 						>
 							{settings?.localPeerId ? (
-								<code className="max-w-full rounded-md bg-foreground/6 px-2 py-1 font-mono text-[11px] break-all text-foreground">
+								<code
+									title={settings.localPeerId}
+									className="block max-w-full min-w-0 truncate rounded-md bg-foreground/6 px-2 py-1 font-mono text-[11px] text-foreground @md:max-w-64 @xl:max-w-80"
+								>
 									{settings.localPeerId}
 								</code>
 							) : null}

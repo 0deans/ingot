@@ -16,6 +16,7 @@ import {
 } from "@/features/skins/skinsModel"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import ContentStateTransition from "@/shared/components/motion/ContentStateTransition"
+import { cn } from "@/shared/lib/utils"
 
 const SkinViewer3D = lazy(() => {
 	return import("@/features/skins/components/SkinViewer3D")
@@ -75,10 +76,15 @@ const SkinsPage = () => {
 	const allowModelToggle = accountSupportsModelSelection(activeAccount)
 
 	return (
-		<div className="mx-auto flex w-full max-w-6xl flex-col gap-5 pb-6">
+		<div className="@container/skins mx-auto flex w-full max-w-6xl flex-col gap-5 pb-6">
 			<SkinsToolbar />
 
-			<div className="flex flex-col-reverse gap-5 lg:flex-row lg:items-start">
+			<div
+				className={cn(
+					"flex gap-5 @[40rem]/skins:flex-row @[40rem]/skins:items-start",
+					tab === "upload" ? "flex-col-reverse" : "flex-col",
+				)}
+			>
 				<div className="min-w-0 flex-1">
 					<ContentStateTransition stateKey={tab === "upload" ? "skins-upload" : "skins-browse"}>
 						{tab === "upload" ? (
@@ -97,7 +103,7 @@ const SkinsPage = () => {
 					</ContentStateTransition>
 				</div>
 
-				<aside className="flex w-full shrink-0 flex-col gap-3 lg:sticky lg:top-4 lg:w-80 xl:w-88">
+				<aside className="flex w-full shrink-0 flex-col gap-3 @[40rem]/skins:sticky @[40rem]/skins:top-4 @[40rem]/skins:w-72 @4xl/skins:w-80 @6xl/skins:w-88">
 					<Suspense
 						fallback={
 							<div className="h-96 w-full animate-pulse rounded-2xl border border-border bg-card/60" />

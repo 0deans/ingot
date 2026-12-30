@@ -1,4 +1,4 @@
-import { Crosshair, Minus, Plus } from "lucide-react"
+import { Crosshair, MapPinOff, Minus, Plus } from "lucide-react"
 import { useEffect, useRef, useState, type PointerEvent } from "react"
 import { useTranslation } from "react-i18next"
 import type { MapDimension, PlayerDetails } from "@/bindings"
@@ -156,64 +156,14 @@ const WorldMapViewport = ({
 	}
 
 	return (
-		<div className="flex min-w-0 flex-col gap-2">
-			<div className="flex flex-wrap items-center justify-between gap-2">
-				<span className="font-mono text-xs text-muted-foreground">
-					{t("servers.map.coordinates", {
-						x: formatNumber(Math.floor(view.x), locale, { useGrouping: false }),
-						z: formatNumber(Math.floor(view.z), locale, { useGrouping: false }),
-						zoom: formatPercent(view.scale, locale, { maximumFractionDigits: 0 }),
-					})}
-				</span>
-				<div className="flex gap-1.5">
-					<Button
-						type="button"
-						size="icon"
-						variant="outline"
-						className="min-h-11 min-w-11 pointer-fine:min-h-0 pointer-fine:min-w-0"
-						aria-label={t("servers.map.zoomOut")}
-						disabled={view.scale <= MIN_MAP_SCALE}
-						onClick={() => {
-							zoom(0.8)
-						}}
-					>
-						<Minus aria-hidden="true" />
-					</Button>
-					<Button
-						type="button"
-						size="icon"
-						variant="outline"
-						className="min-h-11 min-w-11 pointer-fine:min-h-0 pointer-fine:min-w-0"
-						aria-label={t("servers.map.zoomIn")}
-						disabled={view.scale >= MAX_MAP_SCALE}
-						onClick={() => {
-							zoom(1.25)
-						}}
-					>
-						<Plus aria-hidden="true" />
-					</Button>
-					<Button
-						type="button"
-						size="icon"
-						variant="outline"
-						className="min-h-11 min-w-11 pointer-fine:min-h-0 pointer-fine:min-w-0"
-						aria-label={t("servers.map.recenter")}
-						onClick={() => {
-							setView(getInitialMapView(dimension.regions, focus))
-						}}
-					>
-						<Crosshair aria-hidden="true" />
-					</Button>
-				</div>
-			</div>
-
+		<div className="flex h-[clamp(11rem,calc(100dvh-27rem),34rem)] min-w-0 flex-col gap-2.5 @xl/map:h-[clamp(18rem,calc(100dvh-22rem),38rem)]">
 			<div
 				ref={containerRef}
 				role="region"
 				aria-label={t("servers.map.terrain")}
 				tabIndex={0}
 				className={cn(
-					"relative h-[clamp(14rem,50dvh,36rem)] touch-none overflow-hidden rounded-xl border border-border bg-background select-none focus-visible:outline-2 focus-visible:outline-ring",
+					"relative min-h-0 flex-1 touch-none overflow-hidden rounded-xl border border-border bg-background select-none focus-visible:outline-2 focus-visible:outline-ring",
 					dragging ? "cursor-grabbing" : "cursor-grab",
 				)}
 				onPointerDown={onPointerDown}
@@ -270,9 +220,18 @@ const WorldMapViewport = ({
 					})}
 				</div>
 				{visible.length === 0 && (
-					<p className="pointer-events-none absolute inset-0 grid place-items-center px-4 text-center text-sm text-muted-foreground">
-						{t("servers.map.unexplored")}
-					</p>
+					<div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 px-4">
+						<div
+							aria-hidden="true"
+							className="absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[16px_16px] opacity-50"
+						/>
+						<span className="relative grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+							<MapPinOff aria-hidden="true" className="size-5" />
+						</span>
+						<p className="relative max-w-64 text-center text-xs leading-relaxed text-balance text-muted-foreground">
+							{t("servers.map.unexplored")}
+						</p>
+					</div>
 				)}
 				{players.map((player) => {
 					const left = viewOrigin.x + player.x * view.scale
@@ -298,6 +257,58 @@ const WorldMapViewport = ({
 						</Button>
 					)
 				})}
+			</div>
+			<div className="flex min-w-0 items-center justify-between gap-2">
+				<span className="min-w-0 font-mono text-[11px] leading-relaxed text-balance wrap-anywhere text-muted-foreground @sm/map:text-xs">
+					{t("servers.map.coordinates", {
+						x: formatNumber(Math.floor(view.x), locale, { useGrouping: false }),
+						z: formatNumber(Math.floor(view.z), locale, { useGrouping: false }),
+						zoom: formatPercent(view.scale, locale, { maximumFractionDigits: 0 }),
+					})}
+				</span>
+				<div className="flex shrink-0 items-center gap-1.5">
+					<Button
+						type="button"
+						size="icon"
+						variant="outline"
+						className="size-9 rounded-xl"
+						aria-label={t("servers.map.zoomOut")}
+						title={t("servers.map.zoomOut")}
+						disabled={view.scale <= MIN_MAP_SCALE}
+						onClick={() => {
+							zoom(0.8)
+						}}
+					>
+						<Minus aria-hidden="true" />
+					</Button>
+					<Button
+						type="button"
+						size="icon"
+						variant="outline"
+						className="size-9 rounded-xl"
+						aria-label={t("servers.map.zoomIn")}
+						title={t("servers.map.zoomIn")}
+						disabled={view.scale >= MAX_MAP_SCALE}
+						onClick={() => {
+							zoom(1.25)
+						}}
+					>
+						<Plus aria-hidden="true" />
+					</Button>
+					<Button
+						type="button"
+						size="icon"
+						variant="outline"
+						className="size-9 rounded-xl"
+						aria-label={t("servers.map.recenter")}
+						title={t("servers.map.recenter")}
+						onClick={() => {
+							setView(getInitialMapView(dimension.regions, focus))
+						}}
+					>
+						<Crosshair aria-hidden="true" />
+					</Button>
+				</div>
 			</div>
 		</div>
 	)

@@ -98,51 +98,54 @@ const LogViewerToolbar = () => {
 		}
 	}
 
+	const copyLabel = share.copied ? t("common.copied") : t("instanceDetail.logs.copyLog")
+	const shareLabel = share.isUploading
+		? t("instanceDetail.logs.uploading")
+		: t("instanceDetail.logs.shareLog")
+
 	return (
 		<InstanceTabToolbar>
-			<div className="flex flex-col gap-2.5 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+			<div className="flex flex-col gap-2.5 @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:justify-between">
 				<SegmentedControl
 					layoutId="live-log-source-mode"
 					options={sourceOptions}
 					value={source.mode}
 					onChange={source.setMode}
-					className="w-full @2xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @2xl:[&>button]:flex-none"
+					className="w-full @2xl:w-fit"
 				/>
 
-				<div className="flex w-full shrink-0 items-center gap-1.5 @2xl:w-auto @2xl:justify-end">
+				<div className="grid w-full max-w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 @sm:flex @sm:flex-wrap @2xl:ml-auto @2xl:w-auto @2xl:justify-end">
 					<Button
 						type="button"
 						variant="outline"
 						size="sm"
+						title={copyLabel}
 						disabled={!source.hasContent}
 						onClick={share.copyLogs}
-						className="h-8 flex-1 rounded-xl text-xs @2xl:flex-none"
+						className="h-8 w-full min-w-0 rounded-xl px-2.5 text-xs @sm:w-auto @sm:flex-1 @2xl:flex-none"
 					>
 						{share.copied ? (
-							<Check className="size-3.5 text-emerald-500" />
+							<Check className="size-3.5 shrink-0 text-emerald-500" />
 						) : (
-							<Copy className="size-3.5" />
+							<Copy className="size-3.5 shrink-0" />
 						)}
-						<span>{share.copied ? t("common.copied") : t("instanceDetail.logs.copyLog")}</span>
+						<span className="truncate">{copyLabel}</span>
 					</Button>
 
 					<Button
 						type="button"
 						size="sm"
+						title={shareLabel}
 						disabled={share.isUploading || !source.hasContent}
 						onClick={share.uploadPaste}
-						className="h-8 flex-1 rounded-xl text-xs @2xl:flex-none"
+						className="h-8 w-full min-w-0 rounded-xl px-2.5 text-xs @sm:w-auto @sm:flex-1 @2xl:flex-none"
 					>
 						{share.isUploading ? (
-							<Loader2 className="size-3.5 animate-spin" />
+							<Loader2 className="size-3.5 shrink-0 animate-spin" />
 						) : (
-							<Share2 className="size-3.5" />
+							<Share2 className="size-3.5 shrink-0" />
 						)}
-						<span>
-							{share.isUploading
-								? t("instanceDetail.logs.uploading")
-								: t("instanceDetail.logs.shareLog")}
-						</span>
+						<span className="truncate">{shareLabel}</span>
 					</Button>
 
 					<DropdownMenu>
@@ -159,7 +162,11 @@ const LogViewerToolbar = () => {
 						>
 							<MoreVertical className="size-3.5" />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" sideOffset={6} className="w-52">
+						<DropdownMenuContent
+							align="end"
+							sideOffset={6}
+							className="w-max max-w-[min(22rem,var(--available-width))] min-w-52"
+						>
 							{!isAndroid ? (
 								<DropdownMenuItem onClick={share.openLocation}>
 									<FolderOpen className="size-3.5" />
@@ -221,7 +228,7 @@ const LogViewerToolbar = () => {
 					value={filters.levelFilter}
 					onChange={filters.setLevelFilter}
 					size="sm"
-					className="w-full shrink-0 @2xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @2xl:[&>button]:flex-none"
+					className="w-full max-w-full @2xl:w-fit [&>button]:min-w-fit [&>button]:flex-1 [&>button]:justify-center @2xl:[&>button]:flex-none"
 				/>
 			</div>
 
@@ -282,10 +289,16 @@ const LogViewerToolbar = () => {
 							>
 								<SelectTrigger
 									size="sm"
-									className="h-8 min-w-0 flex-1 rounded-xl text-xs @md:max-w-md"
+									title={selectedFileLabel}
+									className="h-8 min-w-0 flex-1 rounded-xl text-xs"
 								>
-									<SelectValue placeholder={t("instanceDetail.logs.noLogFiles")}>
-										{selectedFileLabel}
+									<SelectValue
+										placeholder={t("instanceDetail.logs.noLogFiles")}
+										className="min-w-0 flex-1 truncate text-left"
+									>
+										{selectedFileLabel !== undefined ? (
+											<span className="min-w-0 truncate">{selectedFileLabel}</span>
+										) : undefined}
 									</SelectValue>
 								</SelectTrigger>
 								<SelectContent>

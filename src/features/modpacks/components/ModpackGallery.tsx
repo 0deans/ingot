@@ -48,7 +48,12 @@ const ModpackGallery = ({ screenshots, packName }: ModpackGalleryProps) => {
 				footer={screenshot?.title}
 				actions={
 					safeUrl ? (
-						<a href={safeUrl} target="_blank" rel="noopener noreferrer">
+						<a
+							href={safeUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="shrink-0 whitespace-nowrap"
+						>
 							{t("modpacks.openOriginal")}
 						</a>
 					) : null

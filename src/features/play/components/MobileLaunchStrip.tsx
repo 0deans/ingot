@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router"
 import type { TFunction } from "i18next"
-import { Play, Square } from "lucide-react"
+import { Play } from "lucide-react"
 import type { CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
+import MobileStopControl from "@/features/play/components/launch-bar/MobileStopControl"
 import {
 	type SelectedLaunchTarget,
 	useSelectedLaunchTarget,
@@ -19,7 +20,7 @@ interface LaunchStripViewModel {
 	dotStyle: CSSProperties | undefined
 	title: string
 	subtitle: string
-	isRunning: boolean
+
 	playLabel: string
 }
 
@@ -50,7 +51,7 @@ const buildLaunchStripViewModel = (
 				engine: t("play.engines.bedrock"),
 				version: versionLabel,
 			}),
-			isRunning: false,
+
 			playLabel,
 		}
 	}
@@ -72,7 +73,7 @@ const buildLaunchStripViewModel = (
 		dotStyle: colorDef.isCustom ? { backgroundColor: colorDef.hex } : undefined,
 		title: target.instance.name,
 		subtitle,
-		isRunning: target.isRunning,
+
 		playLabel,
 	}
 }
@@ -81,7 +82,7 @@ const MobileLaunchStrip = () => {
 	const { t } = useTranslation()
 	const locale = useAppLocale()
 	const isAndroid = isAndroidApp()
-	const { target, actions } = useSelectedLaunchTarget()
+	const { target, actions, isStopping } = useSelectedLaunchTarget()
 	const isAndroidHorizon =
 		isAndroid && target?.kind === "java" && target.instance.loader === "horizon"
 	const memorySettingsQuery = useMemorySettings(!isAndroidHorizon)
@@ -102,15 +103,19 @@ const MobileLaunchStrip = () => {
 				className={cn("size-2 shrink-0 rounded-full", view.dotClassName)}
 				style={view.dotStyle}
 			/>
-			<div className="min-w-0">
-				<p className="truncate text-[12.5px] font-semibold text-foreground">{view.title}</p>
-				<p className="truncate text-[10.5px] text-muted-foreground">{view.subtitle}</p>
+			<div className="min-w-0 flex-1">
+				<p title={view.title} className="truncate text-[12.5px] font-semibold text-foreground">
+					{view.title}
+				</p>
+				<p title={view.subtitle} className="truncate text-[10.5px] text-muted-foreground">
+					{view.subtitle}
+				</p>
 			</div>
 		</>
 	)
 
 	return (
-		<div className="flex items-center justify-between gap-2.5 border-b border-border bg-foreground/3 px-3.5 py-2">
+		<div className="relative flex items-center justify-between gap-2.5 border-b border-border bg-foreground/3 px-3.5 py-2">
 			{target.kind === "java" ? (
 				<Link
 					to="/instances/$instanceId/mods"
@@ -123,20 +128,20 @@ const MobileLaunchStrip = () => {
 				<div className="flex min-w-0 flex-1 items-center gap-2">{identityContent}</div>
 			)}
 
-			{view.isRunning ? (
-				<button
-					type="button"
-					onClick={actions.stop}
-					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 text-[12px] font-semibold text-white shadow-md shadow-rose-500/20 transition-all hover:opacity-90"
-				>
-					<Square className="size-3 fill-current" />
-					<span>{t("common.stop")}</span>
-				</button>
+			{target.kind === "java" && target.isRunning ? (
+				<MobileStopControl
+					key={`${target.instance.id}:${target.runningInstances.length === 1 ? "single" : "multiple"}`}
+					instanceName={view.title}
+					processes={target.runningInstances}
+					stopping={isStopping}
+					onStop={actions.stopProcess}
+					onStopAll={actions.stop}
+				/>
 			) : target.isLaunching ? (
 				<button
 					type="button"
 					onClick={actions.cancelLaunch}
-					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 text-[12px] font-semibold text-amber-700 transition-all hover:bg-amber-500/25 dark:text-amber-300"
+					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/15 px-3.5 text-[12px] font-semibold whitespace-nowrap text-amber-700 transition-all hover:bg-amber-500/25 dark:text-amber-300"
 				>
 					<span>{t("common.cancel")}</span>
 				</button>
@@ -146,9 +151,9 @@ const MobileLaunchStrip = () => {
 					onClick={() => {
 						actions.launch()
 					}}
-					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[12px] font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:opacity-90"
+					className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[12px] font-semibold whitespace-nowrap text-primary-foreground shadow-md shadow-primary/20 transition-all hover:opacity-90"
 				>
-					<Play className="size-3.5 fill-current" />
+					<Play className="size-3.5 shrink-0 fill-current" />
 					<span>{view.playLabel}</span>
 				</button>
 			)}

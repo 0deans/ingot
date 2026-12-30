@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Procesos en segundo plano y del juego",
+			"shortTitle": "Procesos",
 			"emptyTitle": "No hay procesos activos",
 			"emptyDescription": "Inicia una instancia o un servidor, o instala contenido para supervisarlo aquí.",
 			"stop": "Detener",

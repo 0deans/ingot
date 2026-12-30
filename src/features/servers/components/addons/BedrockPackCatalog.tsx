@@ -147,10 +147,7 @@ const BedrockPackCatalog = ({ serverId, canChange }: BedrockPackCatalogProps) =>
 								}
 							}}
 						>
-							<SelectTrigger
-								aria-label={t("servers.addons.category")}
-								className="min-h-11 pointer-fine:min-h-0"
-							>
+							<SelectTrigger aria-label={t("servers.addons.category")}>
 								<SelectValue>{categories[category]}</SelectValue>
 							</SelectTrigger>
 							<SelectContent align="start" fitOptions>
@@ -172,10 +169,7 @@ const BedrockPackCatalog = ({ serverId, canChange }: BedrockPackCatalogProps) =>
 								}
 							}}
 						>
-							<SelectTrigger
-								aria-label={t("servers.addons.sort")}
-								className="min-h-11 pointer-fine:min-h-0"
-							>
+							<SelectTrigger aria-label={t("servers.addons.sort")}>
 								<SelectValue>{sorts[sort]}</SelectValue>
 							</SelectTrigger>
 							<SelectContent align="start" fitOptions>

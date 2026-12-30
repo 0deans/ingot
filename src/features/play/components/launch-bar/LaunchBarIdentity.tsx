@@ -58,11 +58,12 @@ const LaunchBarIdentity = ({ target, username }: LaunchBarIdentityProps) => {
 					style={tagStyle.isCustom ? { backgroundColor: tagStyle.hex } : undefined}
 				/>
 			</div>
-			<div className="min-w-0 space-y-0.5">
+			<div className="min-w-0 flex-1 space-y-0.5">
 				<div className="flex min-w-0 items-center gap-2">
 					<span
+						title={targetName}
 						className={cn(
-							"truncate text-xs font-bold text-foreground",
+							"min-w-0 truncate text-xs leading-tight font-bold text-foreground",
 							!isBedrock && "group-hover:underline",
 						)}
 					>

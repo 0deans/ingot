@@ -75,10 +75,10 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 
 	return (
 		<SettingsSection title={t("servers.transfer.title")}>
-			<div className="grid min-w-0 gap-3 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+			<div className="grid min-w-0 items-start gap-3 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 				<div className="grid min-w-0 content-start gap-3 rounded-xl border border-border bg-background/35 p-3 @lg:p-4">
 					<h4 className="flex items-center gap-2 text-sm font-medium">
-						<Archive aria-hidden="true" className="size-4 text-muted-foreground" />
+						<Archive aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
 						{t("servers.transfer.exportTitle")}
 					</h4>
 					<div className="min-w-0 divide-y divide-border">
@@ -95,7 +95,7 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 										size="sm"
 										variant="outline"
 										disabled={pending || (mode === "full" && !stopped)}
-										className="max-w-full whitespace-normal pointer-coarse:min-h-11"
+										className="h-auto min-h-7 max-w-full py-1 text-left whitespace-normal"
 										onClick={() => {
 											exportArchive(mode)
 										}}
@@ -142,7 +142,7 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 					}}
 				>
 					<h4 className="flex items-center gap-2 text-sm font-medium">
-						<CopyPlus aria-hidden="true" className="size-4 text-muted-foreground" />
+						<CopyPlus aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
 						{t("servers.transfer.copyTitle")}
 					</h4>
 					<div className="grid min-w-0 gap-3">
@@ -157,14 +157,14 @@ const ServerTransferSettings = ({ server, status, onDuplicated }: ServerTransfer
 								onChange={(event) => {
 									setName(event.currentTarget.value)
 								}}
-								className="min-w-0 pointer-coarse:min-h-11"
+								className="min-w-0"
 							/>
 						</div>
 						<Button
 							type="submit"
 							variant="outline"
 							disabled={!stopped || pending || !copyName.trim()}
-							className="max-w-full justify-self-start whitespace-normal pointer-coarse:min-h-11"
+							className="h-auto min-h-8 max-w-full justify-self-start py-1.5 text-left whitespace-normal"
 						>
 							{duplicate.isPending && (
 								<LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />

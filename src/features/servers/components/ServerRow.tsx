@@ -30,7 +30,7 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 	})
 
 	return (
-		<article className="grid min-w-0 items-center gap-x-3 gap-y-2.5 rounded-2xl border border-border bg-card/65 px-3 py-2.5 transition-colors focus-within:border-foreground/20 hover:border-foreground/20 @3xl:grid-cols-[minmax(0,1fr)_auto]">
+		<article className="grid min-w-0 items-center gap-x-3 gap-y-2.5 rounded-2xl border border-border bg-card/65 px-3 py-2.5 transition-colors focus-within:border-foreground/20 hover:border-foreground/20 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:items-start">
 			<Link
 				from="/servers"
 				to="/servers"
@@ -45,40 +45,41 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 				}}
 				resetScroll={false}
 				aria-label={server.name}
-				className="group/server flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring"
+				className="group/server grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring"
 			>
 				<span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-foreground/6 text-primary transition-colors group-hover/server:bg-foreground/10">
 					<ServerIcon core={server.core} src={icon.data} fallbackSize={20} />
 				</span>
 				<div className="min-w-0 flex-1">
-					<div className="flex min-w-0 items-center justify-between gap-2">
-						<h2 className="truncate text-sm font-semibold text-foreground transition-colors group-hover/server:text-primary">
-							{server.name}
-						</h2>
+					<h2
+						title={server.name}
+						className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground transition-colors group-hover/server:text-primary"
+					>
+						{server.name}
+					</h2>
+					<div className="mt-1 flex min-w-0 items-center gap-2">
 						<div className="shrink-0 @3xl:hidden">
 							<ServerStatusBadge status={status} />
 						</div>
+						<p className="truncate text-xs text-muted-foreground">
+							{t("common.metaPair", {
+								first: formatLoaderLabel(SERVER_CORE_LABELS[server.core], t),
+								second: server.gameVersion,
+							})}
+						</p>
 					</div>
-					{motd && <ServerMotd motd={motd} compact />}
-					<p className="text-xs wrap-anywhere text-muted-foreground">
-						{t("common.metaPair", {
-							first: formatLoaderLabel(SERVER_CORE_LABELS[server.core], t),
-							second: server.gameVersion,
-						})}
-					</p>
 				</div>
+				{motd && (
+					<div title={motd} className="col-span-full min-w-0 @3xl:col-start-2">
+						<ServerMotd motd={motd} compact />
+					</div>
+				)}
 			</Link>
-			<div className="flex min-w-0 items-center justify-between gap-2 border-t border-border/70 pt-2 @3xl:border-t-0 @3xl:pt-0">
+			<div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2 @3xl:min-h-10 @3xl:border-t-0 @3xl:pt-0">
 				<div className="flex min-w-0 items-center gap-1">
 					<Popover>
 						<PopoverTrigger
-							render={
-								<Button
-									variant="ghost"
-									size="sm"
-									className="px-2.5 text-muted-foreground pointer-coarse:min-h-10"
-								/>
-							}
+							render={<Button variant="ghost" size="sm" className="px-2.5 text-muted-foreground" />}
 						>
 							<Network aria-hidden="true" />
 							{t("servers.addresses.action")}
@@ -87,7 +88,9 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 							<ServerConnectionAddresses
 								server={server}
 								heading={
-									<PopoverTitle className="min-w-0 wrap-anywhere">{server.name}</PopoverTitle>
+									<PopoverTitle title={server.name} className="min-w-0 truncate">
+										{server.name}
+									</PopoverTitle>
 								}
 							/>
 						</PopoverContent>
@@ -106,10 +109,11 @@ const ServerRow = ({ server, status }: ServerRowProps) => {
 						}}
 						resetScroll={false}
 						aria-label={settingsLabel}
+						title={settingsLabel}
 						className={buttonVariants({
 							variant: "ghost",
 							size: "icon-sm",
-							className: "text-muted-foreground pointer-coarse:size-10",
+							className: "text-muted-foreground",
 						})}
 					>
 						<Settings2 aria-hidden="true" />

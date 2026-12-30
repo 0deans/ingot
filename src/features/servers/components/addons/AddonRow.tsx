@@ -26,7 +26,7 @@ const AddonRow = ({
 }: AddonRowProps) => {
 	const icon = getAddonPageUrl(iconUrl)
 	const identity = (
-		<span className="flex min-w-0 items-start gap-3">
+		<span className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5">
 			<span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted/55 text-muted-foreground">
 				{icon ? (
 					<img src={icon} alt="" loading="lazy" className="size-full object-contain" />
@@ -35,16 +35,23 @@ const AddonRow = ({
 				)}
 			</span>
 			<span className="grid min-w-0 gap-0.5">
-				<span className="text-sm font-semibold wrap-anywhere">{name}</span>
+				<span title={name} className="truncate text-sm font-semibold">
+					{name}
+				</span>
 				{metadata && (
-					<span className="text-xs wrap-anywhere text-muted-foreground">{metadata}</span>
-				)}
-				{description && (
-					<span className="mt-0.5 line-clamp-2 text-xs leading-relaxed wrap-anywhere text-muted-foreground">
-						{description}
+					<span title={metadata} className="truncate text-xs text-muted-foreground">
+						{metadata}
 					</span>
 				)}
 			</span>
+			{description && (
+				<span
+					title={description}
+					className="col-span-full line-clamp-2 text-xs leading-relaxed wrap-break-word text-muted-foreground @3xl:col-start-2"
+				>
+					{description}
+				</span>
+			)}
 		</span>
 	)
 
@@ -61,7 +68,7 @@ const AddonRow = ({
 					{identity}
 					<ChevronRight
 						aria-hidden
-						className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
+						className="mt-3 size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
 					/>
 				</button>
 			</li>
@@ -69,10 +76,10 @@ const AddonRow = ({
 	}
 
 	return (
-		<li className="grid min-w-0 gap-3 rounded-xl border border-border bg-card/65 p-3 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:items-center">
+		<li className="grid min-w-0 gap-3 rounded-xl border border-border bg-card/65 p-3 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:items-start">
 			{identity}
 			{actions && (
-				<div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-2 @3xl:border-t-0 @3xl:pt-0">
+				<div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-border/70 pt-2 @3xl:min-h-10 @3xl:border-t-0 @3xl:pt-0 @max-3xl:[&>button]:flex-auto @max-3xl:[&>button]:text-xs">
 					{actions}
 				</div>
 			)}

@@ -192,12 +192,12 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 				{variant === "rail" ? (
 					<div
 						className={cn(
-							"mb-2 flex items-center",
+							"mb-2 flex items-center gap-2",
 							isIconOnly ? "justify-center" : "justify-between px-1.5",
 						)}
 					>
 						{!isIconOnly ? (
-							<span className="overflow-hidden text-[10.5px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
+							<span className="min-w-0 flex-1 truncate text-[10.5px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
 								{t("nav.groups.navigation")}
 							</span>
 						) : null}
@@ -239,7 +239,7 @@ const DesktopSidebar = ({ variant, currentPath, layoutKey }: DesktopSidebarProps
 						return (
 							<div key={section.id} className="flex flex-col gap-0.5">
 								{!isIconOnly ? (
-									<div className="overflow-hidden px-2.5 pt-1 pb-1 text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
+									<div className="min-w-0 truncate px-2.5 pt-1 pb-1 text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase">
 										{t(NAV_GROUP_LABEL_KEYS[section.id])}
 									</div>
 								) : (

@@ -22,7 +22,6 @@ const AddonPagination = ({ page, hasNext, changePage }: AddonPaginationProps) =>
 				onClick={() => {
 					changePage(page - 1)
 				}}
-				className="min-h-11 pointer-fine:min-h-0"
 			>
 				{t("servers.addons.previous")}
 			</Button>
@@ -36,7 +35,6 @@ const AddonPagination = ({ page, hasNext, changePage }: AddonPaginationProps) =>
 				onClick={() => {
 					changePage(page + 1)
 				}}
-				className="min-h-11 pointer-fine:min-h-0"
 			>
 				{t("servers.addons.next")}
 			</Button>

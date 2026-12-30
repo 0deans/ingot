@@ -102,7 +102,7 @@ const ExportContentSelectionCard = ({
 				</span>
 			</div>
 
-			<div className="grid grid-cols-1 gap-2.5 @md:grid-cols-2 @xl:grid-cols-3">
+			<div className="grid grid-cols-1 gap-2.5 @md:grid-cols-2 @2xl:grid-cols-3">
 				{EXPORT_SECTION_IDS.map((sectionId) => {
 					const stats = sectionStats[sectionId]
 					const isChecked = stats.selected > 0
@@ -113,9 +113,9 @@ const ExportContentSelectionCard = ({
 							key={sectionId}
 							className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border bg-foreground/4 px-3 py-2.5 text-xs transition-colors hover:bg-foreground/6"
 						>
-							<div className="min-w-0">
+							<div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
 								<span className="font-medium text-foreground">{getSectionLabel(t, sectionId)}</span>
-								<span className="ml-1.5 font-mono text-[10.5px] text-muted-foreground tabular-nums">
+								<span className="font-mono text-[10.5px] whitespace-nowrap text-muted-foreground tabular-nums">
 									{t("common.parenthesized", {
 										label: "",
 										detail: t("units.ratio", {
@@ -125,7 +125,7 @@ const ExportContentSelectionCard = ({
 									}).trim()}
 								</span>
 								{isPartial ? (
-									<span className="ml-1 text-[10px] text-primary">
+									<span className="text-[10px] whitespace-nowrap text-primary">
 										{t("instanceExport.partial")}
 									</span>
 								) : null}

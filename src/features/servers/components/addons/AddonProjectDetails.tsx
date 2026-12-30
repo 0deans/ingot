@@ -81,17 +81,17 @@ const AddonProjectDetails = ({
 					</Button>
 					{safePageUrl && (
 						<a
-							className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+							className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground"
 							href={safePageUrl}
 							target="_blank"
 							rel="noreferrer"
 						>
 							{t("servers.addons.projectPage")}
-							<ArrowUpRight aria-hidden className="size-3.5" />
+							<ArrowUpRight aria-hidden className="size-3.5 shrink-0" />
 						</a>
 					)}
 				</div>
-				<header className="flex min-w-0 items-center gap-3 border-t border-border pt-3">
+				<header className="flex min-w-0 items-start gap-3 border-t border-border pt-3">
 					<span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground">
 						{icon ? (
 							<img src={icon} alt="" className="size-full object-contain" />
@@ -99,17 +99,18 @@ const AddonProjectDetails = ({
 							<Package aria-hidden className="size-5" />
 						)}
 					</span>
-					<div className="grid min-w-0 gap-1">
+					<div className="grid min-w-0 flex-1 gap-1">
 						<h3
 							id={titleId}
 							ref={headingRef}
 							tabIndex={-1}
-							className="text-base leading-snug font-semibold wrap-anywhere"
+							title={title}
+							className="line-clamp-2 text-base leading-snug font-semibold wrap-break-word"
 						>
 							{title}
 						</h3>
 						{description && (
-							<p className="text-sm wrap-anywhere text-muted-foreground">{description}</p>
+							<p className="text-sm wrap-break-word text-muted-foreground">{description}</p>
 						)}
 					</div>
 				</header>
@@ -123,10 +124,7 @@ const AddonProjectDetails = ({
 								{t("servers.addons.release")}
 							</span>
 							<Select<string> value={chosenId} disabled={pending} onValueChange={setChosenId}>
-								<SelectTrigger
-									aria-labelledby={labelId}
-									className="min-h-11 w-full min-w-0 pointer-fine:min-h-0"
-								>
+								<SelectTrigger aria-labelledby={labelId} className="w-full min-w-0">
 									<SelectValue placeholder={t("servers.addons.chooseRelease")}>
 										{chosen?.label}
 									</SelectValue>
@@ -188,7 +186,7 @@ const AddonProjectDetails = ({
 								install(chosen.id)
 							}
 						}}
-						className="min-h-11 w-full pointer-fine:min-h-0"
+						className="w-full"
 					>
 						{pending ? t("common.loading") : t("common.install")}
 					</Button>

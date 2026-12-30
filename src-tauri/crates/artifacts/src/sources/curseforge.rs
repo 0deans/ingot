@@ -82,10 +82,13 @@ fn project_id(value: &str) -> Result<u64, SourceError> {
         })
 }
 
-pub const CURSEFORGE_API_KEY: &str = "$2a$10$bL4bIL5pUWqfcO7KQtnMReakwtfHbNKh6v1uTpKlzhwoueEJQnPnm";
+pub const CURSEFORGE_API_KEY: Option<&str> = option_env!("CURSEFORGE_API_KEY");
 
 fn authorized(request: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
-    request.header("x-api-key", CURSEFORGE_API_KEY)
+    match CURSEFORGE_API_KEY.filter(|key| !key.is_empty()) {
+        Some(api_key) => request.header("x-api-key", api_key),
+        None => request,
+    }
 }
 
 impl File {

@@ -19,11 +19,14 @@ describe("install presentation", () => {
 			state.breakpoint = breakpoint
 			const onClose = vi.fn()
 			render(
-				<InstallSurface title="Install project" description="Modrinth" onClose={onClose}>
+				<InstallSurface title="Project Atlas" description="Modrinth" onClose={onClose}>
 					<p>Release selection</p>
 				</InstallSurface>,
 			)
-			const dialog = screen.getByRole("dialog")
+			const dialog = screen.getByRole("dialog", { name: "Install Project Atlas" })
+			expect(screen.getByRole("heading").textContent).toBe("Project Atlas")
+			expect(screen.queryByText("Install")).toBeNull()
+			expect(screen.getByText("Modrinth")).toBeTruthy()
 			const expectedSlot = breakpoint === "mobile" ? "drawer-popup" : "dialog-content"
 			expect(dialog.getAttribute("data-slot")).toBe(expectedSlot)
 			expect(screen.getByText("Release selection")).toBeTruthy()

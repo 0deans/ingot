@@ -83,7 +83,7 @@ const AccountsSettingsPage = () => {
 		}
 
 		return (
-			<div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				{accounts.map((acc) => {
 					const isActive = activeAccount !== null && acc.id === activeAccount.id
 					return <AccountCard key={acc.id} account={acc} isActive={isActive} />
@@ -93,8 +93,8 @@ const AccountsSettingsPage = () => {
 	}
 
 	return (
-		<section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-			<div className="flex flex-wrap items-center justify-between gap-3">
+		<section className="@container flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+			<div className="flex flex-col gap-2.5 @md:flex-row @md:items-start @md:justify-between">
 				<div className="min-w-0 flex-1">
 					<h2 className="text-[13.5px] font-semibold text-foreground">
 						{t("settings.accounts.title")}
@@ -106,7 +106,7 @@ const AccountsSettingsPage = () => {
 				<Button
 					type="button"
 					onClick={handleAddAccount}
-					className="cursor-pointer rounded-xl px-3 text-[12px] font-semibold"
+					className="shrink-0 cursor-pointer rounded-xl px-3 text-[12px] font-semibold"
 				>
 					<Plus className="size-3.5 shrink-0" />
 					<span>{t("settings.accounts.addAccount")}</span>

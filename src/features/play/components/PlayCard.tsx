@@ -100,17 +100,22 @@ const PlayCardRoot = ({
 
 const PlayCardHeader = ({ className, children }: PlayCardSlotProps) => {
 	return (
-		<div className={cn("flex h-6 items-center justify-between gap-2", className)}>{children}</div>
+		<div className={cn("flex min-h-6 items-center justify-between gap-2", className)}>
+			{children}
+		</div>
 	)
 }
 
 const PlayCardIdentity = ({ className, children }: PlayCardSlotProps) => {
-	return <div className={cn("flex min-w-0 items-center gap-2", className)}>{children}</div>
+	return <div className={cn("flex min-w-0 flex-1 items-center gap-2", className)}>{children}</div>
 }
 
 const PlayCardTitle = ({ className, children }: PlayCardSlotProps) => {
 	return (
-		<span className={cn("truncate text-xs leading-none font-bold text-foreground", className)}>
+		<span
+			title={typeof children === "string" ? children : undefined}
+			className={cn("min-w-0 truncate text-xs font-bold text-foreground", className)}
+		>
 			{children}
 		</span>
 	)
@@ -122,10 +127,8 @@ const PlayCardActions = ({ className, children }: PlayCardSlotProps) => {
 
 const PlayCardMeta = ({ className, children }: PlayCardSlotProps) => {
 	return (
-		<div
-			className={cn("mt-2 flex min-h-5 flex-wrap items-center justify-between gap-1.5", className)}
-		>
-			<div className="flex min-w-0 items-center gap-1.5">{children}</div>
+		<div className={cn("mt-2 flex min-h-5 items-center justify-between gap-1.5", className)}>
+			<div className="flex min-w-0 flex-1 items-center gap-1.5">{children}</div>
 		</div>
 	)
 }
@@ -146,7 +149,8 @@ const PlayCardBadge = ({ className, children }: PlayCardSlotProps) => {
 const PlayCardSubtitle = ({ className, children }: PlayCardSlotProps) => {
 	return (
 		<span
-			className={cn("truncate font-mono text-[10px] leading-none text-muted-foreground", className)}
+			title={typeof children === "string" ? children : undefined}
+			className={cn("min-w-0 truncate font-mono text-[10px] text-muted-foreground", className)}
 		>
 			{children}
 		</span>
@@ -155,7 +159,12 @@ const PlayCardSubtitle = ({ className, children }: PlayCardSlotProps) => {
 
 const PlayCardFooter = ({ className, children }: PlayCardSlotProps) => {
 	return (
-		<div className={cn("mt-3 flex h-7 items-center border-t border-border pt-2.5", className)}>
+		<div
+			className={cn(
+				"mt-3 flex h-7 min-w-0 items-center overflow-hidden border-t border-border pt-2.5",
+				className,
+			)}
+		>
 			{children}
 		</div>
 	)

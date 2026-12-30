@@ -104,12 +104,11 @@ pub(super) async fn resolve_curseforge_file_with_cdn(
         project_id,
         file_id
     );
-    let response = client
-        .get(url)
-        .header("x-api-key", CURSEFORGE_API_KEY)
-        .send()
-        .await
-        .map_err(ContentError::Transport)?;
+    let mut request = client.get(url);
+    if let Some(api_key) = CURSEFORGE_API_KEY.filter(|key| !key.is_empty()) {
+        request = request.header("x-api-key", api_key);
+    }
+    let response = request.send().await.map_err(ContentError::Transport)?;
     if !response.status().is_success() {
         return Err(ContentError::HttpStatus(response.status()));
     }

@@ -15,6 +15,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu"
+import FileName from "@/shared/ui/file-name"
 
 interface ScreenshotCardProps {
 	screenshot: ScreenshotInfo
@@ -127,9 +128,9 @@ const ScreenshotCard = ({
 				<div className="flex items-center justify-between gap-2">
 					<p
 						title={screenshot.fileName}
-						className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground"
+						className="flex min-w-0 flex-1 text-xs font-semibold text-foreground"
 					>
-						{screenshot.fileName}
+						<FileName name={screenshot.fileName} />
 					</p>
 
 					<DropdownMenu>
@@ -146,7 +147,10 @@ const ScreenshotCard = ({
 						>
 							<MoreHorizontal className="size-3.5" />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-44">
+						<DropdownMenuContent
+							align="end"
+							className="w-max max-w-[min(20rem,var(--available-width))] min-w-44"
+						>
 							{!isAndroid ? (
 								<DropdownMenuItem
 									disabled={isCopying}
@@ -181,15 +185,15 @@ const ScreenshotCard = ({
 					</DropdownMenu>
 				</div>
 
-				<div className="flex min-w-0 items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+				<div className="flex min-w-0 flex-col gap-1.5 text-[10.5px] text-muted-foreground">
 					<span
 						title={screenshot.instanceName}
-						className="inline-flex min-w-0 items-center gap-1 rounded-md border border-border/80 bg-foreground/4 px-1.5 py-0.5"
+						className="inline-flex w-fit max-w-full min-w-0 items-center gap-1 rounded-md border border-border/80 bg-foreground/4 px-1.5 py-0.5"
 					>
 						<HardDrive className="size-2.5 shrink-0" />
 						<span className="truncate">{screenshot.instanceName}</span>
 					</span>
-					<span className="shrink-0 tabular-nums">
+					<span className="truncate whitespace-nowrap tabular-nums">
 						{t("common.metaPair", {
 							first: formatBytes(screenshot.fileSizeBytes, locale, t),
 							second: capturedLabel,

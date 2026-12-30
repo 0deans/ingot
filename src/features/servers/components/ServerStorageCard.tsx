@@ -72,7 +72,7 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 					{t("servers.overview.storage")}
 				</h2>
 				{data && (
-					<span className="ml-auto text-sm font-semibold tabular-nums">
+					<span className="ml-auto shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums">
 						{formatBytes(total, locale, t)}
 					</span>
 				)}
@@ -131,6 +131,9 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 													})
 												: formatPercent(share, locale, { maximumFractionDigits: 1 })
 										const selected = selectedId === category.id
+										const categoryLabel = t(
+											STORAGE_CATEGORY_KEYS[category.id] ?? "servers.storage.other",
+										)
 										return (
 											<li key={category.id} className="min-w-0">
 												<button
@@ -157,8 +160,11 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 																colors[category.id] ?? "bg-muted-foreground",
 															)}
 														/>
-														<span className="min-w-0 wrap-anywhere text-muted-foreground">
-															{t(STORAGE_CATEGORY_KEYS[category.id] ?? "servers.storage.other")}
+														<span
+															title={categoryLabel}
+															className="min-w-0 truncate text-muted-foreground"
+														>
+															{categoryLabel}
 														</span>
 														{category.id === "worlds" && worlds.length > 0 && (
 															<ChevronDown
@@ -192,7 +198,9 @@ const ServerStorageCard = ({ serverId }: ServerStorageCardProps) => {
 														className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border bg-background/60 px-2.5 py-2"
 													>
 														<Globe aria-hidden="true" className="size-3.5 shrink-0 text-sky-500" />
-														<span className="min-w-0 wrap-anywhere">{world.name}</span>
+														<span title={world.name} className="min-w-0 truncate">
+															{world.name}
+														</span>
 														<span className="font-medium tabular-nums">
 															{formatBytes(world.bytes, locale, t)}
 														</span>

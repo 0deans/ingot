@@ -1,4 +1,4 @@
-import { useSearch } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { AlertCircle, Globe2, Loader2, RefreshCw } from "lucide-react"
 import { useCallback, useDeferredValue, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -23,6 +23,7 @@ import { Button } from "@/shared/ui/button"
 
 const WorldsGridSection = () => {
 	const { t } = useTranslation()
+	const navigate = useNavigate({ from: "/worlds" })
 	const search = useSearch({ from: "/worlds" })
 	const { data: worlds, isLoading, isError, error, refetch } = useAllWorlds()
 	const { data: instances = [] } = useInstances()
@@ -78,6 +79,20 @@ const WorldsGridSection = () => {
 	const handleRetry = useCallback(() => {
 		void refetch()
 	}, [refetch])
+
+	const handleClearFilters = useCallback(() => {
+		void navigate({
+			search: (prev) => {
+				return {
+					...prev,
+					q: undefined,
+					instance: undefined,
+					mode: undefined,
+				}
+			},
+			replace: true,
+		})
+	}, [navigate])
 
 	const hasActiveFilters = searchQuery.trim().length > 0 || instanceId !== null || mode !== "all"
 
@@ -135,6 +150,17 @@ const WorldsGridSection = () => {
 								: t("worlds.emptyDescription")}
 						</p>
 					</div>
+					{hasActiveFilters ? (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={handleClearFilters}
+							className="mt-1 cursor-pointer rounded-xl px-3.5 text-xs"
+						>
+							{t("modpacks.clearFilters")}
+						</Button>
+					) : null}
 				</div>
 			</ContentStateTransition>
 		)

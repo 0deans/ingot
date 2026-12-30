@@ -26,7 +26,7 @@ const ModpacksLoading = ({ variant }: ModpacksLoadingProps) => {
 							<div className="h-3 w-32 max-w-full rounded bg-foreground/6" />
 						</div>
 					</div>
-					<div className="flex w-full justify-end @sm:w-auto">
+					<div className="flex w-full justify-end @sm:ml-auto @sm:w-auto">
 						<div className="h-8 w-20 rounded-lg bg-foreground/8" />
 					</div>
 				</DetailHeader>

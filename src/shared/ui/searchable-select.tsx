@@ -112,7 +112,7 @@ const SearchableSelectRow = ({
 		<button
 			type="button"
 			disabled={row.option.disabled}
-			title={row.option.disabledReason}
+			title={row.option.disabledReason ?? row.option.label}
 			onClick={() => {
 				onSelect(row.option.value)
 			}}
@@ -250,13 +250,19 @@ const SearchableSelect = ({
 					<button
 						id={id}
 						aria-labelledby={ariaLabelledBy}
+						title={triggerLabel}
 						type="button"
 						disabled={disabled}
 						aria-expanded={open}
 						data-size="default"
 						className={cn(selectTriggerClassName, "w-full min-w-0", className)}
 					>
-						<span className={cn("truncate text-left", !selectedOption && "text-muted-foreground")}>
+						<span
+							className={cn(
+								"min-w-0 truncate text-left",
+								!selectedOption && "text-muted-foreground",
+							)}
+						>
 							{triggerLabel}
 						</span>
 						<ChevronDown className="pointer-events-none size-4 text-muted-foreground" />
@@ -277,7 +283,7 @@ const SearchableSelect = ({
 							setSearch(event.target.value)
 						}}
 						placeholder={resolvedSearchPlaceholder}
-						className="h-7 w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
+						className="h-7 w-full min-w-0 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
 					/>
 				</div>
 

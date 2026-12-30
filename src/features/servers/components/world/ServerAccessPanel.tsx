@@ -10,6 +10,7 @@ import {
 import { isJavaPlayerName } from "@/features/servers/components/world/PlayerModeration"
 import type { ServerRuntimeStatus } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
@@ -172,27 +173,38 @@ const AccessList = ({ server, kind, editable, search }: AccessListProps) => {
 					{entries.map((entry) => {
 						const rowKey = entry.uuid || entry.name
 						const confirmingRemoval = change?.action === "remove" && change.rowKey === rowKey
+						const hasDetails = entry.level !== null || Boolean(entry.reason)
 						return (
 							<li
 								key={rowKey}
-								className="flex min-w-0 flex-wrap items-center justify-between gap-2 p-3 text-sm"
+								className={cn(
+									"flex min-w-0 flex-wrap justify-between gap-2 p-3 text-sm",
+									hasDetails ? "items-start" : "items-center",
+								)}
 							>
-								<div className="min-w-0 flex-1 wrap-anywhere">
-									<p>{entry.name}</p>
+								<div className="min-w-0 flex-1">
+									<p title={entry.name} className="truncate">
+										{entry.name}
+									</p>
 									{entry.level !== null && (
-										<p className="text-xs text-muted-foreground">
+										<p className="mt-0.5 text-xs text-muted-foreground">
 											{t("servers.access.operatorLevel", {
 												level: entry.level,
 											})}
 										</p>
 									)}
-									{entry.reason && <p className="text-xs text-muted-foreground">{entry.reason}</p>}
+									{entry.reason && (
+										<p className="mt-0.5 text-xs wrap-break-word text-muted-foreground">
+											{entry.reason}
+										</p>
+									)}
 								</div>
 								{canEdit && !confirmingRemoval && isJavaPlayerName(entry.name) && (
 									<Button
 										type="button"
 										size="sm"
 										variant="outline"
+										className="shrink-0"
 										aria-label={t("servers.access.removeNamed", {
 											name: entry.name,
 										})}

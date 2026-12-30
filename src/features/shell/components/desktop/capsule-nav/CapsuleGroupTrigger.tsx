@@ -48,6 +48,7 @@ const CapsuleGroupTrigger = ({
 				onRegisterTrigger(group.id, el)
 			}}
 			type="button"
+			title={groupLabel}
 			aria-expanded={isMenuOpen}
 			aria-haspopup="menu"
 			aria-label={groupLabel}
@@ -81,7 +82,7 @@ const CapsuleGroupTrigger = ({
 				{group.hasBadge ? (
 					<span
 						aria-hidden="true"
-						className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-primary ring-1 ring-sidebar/90 @lg:hidden"
+						className="absolute -top-1 -right-1.5 size-1.5 rounded-full bg-primary ring-2 ring-sidebar @lg:hidden"
 					/>
 				) : null}
 			</span>

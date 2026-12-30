@@ -31,7 +31,7 @@ const NewsArticleCard = ({ article, onReadArticle }: NewsArticleCardProps) => {
 				}}
 				className="flex flex-1 cursor-pointer flex-col text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
-				<div className="relative aspect-video w-full overflow-hidden border-b border-border bg-foreground/4">
+				<div className="relative aspect-video max-h-60 w-full overflow-hidden border-b border-border bg-foreground/4">
 					{article.imageUrl ? (
 						<img
 							src={article.imageUrl}
@@ -47,26 +47,37 @@ const NewsArticleCard = ({ article, onReadArticle }: NewsArticleCardProps) => {
 				</div>
 
 				<div className="flex flex-1 flex-col gap-2.5 p-4">
-					<div className="flex flex-wrap items-center gap-1.5">
-						<span className="inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/12 px-2 py-0.5 text-[10.5px] font-semibold text-sky-400">
-							{article.category}
-						</span>
-						{article.tag ? (
-							<span className="rounded-md border border-border bg-foreground/4 px-2 py-0.5 text-[10.5px] text-muted-foreground">
-								{article.tag}
+					<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+						<div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+							<span
+								title={article.category}
+								className="inline-block max-w-28 shrink-0 truncate rounded-md border border-sky-500/30 bg-sky-500/12 px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap text-sky-400"
+							>
+								{article.category}
 							</span>
-						) : null}
-						<span className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+							{article.tag ? (
+								<span
+									title={article.tag}
+									className="min-w-0 truncate rounded-md border border-border bg-foreground/4 px-2 py-0.5 text-[10.5px] whitespace-nowrap text-muted-foreground"
+								>
+									{article.tag}
+								</span>
+							) : null}
+						</div>
+						<span className="inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap text-muted-foreground">
 							<Calendar className="size-3 shrink-0" />
 							<span>{formattedDate}</span>
 						</span>
 					</div>
 
-					<h3 className="line-clamp-2 text-[14px] leading-snug font-semibold text-foreground transition-colors group-hover:text-primary">
+					<h3
+						title={article.title}
+						className="line-clamp-2 text-[14px] leading-snug font-semibold text-foreground transition-colors group-hover:text-primary"
+					>
 						{article.title}
 					</h3>
 
-					<p className="line-clamp-3 flex-1 text-[12px] leading-relaxed text-muted-foreground">
+					<p className="line-clamp-3 flex-1 text-[12px] leading-relaxed wrap-break-word text-muted-foreground">
 						{article.text}
 					</p>
 				</div>

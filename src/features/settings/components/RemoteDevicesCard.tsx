@@ -362,17 +362,22 @@ const RemoteDevicesCard = () => {
 		const peerLabel = peer.displayName ?? peer.peerId
 
 		return (
-			<div className="grid gap-2">
+			<div className="grid min-w-0 gap-2">
 				{servers.map((server) => {
 					const currentLevel = getGrantForServer(peer, server.id)
 					return (
 						<div
 							key={server.id}
-							className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-2"
+							className="flex min-w-0 flex-col gap-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-2 sm:flex-row sm:items-center sm:justify-between"
 						>
 							<div className="min-w-0 flex-1">
-								<p className="truncate text-xs font-medium text-foreground">{server.name}</p>
-								<p className="truncate font-mono text-[10.5px] text-muted-foreground">
+								<p title={server.name} className="truncate text-xs font-medium text-foreground">
+									{server.name}
+								</p>
+								<p
+									title={server.id}
+									className="truncate font-mono text-[10.5px] text-muted-foreground"
+								>
 									{server.id}
 								</p>
 							</div>
@@ -396,7 +401,7 @@ const RemoteDevicesCard = () => {
 										peer: peerLabel,
 									})}
 									size="sm"
-									className="min-w-28 rounded-lg text-xs"
+									className="w-full rounded-lg text-xs sm:w-auto sm:min-w-32 sm:shrink-0"
 								>
 									<SelectValue>{grantLabels[currentLevel]}</SelectValue>
 								</SelectTrigger>
@@ -466,6 +471,7 @@ const RemoteDevicesCard = () => {
 		return (
 			<div className="grid min-w-0 grid-cols-1 gap-3">
 				{peers.map((peer) => {
+					const peerName = getRemotePeerDisplayName(peer)
 					const lastContactText =
 						peer.lastContactUnixMs !== null
 							? t("settings.remote.devices.lastContact", {
@@ -478,116 +484,115 @@ const RemoteDevicesCard = () => {
 							key={peer.peerId}
 							className="flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border border-border bg-foreground/3 p-3.5"
 						>
-							<div className="flex min-w-0 flex-col gap-1.5">
-								<div className="flex min-w-0 items-center justify-between gap-2">
-									<div className="min-w-0 flex-1">
-										{editingNamePeerId === peer.peerId ? (
-											<form
-												onSubmit={(event) => {
-													event.preventDefault()
-													const trimmed = nameDraft.trim()
-													setPeerDisplayName.mutate(
-														{
-															peerId: peer.peerId,
-															displayName: trimmed.length > 0 ? trimmed : null,
+							<div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+								<div className="flex min-w-0 flex-1 flex-col gap-1">
+									{editingNamePeerId === peer.peerId ? (
+										<form
+											onSubmit={(event) => {
+												event.preventDefault()
+												const trimmed = nameDraft.trim()
+												setPeerDisplayName.mutate(
+													{
+														peerId: peer.peerId,
+														displayName: trimmed.length > 0 ? trimmed : null,
+													},
+													{
+														onSuccess: () => {
+															setEditingNamePeerId(null)
 														},
-														{
-															onSuccess: () => {
-																setEditingNamePeerId(null)
-															},
-														},
-													)
+													},
+												)
+											}}
+											className="flex min-w-0 items-center gap-1.5"
+										>
+											<Input
+												type="text"
+												value={nameDraft}
+												maxLength={128}
+												disabled={busy}
+												onChange={(event) => {
+													setNameDraft(event.target.value)
 												}}
-												className="flex min-w-0 items-center gap-1.5"
+												placeholder={t("settings.remote.devices.displayNamePlaceholder")}
+												className="h-7 min-w-0 flex-1 text-xs"
+											/>
+											<Button
+												type="submit"
+												size="icon-xs"
+												disabled={busy}
+												aria-label={t("common.save")}
+												className="shrink-0 cursor-pointer rounded-lg"
 											>
-												<Input
-													type="text"
-													value={nameDraft}
-													maxLength={128}
-													disabled={busy}
-													onChange={(event) => {
-														setNameDraft(event.target.value)
-													}}
-													placeholder={t("settings.remote.devices.displayNamePlaceholder")}
-													className="h-7 min-w-0 flex-1 text-xs"
-												/>
-												<Button
-													type="submit"
-													size="icon-xs"
-													disabled={busy}
-													aria-label={t("common.save")}
-													className="shrink-0 cursor-pointer rounded-lg"
-												>
-													<Check className="size-3.5" />
-												</Button>
-												<Button
-													type="button"
-													size="icon-xs"
-													variant="ghost"
-													disabled={busy}
-													aria-label={t("common.cancel")}
-													onClick={() => {
-														setEditingNamePeerId(null)
-													}}
-													className="shrink-0 cursor-pointer rounded-lg"
-												>
-													<X className="size-3.5" />
-												</Button>
-											</form>
-										) : (
-											<p className="truncate text-sm font-semibold text-foreground">
-												{getRemotePeerDisplayName(peer)}
-											</p>
-										)}
+												<Check className="size-3.5" />
+											</Button>
+											<Button
+												type="button"
+												size="icon-xs"
+												variant="ghost"
+												disabled={busy}
+												aria-label={t("common.cancel")}
+												onClick={() => {
+													setEditingNamePeerId(null)
+												}}
+												className="shrink-0 cursor-pointer rounded-lg"
+											>
+												<X className="size-3.5" />
+											</Button>
+										</form>
+									) : (
+										<p title={peerName} className="truncate text-sm font-semibold text-foreground">
+											{peerName}
+										</p>
+									)}
+									<code
+										title={peer.peerId}
+										className="block min-w-0 truncate font-mono text-[10.5px] text-muted-foreground"
+									>
+										{peer.peerId}
+									</code>
+									<div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+										{peer.pairedAtUnixMs !== null ? (
+											<span>
+												{t("settings.remote.devices.pairedAt", {
+													time: formatDateTime(peer.pairedAtUnixMs, locale),
+												})}
+											</span>
+										) : null}
+										<span>{lastContactText}</span>
 									</div>
-									{editingNamePeerId !== peer.peerId ? (
-										<div className="flex shrink-0 items-center gap-1.5">
-											<Button
-												type="button"
-												size="xs"
-												variant="outline"
-												disabled={busy}
-												onClick={() => {
-													setEditingNamePeerId(peer.peerId)
-													setNameDraft(peer.displayName ?? "")
-												}}
-												className="cursor-pointer rounded-lg text-xs"
-											>
-												<Pencil className="size-3 shrink-0" />
-												<span>{t("settings.remote.devices.renameButton")}</span>
-											</Button>
-											<Button
-												type="button"
-												size="xs"
-												variant="destructive"
-												disabled={busy}
-												onClick={() => {
-													setPeerToRevoke(peer)
-												}}
-												className="cursor-pointer rounded-lg text-xs"
-											>
-												<Trash2 className="size-3 shrink-0" />
-												<span>{t("settings.remote.devices.revokeButton")}</span>
-											</Button>
-										</div>
-									) : null}
 								</div>
-								<code
-									title={peer.peerId}
-									className="block truncate font-mono text-[10.5px] text-muted-foreground"
-								>
-									{peer.peerId}
-								</code>
-								<div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-									{peer.pairedAtUnixMs !== null ? (
-										<span>
-											{t("settings.remote.devices.pairedAt", {
-												time: formatDateTime(peer.pairedAtUnixMs, locale),
-											})}
-										</span>
-									) : null}
-									<span>{lastContactText}</span>
-								</div>
+
+								{editingNamePeerId !== peer.peerId ? (
+									<div className="flex w-full shrink-0 items-center gap-1.5 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-initial">
+										<Button
+											type="button"
+											size="xs"
+											variant="outline"
+											disabled={busy}
+											onClick={() => {
+												setEditingNamePeerId(peer.peerId)
+												setNameDraft(peer.displayName ?? "")
+											}}
+											className="cursor-pointer rounded-lg text-xs"
+										>
+											<Pencil className="size-3 shrink-0" />
+											<span>{t("settings.remote.devices.renameButton")}</span>
+										</Button>
+										<Button
+											type="button"
+											size="xs"
+											variant="destructive"
+											disabled={busy}
+											onClick={() => {
+												setPeerToRevoke(peer)
+											}}
+											className="cursor-pointer rounded-lg text-xs"
+										>
+											<Trash2 className="size-3 shrink-0" />
+											<span>{t("settings.remote.devices.revokeButton")}</span>
+										</Button>
+									</div>
+								) : null}
 							</div>
 
 							{renderServerGrantList(peer)}
@@ -632,7 +637,12 @@ const RemoteDevicesCard = () => {
 					description={t("settings.remote.devices.description")}
 				/>
 				{trustSummary ? (
-					<span className="w-fit shrink-0 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+					<span
+						title={t("settings.remote.devices.grantRevision", {
+							revision: trustSummary.grantRevision,
+						})}
+						className="w-fit max-w-full shrink-0 truncate rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground"
+					>
 						{t("settings.remote.devices.grantRevision", {
 							revision: trustSummary.grantRevision,
 						})}

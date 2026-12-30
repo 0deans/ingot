@@ -46,13 +46,13 @@ const LaunchBarStopControl = ({
 						animate={{ opacity: 1, scale: 1 }}
 						exit={{ opacity: 0, scale: 0.94 }}
 						transition={ACTION_TRANSITION}
-						className="flex flex-1 shrink-0 @2xl:flex-initial"
+						className="flex flex-1 shrink-0 @3xl:flex-initial"
 					>
 						<Button
 							type="button"
 							variant="ghost"
 							onClick={onStop}
-							className="h-10 w-full shrink-0 justify-center gap-2 rounded-xl border border-border bg-foreground/6 px-3.5 text-xs font-bold text-foreground/90 transition-colors hover:border-rose-500/35 hover:bg-rose-500/12 hover:text-rose-500 active:scale-95 @2xl:px-4 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+							className="h-10 w-full shrink-0 justify-center gap-2 rounded-xl border border-border bg-foreground/6 px-3.5 text-xs font-bold text-foreground/90 transition-colors hover:border-rose-500/35 hover:bg-rose-500/12 hover:text-rose-500 active:scale-95 @3xl:px-4 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
 						>
 							<Square className="h-3.5 w-3.5 fill-current text-rose-500 dark:text-rose-400" />
 							<span>{stopLabel}</span>
@@ -66,13 +66,13 @@ const LaunchBarStopControl = ({
 						animate={{ opacity: 1, scale: 1 }}
 						exit={{ opacity: 0, scale: 0.94 }}
 						transition={ACTION_TRANSITION}
-						className="inline-flex flex-1 shrink-0 items-stretch @2xl:flex-initial"
+						className="inline-flex flex-1 shrink-0 items-stretch @3xl:flex-initial"
 					>
 						<Button
 							type="button"
 							variant="ghost"
 							onClick={onStop}
-							className="h-10 flex-1 shrink-0 justify-center gap-2 rounded-l-xl rounded-r-none border border-border bg-foreground/6 px-3.5 text-xs font-bold text-foreground/90 transition-colors hover:border-rose-500/35 hover:bg-rose-500/12 hover:text-rose-500 active:scale-95 @2xl:flex-initial @2xl:px-4 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+							className="h-10 flex-1 shrink-0 justify-center gap-2 rounded-l-xl rounded-r-none border border-border bg-foreground/6 px-3.5 text-xs font-bold text-foreground/90 transition-colors hover:border-rose-500/35 hover:bg-rose-500/12 hover:text-rose-500 active:scale-95 @3xl:flex-initial @3xl:px-4 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
 						>
 							<Square className="h-3.5 w-3.5 fill-current text-rose-500 dark:text-rose-400" />
 							<span>{stopLabel}</span>
@@ -92,13 +92,22 @@ const LaunchBarStopControl = ({
 									</Button>
 								}
 							/>
-							<PopoverContent side="top" align="end" sideOffset={10} className="w-72 p-2.5">
+							<PopoverContent
+								side="top"
+								align="end"
+								sideOffset={10}
+								className="w-80 max-w-[calc(100vw-2rem)] p-2.5"
+							>
 								<div className="space-y-1.5">
 									<p className="px-1 font-mono text-[10px] font-medium text-muted-foreground uppercase">
 										{t("play.launchBar.runningProcessesTitle", { count: runningCount })}
 									</p>
 									<div className="custom-scrollbar max-h-52 space-y-1 overflow-y-auto">
 										{runningInstances.map((proc, index) => {
+											const numberedLabel = t("common.itemNumbered", {
+												name: instanceName,
+												index: formatNumber(index + 1, locale),
+											})
 											return (
 												<div
 													key={proc.pid}
@@ -106,13 +115,13 @@ const LaunchBarStopControl = ({
 												>
 													<div className="flex min-w-0 items-center gap-2">
 														<span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-primary" />
-														<span className="truncate font-medium text-foreground">
-															{t("common.itemNumbered", {
-																name: instanceName,
-																index: formatNumber(index + 1, locale),
-															})}
+														<span
+															title={numberedLabel}
+															className="truncate font-medium text-foreground"
+														>
+															{numberedLabel}
 														</span>
-														<span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+														<span className="shrink-0 font-mono text-[10px] whitespace-nowrap text-muted-foreground tabular-nums">
 															{t("common.pidLabel", { pid: proc.pid })}
 														</span>
 													</div>

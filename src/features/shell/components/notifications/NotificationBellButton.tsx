@@ -41,6 +41,7 @@ const NotificationBellButton = ({
 			: formatNumber(unreadCount, locale)
 	const badgeClass = resolveBellBadgeClass(hasUnreadError, hasUnreadWarning)
 	const sizeClass = size === "md" ? "size-8" : "size-7"
+	const badgeSizeClass = size === "sm" ? "h-3.5 min-w-3.5 text-[8.5px]" : "h-4 min-w-4 text-[9px]"
 	const ariaLabel = hasUnread
 		? t("shell.notifications.unreadAria", { count: unreadCount })
 		: t("shell.notifications.title")
@@ -54,6 +55,8 @@ const NotificationBellButton = ({
 	return (
 		<button
 			type="button"
+			title={ariaLabel}
+			data-overlay-trigger="notifications"
 			aria-label={ariaLabel}
 			aria-expanded={open}
 			aria-haspopup="dialog"
@@ -69,7 +72,8 @@ const NotificationBellButton = ({
 				<span
 					aria-hidden="true"
 					className={cn(
-						"absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold tabular-nums ring-2 ring-sidebar",
+						"absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full px-1 leading-none font-bold tabular-nums ring-2 ring-sidebar",
+						badgeSizeClass,
 						badgeClass,
 					)}
 				>

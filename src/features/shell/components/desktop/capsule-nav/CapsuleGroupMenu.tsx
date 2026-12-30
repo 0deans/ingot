@@ -154,10 +154,12 @@ const CapsuleGroupMenu = ({
 														<ItemIcon className="size-3.5" />
 													</span>
 
-													<span className="min-w-0 flex-1 truncate">{itemLabel}</span>
+													<span className="min-w-0 flex-1 truncate" title={itemLabel}>
+														{itemLabel}
+													</span>
 
 													{itemBadge ? (
-														<span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-semibold text-primary">
+														<span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-semibold whitespace-nowrap text-primary">
 															{itemBadge}
 														</span>
 													) : null}

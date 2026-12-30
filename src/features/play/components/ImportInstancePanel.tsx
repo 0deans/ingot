@@ -87,12 +87,15 @@ const CopyOptionsGrid = ({ options, values, onToggle }: CopyOptionsGridProps) =>
 	return (
 		<div className="grid grid-cols-1 gap-2.5 text-xs @sm:grid-cols-2">
 			{options.map((option) => {
+				const label = t(option.labelKey)
 				return (
 					<label
 						key={option.key}
-						className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/50 px-3 py-2"
+						className="flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/50 px-3 py-2"
 					>
-						<span>{t(option.labelKey)}</span>
+						<span title={label} className="min-w-0 truncate">
+							{label}
+						</span>
 						<Switch
 							checked={values[option.key]}
 							onCheckedChange={(checked) => {
@@ -248,9 +251,19 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 						<span>{t("common.loading")}</span>
 					</div>
 				) : (
-					<div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @2xl:grid-cols-3">
+					<div
+						className={cn(
+							"grid grid-cols-1 gap-2 @sm:grid-cols-2",
+							launchers.length > 2 && "@2xl:grid-cols-3",
+						)}
+					>
 						{launchers.map((launcher) => {
 							const isSelected = selectedLauncherId === launcher.id
+							const subtitle = launcher.available
+								? t("instances.import.launcherCount", {
+										count: launcher.instancesCount,
+									})
+								: t("instances.import.notDetected")
 							return (
 								<button
 									key={launcher.id}
@@ -260,20 +273,18 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 										handleSelectLauncher(launcher.id)
 									}}
 									className={cn(
-										"flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+										"flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
 										isSelected
 											? "border-primary bg-primary/10 text-foreground"
 											: "border-border bg-background/40 text-foreground/85 hover:bg-muted/40",
 									)}
 								>
 									<div className="min-w-0 flex-1">
-										<p className="truncate text-sm font-medium">{launcher.name}</p>
-										<p className="text-xs text-muted-foreground">
-											{launcher.available
-												? t("instances.import.launcherCount", {
-														count: launcher.instancesCount,
-													})
-												: t("instances.import.notDetected")}
+										<p title={launcher.name} className="truncate text-sm font-medium">
+											{launcher.name}
+										</p>
+										<p title={subtitle} className="truncate text-xs text-muted-foreground">
+											{subtitle}
 										</p>
 									</div>
 									{isSelected ? <Check className="size-4 shrink-0 text-primary" /> : null}
@@ -288,7 +299,7 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 				<label htmlFor="import-custom-path" className="text-xs font-medium text-foreground">
 					{t("instances.import.customPathLabel")}
 				</label>
-				<div className="flex flex-col gap-2 @sm:flex-row">
+				<div className="flex flex-col gap-2 @md:flex-row">
 					<Input
 						id="import-custom-path"
 						value={customFolderPath}
@@ -304,12 +315,12 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 						placeholder={t("instances.import.customPathPlaceholder")}
 						className="min-w-0 flex-1"
 					/>
-					<div className="flex shrink-0 items-center gap-2">
+					<div className="flex max-w-full flex-wrap items-center gap-2">
 						<Button
 							type="button"
 							variant="outline"
 							onClick={handleBrowseCustomFolder}
-							className="h-9 flex-1 rounded-xl text-xs @sm:flex-initial"
+							className="h-9 flex-1 rounded-xl text-xs @md:flex-initial"
 						>
 							<FolderOpen className="size-3.5" />
 							<span>{t("common.browse")}</span>
@@ -322,7 +333,7 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 							onClick={() => {
 								void handleDetectCustomFolder(customFolderPath)
 							}}
-							className="h-9 flex-1 rounded-xl text-xs @sm:flex-initial"
+							className="h-9 flex-1 rounded-xl text-xs @md:flex-initial"
 						>
 							{detectCustom.isPending ? (
 								<Loader2 className="size-3.5 animate-spin" />
@@ -353,6 +364,11 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 						<div className="custom-scrollbar flex max-h-48 flex-col gap-1.5 overflow-y-auto rounded-xl border border-border bg-background/40 p-1.5">
 							{availableInstances.map((instance) => {
 								const isSelected = selectedInstance?.sourcePath === instance.sourcePath
+								const summary = t("instances.import.instanceSummary", {
+									version: instance.gameVersion,
+									mods: instance.modsCount,
+									saves: instance.savesCount,
+								})
 								return (
 									<button
 										key={instance.sourcePath}
@@ -361,7 +377,7 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 											handleSelectInstance(instance)
 										}}
 										className={cn(
-											"flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors",
+											"flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors",
 											isSelected
 												? "bg-primary/15 text-foreground"
 												: "text-foreground/85 hover:bg-muted/50",
@@ -369,13 +385,11 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 									>
 										<LoaderIcon loader={instance.loader} size={20} />
 										<div className="min-w-0 flex-1">
-											<p className="truncate text-sm font-medium">{instance.name}</p>
-											<p className="truncate text-xs text-muted-foreground">
-												{t("instances.import.instanceSummary", {
-													version: instance.gameVersion,
-													mods: instance.modsCount,
-													saves: instance.savesCount,
-												})}
+											<p title={instance.name} className="truncate text-sm font-medium">
+												{instance.name}
+											</p>
+											<p title={summary} className="truncate text-xs text-muted-foreground">
+												{summary}
 											</p>
 										</div>
 										{isSelected ? <Check className="size-4 shrink-0 text-primary" /> : null}
@@ -426,10 +440,10 @@ const ImportInstancePanel = ({ onImported }: ImportInstancePanelProps) => {
 							}}
 							className="flex w-full cursor-pointer items-center justify-between gap-2 py-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 						>
-							<span>{t("instances.import.moreOptions")}</span>
+							<span className="min-w-0">{t("instances.import.moreOptions")}</span>
 							<ChevronDown
 								className={cn(
-									"size-4 transition-transform duration-200",
+									"size-4 shrink-0 transition-transform duration-200",
 									showMoreOptions && "rotate-180",
 								)}
 							/>

@@ -628,8 +628,9 @@ async fn curseforge_resolver_constructs_cdn_fallback_when_download_url_missing_o
 
     let requests = api.finish().await;
     assert_eq!(requests.len(), 2);
-    assert!(requests[0].header("x-api-key").is_some());
-    assert!(requests[1].header("x-api-key").is_some());
+    let expected_api_key = ingot_artifacts::sources::CURSEFORGE_API_KEY.filter(|key| !key.is_empty());
+    assert_eq!(requests[0].header("x-api-key"), expected_api_key);
+    assert_eq!(requests[1].header("x-api-key"), expected_api_key);
 }
 
 #[tokio::test]

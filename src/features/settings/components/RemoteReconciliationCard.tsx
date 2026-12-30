@@ -188,8 +188,8 @@ const RemoteReconciliationCard = () => {
 	const renderHeaderStatusBadge = () => {
 		if (unresolvedQuery.isLoading) {
 			return (
-				<span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-					<Loader2 className="size-3 animate-spin" />
+				<span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+					<Loader2 className="size-3 shrink-0 animate-spin" />
 					<span>{t("common.loading")}</span>
 				</span>
 			)
@@ -201,13 +201,13 @@ const RemoteReconciliationCard = () => {
 						count: uncertainOperations.length,
 					})
 			return (
-				<span className="inline-flex items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+				<span className="inline-flex shrink-0 items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-amber-700 dark:text-amber-300">
 					{countText}
 				</span>
 			)
 		}
 		return (
-			<span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+			<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-emerald-700 dark:text-emerald-400">
 				<CheckCircle2 className="size-3 shrink-0" />
 				<span>{t("settings.remote.reconciliation.statusClear")}</span>
 			</span>
@@ -298,7 +298,7 @@ const RemoteReconciliationCard = () => {
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<div className="flex flex-wrap items-center gap-2">
 										<span className="text-xs font-semibold text-foreground">{actionLabel}</span>
-										<span className="inline-flex items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+										<span className="inline-flex shrink-0 items-center rounded-full border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-amber-700 dark:text-amber-300">
 											{t("settings.remote.reconciliation.uncertainBadge")}
 										</span>
 									</div>
@@ -308,17 +308,38 @@ const RemoteReconciliationCard = () => {
 								</div>
 
 								<div className="grid gap-1 text-[11px] text-muted-foreground sm:grid-cols-3">
-									<div className="min-w-0 break-all">
-										<span>{t("settings.remote.reconciliation.serverLabel")}: </span>
-										<code className="font-mono text-foreground">{operation.serverId}</code>
+									<div className="flex min-w-0 items-baseline gap-1">
+										<span className="shrink-0">
+											{t("settings.remote.reconciliation.serverLabel")}:
+										</span>
+										<code
+											title={operation.serverId}
+											className="min-w-0 truncate font-mono text-foreground"
+										>
+											{operation.serverId}
+										</code>
 									</div>
-									<div className="min-w-0 break-all">
-										<span>{t("settings.remote.reconciliation.peerLabel")}: </span>
-										<code className="font-mono text-foreground">{operation.peerId}</code>
+									<div className="flex min-w-0 items-baseline gap-1">
+										<span className="shrink-0">
+											{t("settings.remote.reconciliation.peerLabel")}:
+										</span>
+										<code
+											title={operation.peerId}
+											className="min-w-0 truncate font-mono text-foreground"
+										>
+											{operation.peerId}
+										</code>
 									</div>
-									<div className="min-w-0 break-all">
-										<span>{t("settings.remote.reconciliation.operationLabel")}: </span>
-										<code className="font-mono text-foreground">{operation.operationId}</code>
+									<div className="flex min-w-0 items-baseline gap-1">
+										<span className="shrink-0">
+											{t("settings.remote.reconciliation.operationLabel")}:
+										</span>
+										<code
+											title={operation.operationId}
+											className="min-w-0 truncate font-mono text-foreground"
+										>
+											{operation.operationId}
+										</code>
 									</div>
 								</div>
 
@@ -435,7 +456,7 @@ const RemoteReconciliationCard = () => {
 					title={t("settings.remote.reconciliation.title")}
 					description={t("settings.remote.reconciliation.description")}
 				/>
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex shrink-0 flex-wrap items-center gap-2 @3xl:flex-nowrap">
 					{renderHeaderStatusBadge()}
 					<Button
 						type="button"
@@ -484,27 +505,36 @@ const RemoteReconciliationCard = () => {
 									{t(`servers.remote.actions.${pendingConfirm.operation.actionCategory}`)}
 								</dd>
 							</div>
-							<div className="flex items-start justify-between gap-2">
+							<div className="flex min-w-0 items-baseline justify-between gap-2">
 								<dt className="shrink-0 text-muted-foreground">
 									{t("settings.remote.reconciliation.summaryServer")}
 								</dt>
-								<dd className="min-w-0 font-mono break-all text-foreground">
+								<dd
+									title={pendingConfirm.operation.serverId}
+									className="min-w-0 truncate font-mono text-foreground"
+								>
 									{pendingConfirm.operation.serverId}
 								</dd>
 							</div>
-							<div className="flex items-start justify-between gap-2">
+							<div className="flex min-w-0 items-baseline justify-between gap-2">
 								<dt className="shrink-0 text-muted-foreground">
 									{t("settings.remote.reconciliation.summaryPeer")}
 								</dt>
-								<dd className="min-w-0 font-mono break-all text-foreground">
+								<dd
+									title={pendingConfirm.operation.peerId}
+									className="min-w-0 truncate font-mono text-foreground"
+								>
 									{pendingConfirm.operation.peerId}
 								</dd>
 							</div>
-							<div className="flex items-start justify-between gap-2">
+							<div className="flex min-w-0 items-baseline justify-between gap-2">
 								<dt className="shrink-0 text-muted-foreground">
 									{t("settings.remote.reconciliation.summaryOperation")}
 								</dt>
-								<dd className="min-w-0 font-mono break-all text-foreground">
+								<dd
+									title={pendingConfirm.operation.operationId}
+									className="min-w-0 truncate font-mono text-foreground"
+								>
 									{pendingConfirm.operation.operationId}
 								</dd>
 							</div>

@@ -38,32 +38,40 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 		)
 	}
 
+	const titleLabel = t("instanceSettings.versionCard.title")
+	const versionSubtitle = instance.loaderVersion
+		? t("common.metaPair", {
+				first: `${loaderLabel} ${instance.gameVersion}`,
+				second: instance.loaderVersion,
+			})
+		: `${loaderLabel} ${instance.gameVersion}`
+
 	const content = (
 		<>
-			<div className="flex min-w-0 flex-1 items-center gap-3">
-				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5">
-					<LoaderIcon loader={instance.loader} size={20} />
-				</div>
-				<div className="min-w-0 flex-1">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="text-sm font-semibold text-foreground">
-							{t("instanceSettings.versionCard.title")}
-						</span>
-						{statusBadge}
-					</div>
-					<p className="mt-0.5 truncate text-xs text-muted-foreground">
-						{instance.loaderVersion
-							? t("common.metaPair", {
-									first: `${loaderLabel} ${instance.gameVersion}`,
-									second: instance.loaderVersion,
-								})
-							: `${loaderLabel} ${instance.gameVersion}`}
-					</p>
-				</div>
+			<div className="col-start-1 row-start-1 flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 @sm:row-span-2">
+				<LoaderIcon loader={instance.loader} size={20} />
+			</div>
+
+			<div className="col-start-2 row-start-1 flex min-w-0 items-center gap-2">
+				<span title={titleLabel} className="min-w-0 truncate text-sm font-semibold text-foreground">
+					{titleLabel}
+				</span>
+				{statusBadge ? (
+					<span className="hidden shrink-0 @sm:inline-flex">{statusBadge}</span>
+				) : null}
+			</div>
+
+			<div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center gap-2 @sm:col-span-1 @sm:col-start-2">
+				{statusBadge ? (
+					<span className="inline-flex shrink-0 @sm:hidden">{statusBadge}</span>
+				) : null}
+				<p title={versionSubtitle} className="min-w-0 truncate text-xs text-muted-foreground">
+					{versionSubtitle}
+				</p>
 			</div>
 
 			{canChangeVersion ? (
-				<div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+				<div className="col-start-3 row-start-1 flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground @sm:row-span-2">
 					<GitBranch className="size-3.5" />
 					<span className="hidden @sm:inline">{t("instanceSettings.versionCard.change")}</span>
 					<ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -72,12 +80,13 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 		</>
 	)
 
+	const cardLayoutClassName = cn(
+		"grid items-center gap-x-2.5 gap-y-2 rounded-2xl border bg-card p-4 @sm:gap-x-3 @sm:gap-y-0.5 @md:p-5",
+		canChangeVersion ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[auto_minmax(0,1fr)]",
+	)
+
 	if (!canChangeVersion) {
-		return (
-			<div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 @md:p-5">
-				{content}
-			</div>
-		)
+		return <div className={cn(cardLayoutClassName, "border-border")}>{content}</div>
 	}
 
 	return (
@@ -85,7 +94,8 @@ const VersionCard = ({ instance, versionTx }: VersionCardProps) => {
 			to="/instances/$instanceId/version"
 			params={{ instanceId: instance.id }}
 			className={cn(
-				"group flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 transition-colors hover:bg-foreground/4 @md:p-5",
+				"group transition-colors hover:bg-foreground/4",
+				cardLayoutClassName,
 				isIncomplete ? "border-amber-500/40" : "border-border",
 			)}
 		>

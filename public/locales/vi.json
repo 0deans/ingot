@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Tiến trình nền & Trò chơi",
+			"shortTitle": "Tiến trình",
 			"emptyTitle": "Không có tiến trình nào đang chạy",
 			"emptyDescription": "Khởi chạy một phiên bản hoặc máy chủ, hoặc cài đặt nội dung để theo dõi tại đây.",
 			"stop": "Dừng",

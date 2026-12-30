@@ -73,10 +73,7 @@ const ServersPage = () => {
 							return { q: previous.q, core: previous.core }
 						}}
 						resetScroll={false}
-						className={cn(
-							buttonVariants({ size: "icon", variant: "outline" }),
-							"size-11 pointer-fine:size-8",
-						)}
+						className={buttonVariants({ size: "icon", variant: "outline" })}
 						aria-label={t("servers.backToList")}
 					>
 						<ArrowLeft aria-hidden="true" />
@@ -89,20 +86,22 @@ const ServersPage = () => {
 		)
 	}
 
+	const subtitleText = directory.isSuccess
+		? t("servers.count", { count: servers.length })
+		: t("servers.subtitle")
+
 	return (
 		<div className="@container mx-auto flex w-full max-w-6xl flex-col gap-4 pb-6">
 			{!selectedLocal && (
-				<header className="flex flex-wrap items-start justify-between gap-3">
-					<div className="min-w-0">
-						<h1 className="text-lg font-semibold tracking-tight">{t("servers.title")}</h1>
-						<p className="text-xs text-muted-foreground">
-							{directory.isSuccess
-								? t("servers.count", { count: servers.length })
-								: t("servers.subtitle")}
+				<header className="flex flex-wrap items-center justify-between gap-3">
+					<div className="min-w-0 flex-1">
+						<h1 className="truncate text-lg font-semibold tracking-tight">{t("servers.title")}</h1>
+						<p title={subtitleText} className="truncate text-xs text-muted-foreground">
+							{subtitleText}
 						</p>
 					</div>
 
-					<div className="flex min-w-0 flex-wrap gap-2">
+					<div className="flex shrink-0 flex-wrap items-center gap-2">
 						<Button
 							type="button"
 							variant="outline"
@@ -110,7 +109,6 @@ const ServersPage = () => {
 							onClick={handleRefresh}
 							aria-label={t("common.refresh")}
 							title={t("common.refresh")}
-							className="min-h-11 min-w-11 pointer-fine:min-h-0 pointer-fine:min-w-0"
 						>
 							<RefreshCw aria-hidden="true" />
 							<span className="hidden @sm:inline">{t("common.refresh")}</span>
@@ -118,10 +116,7 @@ const ServersPage = () => {
 						<Link
 							to="/servers/new"
 							search={filters}
-							className={cn(
-								buttonVariants(),
-								"min-h-11 max-w-full whitespace-normal pointer-fine:min-h-0",
-							)}
+							className={cn(buttonVariants(), "h-auto min-h-8 max-w-full py-1.5 whitespace-normal")}
 						>
 							<Plus aria-hidden="true" />
 							{t("servers.addServer")}

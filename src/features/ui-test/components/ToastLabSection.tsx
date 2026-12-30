@@ -369,7 +369,7 @@ const ToastLabSection = () => {
 
 			<p className="text-[12px] text-muted-foreground">{t("uiLab.toast.subtitle")}</p>
 
-			<div className="grid grid-cols-1 gap-5 rounded-xl border border-border/60 bg-foreground/2 p-4 @xl:grid-cols-[auto_1fr] @xl:items-center">
+			<div className="grid grid-cols-1 gap-5 rounded-xl border border-border/60 bg-foreground/2 p-4 @3xl:grid-cols-[auto_1fr] @3xl:items-center">
 				<div className="flex flex-col gap-2">
 					<ToastPositionPicker
 						value={toastPosition}
@@ -393,7 +393,7 @@ const ToastLabSection = () => {
 					) : null}
 				</div>
 
-				<div className="flex min-w-0 flex-col gap-4 @xl:border-l @xl:border-border/50 @xl:pl-5">
+				<div className="flex min-w-0 flex-col gap-4 @3xl:border-l @3xl:border-border/50 @3xl:pl-5">
 					<div className="flex min-w-0 flex-col gap-1.5">
 						<span className="text-[11.5px] font-medium text-foreground/90">
 							{t("uiLab.toast.contentLabel")}
@@ -404,6 +404,7 @@ const ToastLabSection = () => {
 							value={density}
 							onChange={setDensity}
 							tone="emerald"
+							className="[&_button]:px-2 [&_button]:text-[11px] sm:[&_button]:px-2.5 sm:[&_button]:text-xs"
 						/>
 						<span className="text-[11px] text-muted-foreground">
 							{showDescription
@@ -525,9 +526,9 @@ const ToastLabSection = () => {
 						onClick={() => {
 							runAnimatedDownload(false)
 						}}
-						className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+						className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90"
 					>
-						<Download className="size-3.5" />
+						<Download className="size-3.5 shrink-0" />
 						<span>{t("uiLab.toast.actions.downloadProgress")}</span>
 					</button>
 					<button

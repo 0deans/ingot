@@ -9,7 +9,6 @@ import {
 import SettingsSectionCard from "@/features/settings/components/SettingsSectionCard"
 import {
 	clampMemoryRange,
-	formatRamGb,
 	getPlatformMaxAllocatableMemoryMb,
 	RAM_PRESETS_GB,
 	type JavaMemoryRangeValue,
@@ -24,6 +23,7 @@ import { useAppLocale } from "@/shared/i18n/locale"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import { Slider } from "@/shared/ui/slider"
 import { toast } from "@/shared/ui/sonner"
 
 export interface JavaMemoryRangeControlsProps {
@@ -61,26 +61,24 @@ const MemoryRangeSlider = ({
 
 	return (
 		<div className="flex flex-col gap-1.5 rounded-xl border border-border bg-foreground/3 p-3">
-			<div className="flex items-center justify-between text-xs">
-				<span className="font-medium text-foreground">{label}</span>
-				<span className="font-mono text-[11px] text-muted-foreground">
+			<div className="flex items-center justify-between gap-2 text-xs">
+				<span title={label} className="min-w-0 truncate font-medium text-foreground">
+					{label}
+				</span>
+				<span className="shrink-0 font-mono text-[11px] whitespace-nowrap text-muted-foreground tabular-nums">
 					{formatRamAllocation(valueMb, locale, t)}
 				</span>
 			</div>
-			<input
-				type="range"
+			<Slider
+				aria-valuetext={formatRamAllocation(valueMb, locale, t)}
 				min={256}
 				max={maxMb}
 				step={256}
 				disabled={disabled}
 				value={valueMb}
-				onChange={(event) => {
-					onChange(Number(event.target.value))
-				}}
-				onPointerUp={onCommit}
-				onKeyUp={onCommit}
+				onValueChange={onChange}
+				onCommit={onCommit}
 				aria-label={label}
-				className="w-full accent-primary"
 			/>
 		</div>
 	)
@@ -229,9 +227,10 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 		(memorySettingsQuery.data && maxSystemRamMb > 0
 			? clampMemoryRange(memorySettingsQuery.data, maxSystemRamMb)
 			: defaultRange)
-	const title = t("settings.java.title", {
-		ramGb: isMemoryReady ? formatRamGb(rangeValue.maxRamMb, locale) : t("common.notAvailableShort"),
-	})
+	const title = t("onboarding.gameplay.ramLabel")
+	const allocatedBadge = isMemoryReady
+		? formatGigabytes(rangeValue.maxRamMb / 1024, locale, { maximumFractionDigits: 2 }, t)
+		: t("common.notAvailableShort")
 	const description = isAndroid ? t("settings.java.androidJavaDescription") : undefined
 
 	const handleRangeCommit = (nextRange: JavaMemoryRangeValue) => {
@@ -254,8 +253,21 @@ const JavaMemoryCard = ({ disabled = false }: JavaMemoryCardProps) => {
 
 	return (
 		<SettingsSectionCard>
-			<SettingsSectionCard.Header>
+			<SettingsSectionCard.Header
+				className={cn(
+					"flex-row justify-between gap-2",
+					description ? "items-start" : "items-center",
+				)}
+			>
 				<SettingsSectionCard.Heading icon={Cpu} title={title} description={description} />
+				<span
+					className={cn(
+						"shrink-0 rounded-md bg-primary/15 px-2 py-0.5 font-mono text-xs font-semibold whitespace-nowrap text-primary tabular-nums",
+						description && "mt-1",
+					)}
+				>
+					{allocatedBadge}
+				</span>
 			</SettingsSectionCard.Header>
 			<SettingsSectionCard.Body>
 				{isLoading ? (

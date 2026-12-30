@@ -51,7 +51,7 @@ const ElyPasswordDialog = ({
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
-						<Lock className="size-4 text-primary" />
+						<Lock className="size-4 shrink-0 text-primary" />
 						<span>{t("skins.elyPasswordDialog.title")}</span>
 					</DialogTitle>
 					<DialogDescription>

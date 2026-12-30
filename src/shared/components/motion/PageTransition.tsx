@@ -18,7 +18,7 @@ const PageTransition = ({ routeKey, children }: PageTransitionProps) => {
 			initial={INITIAL_STATE}
 			animate={ANIMATE_TARGET}
 			transition={PAGE_TRANSITION}
-			className="w-full"
+			className="flex min-h-full w-full flex-col"
 		>
 			{children}
 		</motion.div>

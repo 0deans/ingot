@@ -3,6 +3,8 @@ import {
 	ArrowLeft,
 	ArrowUpRight,
 	Ellipsis,
+	Laptop,
+	LoaderCircle,
 	Moon,
 	Play,
 	Plug,
@@ -127,10 +129,7 @@ const BackToServersLink = ({ label }: { label: string }) => {
 				}
 			}}
 			resetScroll={false}
-			className={cn(
-				buttonVariants({ size: "icon", variant: "outline" }),
-				"size-11 pointer-fine:size-8",
-			)}
+			className={buttonVariants({ size: "icon", variant: "outline" })}
 			aria-label={label}
 		>
 			<ArrowLeft aria-hidden="true" />
@@ -290,11 +289,15 @@ const RemoteActiveSessionWorkspace = ({
 		return (
 			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
 				<DetailHeader>
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						<BackToServersLink label={t("servers.backToList")} />
-						<div>
-							<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
-							<p className="text-xs text-muted-foreground">{hostName}</p>
+						<div className="min-w-0 flex-1">
+							<h1 title={serverId} className="truncate text-base font-semibold">
+								{serverId}
+							</h1>
+							<p title={hostName} className="truncate text-xs text-muted-foreground">
+								{hostName}
+							</p>
 						</div>
 					</div>
 				</DetailHeader>
@@ -311,15 +314,19 @@ const RemoteActiveSessionWorkspace = ({
 		return (
 			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
 				<DetailHeader>
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						<BackToServersLink label={t("servers.backToList")} />
-						<div>
-							<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
-							<p className="text-xs text-muted-foreground">{hostName}</p>
+						<div className="min-w-0 flex-1">
+							<h1 title={serverId} className="truncate text-base font-semibold">
+								{serverId}
+							</h1>
+							<p title={hostName} className="truncate text-xs text-muted-foreground">
+								{hostName}
+							</p>
 						</div>
 					</div>
 				</DetailHeader>
-				<div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 p-3 text-sm">
+				<div className="flex flex-col items-start gap-2.5 rounded-xl border border-destructive/30 p-3 text-sm sm:flex-row sm:items-center">
 					<p role="alert" className="min-w-0 flex-1 wrap-anywhere text-destructive">
 						{isDenied
 							? t("servers.remote.denied")
@@ -329,6 +336,7 @@ const RemoteActiveSessionWorkspace = ({
 						type="button"
 						variant="outline"
 						size="sm"
+						className="shrink-0"
 						disabled={serversQuery.isFetching}
 						onClick={() => {
 							void serversQuery.refetch()
@@ -345,11 +353,15 @@ const RemoteActiveSessionWorkspace = ({
 		return (
 			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
 				<DetailHeader>
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						<BackToServersLink label={t("servers.backToList")} />
-						<div>
-							<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
-							<p className="text-xs text-muted-foreground">{hostName}</p>
+						<div className="min-w-0 flex-1">
+							<h1 title={serverId} className="truncate text-base font-semibold">
+								{serverId}
+							</h1>
+							<p title={hostName} className="truncate text-xs text-muted-foreground">
+								{hostName}
+							</p>
 						</div>
 					</div>
 				</DetailHeader>
@@ -486,7 +498,7 @@ const RemoteActiveSessionWorkspace = ({
 							role="alert"
 							className="border-warning/30 bg-warning/10 text-warning flex flex-wrap items-center gap-2 rounded-xl border p-3 text-xs"
 						>
-							<span className="border-warning/40 bg-warning/15 rounded-full border px-2 py-0.5 text-[11px] font-medium">
+							<span className="border-warning/40 bg-warning/15 shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap">
 								{t("servers.remote.operation.partialBadge")}
 							</span>
 							<p className="min-w-0 flex-1">{message}</p>
@@ -516,11 +528,11 @@ const RemoteActiveSessionWorkspace = ({
 				case "uncertain": {
 					return (
 						<div className="border-warning/30 bg-warning/10 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs">
-							<div className="grid gap-1">
+							<div className="grid min-w-0 flex-1 gap-1">
 								<p role="alert" className="text-warning font-medium">
 									{t("servers.remote.operation.uncertain")}
 								</p>
-								<p className="font-mono text-[11px] text-muted-foreground">
+								<p className="font-mono text-[11px] wrap-anywhere text-muted-foreground">
 									{t("servers.remote.operation.operationIdLabel", {
 										id: trackedAction.operationId,
 									})}
@@ -556,11 +568,11 @@ const RemoteActiveSessionWorkspace = ({
 				return (
 					<div className="border-warning/30 bg-warning/10 flex flex-col gap-2 rounded-xl border p-3 text-xs">
 						<div className="flex flex-wrap items-center justify-between gap-2">
-							<div className="grid gap-1">
+							<div className="grid min-w-0 flex-1 gap-1">
 								<p role="alert" className="text-warning font-medium">
 									{t("servers.remote.operation.uncertain")}
 								</p>
-								<p className="font-mono text-[11px] text-muted-foreground">
+								<p className="font-mono text-[11px] wrap-anywhere text-muted-foreground">
 									{t("servers.remote.operation.operationIdLabel", {
 										id: trackedAction.operationId,
 									})}
@@ -607,6 +619,8 @@ const RemoteActiveSessionWorkspace = ({
 		return null
 	}
 
+	const pathLabel = t(getPathLabelKey(session.pathKind))
+
 	return (
 		<section className="flex min-w-0 flex-col gap-4" aria-label={activeSummary.displayName}>
 			<DetailHeader className="gap-y-4 @sm:flex-wrap @xl:flex-nowrap">
@@ -616,11 +630,19 @@ const RemoteActiveSessionWorkspace = ({
 						<Server aria-hidden="true" className="size-5" />
 					</span>
 					<div className="min-w-0 flex-1">
-						<h1 className="text-base font-semibold wrap-anywhere">{activeSummary.displayName}</h1>
-						<p className="flex flex-wrap items-center gap-x-1.5 text-xs wrap-anywhere text-muted-foreground">
-							<span>{hostName}</span>
-							<span aria-hidden="true">·</span>
-							<span>{t(getPathLabelKey(session.pathKind))}</span>
+						<h1 title={activeSummary.displayName} className="truncate text-base font-semibold">
+							{activeSummary.displayName}
+						</h1>
+						<p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+							<span title={hostName} className="min-w-0 truncate">
+								{hostName}
+							</span>
+							<span aria-hidden="true" className="shrink-0">
+								·
+							</span>
+							<span title={pathLabel} className="shrink-0 whitespace-nowrap">
+								{pathLabel}
+							</span>
 						</p>
 					</div>
 				</div>
@@ -631,7 +653,7 @@ const RemoteActiveSessionWorkspace = ({
 							<Button
 								type="button"
 								size="sm"
-								className="min-h-11 max-w-full min-w-11 whitespace-normal pointer-fine:min-h-0"
+								className="h-auto min-h-7 max-w-full py-1 whitespace-normal"
 								disabled={actionPending}
 								onClick={() => {
 									handleRunAction({ kind: "start" })
@@ -646,7 +668,7 @@ const RemoteActiveSessionWorkspace = ({
 								type="button"
 								variant="outline"
 								size="sm"
-								className="min-h-11 max-w-full min-w-11 whitespace-normal pointer-fine:min-h-0"
+								className="h-auto min-h-7 max-w-full py-1 whitespace-normal"
 								disabled={actionPending || effectiveLifecycleState === "stopping"}
 								onClick={() => {
 									handleRunAction({ kind: "stop" })
@@ -660,17 +682,13 @@ const RemoteActiveSessionWorkspace = ({
 							<DropdownMenuTrigger
 								aria-label={t("common.more")}
 								title={t("common.more")}
-								className={cn(
-									buttonVariants({ variant: "outline", size: "icon" }),
-									"size-11 pointer-fine:size-8",
-								)}
+								className={buttonVariants({ variant: "outline", size: "icon" })}
 							>
 								<Ellipsis aria-hidden="true" />
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end" className="w-max min-w-40">
 								{showSleep && (
 									<DropdownMenuItem
-										className="pointer-coarse:min-h-11"
 										disabled={actionPending}
 										onClick={() => {
 											handleRunAction({ kind: "sleep" })
@@ -682,7 +700,6 @@ const RemoteActiveSessionWorkspace = ({
 								)}
 								{showRestart && (
 									<DropdownMenuItem
-										className="pointer-coarse:min-h-11"
 										disabled={actionPending}
 										onClick={() => {
 											handleRunAction({ kind: "restart" })
@@ -693,7 +710,7 @@ const RemoteActiveSessionWorkspace = ({
 									</DropdownMenuItem>
 								)}
 								{(showSleep || showRestart) && <DropdownMenuSeparator />}
-								<DropdownMenuItem className="pointer-coarse:min-h-11" onClick={onDisconnect}>
+								<DropdownMenuItem onClick={onDisconnect}>
 									<Unplug aria-hidden="true" />
 									{t("servers.remote.disconnect")}
 								</DropdownMenuItem>
@@ -736,7 +753,7 @@ const RemoteActiveSessionWorkspace = ({
 
 			<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
 				<SegmentedControl
-					className="max-w-full [&_[role=tab]]:min-h-11 pointer-fine:[&_[role=tab]]:min-h-0"
+					className="max-w-full"
 					options={availableTabs}
 					value={isAdmin ? activeTab : "overview"}
 					onChange={onNavigateTab}
@@ -793,7 +810,7 @@ const RemoteActiveSessionWorkspace = ({
 										type="button"
 										size="sm"
 										variant="outline"
-										className="pointer-coarse:min-h-11"
+
 										onClick={() => {
 											onNavigateTab("console")
 										}}
@@ -886,9 +903,11 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 		return (
 			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
 				<DetailHeader>
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						<BackToServersLink label={t("servers.backToList")} />
-						<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
+						<h1 title={serverId} className="min-w-0 flex-1 truncate text-base font-semibold">
+							{serverId}
+						</h1>
 					</div>
 				</DetailHeader>
 				<p role="status" className="text-sm text-muted-foreground">
@@ -902,12 +921,14 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 		return (
 			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
 				<DetailHeader>
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						<BackToServersLink label={t("servers.backToList")} />
-						<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
+						<h1 title={serverId} className="min-w-0 flex-1 truncate text-base font-semibold">
+							{serverId}
+						</h1>
 					</div>
 				</DetailHeader>
-				<div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 p-3 text-sm">
+				<div className="flex flex-col items-start gap-2.5 rounded-xl border border-destructive/30 p-3 text-sm sm:flex-row sm:items-center">
 					<p role="alert" className="min-w-0 flex-1 wrap-anywhere text-destructive">
 						{getApiErrorMessage(peersQuery.error, t("servers.remote.hostsLoadFailed"))}
 					</p>
@@ -915,6 +936,7 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 						type="button"
 						variant="outline"
 						size="sm"
+						className="shrink-0"
 						onClick={() => {
 							void peersQuery.refetch()
 						}}
@@ -930,11 +952,15 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 		return (
 			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
 				<DetailHeader>
-					<div className="flex items-center gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						<BackToServersLink label={t("servers.backToList")} />
-						<div>
-							<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
-							<p className="font-mono text-xs wrap-anywhere text-muted-foreground">{peerId}</p>
+						<div className="min-w-0 flex-1">
+							<h1 title={serverId} className="truncate text-base font-semibold">
+								{serverId}
+							</h1>
+							<p title={peerId} className="truncate font-mono text-xs text-muted-foreground">
+								{peerId}
+							</p>
 						</div>
 					</div>
 				</DetailHeader>
@@ -957,49 +983,80 @@ const RemoteServerWorkspace = ({ peerId, serverId }: RemoteServerWorkspaceProps)
 					})
 				: t("settings.remote.devices.lastContactNever")
 
+		const connecting = session.state === "connecting"
+		const connectionLabel = connecting
+			? t("servers.remote.connection.connecting")
+			: t("servers.remote.connection.disconnected")
 		return (
-			<section className="flex min-w-0 flex-col gap-4" aria-label={serverId}>
-				<DetailHeader>
-					<div className="flex w-full min-w-0 items-center gap-3 @xl:w-auto @xl:flex-1">
-						<BackToServersLink label={t("servers.backToList")} />
-						<div>
-							<h1 className="text-base font-semibold wrap-anywhere">{serverId}</h1>
-							<p className="text-xs wrap-anywhere text-muted-foreground">
-								{t("common.metaPair", { first: hostName, second: lastContactText })}
+			<section
+				className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 @md:p-4"
+				aria-label={serverId}
+			>
+				<header className="flex min-w-0 items-center gap-2.5 border-b border-border pb-3">
+					<BackToServersLink label={t("servers.backToList")} />
+					<h1 title={serverId} className="min-w-0 flex-1 truncate text-base font-semibold">
+						{serverId}
+					</h1>
+					<span
+						role="status"
+						title={connectionLabel}
+						className="inline-flex max-w-[48%] items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-2 py-1 text-[11px] font-medium text-muted-foreground"
+					>
+						<span
+							className={cn(
+								"size-1.5 shrink-0 rounded-full bg-current",
+								connecting && "text-warning motion-safe:animate-pulse",
+							)}
+						/>
+						<span className="truncate">{connectionLabel}</span>
+					</span>
+				</header>
+				<div className="flex min-w-0 flex-col gap-3 @xl:flex-row @xl:items-center">
+					<div className="flex min-w-0 flex-1 items-start gap-2.5">
+						<span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+							<Laptop aria-hidden="true" className="size-4" />
+						</span>
+						<div className="min-w-0 flex-1">
+							<p
+								title={hostName}
+								className="line-clamp-2 text-[13px] font-medium wrap-anywhere @md:text-sm"
+							>
+								{hostName}
 							</p>
+							<p className="mt-1 text-xs text-muted-foreground">{lastContactText}</p>
 						</div>
 					</div>
 					<Button
 						type="button"
-						variant="outline"
-						size="sm"
-						disabled={session.state === "connecting"}
+						disabled={connecting}
+						aria-busy={connecting}
+						className="h-9 w-full rounded-xl text-xs @xl:h-8 @xl:w-auto"
 						onClick={() => {
 							void connectPeer(peerId)
 						}}
 					>
-						<Plug aria-hidden="true" />
-						{session.state === "connecting"
-							? t("servers.remote.connection.connecting")
-							: t("servers.remote.reconnect")}
+						{connecting ? (
+							<LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+						) : (
+							<Plug aria-hidden="true" />
+						)}
+						{connecting ? connectionLabel : t("servers.remote.reconnect")}
 					</Button>
-				</DetailHeader>
-
+				</div>
 				{session.error !== null && (
 					<p
 						role="alert"
-						className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+						className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs wrap-anywhere text-destructive"
 					>
 						{getApiErrorMessage(session.error, t("servers.remote.connectFailed"))}
 					</p>
 				)}
-
-				{session.error === null && (
+				{session.error === null && session.reason && !connecting && (
 					<p
 						role="status"
-						className="rounded-xl border border-border bg-card/65 p-3 text-sm text-muted-foreground"
+						className="rounded-xl bg-foreground/5 p-3 text-xs wrap-anywhere text-muted-foreground"
 					>
-						{session.reason ?? t("servers.remote.disconnectedWorkspaceNotice", { host: hostName })}
+						{session.reason}
 					</p>
 				)}
 			</section>

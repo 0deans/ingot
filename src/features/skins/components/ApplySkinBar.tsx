@@ -162,14 +162,21 @@ const ApplySkinBar = ({ skin, armModel }: ApplySkinBarProps) => {
 					size="sm"
 					disabled={!skin || isBusy}
 					onClick={handleApplyClick}
-					className="w-full cursor-pointer rounded-xl text-xs font-semibold"
+					className="w-full max-w-full min-w-0 cursor-pointer overflow-hidden rounded-xl text-xs font-semibold"
 				>
 					{isBusy ? (
 						<Loader2 className="size-3.5 shrink-0 animate-spin" />
 					) : (
 						<Check className="size-3.5 shrink-0" />
 					)}
-					<span>
+					<span
+						className="min-w-0 truncate"
+						title={
+							isBusy
+								? t("skins.apply.applying")
+								: t("skins.apply.button", { username: activeAccount.username })
+						}
+					>
 						{isBusy
 							? t("skins.apply.applying")
 							: t("skins.apply.button", { username: activeAccount.username })}
