@@ -83,7 +83,7 @@ const DimensionInput = ({
 						onCommit()
 					}
 				}}
-				className="w-20 [appearance:textfield] rounded-md text-center font-mono text-[12px] font-medium md:text-[12px] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+				className="w-18 [appearance:textfield] rounded-md text-center font-mono text-[12px] font-medium sm:w-20 md:text-[12px] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 			/>
 		</label>
 	)
@@ -163,7 +163,7 @@ const WindowResolutionControl = ({
 					</p>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex flex-nowrap items-center gap-2">
 					<div className="flex items-center gap-1.5">
 						<DimensionInput
 							label={t("settings.general.window.widthShort")}
@@ -202,7 +202,7 @@ const WindowResolutionControl = ({
 						onClick={handleResetResolution}
 						aria-label={t("settings.general.window.resetAriaLabel")}
 						title={t("settings.general.window.resetAriaLabel")}
-						className="cursor-pointer rounded-md"
+						className="shrink-0 cursor-pointer rounded-md"
 					>
 						<RotateCcw className="size-3.5" />
 					</Button>

@@ -86,11 +86,11 @@ const UiTestPage = () => {
 			<div className="flex items-center justify-between gap-3">
 				<div className="min-w-0">
 					<div className="flex flex-wrap items-center gap-2">
-						<FlaskConical className="size-4.5 text-primary" />
+						<FlaskConical className="size-4.5 shrink-0 text-primary" />
 						<h1 className="text-lg font-semibold tracking-tight text-foreground">
 							{t("uiLab.title")}
 						</h1>
-						<span className="rounded-full border border-primary/30 bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+						<span className="shrink-0 rounded-full border border-primary/30 bg-primary/15 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-primary">
 							{t("uiLab.devOnlyBadge")}
 						</span>
 					</div>
@@ -98,7 +98,7 @@ const UiTestPage = () => {
 				</div>
 			</div>
 
-			<div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
+			<div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
 				<section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
 					<div className="flex items-center gap-2">
 						<Layers className="size-4 text-primary" />
@@ -167,9 +167,9 @@ const UiTestPage = () => {
 						<button
 							type="button"
 							onClick={stopAllProcesses}
-							className="flex cursor-pointer items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/12 px-3 py-1.5 text-[12px] font-medium text-rose-500 transition-colors hover:bg-rose-500/22 dark:text-rose-300"
+							className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/12 px-3 py-1.5 text-[12px] font-medium whitespace-nowrap text-rose-500 transition-colors hover:bg-rose-500/22 dark:text-rose-300"
 						>
-							<Trash2 className="size-3.5" />
+							<Trash2 className="size-3.5 shrink-0" />
 							<span>{t("uiLab.clearAll")}</span>
 						</button>
 						<Button
@@ -221,11 +221,11 @@ const UiTestPage = () => {
 							<span
 								key={tagId}
 								className={cn(
-									"inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11.5px] font-medium",
+									"inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap",
 									meta.badge,
 								)}
 							>
-								<span className={cn("size-2 rounded-full", meta.dot)} />
+								<span className={cn("size-2 shrink-0 rounded-full", meta.dot)} />
 								<span>{t(TAG_LABEL_KEYS[tagId])}</span>
 							</span>
 						)

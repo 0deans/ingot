@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Bakgrunds- och spelprocesser",
+			"shortTitle": "Processer",
 			"emptyTitle": "Inga aktiva processer",
 			"emptyDescription": "Starta en instans eller server, eller installera innehåll för att övervaka det här.",
 			"stop": "Stoppa",

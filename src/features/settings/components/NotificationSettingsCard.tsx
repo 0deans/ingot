@@ -96,14 +96,14 @@ const NotificationSettingsCard = () => {
 				</Button>
 			</div>
 
-			<div className="grid grid-cols-1 gap-4 rounded-xl border border-border/60 bg-foreground/2 p-3.5 @xl:grid-cols-[auto_1fr] @xl:items-center">
+			<div className="grid grid-cols-1 gap-4 rounded-xl border border-border/60 bg-foreground/2 p-3.5 @3xl:grid-cols-[auto_1fr] @3xl:items-center">
 				<ToastPositionPicker
 					value={toastPosition}
 					layoutId="settings-toast-position-card"
 					onChange={handleChangePosition}
 				/>
 
-				<div className="flex min-w-0 flex-col gap-2 @xl:border-l @xl:border-border/50 @xl:pl-5">
+				<div className="flex min-w-0 flex-col gap-2 @3xl:border-l @3xl:border-border/50 @3xl:pl-5">
 					<p className="text-[12.5px] font-medium text-foreground">
 						{t("settings.notifications.preferredPlacement")}
 					</p>

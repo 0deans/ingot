@@ -220,7 +220,7 @@ const ScreenshotsGallerySection = () => {
 					</div>
 					<div className="space-y-1">
 						<p className="text-sm font-semibold text-foreground">{t("screenshots.emptyTitle")}</p>
-						<p className="max-w-sm text-xs text-muted-foreground">
+						<p className="max-w-md text-xs text-balance text-muted-foreground">
 							{hasActiveFilters
 								? t("screenshots.emptyFilteredDescription")
 								: t("screenshots.emptyDescription")}
@@ -235,7 +235,7 @@ const ScreenshotsGallerySection = () => {
 		<>
 			<ContentStateTransition stateKey="screenshots-list">
 				<div className="flex flex-col gap-4">
-					<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
+					<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-4">
 						{visibleScreenshots.map((shot) => {
 							return (
 								<ScreenshotCard

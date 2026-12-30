@@ -174,7 +174,7 @@ const SkinsToolbar = () => {
 	return (
 		<div className="flex flex-col gap-3">
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div className="min-w-0 flex-1">
+				<div className="min-w-48 flex-1">
 					<h1 className="text-lg font-semibold tracking-tight text-foreground">
 						{t("skins.title")}
 					</h1>
@@ -192,7 +192,7 @@ const SkinsToolbar = () => {
 			</div>
 
 			<AnimatedCollapse show={tab !== "upload"}>
-				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-0.5 sm:flex sm:flex-nowrap">
+				<div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-0.5 @2xl/skins:flex">
 					<div className="min-w-0 sm:flex-1">
 						<SearchInput
 							value={queryInput}
@@ -210,15 +210,21 @@ const SkinsToolbar = () => {
 						onClick={() => {
 							void handleRefresh()
 						}}
-						className="h-9 shrink-0 cursor-pointer rounded-xl px-3 text-xs sm:order-last md:h-8"
+						className="h-9 shrink-0 cursor-pointer rounded-xl px-3 text-xs md:h-8 @2xl/skins:order-last"
 					>
 						<RefreshCw className={cn("size-3.5 shrink-0", isRefreshing && "animate-spin")} />
 						<span className="hidden md:inline">{t("skins.refresh")}</span>
 					</Button>
 
-					<div className="col-span-2 flex min-w-0 items-center gap-2 sm:contents">
+					<div className="col-span-2 flex min-w-0 items-center gap-2 @2xl/skins:contents">
 						<Select value={model} onValueChange={handleModelChange}>
-							<SelectTrigger className="h-9 min-w-0 flex-1 rounded-xl text-xs sm:w-40 sm:flex-none md:h-8">
+							<SelectTrigger
+								title={modelLabels[model]}
+								className={cn(
+									"h-9 min-w-0 flex-1 rounded-xl text-xs md:h-8 @2xl/skins:w-40 @2xl/skins:flex-none",
+									tab !== "catalog" && "sm:max-w-52 sm:flex-none",
+								)}
+							>
 								<SelectValue className="min-w-0 flex-1 truncate text-left">
 									{modelLabels[model]}
 								</SelectValue>
@@ -238,10 +244,13 @@ const SkinsToolbar = () => {
 									animate={{ opacity: 1, scale: 1 }}
 									exit={{ opacity: 0, scale: 0.96 }}
 									transition={SORT_TRANSITION}
-									className="min-w-0 flex-1 sm:w-48 sm:flex-none"
+									className="min-w-0 flex-1 @2xl/skins:w-48 @2xl/skins:flex-none"
 								>
 									<Select value={sort} onValueChange={handleSortChange}>
-										<SelectTrigger className="h-9 w-full min-w-0 rounded-xl text-xs md:h-8">
+										<SelectTrigger
+											title={sortLabels[sort]}
+											className="h-9 w-full min-w-0 rounded-xl text-xs md:h-8"
+										>
 											<SelectValue className="min-w-0 flex-1 truncate text-left">
 												{sortLabels[sort]}
 											</SelectValue>

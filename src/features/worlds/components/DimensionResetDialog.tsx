@@ -60,7 +60,7 @@ const DimensionResetDialog = ({ target, onOpenChange }: DimensionResetDialogProp
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
-						<AlertTriangle className="size-4 text-amber-400" />
+						<AlertTriangle className="size-4 shrink-0 text-amber-400" />
 						<span>{t("worlds.resetDialog.title", { dimension: dimensionLabel })}</span>
 					</DialogTitle>
 					<DialogDescription>

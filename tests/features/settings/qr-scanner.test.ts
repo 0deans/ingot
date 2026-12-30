@@ -42,7 +42,7 @@ const isPrepareAndroidModule = (value: unknown): value is PrepareAndroidModule =
 }
 
 const loadPrepareAndroidModule = (): PrepareAndroidModule => {
-	const loaded: unknown = require("../scripts/prepare-android.cjs")
+	const loaded: unknown = require("../../../scripts/prepare-android.cjs")
 	if (!isPrepareAndroidModule(loaded)) {
 		throw new Error("Unexpected prepare-android.cjs exports")
 	}

@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Processi di gioco e in background",
+			"shortTitle": "Processi",
 			"emptyTitle": "Nessun processo attivo",
 			"emptyDescription": "Avvia un'istanza o un server, oppure installa contenuti per monitorarli qui.",
 			"stop": "Arresta",

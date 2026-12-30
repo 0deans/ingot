@@ -9,6 +9,8 @@
 	"scripts": {
 		"dev": "vite",
 		"preview": "vite preview",
+		"visual-audit": "node scripts/visual-audit.mjs",
+		"visual-preview": "node scripts/visual-audit.mjs --build --scenario=all --locales=uk --scroll-mid --include-errors --shot-all --max-shots=400 --html",
 		"android:dev": "node scripts/android-dev.mjs --host 127.0.0.1",
 		"build": "pnpm typecheck && vite build",
 		"test": "vitest run",

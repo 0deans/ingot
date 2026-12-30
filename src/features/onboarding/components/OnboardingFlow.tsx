@@ -178,8 +178,8 @@ const OnboardingFlow = ({ isMobile }: OnboardingFlowProps) => {
 								onSkip={handleFinish}
 							/>
 
-							<div className="custom-scrollbar flex min-h-0 w-full flex-1 scroll-fade-y flex-col overflow-x-hidden overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
-								<div className="mx-auto my-auto w-full max-w-3xl">
+							<div className="custom-scrollbar flex min-h-0 w-full flex-1 flex-col overflow-x-hidden overflow-y-auto px-4 pt-3 pb-6 sm:px-6 sm:pt-4">
+								<div className="mx-auto my-auto w-full max-w-3xl pb-2">
 									<AnimatePresence mode="wait" initial={false} custom={direction}>
 										<motion.div
 											key={currentStep}

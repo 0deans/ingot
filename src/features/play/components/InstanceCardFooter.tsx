@@ -27,6 +27,11 @@ const InstanceCardFooter = ({
 		progress?.percentage !== null && progress?.percentage !== undefined
 			? Math.min(100, Math.max(0, Math.round(progress.percentage)))
 			: null
+	const progressLabel = progress ? progress.detail || formatProcessPhase(progress.phase, t) : ""
+	const playtimeLabel = t("play.card.played", {
+		playtime: formatPlaytimeSeconds(totalPlayTimeSeconds, t, locale),
+	})
+	const lastPlayedLabel = formatRelativeTimestamp(lastPlayed, t("play.card.neverPlayed"), t, locale)
 
 	return (
 		<AnimatePresence mode="popLayout" initial={false}>
@@ -40,8 +45,8 @@ const InstanceCardFooter = ({
 					className="w-full space-y-1.5"
 				>
 					<div className="flex items-center justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground">
-						<span className="truncate">
-							{progress.detail || formatProcessPhase(progress.phase, t)}
+						<span title={progressLabel} className="truncate">
+							{progressLabel}
 						</span>
 						{progressPct !== null ? (
 							<span className="shrink-0">
@@ -65,15 +70,13 @@ const InstanceCardFooter = ({
 					animate={{ opacity: 1, y: 0 }}
 					exit={{ opacity: 0, y: -2 }}
 					transition={FOOTER_SWAP_TRANSITION}
-					className="flex w-full items-center justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground"
+					className="flex w-full min-w-0 items-center justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground"
 				>
-					<span className="truncate">
-						{t("play.card.played", {
-							playtime: formatPlaytimeSeconds(totalPlayTimeSeconds, t, locale),
-						})}
+					<span title={playtimeLabel} className="min-w-0 truncate">
+						{playtimeLabel}
 					</span>
-					<span className="shrink-0 truncate">
-						{formatRelativeTimestamp(lastPlayed, t("play.card.neverPlayed"), t, locale)}
+					<span title={lastPlayedLabel} className="max-w-[50%] min-w-0 truncate text-right">
+						{lastPlayedLabel}
 					</span>
 				</motion.div>
 			)}

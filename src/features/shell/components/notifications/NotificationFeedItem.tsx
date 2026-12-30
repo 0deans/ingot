@@ -75,53 +75,78 @@ const NotificationFeedItem = ({
 	onNavigateAction,
 }: NotificationFeedItemProps) => {
 	const { t } = useTranslation()
+	const timeAgo = formatNotificationTimeAgo(item.createdAt, undefined, t)
+	const categoryLabel = t(CATEGORY_LABEL_KEYS[item.category])
 
 	return (
 		<div
+			onClick={() => {
+				if (!item.read) {
+					onMarkRead(item.id)
+				}
+			}}
 			className={cn(
-				"group/notif relative flex items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors",
+				"group/notif relative flex flex-col gap-1.5 rounded-xl border px-3 py-2.5 transition-colors",
 				item.read
 					? "border-border/70 bg-foreground/2 hover:bg-foreground/5"
 					: "border-primary/25 bg-primary/6 hover:bg-primary/10",
 			)}
 		>
-			<div
-				className={cn(
-					"mt-0.5 flex size-7.5 shrink-0 items-center justify-center rounded-lg border",
-					LEVEL_BADGE_CLASS[item.level],
-				)}
-			>
-				<NotificationLevelIcon level={item.level} />
-			</div>
-
-			<div
-				className="min-w-0 flex-1"
-				onClick={() => {
-					if (!item.read) {
-						onMarkRead(item.id)
-					}
-				}}
-			>
-				<div className="flex flex-wrap items-center gap-1.5">
+			<div className="flex items-center justify-between gap-2">
+				<div className="flex min-w-0 flex-1 items-center gap-1.5">
+					<div
+						className={cn(
+							"flex size-6 shrink-0 items-center justify-center rounded-md border",
+							LEVEL_BADGE_CLASS[item.level],
+						)}
+					>
+						<NotificationLevelIcon level={item.level} />
+					</div>
 					{!item.read ? (
 						<span
 							aria-label={t("shell.notifications.unreadDotAria")}
 							className={cn("size-1.5 shrink-0 rounded-full", LEVEL_DOT_CLASS[item.level])}
 						/>
 					) : null}
-					<span className="shrink-0 rounded bg-foreground/8 px-1.5 py-0.5 text-[9.5px] font-semibold whitespace-nowrap text-muted-foreground">
-						{t(CATEGORY_LABEL_KEYS[item.category])}
+					<span
+						title={categoryLabel}
+						className="shrink-0 rounded bg-foreground/8 px-1.5 py-0.5 text-[9.5px] font-semibold whitespace-nowrap text-muted-foreground"
+					>
+						{categoryLabel}
 					</span>
-					<span className="shrink-0 text-[10px] whitespace-nowrap text-muted-foreground tabular-nums">
-						{formatNotificationTimeAgo(item.createdAt, undefined, t)}
+					<span
+						title={timeAgo}
+						className="min-w-0 truncate text-[10px] text-muted-foreground tabular-nums"
+					>
+						{timeAgo}
 					</span>
 				</div>
 
-				<p className="mt-1 text-[12px] leading-snug font-semibold wrap-anywhere text-popover-foreground">
+				<button
+					type="button"
+					aria-label={t("shell.notifications.dismissItemAria", { title: item.title })}
+					onClick={(event) => {
+						event.stopPropagation()
+						onDismiss(item.id)
+					}}
+					className="flex size-5.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-70 transition-all hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover/notif:opacity-100"
+				>
+					<X className="size-3" />
+				</button>
+			</div>
+
+			<div className="min-w-0">
+				<p
+					title={item.title}
+					className="line-clamp-2 text-[12px] leading-snug font-semibold wrap-break-word text-popover-foreground"
+				>
 					{item.title}
 				</p>
 				{item.message ? (
-					<p className="mt-0.5 line-clamp-3 text-[11px] leading-snug wrap-anywhere text-muted-foreground">
+					<p
+						title={item.message}
+						className="mt-0.5 line-clamp-2 text-[11px] leading-snug wrap-break-word text-muted-foreground"
+					>
 						{item.message}
 					</p>
 				) : null}
@@ -129,6 +154,7 @@ const NotificationFeedItem = ({
 				{item.action ? (
 					<button
 						type="button"
+						title={item.action.label}
 						onClick={(event) => {
 							event.stopPropagation()
 							if (item.action) {
@@ -142,18 +168,6 @@ const NotificationFeedItem = ({
 					</button>
 				) : null}
 			</div>
-
-			<button
-				type="button"
-				aria-label={t("shell.notifications.dismissItemAria", { title: item.title })}
-				onClick={(event) => {
-					event.stopPropagation()
-					onDismiss(item.id)
-				}}
-				className="mt-0.5 flex size-5.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground opacity-0 transition-all group-hover/notif:opacity-100 hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100"
-			>
-				<X className="size-3" />
-			</button>
 		</div>
 	)
 }

@@ -56,9 +56,12 @@ const AdvancedJavaSection = ({
 				}}
 				className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-1 py-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 			>
-				<span>{t("instanceSettings.memory.advancedJava")}</span>
+				<span className="min-w-0">{t("instanceSettings.memory.advancedJava")}</span>
 				<ChevronDown
-					className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")}
+					className={cn(
+						"size-4 shrink-0 transition-transform duration-200",
+						isOpen && "rotate-180",
+					)}
 				/>
 			</button>
 
@@ -81,8 +84,13 @@ const AdvancedJavaSection = ({
 									}
 								}}
 							>
-								<SelectTrigger id="instance-android-renderer" className="h-9 rounded-xl text-xs">
-									<SelectValue>{selectedRendererLabel}</SelectValue>
+								<SelectTrigger
+									id="instance-android-renderer"
+									className="h-9 w-full min-w-0 rounded-xl text-xs"
+								>
+									<SelectValue className="min-w-0 flex-1 truncate text-left">
+										{selectedRendererLabel}
+									</SelectValue>
 								</SelectTrigger>
 								<SelectContent>
 									{ANDROID_RENDERERS.map((renderer) => {

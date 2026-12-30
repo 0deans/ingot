@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from "@tanstack/react-router"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, LayoutDashboard, Terminal, Users, Map, Puzzle, Settings } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ServerConfig } from "@/bindings"
@@ -25,7 +25,6 @@ import type { ServerTab } from "@/features/servers/serversSearch"
 import DetailHeader from "@/shared/components/DetailHeader"
 import SegmentedControl, { type SegmentedOption } from "@/shared/components/motion/SegmentedControl"
 import { formatLoaderLabel } from "@/shared/i18n/domainLabels"
-import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
 
 interface ServerWorkspaceProps {
@@ -47,17 +46,21 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 	const removalOpen = search.delete === server.id
 	const tab = search.tab ?? (removalOpen ? "settings" : "overview")
 	const addonKind = getServerAddonKind(server.core)
+	const metaText = t("common.metaPair", {
+		first: formatLoaderLabel(SERVER_CORE_LABELS[server.core], t),
+		second: server.gameVersion,
+	})
 	let addonLabel = t("servers.tabs.addons")
 	if (addonKind) {
 		addonLabel = t(`servers.tabs.${addonKind}`)
 	}
 	const availableTabs: SegmentedOption<ServerTab>[] = [
-		{ value: "overview", label: t("servers.tabs.overview") },
-		{ value: "console", label: t("servers.tabs.console") },
-		{ value: "players", label: t("servers.tabs.players") },
-		{ value: "map", label: t("servers.tabs.map") },
-		{ value: "plugins", label: addonLabel },
-		{ value: "settings", label: t("servers.tabs.settings") },
+		{ value: "overview", compactIcon: LayoutDashboard, label: t("servers.tabs.overview") },
+		{ value: "console", compactIcon: Terminal, label: t("servers.tabs.console") },
+		{ value: "players", compactIcon: Users, label: t("servers.tabs.players") },
+		{ value: "map", compactIcon: Map, label: t("servers.tabs.map") },
+		{ value: "plugins", compactIcon: Puzzle, label: addonLabel },
+		{ value: "settings", compactIcon: Settings, label: t("servers.tabs.settings") },
 	]
 
 	const navigateTab = (value: ServerTab) => {
@@ -93,10 +96,7 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 							return { ...previous, server: undefined, tab: undefined, delete: undefined }
 						}}
 						resetScroll={false}
-						className={cn(
-							buttonVariants({ size: "icon", variant: "outline" }),
-							"size-11 pointer-fine:size-8",
-						)}
+						className={buttonVariants({ size: "icon", variant: "outline" })}
 						aria-label={t("servers.backToList")}
 					>
 						<ArrowLeft aria-hidden="true" />
@@ -105,12 +105,11 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 						<ServerIcon core={server.core} src={icon.data} fallbackSize={24} />
 					</span>
 					<div className="min-w-0 flex-1">
-						<h1 className="text-base font-semibold wrap-anywhere">{server.name}</h1>
-						<p className="text-xs wrap-anywhere text-muted-foreground">
-							{t("common.metaPair", {
-								first: formatLoaderLabel(SERVER_CORE_LABELS[server.core], t),
-								second: server.gameVersion,
-							})}
+						<h1 title={server.name} className="truncate text-base font-semibold">
+							{server.name}
+						</h1>
+						<p title={metaText} className="truncate text-xs text-muted-foreground">
+							{metaText}
 						</p>
 					</div>
 				</div>
@@ -125,27 +124,13 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 				</div>
 			</DetailHeader>
 
-			<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+			<div className="flex min-w-0 items-center">
 				<SegmentedControl
-					className="max-w-full [&_[role=tab]]:min-h-11 pointer-fine:[&_[role=tab]]:min-h-0"
+					className="w-full @lg:w-fit"
 					options={availableTabs}
 					value={tab}
 					onChange={navigateTab}
 				/>
-				{tab === "plugins" && addonKind && (
-					<SegmentedControl<AddonsView>
-						className="max-w-full [&_[role=tab]]:min-h-11 pointer-fine:[&_[role=tab]]:min-h-0"
-						value={addonsView}
-						onChange={setAddonsView}
-						options={[
-							{
-								value: "installed",
-								label: t("servers.addons.installed"),
-							},
-							{ value: "browse", label: t("common.browse") },
-						]}
-					/>
-				)}
 			</div>
 
 			{tab === "overview" && (
@@ -174,9 +159,7 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 					server={server}
 					status={status}
 					view={addonsView}
-					onBrowse={() => {
-						setAddonsView("browse")
-					}}
+					onViewChange={setAddonsView}
 				/>
 			)}
 			{tab === "settings" && (
@@ -195,7 +178,7 @@ const ServerWorkspace = ({ server, status }: ServerWorkspaceProps) => {
 						}}
 					/>
 					<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-card/65 p-4 @lg:p-5">
-						<div className="grid gap-1">
+						<div className="grid min-w-0 flex-1 gap-1">
 							<h3 className="text-sm font-semibold">{t("servers.removal.settingsTitle")}</h3>
 							<p className="text-xs text-muted-foreground">
 								{t("servers.removal.settingsDescription")}

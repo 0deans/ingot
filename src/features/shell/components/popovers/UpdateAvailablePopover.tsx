@@ -61,6 +61,8 @@ const UpdateAvailablePopover = ({
 	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 340)
 	const fallbackClass = anchoredStyle ? "" : "top-11 right-4"
 	const currentVersion = getCurrentAppVersion()
+	const popoverTitle = update ? t("shell.update.popoverTitle", { version: update.version }) : ""
+	const currentVersionLabel = t("shell.update.currentVersion", { version: currentVersion })
 	const installLabel = formatUpdateInstallLabel(
 		isInstalling,
 		downloadProgress,
@@ -89,7 +91,7 @@ const UpdateAvailablePopover = ({
 						transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
 						style={anchoredStyle}
 						className={cn(
-							"ingot-glass-elevated fixed z-60 flex w-[calc(100vw-1rem)] max-w-85 flex-col gap-3 rounded-2xl p-3.5 shadow-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-[min(21.25rem,calc(100vw-1.5rem))] flex-col gap-3 rounded-2xl p-3.5 shadow-2xl",
 							fallbackClass,
 						)}
 					>
@@ -99,11 +101,17 @@ const UpdateAvailablePopover = ({
 									<Sparkles className="size-4" />
 								</div>
 								<div className="min-w-0">
-									<p className="truncate text-[13px] font-semibold text-foreground">
-										{t("shell.update.popoverTitle", { version: update.version })}
+									<p
+										title={popoverTitle}
+										className="truncate text-[13px] font-semibold text-foreground"
+									>
+										{popoverTitle}
 									</p>
-									<p className="text-[11px] text-muted-foreground">
-										{t("shell.update.currentVersion", { version: currentVersion })}
+									<p
+										title={currentVersionLabel}
+										className="truncate text-[11px] text-muted-foreground"
+									>
+										{currentVersionLabel}
 									</p>
 								</div>
 							</div>
@@ -123,7 +131,7 @@ const UpdateAvailablePopover = ({
 						</p>
 
 						{installError ? (
-							<p role="alert" className="text-[11.5px] wrap-anywhere text-destructive">
+							<p role="alert" className="text-[11.5px] wrap-break-word text-destructive">
 								{installError}
 							</p>
 						) : null}
@@ -134,16 +142,16 @@ const UpdateAvailablePopover = ({
 									href={update.changelogUrl}
 									target="_blank"
 									rel="noreferrer"
-									className="inline-flex items-center gap-1 text-[11.5px] font-medium text-primary hover:underline"
+									className="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-medium whitespace-nowrap text-primary hover:underline"
 								>
 									<span>{t("settings.general.updates.changelog")}</span>
-									<ExternalLink className="size-3" />
+									<ExternalLink className="size-3 shrink-0" />
 								</a>
 							) : (
 								<span />
 							)}
 
-							<div className="flex items-center gap-1.5">
+							<div className="ml-auto flex items-center gap-1.5">
 								<Button
 									type="button"
 									variant="ghost"

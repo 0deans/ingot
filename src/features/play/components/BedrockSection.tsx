@@ -12,6 +12,7 @@ const SECTION_TRANSITION: Transition = { duration: 0.18, ease: SMOOTH_EASE }
 
 const BedrockSection = ({ isSelected, onSelect }: BedrockSectionProps) => {
 	const { t } = useTranslation()
+	const heading = t("play.groups.bedrock")
 
 	return (
 		<motion.section
@@ -25,10 +26,13 @@ const BedrockSection = ({ isSelected, onSelect }: BedrockSectionProps) => {
 		>
 			<div className="flex items-center gap-2 px-0.5">
 				<span className="size-2 shrink-0 rounded-full bg-cyan-400" />
-				<h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-					{t("play.groups.bedrock")}
+				<h3
+					title={heading}
+					className="min-w-0 truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+				>
+					{heading}
 				</h3>
-				<span className="rounded-full bg-foreground/6 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+				<span className="shrink-0 rounded-full bg-foreground/6 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-muted-foreground tabular-nums">
 					1
 				</span>
 			</div>

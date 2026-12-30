@@ -170,10 +170,7 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 									}
 								}}
 							>
-								<SelectTrigger
-									aria-label={t("servers.addons.provider")}
-									className="min-h-11 pointer-fine:min-h-0"
-								>
+								<SelectTrigger aria-label={t("servers.addons.provider")}>
 									<SelectValue>
 										<SourceIcon source={source} />
 										{sourceLabels[source]}
@@ -204,10 +201,7 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 								}
 							}}
 						>
-							<SelectTrigger
-								aria-label={t("servers.addons.sort")}
-								className="min-h-11 pointer-fine:min-h-0"
-							>
+							<SelectTrigger aria-label={t("servers.addons.sort")}>
 								<SelectValue>{sortLabels[sort]}</SelectValue>
 							</SelectTrigger>
 							<SelectContent align="start" fitOptions>
@@ -220,7 +214,7 @@ const JavaAddonCatalog = ({ server, canChange }: JavaAddonCatalogProps) => {
 								})}
 							</SelectContent>
 						</Select>
-						<label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground pointer-fine:min-h-0">
+						<label className="flex shrink-0 items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">
 							<Switch
 								checked={compatibleOnly}
 								onCheckedChange={(checked) => {

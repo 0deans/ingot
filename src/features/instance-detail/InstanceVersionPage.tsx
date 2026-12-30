@@ -165,19 +165,19 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 
 	return (
 		<div className="@container flex flex-col">
-			<div className="mb-3 flex items-center justify-between gap-2">
+			<div className="mb-2 flex items-center justify-between gap-2">
 				<Link
 					to="/instances/$instanceId/settings"
 					params={{ instanceId }}
-					className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
+					className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground @lg:w-fit"
 				>
-					<ArrowLeft className="size-3.5" />
+					<ArrowLeft className="size-3.5 shrink-0" />
 					<span>{t("instanceDetail.backToSettings")}</span>
 				</Link>
 			</div>
 
 			<AnimatedCollapse show={isRunning} innerClassName="pb-4">
-				<div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+				<div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
 					<AlertTriangle className="size-4 shrink-0" />
 					<span>{t("instanceVersion.runningReadOnly")}</span>
 				</div>
@@ -240,7 +240,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 							<span className="text-xs font-medium text-foreground">
 								{t("instanceVersion.targetLoader")}
 							</span>
-							<div className="grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-5">
+							<div className="flex flex-wrap gap-2 @3xl:grid @3xl:grid-cols-5">
 								{MOD_LOADERS.filter((loader) => {
 									if (isAndroid && loader.id === "horizon") {
 										return false
@@ -260,7 +260,7 @@ const InstanceVersionPage = ({ instanceId }: InstanceVersionPageProps) => {
 												clearActivePlan()
 											}}
 											className={cn(
-												"h-auto justify-start rounded-xl px-3 py-2.5 text-xs font-medium",
+												"h-auto min-w-34 flex-1 justify-start rounded-xl px-3 py-2.5 text-xs font-medium @3xl:min-w-0",
 												isSelected
 													? "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20 hover:text-primary"
 													: "border-border bg-foreground/5 text-foreground/80 hover:bg-foreground/10",

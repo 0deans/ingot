@@ -219,10 +219,10 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 				e.stopPropagation()
 				void form.handleSubmit()
 			}}
-			className="flex flex-col gap-5"
+			className="flex flex-col gap-4"
 		>
-			<div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-				<div className="flex flex-col gap-5">
+			<div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+				<div className="flex flex-col gap-3">
 					<form.Field name="name">
 						{(field) => {
 							const fieldError =
@@ -293,7 +293,7 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 					</form.Subscribe>
 				</div>
 
-				<div className="flex flex-col gap-4">
+				<div className="flex flex-col gap-3">
 					<form.Subscribe
 						selector={(state) => {
 							return {
@@ -318,14 +318,18 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 							const previewName =
 								previewValues.name.trim() ||
 								`${formatLoaderLabel(previewValues.loader, t)} ${previewVersion || "1.21"}`
+							const previewSubtitle = t("common.metaPair", {
+								first: formatEngineLabel(getLoaderEngine(previewValues.loader), t),
+								second: `${formatLoaderLabel(previewValues.loader, t)} ${previewVersion || "—"}`,
+							})
 
 							return (
 								<>
-									<div className="hidden flex-col gap-3 rounded-2xl border border-border bg-foreground/3 p-3.5 @3xl:flex">
+									<div className="hidden flex-col gap-2 rounded-2xl border border-border bg-foreground/3 p-3 @3xl:flex">
 										<span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
 											{t("instances.create.previewTitle")}
 										</span>
-										<div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+										<div className="flex items-center gap-3 rounded-xl border border-border bg-card p-2.5">
 											<div className="relative flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5">
 												<InstanceIcon
 													icon={previewValues.iconSpec}
@@ -343,12 +347,17 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 												/>
 											</div>
 											<div className="min-w-0 flex-1">
-												<p className="truncate text-xs font-bold text-foreground">{previewName}</p>
-												<p className="truncate font-mono text-[10.5px] text-muted-foreground">
-													{t("common.metaPair", {
-														first: formatEngineLabel(getLoaderEngine(previewValues.loader), t),
-														second: `${formatLoaderLabel(previewValues.loader, t)} ${previewVersion || "—"}`,
-													})}
+												<p
+													title={previewName}
+													className="truncate text-xs font-bold text-foreground"
+												>
+													{previewName}
+												</p>
+												<p
+													title={previewSubtitle}
+													className="truncate font-mono text-[10.5px] text-muted-foreground"
+												>
+													{previewSubtitle}
 												</p>
 											</div>
 										</div>
@@ -368,32 +377,34 @@ const CreateInstanceFormPanel = ({ onCreated }: CreateInstanceFormPanelProps) =>
 							)
 						}}
 					</form.Subscribe>
-
-					<AnimatedCollapse show={submitError !== null}>
-						<div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-							{submitError}
-						</div>
-					</AnimatedCollapse>
-
-					<form.Subscribe
-						selector={(state) => {
-							return state.canSubmit
-						}}
-					>
-						{(canSubmit) => {
-							return (
-								<Button
-									type="submit"
-									disabled={!canSubmit || isBusy}
-									className="h-10 w-full cursor-pointer rounded-xl text-xs font-semibold"
-								>
-									{isBusy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-									{t("instances.create.submit")}
-								</Button>
-							)
-						}}
-					</form.Subscribe>
 				</div>
+			</div>
+
+			<div className="flex flex-col gap-3 border-t border-border pt-3 @3xl:flex-row @3xl:items-center @3xl:justify-end">
+				<AnimatedCollapse show={submitError !== null} className="min-w-0 @3xl:flex-1">
+					<div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+						{submitError}
+					</div>
+				</AnimatedCollapse>
+
+				<form.Subscribe
+					selector={(state) => {
+						return state.canSubmit
+					}}
+				>
+					{(canSubmit) => {
+						return (
+							<Button
+								type="submit"
+								disabled={!canSubmit || isBusy}
+								className="h-9 w-full shrink-0 cursor-pointer rounded-xl text-xs font-semibold @3xl:w-auto @3xl:min-w-44"
+							>
+								{isBusy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+								{t("instances.create.submit")}
+							</Button>
+						)
+					}}
+				</form.Subscribe>
 			</div>
 		</form>
 	)

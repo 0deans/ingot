@@ -148,9 +148,9 @@ const WelcomeLogoStep = ({ onStart, onSkip }: WelcomeLogoStepProps) => {
 					return (
 						<span
 							key={pill.id}
-							className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/65 px-3 py-1 text-[11.5px] font-medium text-muted-foreground backdrop-blur-md"
+							className="inline-flex max-w-full items-center gap-1.5 rounded-2xl border border-border/80 bg-card/65 px-3 py-1 text-[11.5px] leading-snug font-medium text-muted-foreground backdrop-blur-md"
 						>
-							<PillIcon className="size-3.5 text-primary" />
+							<PillIcon className="size-3.5 shrink-0 text-primary" />
 							<span>{t(pill.labelKey)}</span>
 						</span>
 					)
@@ -177,21 +177,25 @@ const WelcomeLogoStep = ({ onStart, onSkip }: WelcomeLogoStepProps) => {
 						type="button"
 						size="lg"
 						onClick={onStart}
-						className="group relative h-11 w-full cursor-pointer gap-2 overflow-hidden rounded-xl px-6 text-[13.5px] font-semibold shadow-[0_8px_28px_-6px_color-mix(in_oklab,var(--color-primary)_65%,transparent)] sm:w-auto"
+						className="group relative h-11 w-full cursor-pointer gap-2 rounded-xl px-6 text-[13.5px] font-semibold shadow-[0_8px_28px_-6px_color-mix(in_oklab,var(--color-primary)_65%,transparent)] sm:w-auto"
 					>
 						{!prefersReducedMotion ? (
-							<motion.span
+							<span
 								aria-hidden="true"
-								initial={{ x: "-130%" }}
-								animate={{ x: "230%" }}
-								transition={{
-									duration: 1.15,
-									ease: [0.22, 1, 0.36, 1],
-									repeat: Number.POSITIVE_INFINITY,
-									repeatDelay: 2.8,
-								}}
-								className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-linear-to-r from-transparent via-white/30 to-transparent"
-							/>
+								className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+							>
+								<motion.span
+									initial={{ x: "-130%" }}
+									animate={{ x: "230%" }}
+									transition={{
+										duration: 1.15,
+										ease: [0.22, 1, 0.36, 1],
+										repeat: Number.POSITIVE_INFINITY,
+										repeatDelay: 2.8,
+									}}
+									className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-20 bg-linear-to-r from-transparent via-white/30 to-transparent"
+								/>
+							</span>
 						) : null}
 						<span className="relative z-10">{t("onboarding.welcome.getStarted")}</span>
 						<ArrowRight className="relative z-10 size-4 transition-transform duration-150 group-hover:translate-x-1" />

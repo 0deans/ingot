@@ -58,6 +58,7 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 					)
 				})
 			: []
+	const dimensionLabel = dimension ? formatWorldId(dimension.id, t) : undefined
 	const mapFocus = focus && focus.dimension === dimension?.id ? focus : undefined
 
 	const refresh = async () => {
@@ -69,15 +70,15 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 
 	return (
 		<section
-			className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3 @sm:p-4"
+			className="@container/map flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-card/65 p-3 @sm:p-4"
 			aria-label={t("servers.tabs.map")}
 		>
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div className="flex items-center gap-2">
+			<div className="flex min-w-0 items-center justify-between gap-3">
+				<div className="sr-only @lg/map:not-sr-only @lg/map:flex @lg/map:items-center @lg/map:gap-2">
 					<Map aria-hidden="true" className="size-4 shrink-0 text-primary" />
 					<h2 className="text-sm font-semibold">{t("servers.map.title")}</h2>
 				</div>
-				<div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+				<div className="flex min-w-0 flex-1 items-center justify-end gap-2 @lg/map:max-w-[65%]">
 					{dimension && (
 						<Select<string>
 							value={dimension.id}
@@ -89,9 +90,13 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 						>
 							<SelectTrigger
 								aria-label={t("servers.map.dimension")}
-								className="min-h-11 max-w-full min-w-0 pointer-fine:min-h-0"
+								title={dimensionLabel}
+								className="min-h-9 min-w-0 flex-1 rounded-xl text-xs @lg/map:max-w-64"
 							>
-								<SelectValue>{formatWorldId(dimension.id, t)}</SelectValue>
+								<SelectValue className="min-w-0">
+									<Map aria-hidden="true" className="size-4 shrink-0 text-primary @lg/map:hidden" />
+									<span className="truncate">{dimensionLabel}</span>
+								</SelectValue>
 							</SelectTrigger>
 							<SelectContent>
 								{availableDimensions.map((option) => {
@@ -107,14 +112,16 @@ const WorldMapPanel = ({ server, status, focus }: ServerMapPanelProps) => {
 					<Button
 						type="button"
 						variant="outline"
-						className="min-h-11 pointer-fine:min-h-0"
+						aria-label={t("common.refresh")}
+						title={t("common.refresh")}
+						className="h-9 shrink-0 rounded-xl text-xs @max-lg/map:size-9 @max-lg/map:p-0"
 						disabled={dimensions.isFetching}
 						onClick={() => {
 							void refresh()
 						}}
 					>
 						<RefreshCw aria-hidden="true" />
-						{t("common.refresh")}
+						<span className="hidden @lg/map:inline">{t("common.refresh")}</span>
 					</Button>
 				</div>
 			</div>

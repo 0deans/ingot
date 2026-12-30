@@ -42,30 +42,32 @@ const LanguageStep = () => {
 					handleSelect("system")
 				}}
 				className={cn(
-					"flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left backdrop-blur-md outline-none",
+					"flex w-full cursor-pointer flex-col gap-1 rounded-xl border px-3.5 py-2.5 text-left backdrop-blur-md outline-none",
 					isSystemSelected
 						? "border-primary/45 bg-primary/14 text-foreground"
 						: "border-border/80 bg-card/55 text-muted-foreground hover:bg-card/80 hover:text-foreground",
 				)}
 			>
-				<div className="flex min-w-0 items-center gap-2.5">
-					<Globe className={cn("size-4 shrink-0", isSystemSelected && "text-primary")} />
-					<div className="min-w-0">
-						<p className="text-[13px] font-medium text-foreground">
+				<div className="flex w-full items-center justify-between gap-2">
+					<div className="flex min-w-0 items-center gap-2.5">
+						<Globe className={cn("size-4 shrink-0", isSystemSelected && "text-primary")} />
+						<p className="min-w-0 truncate text-[13px] font-medium text-foreground">
 							{t("settings.language.followSystem")}
 						</p>
-						<p className="truncate text-[11px] text-muted-foreground">
-							{t("onboarding.language.systemHint")}
-						</p>
 					</div>
+
+					{isSystemSelected ? <SelectionCheckBadge size="md" /> : null}
 				</div>
 
-				{isSystemSelected ? <SelectionCheckBadge size="md" /> : null}
+				<p className="text-[11px] leading-relaxed text-muted-foreground">
+					{t("onboarding.language.systemHint")}
+				</p>
 			</button>
 
 			<div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3">
 				{APP_LANGUAGES.map((lang) => {
 					const isSelected = language === lang.code
+					const translatedName = t(LANGUAGE_NAME_KEYS[lang.code])
 
 					return (
 						<button
@@ -81,12 +83,15 @@ const LanguageStep = () => {
 									: "border-border/80 bg-card/55 text-muted-foreground hover:bg-card/80 hover:text-foreground",
 							)}
 						>
-							<div className="min-w-0">
-								<p className="truncate text-[12.5px] font-medium text-foreground">
+							<div className="min-w-0 flex-1">
+								<p
+									title={lang.nativeName}
+									className="truncate text-[12.5px] font-medium text-foreground"
+								>
 									{lang.nativeName}
 								</p>
-								<p className="truncate text-[10.5px] text-muted-foreground">
-									{t(LANGUAGE_NAME_KEYS[lang.code])}
+								<p title={translatedName} className="truncate text-[10.5px] text-muted-foreground">
+									{translatedName}
 								</p>
 							</div>
 

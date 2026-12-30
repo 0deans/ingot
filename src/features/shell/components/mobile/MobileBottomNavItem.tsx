@@ -15,12 +15,15 @@ export const MOBILE_TAB_PILL_TRANSITION: Transition = { duration: 0.24, ease: SM
 const MobileBottomNavItem = ({ item, isActive }: MobileBottomNavItemProps) => {
 	const { t } = useTranslation()
 	const Icon = item.icon
+	const fullLabel = t(item.labelKey)
+	const shortLabel = t(item.shortLabelKey)
 
 	return (
 		<Link
 			to={item.path}
+			title={fullLabel}
 			className={cn(
-				"relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium",
+				"relative flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-xl px-0.5 py-1.5 text-[10px] font-medium",
 				isActive ? "text-primary" : "text-muted-foreground hover:text-foreground",
 			)}
 		>
@@ -31,8 +34,10 @@ const MobileBottomNavItem = ({ item, isActive }: MobileBottomNavItemProps) => {
 					className="absolute inset-0 rounded-xl bg-foreground/10"
 				/>
 			) : null}
-			<Icon className="relative z-10 size-4" />
-			<span className="relative z-10 truncate">{t(item.shortLabelKey)}</span>
+			<Icon className="relative z-10 size-4 shrink-0" />
+			<span title={fullLabel} className="relative z-10 max-w-full truncate">
+				{shortLabel}
+			</span>
 		</Link>
 	)
 }

@@ -48,7 +48,7 @@ const ServerSettingsPanel = ({ server, status }: ServerSettingsPanelProps) => {
 			)}
 			<div
 				className={cn(
-					"grid min-w-0 gap-4",
+					"grid min-w-0 items-start gap-4",
 					server.core !== "bedrock" && "@4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
 				)}
 			>
@@ -78,8 +78,8 @@ const ServerSettingsPanel = ({ server, status }: ServerSettingsPanelProps) => {
 						aria-hidden="true"
 						className={
 							showFiles
-								? "size-4 rotate-180 motion-safe:transition-transform"
-								: "size-4 motion-safe:transition-transform"
+								? "size-4 shrink-0 rotate-180 motion-safe:transition-transform"
+								: "size-4 shrink-0 motion-safe:transition-transform"
 						}
 					/>
 				</button>

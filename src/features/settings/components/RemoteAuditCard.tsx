@@ -115,27 +115,38 @@ const RemoteAuditCard = () => {
 									<span className="text-xs font-semibold text-foreground">{actionLabel}</span>
 									<span
 										className={cn(
-											"inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
+											"inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap",
 											getOutcomeBadgeClassName(entry.outcome),
 										)}
 									>
 										{outcomeLabel}
 									</span>
-									<span className="rounded-full border border-border bg-background/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+									<span className="shrink-0 rounded-full border border-border bg-background/60 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
 										{repeatText}
 									</span>
 								</div>
 								<span className="text-[11px] text-muted-foreground">{timestampText}</span>
 							</div>
-							<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-								<span className="min-w-0 break-all">
-									{t("common.labelColon", { label: t("settings.remote.audit.peerLabel") })}{" "}
-									<code className="font-mono text-foreground">{entry.peerId}</code>
-								</span>
-								<span className="min-w-0 break-all">
-									{t("common.labelColon", { label: t("settings.remote.audit.serverLabel") })}{" "}
-									<code className="font-mono text-foreground">{serverDisplay}</code>
-								</span>
+							<div className="grid gap-1 text-[11px] text-muted-foreground sm:grid-cols-2">
+								<div className="flex min-w-0 items-baseline gap-1">
+									<span className="shrink-0">
+										{t("common.labelColon", { label: t("settings.remote.audit.peerLabel") })}
+									</span>
+									<code title={entry.peerId} className="min-w-0 truncate font-mono text-foreground">
+										{entry.peerId}
+									</code>
+								</div>
+								<div className="flex min-w-0 items-baseline gap-1">
+									<span className="shrink-0">
+										{t("common.labelColon", { label: t("settings.remote.audit.serverLabel") })}
+									</span>
+									<code
+										title={serverDisplay}
+										className="min-w-0 truncate font-mono text-foreground"
+									>
+										{serverDisplay}
+									</code>
+								</div>
 							</div>
 						</div>
 					)
@@ -152,7 +163,7 @@ const RemoteAuditCard = () => {
 					title={t("settings.remote.audit.title")}
 					description={t("settings.remote.audit.description")}
 				/>
-				<div className="flex shrink-0 flex-wrap items-center gap-2 @xl:flex-nowrap">
+				<div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 @3xl:flex-nowrap">
 					{auditQuery.isSuccess ? (
 						<span className="shrink-0 rounded-full border border-border bg-foreground/5 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground">
 							{t("settings.remote.audit.totalRetained", { count: totalRetained })}

@@ -21,7 +21,7 @@ const PatchNoteCard = ({ note, onReadNotes }: PatchNoteCardProps) => {
 
 	const isRelease = isReleasePatchNote(note)
 	const badgeClassName = cn(
-		"inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold",
+		"inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap",
 		isRelease
 			? "border-emerald-500/30 bg-emerald-500/12 text-emerald-400"
 			: "border-amber-500/30 bg-amber-500/12 text-amber-400",
@@ -44,7 +44,7 @@ const PatchNoteCard = ({ note, onReadNotes }: PatchNoteCardProps) => {
 				className="flex flex-1 cursor-pointer flex-col text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 			>
 				{note.imageUrl ? (
-					<div className="relative aspect-video w-full overflow-hidden border-b border-border bg-foreground/4">
+					<div className="relative aspect-video max-h-60 w-full overflow-hidden border-b border-border bg-foreground/4">
 						<img
 							src={note.imageUrl}
 							alt={note.title}
@@ -55,23 +55,31 @@ const PatchNoteCard = ({ note, onReadNotes }: PatchNoteCardProps) => {
 				) : null}
 
 				<div className="flex flex-1 flex-col gap-2.5 p-4">
-					<div className="flex flex-wrap items-center gap-1.5">
-						<span className={badgeClassName}>{badgeLabel}</span>
-						<span className="rounded-md border border-border bg-foreground/4 px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
-							{note.version}
-						</span>
-						<span className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+					<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+						<div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+							<span className={badgeClassName}>{badgeLabel}</span>
+							<span
+								title={note.version}
+								className="min-w-0 truncate rounded-md border border-border bg-foreground/4 px-2 py-0.5 font-mono text-[10.5px] whitespace-nowrap text-muted-foreground"
+							>
+								{note.version}
+							</span>
+						</div>
+						<span className="inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap text-muted-foreground">
 							<Calendar className="size-3 shrink-0" />
 							<span>{formattedDate}</span>
 						</span>
 					</div>
 
-					<h3 className="line-clamp-2 text-[14px] leading-snug font-semibold text-foreground transition-colors group-hover:text-primary">
+					<h3
+						title={note.title}
+						className="line-clamp-2 text-[14px] leading-snug font-semibold text-foreground transition-colors group-hover:text-primary"
+					>
 						{note.title}
 					</h3>
 
 					{note.shortText ? (
-						<p className="line-clamp-3 flex-1 text-[12px] leading-relaxed text-muted-foreground">
+						<p className="line-clamp-3 flex-1 text-[12px] leading-relaxed wrap-break-word text-muted-foreground">
 							{note.shortText}
 						</p>
 					) : (

@@ -250,7 +250,12 @@ const ColorPicker = ({ value, fallback = "#000000", label, onChange }: ColorPick
 				/>
 			</PopoverTrigger>
 
-			<PopoverContent align="start" side="bottom" sideOffset={8} className="w-64 p-3">
+			<PopoverContent
+				align="start"
+				side="bottom"
+				sideOffset={8}
+				className="w-64 max-w-[calc(100vw-1.5rem)] p-3"
+			>
 				<div className="flex flex-col gap-3">
 					<div className="flex items-center justify-between gap-2">
 						<span className="truncate text-[11.5px] font-semibold text-foreground">{label}</span>

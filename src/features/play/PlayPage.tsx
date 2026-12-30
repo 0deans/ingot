@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router"
 import { RefreshCw } from "lucide-react"
 import { AnimatePresence, LayoutGroup, motion, type Transition } from "motion/react"
-import { useCallback, useMemo } from "react"
+import { type ReactNode, useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import type { InstanceConfig } from "@/bindings"
 import { useInstances } from "@/features/play/api/instancesApi"
@@ -67,11 +67,73 @@ const PlayPageContent = () => {
 		void routerNavigate({ to: "/instances/new" })
 	}, [routerNavigate])
 
-	const handleImportInstance = useCallback(() => {
-		void routerNavigate({ to: "/instances/new", search: { tab: "import" } })
-	}, [routerNavigate])
-
 	const isBedrockSelected = selectedInstanceId === "bedrock"
+	const isEmptyLibrary = instances.length === 0 && !filters.hasActiveFilters
+	const showEmptyOnly = totalVisible === 0 && !showBedrockCard
+
+	let listContent: ReactNode
+	if (showEmptyOnly) {
+		listContent = (
+			<PlayEmptyState
+				hasActiveFilters={filters.hasActiveFilters}
+				onResetFilters={filterActions.resetFilters}
+				onNewInstance={handleNewInstance}
+			/>
+		)
+	} else if (isEmptyLibrary) {
+		listContent = (
+			<motion.div
+				key="play-empty-with-bedrock"
+				initial={{ opacity: 0 }}
+				animate={{ opacity: 1 }}
+				exit={{ opacity: 0 }}
+				transition={LIST_FADE_TRANSITION}
+				className="space-y-4"
+			>
+				<PlayEmptyState
+					hasActiveFilters={false}
+					onResetFilters={filterActions.resetFilters}
+					onNewInstance={handleNewInstance}
+				/>
+				<BedrockSection isSelected={isBedrockSelected} onSelect={selectInstance} />
+			</motion.div>
+		)
+	} else {
+		listContent = (
+			<motion.div
+				key="play-sections"
+				initial={{ opacity: 0 }}
+				animate={{ opacity: 1 }}
+				exit={{ opacity: 0 }}
+				transition={LIST_FADE_TRANSITION}
+				className="space-y-4"
+			>
+				<InstanceCardActionsProvider actions={cardActions}>
+					<AnimatePresence initial={false} mode="popLayout">
+						{sections.map((section) => {
+							return (
+								<InstanceGroup key={section.key} section={section} hideHeader={filters.isFlatGrid}>
+									{filters.isFlatGrid && showBedrockCard ? (
+										<BedrockCard isSelected={isBedrockSelected} onSelect={selectInstance} />
+									) : null}
+								</InstanceGroup>
+							)
+						})}
+
+						{filters.isFlatGrid && sections.length === 0 && showBedrockCard ? (
+							<div className="grid grid-cols-1 gap-2.5 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
+								<BedrockCard isSelected={isBedrockSelected} onSelect={selectInstance} />
+							</div>
+						) : null}
+
+						{!filters.isFlatGrid && showBedrockCard ? (
+							<BedrockSection isSelected={isBedrockSelected} onSelect={selectInstance} />
+						) : null}
+					</AnimatePresence>
+				</InstanceCardActionsProvider>
+			</motion.div>
+		)
+	}
 
 	return (
 		<div className="@container space-y-4">
@@ -100,51 +162,7 @@ const PlayPageContent = () => {
 			) : (
 				<LayoutGroup>
 					<AnimatePresence initial={false} mode="popLayout">
-						{totalVisible === 0 && !showBedrockCard ? (
-							<PlayEmptyState
-								hasActiveFilters={filters.hasActiveFilters}
-								onResetFilters={filterActions.resetFilters}
-								onNewInstance={handleNewInstance}
-								onImportInstance={isAndroid ? undefined : handleImportInstance}
-							/>
-						) : (
-							<motion.div
-								key="play-sections"
-								initial={{ opacity: 0 }}
-								animate={{ opacity: 1 }}
-								exit={{ opacity: 0 }}
-								transition={LIST_FADE_TRANSITION}
-								className="space-y-4"
-							>
-								<InstanceCardActionsProvider actions={cardActions}>
-									<AnimatePresence initial={false} mode="popLayout">
-										{sections.map((section) => {
-											return (
-												<InstanceGroup
-													key={section.key}
-													section={section}
-													hideHeader={filters.isFlatGrid}
-												>
-													{filters.isFlatGrid && showBedrockCard ? (
-														<BedrockCard isSelected={isBedrockSelected} onSelect={selectInstance} />
-													) : null}
-												</InstanceGroup>
-											)
-										})}
-
-										{filters.isFlatGrid && sections.length === 0 && showBedrockCard ? (
-											<div className="grid grid-cols-1 gap-2.5 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
-												<BedrockCard isSelected={isBedrockSelected} onSelect={selectInstance} />
-											</div>
-										) : null}
-
-										{!filters.isFlatGrid && showBedrockCard ? (
-											<BedrockSection isSelected={isBedrockSelected} onSelect={selectInstance} />
-										) : null}
-									</AnimatePresence>
-								</InstanceCardActionsProvider>
-							</motion.div>
-						)}
+						{listContent}
 					</AnimatePresence>
 				</LayoutGroup>
 			)}

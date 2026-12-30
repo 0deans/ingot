@@ -57,9 +57,12 @@ const RemoteAccessCard = ({ server, lastContact, mutationsSupported }: RemoteAcc
 						return null
 					}
 					return (
-						<div key={id} className="grid items-baseline gap-1 @sm:grid-cols-[9rem_1fr] @sm:gap-3">
+						<div
+							key={id}
+							className="grid items-baseline gap-1 @sm:grid-cols-[minmax(9rem,12rem)_minmax(0,1fr)] @sm:gap-3"
+						>
 							<dt className="flex items-center gap-2 font-medium">
-								<Icon aria-hidden="true" className="size-3.5 text-muted-foreground" />
+								<Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
 								{t(`servers.remote.accessGroups.${id}`)}
 							</dt>
 							<dd className="pl-5.5 leading-relaxed wrap-anywhere text-muted-foreground @sm:pl-0">

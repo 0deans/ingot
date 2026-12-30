@@ -77,7 +77,7 @@ const NotificationsPopover = ({
 	}, [open, onClose])
 
 	const anchoredStyle = resolveCenteredTitlebarPopoverStyle(anchorRect, 432)
-	const fallbackClass = anchoredStyle ? "" : "top-11 right-4"
+	const fallbackClass = anchoredStyle ? "" : "top-11 right-3"
 	const emptyHeading =
 		filter === "unread" && notifications.length > 0
 			? t("shell.notifications.emptyUnread")
@@ -95,7 +95,7 @@ const NotificationsPopover = ({
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
 						transition={{ duration: 0.16 }}
-						className="dialog-below-titlebar fixed inset-x-0 bottom-0 cursor-default bg-black/25"
+						className="dialog-below-titlebar fixed inset-x-0 bottom-0 cursor-default bg-black/35 md:bg-black/25"
 					/>
 					<motion.div
 						role="dialog"
@@ -106,7 +106,7 @@ const NotificationsPopover = ({
 						exit={{ opacity: 0, y: -8, scale: 0.97 }}
 						transition={POPOVER_TRANSITION}
 						className={cn(
-							"ingot-glass-elevated fixed z-60 flex w-108 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl",
+							"ingot-glass-elevated fixed z-60 flex w-[min(27rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl",
 							fallbackClass,
 						)}
 					>
@@ -121,7 +121,7 @@ const NotificationsPopover = ({
 						/>
 
 						<AnimatedHeight>
-							<div className="custom-scrollbar max-h-80 overflow-x-hidden overflow-y-auto p-2">
+							<div className="custom-scrollbar max-h-[min(62dvh,22rem)] overflow-x-hidden overflow-y-auto p-2">
 								<AnimatePresence initial={false} mode="wait">
 									{filteredItems.length === 0 ? (
 										<motion.div

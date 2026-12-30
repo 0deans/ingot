@@ -77,7 +77,7 @@ const PairingActivePanel = ({
 					</span>
 					<span
 						className={cn(
-							"inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums",
+							"inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap tabular-nums",
 							isExpiringSoon
 								? "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300"
 								: "border-border bg-background/70 text-muted-foreground",
@@ -118,7 +118,10 @@ const PairingActivePanel = ({
 							</div>
 
 							<div className="flex min-w-0 items-center gap-2 rounded-xl border border-border/80 bg-background/75 px-3 py-2">
-								<code className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground/85 select-all">
+								<code
+									title={transientInvitation}
+									className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground/85 select-all"
+								>
 									{transientInvitation}
 								</code>
 								<Button
@@ -173,6 +176,9 @@ const PairingActivePanel = ({
 
 	if (attempt.state.phase === "comparing") {
 		const { peerId, sasCode, localConfirmed, peerConfirmed } = attempt.state
+		const sasHelpSegments = t("settings.remote.pairing.sasHelp", { peerId: "\u0000" }).split(
+			"\u0000",
+		)
 		let confirmLabel = t("settings.remote.pairing.confirmButton")
 		if (localConfirmed) {
 			confirmLabel = t("settings.remote.pairing.waitingForPeerConfirm")
@@ -189,7 +195,7 @@ const PairingActivePanel = ({
 					</div>
 					<span
 						className={cn(
-							"inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums",
+							"inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap tabular-nums",
 							isExpiringSoon
 								? "border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300"
 								: "border-border bg-background/70 text-muted-foreground",
@@ -218,12 +224,27 @@ const PairingActivePanel = ({
 						>
 							{sasCode}
 						</p>
-						<p className="text-xs leading-relaxed text-muted-foreground">
-							{t("settings.remote.pairing.sasHelp", { peerId })}
+						<p className="max-w-full text-xs leading-relaxed text-muted-foreground">
+							{sasHelpSegments.map((segment, index) => {
+								if (index === sasHelpSegments.length - 1) {
+									return segment
+								}
+								return (
+									<span key={index}>
+										{segment}
+										<code
+											title={peerId}
+											className="inline-block max-w-full truncate rounded bg-foreground/6 px-1 py-0.5 align-bottom font-mono text-[11px] text-foreground"
+										>
+											{peerId}
+										</code>
+									</span>
+								)
+							})}
 						</p>
 						<span
 							className={cn(
-								"mt-1 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+								"mt-1 inline-flex max-w-full items-center gap-1.5 rounded-xl border px-2.5 py-1 text-left text-[11px] leading-snug font-medium",
 								peerConfirmed
 									? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
 									: "border-primary/25 bg-primary/10 text-primary",
@@ -248,7 +269,7 @@ const PairingActivePanel = ({
 							size="sm"
 							disabled={controlsDisabled || localConfirmed}
 							onClick={onConfirmPairing}
-							className="cursor-pointer rounded-xl px-4 text-xs font-semibold"
+							className="h-auto min-h-8 max-w-full cursor-pointer rounded-xl px-4 py-1.5 text-center text-xs font-semibold whitespace-normal"
 						>
 							<CheckCircle2 className="size-3.5 shrink-0" />
 							<span>{confirmLabel}</span>
@@ -259,7 +280,7 @@ const PairingActivePanel = ({
 							variant="destructive"
 							disabled={controlsDisabled}
 							onClick={onRejectMismatch}
-							className="cursor-pointer rounded-xl px-3.5 text-xs"
+							className="h-auto min-h-8 max-w-full cursor-pointer rounded-xl px-3.5 py-1.5 text-center text-xs whitespace-normal"
 						>
 							<ShieldAlert className="size-3.5 shrink-0" />
 							<span>{t("settings.remote.pairing.mismatchButton")}</span>
@@ -339,7 +360,7 @@ const PairingActivePanel = ({
 			<div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3">
 				<div className="flex min-w-0 flex-1 items-center gap-2.5">
 					<CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-					<p className="min-w-0 flex-1 text-xs font-medium wrap-anywhere text-emerald-700 dark:text-emerald-300">
+					<p className="min-w-0 flex-1 text-xs font-medium wrap-break-word text-emerald-700 dark:text-emerald-300">
 						{t("settings.remote.pairing.pairedSuccess", { peerId: attempt.state.peerId })}
 					</p>
 				</div>

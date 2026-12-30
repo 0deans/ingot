@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Procesy w tle i gry",
+			"shortTitle": "Procesy",
 			"emptyTitle": "Brak aktywnych procesów",
 			"emptyDescription": "Uruchom instancję lub serwer albo zainstaluj zawartość, aby monitorować je tutaj.",
 			"stop": "Zatrzymaj",

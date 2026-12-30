@@ -2580,6 +2580,7 @@ dependencies = [
 name = "ingot-artifacts"
 version = "0.6.19"
 dependencies = [
+ "dotenvy",
  "flate2",
  "ingot-core",
  "ingot-test-support",

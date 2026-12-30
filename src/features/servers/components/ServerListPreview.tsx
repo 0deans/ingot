@@ -107,9 +107,11 @@ const ServerListPreview = ({
 				<ServerIcon core={core} src={icon} fallbackSize={26} />
 			</div>
 			<div className="min-w-0 flex-1">
-				<div className="flex flex-wrap items-baseline justify-between gap-x-2">
-					<p className="min-w-0 text-sm font-semibold wrap-anywhere">{name}</p>
-					<span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground tabular-nums">
+				<div className="flex min-w-0 items-baseline justify-between gap-x-2">
+					<p title={name} className="min-w-0 flex-1 truncate text-sm font-semibold">
+						{name}
+					</p>
+					<span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground tabular-nums">
 						{players && (
 							<PreviewHint
 								label={t("servers.overview.previewPlayers", {

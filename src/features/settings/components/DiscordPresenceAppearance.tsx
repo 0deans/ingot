@@ -59,6 +59,8 @@ const DiscordPresenceAppearance = ({
 	const exampleLoader = presetLoader || selectedInstance?.loader || "vanilla"
 	const exampleIcon = icon === "instance" ? getLoaderIconAsset(exampleLoader).src : "/ingot.svg"
 	const previewImage = imageUrl && failedImage !== imageUrl ? imageUrl : exampleIcon
+	const exampleInstanceText = t("settings.network.discordExampleInstance")
+	const exampleGameText = t("settings.network.discordExampleGame")
 
 	const fields = [
 		{
@@ -194,13 +196,19 @@ const DiscordPresenceAppearance = ({
 							alt=""
 							className="aspect-square w-[clamp(3.5rem,30%,6.25rem)] shrink-0 object-contain"
 						/>
-						<div className="grid min-w-0 flex-1 text-[0.75rem] leading-4 font-normal wrap-anywhere text-foreground">
-							<p className="text-[0.875rem] leading-4.5 font-semibold">Ingot</p>
+						<div className="grid min-w-0 flex-1 text-[0.75rem] leading-4 font-normal text-foreground">
+							<p title="Ingot" className="truncate text-[0.875rem] leading-4.5 font-semibold">
+								Ingot
+							</p>
 							<AnimatedCollapse show={!appearance?.hideInstanceName}>
-								<p>{t("settings.network.discordExampleInstance")}</p>
+								<p title={exampleInstanceText} className="truncate">
+									{exampleInstanceText}
+								</p>
 							</AnimatedCollapse>
 							<AnimatedCollapse show={!appearance?.hideGameVersion}>
-								<p>{t("settings.network.discordExampleGame")}</p>
+								<p title={exampleGameText} className="truncate">
+									{exampleGameText}
+								</p>
 							</AnimatedCollapse>
 							<AnimatedCollapse show={!appearance?.hideElapsedTime}>
 								<p className="mt-0.5 flex items-center gap-1 font-mono text-[0.6875rem] text-primary tabular-nums">

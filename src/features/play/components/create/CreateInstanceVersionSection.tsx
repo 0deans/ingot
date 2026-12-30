@@ -186,24 +186,22 @@ const CreateInstanceVersionSection = ({
 				<span className="text-xs font-medium text-foreground">
 					{t("instances.create.loaderLabel")}
 				</span>
-				<div
-					className={cn(
-						"grid grid-cols-1 gap-2",
-						availableLoaders.length > 1 && "@xs:grid-cols-2 @sm:grid-cols-3",
-					)}
-				>
+				<div className="grid grid-cols-2 gap-2 @sm:grid-cols-3">
 					{availableLoaders.map((item) => {
 						const isSelected = loader === item.id
+						const loaderLabel = formatLoaderLabel(item.id, t)
 						return (
 							<button
 								key={item.id}
 								type="button"
+								title={loaderLabel}
 								onClick={() => {
 									setShowAllVersions(false)
 									onLoaderChange(item.id)
 								}}
 								className={cn(
-									"flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors",
+									"flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors @sm:gap-2.5 @sm:px-3 @sm:py-2.5",
+									"@max-sm:last:odd:col-span-full @sm:last:nth-[3n+1]:col-span-full",
 									isSelected
 										? "border-primary bg-primary/10 text-foreground"
 										: "border-border bg-background/40 text-muted-foreground hover:border-border/80 hover:bg-muted/40 hover:text-foreground",
@@ -211,12 +209,10 @@ const CreateInstanceVersionSection = ({
 							>
 								<LoaderIcon loader={item.id} size={20} />
 								<div className="min-w-0 flex-1">
-									<div className="flex items-center gap-1.5">
-										<span className="truncate text-sm font-medium">
-											{formatLoaderLabel(item.id, t)}
-										</span>
+									<div className="flex min-w-0 items-center gap-1.5">
+										<span className="truncate text-xs font-medium @sm:text-sm">{loaderLabel}</span>
 										{item.badgeKey ? (
-											<span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+											<span className="shrink-0 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-primary">
 												{t(item.badgeKey)}
 											</span>
 										) : null}
@@ -230,7 +226,7 @@ const CreateInstanceVersionSection = ({
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<div className="flex flex-wrap items-center justify-between gap-2">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<span className="text-xs font-medium text-foreground">
 						{loader === "horizon"
 							? t("instances.create.horizonVersionLabel")
@@ -296,7 +292,7 @@ const CreateInstanceVersionSection = ({
 									"grid gap-1",
 									loader === "horizon"
 										? "grid-cols-1 @2xl:grid-cols-2"
-										: "grid-cols-2 @sm:grid-cols-3",
+										: "grid-cols-1 @xs:grid-cols-2 @xl:grid-cols-3",
 								)}
 							>
 								{displayedVersions.map((item) => {
@@ -305,29 +301,25 @@ const CreateInstanceVersionSection = ({
 										<button
 											key={item.id}
 											type="button"
+											title={item.label}
 											onClick={() => {
 												onGameVersionChange(item.id)
 											}}
 											className={cn(
 												"flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-xs transition-colors",
-												loader === "horizon" ? "min-h-8 py-1.5" : "h-8 md:h-7",
+												loader === "horizon"
+													? "h-8 last:odd:col-span-full"
+													: "h-8 md:h-7 @max-xl:last:odd:col-span-full @xl:last:nth-[3n+1]:col-span-full",
 												isSelected
 													? "bg-primary font-medium text-primary-foreground"
-													: "text-foreground/85 hover:bg-muted/60",
+													: "bg-foreground/3 text-foreground/85 hover:bg-muted/60",
 											)}
 										>
-											<span
-												className={cn(
-													"min-w-0",
-													loader === "horizon" ? "wrap-anywhere" : "truncate",
-												)}
-											>
-												{item.label}
-											</span>
+											<span className="min-w-0 truncate">{item.label}</span>
 											{item.type !== "release" ? (
 												<span
 													className={cn(
-														"ml-1 shrink-0 text-[10px]",
+														"ml-1 shrink-0 text-[10px] whitespace-nowrap",
 														isSelected ? "text-primary-foreground/80" : "text-muted-foreground",
 													)}
 												>
@@ -339,8 +331,8 @@ const CreateInstanceVersionSection = ({
 								})}
 							</div>
 							{filteredVersions.length > displayedVersions.length ? (
-								<div className="mt-1.5 flex items-center justify-between border-t border-border/50 px-1.5 pt-1.5 text-[11px] text-muted-foreground">
-									<span>
+								<div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/50 px-1.5 pt-1.5 text-[11px] text-muted-foreground">
+									<span className="min-w-0">
 										{t("instances.create.showingVersionsCount", {
 											shown: displayedVersions.length,
 											total: filteredVersions.length,
@@ -351,7 +343,7 @@ const CreateInstanceVersionSection = ({
 										onClick={() => {
 											setShowAllVersions(true)
 										}}
-										className="cursor-pointer font-semibold text-primary hover:underline"
+										className="shrink-0 cursor-pointer font-semibold whitespace-nowrap text-primary hover:underline"
 									>
 										{t("instances.create.showAllVersions")}
 									</button>

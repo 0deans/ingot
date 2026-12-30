@@ -75,7 +75,7 @@ const SidebarNavItem = ({
 					{badgeText ? (
 						<span
 							className={cn(
-								"relative z-10 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+								"relative z-10 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap",
 								badgeClass,
 							)}
 						>

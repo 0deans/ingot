@@ -71,7 +71,7 @@ const DockedLaunchBar = () => {
 				className={cn(
 					"flex min-h-17 flex-col items-stretch gap-2.5 px-3.5 py-2.5 @md:px-5",
 					isRunning
-						? "@2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-4 @2xl:py-3"
+						? "@3xl:flex-row @3xl:items-center @3xl:justify-between @3xl:gap-4 @3xl:py-3"
 						: "@md:flex-row @md:items-center @md:justify-between @md:gap-4 @md:py-3",
 				)}
 			>
@@ -79,8 +79,8 @@ const DockedLaunchBar = () => {
 
 				<div
 					className={cn(
-						"flex shrink-0 items-center gap-2",
-						isRunning ? "w-full @2xl:w-auto" : "w-full @md:w-auto",
+						"flex flex-wrap items-center justify-end gap-2",
+						isRunning ? "w-full @3xl:w-auto" : "w-full @md:w-auto",
 					)}
 				>
 					<LaunchBarStopControl
@@ -92,10 +92,7 @@ const DockedLaunchBar = () => {
 
 					{!hideLaunchButton ? (
 						<div
-							className={cn(
-								"flex flex-1 shrink-0",
-								isRunning ? "@2xl:flex-initial" : "@md:flex-initial",
-							)}
+							className={cn("flex flex-1", isRunning ? "@3xl:flex-initial" : "@md:flex-initial")}
 						>
 							<div className="inline-flex w-full shrink-0 items-stretch">
 								<Button

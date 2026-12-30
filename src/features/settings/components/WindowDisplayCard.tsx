@@ -44,27 +44,24 @@ export const WindowDisplayControls = ({
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-foreground/3 px-3.5 py-2.5">
-				<div className="flex min-w-0 flex-1 items-center gap-3">
-					<div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-foreground/5 text-primary">
-						<Maximize2 className="size-4" />
-					</div>
-					<div className="min-w-0">
-						<p className="text-[12.5px] font-medium text-foreground">
-							{t("settings.general.window.fullscreenTitle")}
-						</p>
-						<p className="text-[11px] leading-relaxed text-muted-foreground">
-							{t("settings.general.window.fullscreenDescription")}
-						</p>
-					</div>
+			<div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-xl border border-border bg-foreground/3 px-3 py-2.5 @sm:gap-x-3 @sm:gap-y-0.5 @sm:px-3.5">
+				<div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-foreground/5 text-primary @sm:row-span-2">
+					<Maximize2 className="size-4" />
 				</div>
-
-				<Switch
-					checked={value.fullscreen}
-					disabled={disabled}
-					onCheckedChange={handleToggleFullscreen}
-					aria-label={t("settings.general.window.fullscreenTitle")}
-				/>
+				<p className="min-w-0 text-[12.5px] font-medium text-foreground">
+					{t("settings.general.window.fullscreenTitle")}
+				</p>
+				<div className="shrink-0 @sm:row-span-2">
+					<Switch
+						checked={value.fullscreen}
+						disabled={disabled}
+						onCheckedChange={handleToggleFullscreen}
+						aria-label={t("settings.general.window.fullscreenTitle")}
+					/>
+				</div>
+				<p className="col-span-3 text-[11px] leading-relaxed text-muted-foreground @sm:col-span-1 @sm:col-start-2">
+					{t("settings.general.window.fullscreenDescription")}
+				</p>
 			</div>
 
 			<WindowResolutionControl

@@ -55,9 +55,11 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 
 	return (
 		<figure className="grid h-full min-w-0 grid-rows-[auto_1fr_auto] gap-3 rounded-xl border border-border bg-background/60 p-3">
-			<figcaption className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
-				<span className="font-medium">{label}</span>
-				<span className="ml-auto font-semibold tabular-nums">
+			<figcaption className="flex min-w-0 items-baseline justify-between gap-x-2 text-sm">
+				<span title={label} className="min-w-0 truncate font-medium">
+					{label}
+				</span>
+				<span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">
 					{active == null ? "—" : format(active)}
 				</span>
 			</figcaption>
@@ -127,12 +129,15 @@ const ServerMetricChart = ({ label, values, max, format }: ServerMetricChartProp
 				)}
 			</div>
 			<dl className="grid grid-cols-3 gap-2 border-t border-border pt-2 text-xs">
-				{summary.map(({ label, value }) => {
+				{summary.map(({ label: statLabel, value }) => {
+					const formatted = observed.length > 0 ? format(value) : "—"
 					return (
-						<div key={label} className="min-w-0 wrap-anywhere">
-							<dt className="text-muted-foreground">{label}</dt>
-							<dd className="font-medium tabular-nums">
-								{observed.length > 0 ? format(value) : "—"}
+						<div key={statLabel} className="min-w-0">
+							<dt title={statLabel} className="truncate text-muted-foreground">
+								{statLabel}
+							</dt>
+							<dd title={formatted} className="truncate font-medium tabular-nums">
+								{formatted}
 							</dd>
 						</div>
 					)

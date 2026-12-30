@@ -75,7 +75,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 					{!followTail && output && (
 						<Button
 							variant="outline"
-							className="min-h-11 pointer-fine:min-h-0"
+
 							onClick={() => {
 								setFollowTail(true)
 							}}
@@ -85,7 +85,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 					)}
 					<Button
 						variant="outline"
-						className="min-h-11 pointer-fine:min-h-0"
+
 						disabled={logs.isFetching}
 						onClick={() => {
 							void logs.refetch()
@@ -110,7 +110,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 					const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
 					setFollowTail(scrollHeight - scrollTop - clientHeight <= FOLLOW_TAIL_THRESHOLD_PX)
 				}}
-				className="custom-scrollbar h-[clamp(9rem,calc(100dvh-33rem),36rem)] min-w-0 overflow-auto overscroll-contain rounded-lg border border-border bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring @xl:h-[clamp(12rem,calc(100dvh-18rem),48rem)]"
+				className="custom-scrollbar h-[clamp(7.5rem,calc(100dvh-30.5rem),24rem)] min-w-0 overflow-auto overscroll-contain rounded-lg border border-border bg-background p-3 focus-visible:ring-2 focus-visible:ring-ring @xl:h-[clamp(10rem,calc(100dvh-24.5rem),38rem)]"
 			>
 				{logs.isPending && (
 					<p role="status" className="text-sm text-muted-foreground">
@@ -121,7 +121,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 					<p className="text-sm text-muted-foreground">{t("servers.console.noOutput")}</p>
 				)}
 				{output && (
-					<pre className="font-mono text-xs wrap-anywhere whitespace-pre-wrap">{output}</pre>
+					<pre className="font-mono text-xs wrap-break-word whitespace-pre-wrap">{output}</pre>
 				)}
 			</div>
 
@@ -131,7 +131,8 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 			>
 				<Input
 					aria-label={t("servers.console.command")}
-					className="min-h-11 min-w-0 font-mono pointer-fine:min-h-0"
+					placeholder={t("servers.remote.console.commandPlaceholder")}
+					className="min-w-0 font-mono"
 					disabled={!running}
 					readOnly={sendCommand.isPending}
 					autoComplete="off"
@@ -140,7 +141,7 @@ const ServerConsoleSession = ({ serverId, running }: ServerConsoleProps) => {
 						setCommand(event.currentTarget.value)
 					}}
 				/>
-				<Button type="submit" disabled={!canSubmit} className="min-h-11 pointer-fine:min-h-0">
+				<Button type="submit" disabled={!canSubmit}>
 					{t("servers.console.sendCommand")}
 				</Button>
 			</form>

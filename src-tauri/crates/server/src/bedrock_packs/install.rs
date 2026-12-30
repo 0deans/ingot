@@ -20,7 +20,11 @@ pub async fn install_bedrock_pack(
 
     let mut req = client.get(download_url);
     if download_url.contains("curseforge.com") {
-        req = req.header("x-api-key", ingot_artifacts::sources::CURSEFORGE_API_KEY);
+        if let Some(api_key) =
+            ingot_artifacts::sources::CURSEFORGE_API_KEY.filter(|key| !key.is_empty())
+        {
+            req = req.header("x-api-key", api_key);
+        }
     }
 
     let resp = req.send().await?;

@@ -38,7 +38,7 @@ const SettingsDraftGuard = ({ dirty, saving }: SettingsDraftGuardProps) => {
 				}
 			}}
 		>
-			<DialogContent showCloseButton={false}>
+			<DialogContent showCloseButton={false} className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{t("servers.settings.unsavedTitle")}</DialogTitle>
 					<DialogDescription>{t("servers.settings.unsavedDescription")}</DialogDescription>

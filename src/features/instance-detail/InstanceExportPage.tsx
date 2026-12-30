@@ -159,15 +159,15 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 				<Link
 					to="/instances/$instanceId/settings"
 					params={{ instanceId }}
-					className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground"
+					className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/6 hover:text-foreground @lg:w-fit"
 				>
-					<ArrowLeft className="size-3.5" />
+					<ArrowLeft className="size-3.5 shrink-0" />
 					<span>{t("instanceDetail.backToSettings")}</span>
 				</Link>
 			</div>
 
 			<AnimatedCollapse show={isRunning}>
-				<div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
+				<div className="flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-700 dark:text-amber-300">
 					<AlertTriangle className="size-4 shrink-0" />
 					<span>{t("instanceExport.runningWarning")}</span>
 				</div>
@@ -192,8 +192,8 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 
 			<ExportReportBanner report={report} />
 
-			<div className="ingot-glass-elevated sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
-				<span className="font-medium text-foreground">
+			<div className="flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-xs @lg:flex-row @lg:items-center @lg:justify-between">
+				<span className="min-w-0 font-medium text-foreground">
 					{t("instanceExport.stickySummary", {
 						count: selectedPaths.size,
 						size: formatExportBytes(selectedBytes),
@@ -204,7 +204,7 @@ const InstanceExportPage = ({ instanceId }: InstanceExportPageProps) => {
 					size="sm"
 					disabled={isExportDisabled}
 					onClick={handleExport}
-					className="h-8 rounded-xl text-xs"
+					className="h-8 w-full rounded-xl text-xs @lg:w-auto"
 				>
 					{exportButtonIcon}
 					<span>{exportButtonLabel}</span>

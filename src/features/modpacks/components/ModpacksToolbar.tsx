@@ -166,7 +166,7 @@ const ModpacksToolbar = () => {
 	return (
 		<div className="@container flex min-w-0 flex-col gap-3">
 			<header className="flex flex-wrap items-start justify-between gap-2">
-				<div>
+				<div className="min-w-0 flex-1">
 					<h1 className="text-lg font-semibold tracking-tight text-foreground">
 						{t("modpacks.title")}
 					</h1>
@@ -181,7 +181,7 @@ const ModpacksToolbar = () => {
 						onClick={() => {
 							void handleImportLocalPack()
 						}}
-						className="h-8 rounded-xl text-xs"
+						className="h-8 w-full justify-center rounded-xl text-xs sm:w-auto"
 					>
 						{installLocalPackMutation.isPending ? (
 							<Loader2 className="size-3.5 animate-spin" />
@@ -213,7 +213,7 @@ const ModpacksToolbar = () => {
 					updateSearch({ category: value })
 				}}
 				tone="emerald"
-				className="max-w-full"
+				className="max-w-full max-sm:w-full max-sm:[&_[role=tab]]:px-1.5"
 			/>
 
 			<SearchInput

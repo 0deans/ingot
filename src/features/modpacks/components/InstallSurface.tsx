@@ -52,13 +52,38 @@ const InstallSurface = ({ title, description, onClose, children }: InstallSurfac
 			onClick={() => {
 				handleOpenChange(false)
 			}}
-			className="shrink-0 cursor-pointer rounded-xl"
+			className="shrink-0 cursor-pointer rounded-lg bg-foreground/5 text-muted-foreground hover:text-foreground"
 		>
 			<X className="size-4" />
 		</Button>
 	)
 
-	if (breakpoint === "mobile") {
+	const mobile = breakpoint === "mobile"
+	const Header = mobile ? DrawerHeader : DialogHeader
+	const Title = mobile ? DrawerTitle : DialogTitle
+	const Description = mobile ? DrawerDescription : DialogDescription
+	const header = (
+		<Header className="gap-1.5 border-b border-border/70 px-4 pt-2 pb-3.5 text-left group-data-[swipe-axis=y]/drawer-popup:text-left md:gap-1.5 md:px-5 md:pt-3.5 md:pb-4">
+			<div className="flex min-w-0 items-center justify-between gap-2">
+				<Description
+					title={description}
+					className="min-w-0 truncate text-xs font-medium text-muted-foreground"
+				>
+					{description}
+				</Description>
+				{closeButton}
+			</div>
+			<Title
+				title={title}
+				aria-label={t("modpacks.installTitle", { name: title })}
+				className="line-clamp-2 min-w-0 text-base leading-snug font-semibold tracking-tight wrap-anywhere text-foreground"
+			>
+				{title}
+			</Title>
+		</Header>
+	)
+
+	if (mobile) {
 		return (
 			<Drawer
 				open={open}
@@ -67,13 +92,7 @@ const InstallSurface = ({ title, description, onClose, children }: InstallSurfac
 				showSwipeHandle
 			>
 				<DrawerContent className="mx-auto max-h-[88dvh] w-full max-w-lg rounded-t-2xl border-border bg-popover">
-					<DrawerHeader className="flex-row items-start justify-between gap-3 border-b border-border/70 px-4 pt-2 pb-3 text-left">
-						<div className="min-w-0">
-							<DrawerTitle className="wrap-break-word">{title}</DrawerTitle>
-							<DrawerDescription className="mt-0.5">{description}</DrawerDescription>
-						</div>
-						{closeButton}
-					</DrawerHeader>
+					{header}
 					{children}
 				</DrawerContent>
 			</Drawer>
@@ -90,13 +109,7 @@ const InstallSurface = ({ title, description, onClose, children }: InstallSurfac
 				showCloseButton={false}
 				className="flex max-h-[calc(100dvh-5rem)] w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-2xl sm:max-w-lg"
 			>
-				<DialogHeader className="flex-row items-start justify-between gap-3 border-b border-border px-5 py-4 text-left">
-					<div className="min-w-0">
-						<DialogTitle className="wrap-break-word">{title}</DialogTitle>
-						<DialogDescription className="mt-0.5">{description}</DialogDescription>
-					</div>
-					{closeButton}
-				</DialogHeader>
+				{header}
 				{children}
 			</DialogContent>
 		</Dialog>

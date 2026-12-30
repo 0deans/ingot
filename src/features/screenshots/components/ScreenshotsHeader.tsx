@@ -133,45 +133,46 @@ const ScreenshotsHeader = () => {
 	}, [openFolderMutation, selectedInstanceId, t])
 
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="flex flex-wrap items-start justify-between gap-3">
-				<div className="min-w-0 flex-1">
-					<h1 className="text-lg font-semibold tracking-tight text-foreground">
+		<div className="@container flex flex-col gap-3">
+			<div className="flex flex-col gap-1">
+				<div className="flex items-center justify-between gap-2">
+					<h1 className="min-w-0 truncate text-lg font-semibold tracking-tight text-foreground">
 						{t("screenshots.title")}
 					</h1>
-					<p className="mt-0.5 text-xs text-muted-foreground">{t("screenshots.subtitle")}</p>
-				</div>
 
-				<div className="flex shrink-0 items-center gap-2">
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={isFetching}
-						aria-label={t("screenshots.refreshAria")}
-						onClick={handleRefresh}
-						className="cursor-pointer rounded-xl px-3 text-xs"
-					>
-						<RefreshCw className={cn("size-3.5 shrink-0", isFetching && "animate-spin")} />
-						<span className="hidden sm:inline">{t("screenshots.refresh")}</span>
-					</Button>
-					{!isAndroid && selectedInstanceId !== null ? (
+					<div className="flex shrink-0 items-center gap-2">
 						<Button
 							type="button"
 							variant="outline"
 							size="sm"
-							onClick={handleOpenFolder}
+							disabled={isFetching}
+							aria-label={t("screenshots.refreshAria")}
+							title={t("screenshots.refresh")}
+							onClick={handleRefresh}
 							className="cursor-pointer rounded-xl px-3 text-xs"
 						>
-							<FolderOpen className="size-3.5 shrink-0" />
-							<span>{t("screenshots.openFolder")}</span>
+							<RefreshCw className={cn("size-3.5 shrink-0", isFetching && "animate-spin")} />
+							<span className="hidden sm:inline">{t("screenshots.refresh")}</span>
 						</Button>
-					) : null}
+						{!isAndroid && selectedInstanceId !== null ? (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={handleOpenFolder}
+								className="cursor-pointer rounded-xl px-3 text-xs"
+							>
+								<FolderOpen className="size-3.5 shrink-0" />
+								<span>{t("screenshots.openFolder")}</span>
+							</Button>
+						) : null}
+					</div>
 				</div>
+				<p className="text-xs text-muted-foreground">{t("screenshots.subtitle")}</p>
 			</div>
 
-			<div className="flex flex-wrap items-center gap-2">
-				<div className="min-w-52 flex-1">
+			<div className="grid grid-cols-[1.1fr_1fr] items-center gap-2 @2xl:grid-cols-[1fr_13rem_12rem]">
+				<div className="col-span-2 min-w-0 @2xl:col-span-1">
 					<SearchInput
 						value={searchQuery}
 						onChange={handleSearchChange}
@@ -183,8 +184,13 @@ const ScreenshotsHeader = () => {
 					value={selectedInstanceId ?? ALL_SOURCES_VALUE}
 					onValueChange={handleInstanceChange}
 				>
-					<SelectTrigger className="h-9 min-w-40 flex-1 rounded-xl text-xs sm:w-52 sm:flex-none md:h-8">
-						<SelectValue>{selectedSourceLabel}</SelectValue>
+					<SelectTrigger
+						title={selectedSourceLabel}
+						className="h-9 w-full min-w-0 rounded-xl text-xs md:h-8"
+					>
+						<SelectValue className="min-w-0 flex-1 truncate text-left">
+							{selectedSourceLabel}
+						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value={ALL_SOURCES_VALUE}>
@@ -207,8 +213,13 @@ const ScreenshotsHeader = () => {
 				</Select>
 
 				<Select value={sort} onValueChange={handleSortChange}>
-					<SelectTrigger className="h-9 min-w-36 flex-1 rounded-xl text-xs sm:w-44 sm:flex-none md:h-8">
-						<SelectValue>{sortLabels[sort]}</SelectValue>
+					<SelectTrigger
+						title={sortLabels[sort]}
+						className="h-9 w-full min-w-0 rounded-xl text-xs md:h-8"
+					>
+						<SelectValue className="min-w-0 flex-1 truncate text-left">
+							{sortLabels[sort]}
+						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value="date-desc">{t("screenshots.sorts.dateDesc")}</SelectItem>

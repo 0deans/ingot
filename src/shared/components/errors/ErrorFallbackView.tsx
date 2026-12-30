@@ -23,14 +23,16 @@ const ErrorFallbackView = ({ error, reset }: ErrorComponentProps) => {
 	const canNavigateHome = pathname !== "/"
 
 	return (
-		<div className="flex h-full min-h-80 w-full items-center justify-center p-4 md:p-6">
-			<ErrorFallbackCard
-				error={error}
-				scope="route"
-				routePath={pathname}
-				onRetry={handleRetry}
-				onGoHome={canNavigateHome ? handleGoHome : undefined}
-			/>
+		<div className="flex w-full flex-1 flex-col justify-center py-2 md:py-4">
+			<div className="my-auto flex w-full justify-center">
+				<ErrorFallbackCard
+					error={error}
+					scope="route"
+					routePath={pathname}
+					onRetry={handleRetry}
+					onGoHome={canNavigateHome ? handleGoHome : undefined}
+				/>
+			</div>
 		</div>
 	)
 }

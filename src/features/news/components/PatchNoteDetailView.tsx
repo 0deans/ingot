@@ -161,7 +161,7 @@ const PatchNoteDetailView = ({
 						href={externalUrl}
 						target="_blank"
 						rel="noreferrer"
-						className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 text-xs font-medium text-foreground transition-colors hover:bg-foreground/6"
+						className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 text-xs font-medium whitespace-nowrap text-foreground transition-colors hover:bg-foreground/6"
 					>
 						<span>{t("news.actions.viewOnMinecraftNet")}</span>
 						<ExternalLink className="size-3.5 shrink-0" />

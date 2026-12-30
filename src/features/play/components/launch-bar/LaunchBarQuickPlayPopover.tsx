@@ -71,25 +71,41 @@ const LaunchBarQuickPlayPopover = ({
 								</Button>
 							}
 						/>
-						<PopoverContent side="top" align="end" sideOffset={10} className="w-72 p-3">
+						<PopoverContent
+							side="top"
+							align="end"
+							sideOffset={10}
+							className="w-92 max-w-[calc(100vw-1.5rem)] p-3"
+						>
 							<div className="space-y-2.5">
-								<div className="flex items-center gap-1.5">
-									<Server className="size-3.5 shrink-0 text-muted-foreground" />
-									<Input
-										type="text"
-										value={serverAddress}
-										onChange={(e) => {
-											setServerAddress(e.target.value)
-										}}
-										placeholder={t("play.quickPlay.serverPlaceholder")}
-										className="h-7 flex-1 rounded-lg border-border bg-background/80 px-2 text-[11px] md:text-[11px]"
-									/>
+								<div className="flex flex-nowrap items-center gap-1.5">
+									<div className="relative min-w-0 flex-1">
+										<Server
+											aria-hidden="true"
+											className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+										/>
+										<Input
+											type="text"
+											value={serverAddress}
+											onChange={(e) => {
+												setServerAddress(e.target.value)
+											}}
+											onKeyDown={(e) => {
+												if (e.key === "Enter") {
+													e.preventDefault()
+													handleLaunchServer()
+												}
+											}}
+											placeholder={t("play.quickPlay.serverPlaceholder")}
+											className="h-8 w-full rounded-lg border-border bg-background/80 pr-2.5 pl-7 text-[11.5px] md:text-[11.5px]"
+										/>
+									</div>
 									<Button
 										type="button"
 										size="xs"
 										disabled={!serverAddress.trim()}
 										onClick={handleLaunchServer}
-										className="h-7 shrink-0 gap-1 rounded-lg px-2.5 text-[10px] font-semibold"
+										className="h-8 shrink-0 gap-1 rounded-lg px-2.5 text-[11px] font-semibold whitespace-nowrap"
 									>
 										<Play className="size-2.5 fill-current" />
 										<span>{t("common.join")}</span>
@@ -101,7 +117,7 @@ const LaunchBarQuickPlayPopover = ({
 										<p className="font-mono text-[9px] text-muted-foreground uppercase">
 											{t("play.quickPlay.recentWorlds")}
 										</p>
-										<div className="flex flex-wrap gap-1">
+										<div className="flex flex-col gap-1">
 											{worlds.slice(0, 3).map((world) => {
 												return (
 													<Button
@@ -109,13 +125,14 @@ const LaunchBarQuickPlayPopover = ({
 														type="button"
 														variant="outline"
 														size="xs"
+														title={world.displayName}
 														onClick={() => {
 															handleLaunchWorld(world.folderName)
 														}}
-														className="h-6 gap-1 rounded-md border-border bg-background/70 px-2 text-[10px] text-foreground hover:border-primary/40 hover:bg-primary/10"
+														className="h-7 w-full max-w-full justify-start gap-1.5 rounded-lg border-border bg-background/70 px-2.5 text-[11px] text-foreground hover:border-primary/40 hover:bg-primary/10"
 													>
-														<Globe className="size-2.5 text-primary" />
-														<span className="max-w-28 truncate">{world.displayName}</span>
+														<Globe className="size-3 shrink-0 text-primary" />
+														<span className="min-w-0 truncate">{world.displayName}</span>
 													</Button>
 												)
 											})}

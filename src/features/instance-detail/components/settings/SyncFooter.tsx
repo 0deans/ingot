@@ -138,7 +138,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 			) : null}
 
 			<div className="flex flex-wrap items-center justify-between gap-2.5">
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="grid w-full grid-cols-1 gap-2 @sm:flex @sm:w-auto @sm:flex-wrap @sm:items-center">
 					<Button
 						type="button"
 						variant="outline"
@@ -156,7 +156,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 								},
 							})
 						}}
-						className="h-8 rounded-xl text-xs"
+						className="h-8 w-full rounded-xl text-xs @sm:w-auto"
 					>
 						<Upload className="size-3.5" />
 						<span>{t("instanceSettings.sync.push")}</span>
@@ -178,7 +178,7 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 								},
 							})
 						}}
-						className="h-8 rounded-xl text-xs"
+						className="h-8 w-full rounded-xl text-xs @sm:w-auto"
 					>
 						<Download className="size-3.5" />
 						<span>{t("instanceSettings.sync.pull")}</span>
@@ -204,9 +204,12 @@ const SyncFooter = ({ instanceId, disabled }: SyncFooterProps) => {
 					}}
 					className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-1 py-1 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
 				>
-					<span>{t("instanceSettings.sync.advancedExport")}</span>
+					<span className="min-w-0">{t("instanceSettings.sync.advancedExport")}</span>
 					<ChevronDown
-						className={cn("size-4 transition-transform duration-200", showAdvanced && "rotate-180")}
+						className={cn(
+							"size-4 shrink-0 transition-transform duration-200",
+							showAdvanced && "rotate-180",
+						)}
 					/>
 				</button>
 

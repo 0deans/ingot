@@ -58,7 +58,7 @@ const MobileMoreSheet = ({
 						animate={{ y: 0 }}
 						exit={{ y: "100%" }}
 						transition={{ type: "spring", stiffness: 380, damping: 34 }}
-						className="ingot-glass-elevated relative z-10 w-full rounded-t-3xl px-4 pt-3 pb-6 shadow-2xl"
+						className="ingot-glass-elevated relative z-10 w-full rounded-t-3xl px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
 					>
 						<div className="mx-auto mb-3 h-1 w-10 rounded-full bg-foreground/20" />
 						<div className="mb-3 flex items-center justify-between gap-3 px-1">
@@ -81,10 +81,12 @@ const MobileMoreSheet = ({
 								const isActive = isNavItemActive(currentPath, item.path)
 								const isLastOddItem = items.length % 2 === 1 && index === items.length - 1
 								const badgeText = item.badgeKey ? t(item.badgeKey) : undefined
+								const label = t(item.labelKey)
 								return (
 									<Link
 										key={item.path}
 										to={item.path}
+										title={label}
 										onClick={() => {
 											if (onNavigate) {
 												onNavigate(item.path)
@@ -100,8 +102,11 @@ const MobileMoreSheet = ({
 										)}
 									>
 										<Icon className="size-4 shrink-0 text-primary" />
-										<span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-tight font-medium">
-											{t(item.labelKey)}
+										<span
+											title={label}
+											className="min-w-0 flex-1 truncate text-[12.5px] leading-tight font-medium"
+										>
+											{label}
 										</span>
 										{badgeText ? (
 											<span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-primary">

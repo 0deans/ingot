@@ -146,14 +146,14 @@ const WorldsHeader = () => {
 	return (
 		<div className="flex flex-col gap-3">
 			<div className="flex flex-wrap items-start justify-between gap-3">
-				<div className="min-w-0 flex-1">
+				<div className="min-w-48 flex-1">
 					<h1 className="text-lg font-semibold tracking-tight text-foreground">
 						{t("worlds.title")}
 					</h1>
 					<p className="mt-0.5 text-xs text-muted-foreground">{t("worlds.subtitle")}</p>
 				</div>
 
-				<div className="flex shrink-0 items-center gap-2">
+				<div className="flex w-full items-center gap-2 sm:w-auto">
 					<Button
 						type="button"
 						variant="outline"
@@ -172,7 +172,7 @@ const WorldsHeader = () => {
 						onClick={() => {
 							setImportOpen(true)
 						}}
-						className="cursor-pointer rounded-xl px-3 text-xs"
+						className="flex-1 cursor-pointer rounded-xl px-3 text-xs sm:flex-none"
 					>
 						<Upload className="size-3.5 shrink-0" />
 						<span>{t("worlds.importWorld")}</span>
@@ -181,7 +181,7 @@ const WorldsHeader = () => {
 			</div>
 
 			<div className="flex flex-wrap items-center gap-2">
-				<div className="min-w-52 flex-1">
+				<div className="max-w-full min-w-64 flex-1">
 					<SearchInput
 						value={searchQuery}
 						onChange={handleSearchChange}
@@ -193,8 +193,13 @@ const WorldsHeader = () => {
 					value={selectedInstanceId ?? ALL_INSTANCES_VALUE}
 					onValueChange={handleInstanceChange}
 				>
-					<SelectTrigger className="h-9 min-w-40 flex-1 rounded-xl text-xs sm:w-48 sm:flex-none md:h-8">
-						<SelectValue>{selectedInstanceLabel}</SelectValue>
+					<SelectTrigger
+						title={selectedInstanceLabel}
+						className="h-9 min-w-40 flex-1 rounded-xl text-xs sm:w-48 sm:flex-none md:h-8"
+					>
+						<SelectValue className="min-w-0 flex-1 truncate text-left">
+							{selectedInstanceLabel}
+						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value={ALL_INSTANCES_VALUE}>
@@ -218,8 +223,13 @@ const WorldsHeader = () => {
 				</Select>
 
 				<Select value={sort} onValueChange={handleSortChange}>
-					<SelectTrigger className="h-9 min-w-36 flex-1 rounded-xl text-xs sm:w-44 sm:flex-none md:h-8">
-						<SelectValue>{sortLabels[sort]}</SelectValue>
+					<SelectTrigger
+						title={sortLabels[sort]}
+						className="h-9 min-w-36 flex-1 rounded-xl text-xs sm:w-auto sm:max-w-64 sm:min-w-44 sm:flex-none md:h-8"
+					>
+						<SelectValue className="min-w-0 flex-1 truncate text-left">
+							{sortLabels[sort]}
+						</SelectValue>
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value="lastPlayed-desc">{t("worlds.sorts.lastPlayedDesc")}</SelectItem>
@@ -237,7 +247,7 @@ const WorldsHeader = () => {
 					options={modeOptions}
 					tone="emerald"
 					layoutId="worlds-mode-tabs"
-					className="w-full overflow-x-auto sm:w-fit"
+					className="flex w-full sm:inline-flex sm:w-fit [&_button]:px-2 [&_button]:text-[11.5px] sm:[&_button]:px-2.5 sm:[&_button]:text-xs"
 				/>
 			</div>
 

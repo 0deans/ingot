@@ -237,15 +237,15 @@ const InstanceDetailLayout = ({ instanceId }: InstanceDetailLayoutProps) => {
 			/>
 
 			<AnimatedCollapse show={showVersionIncompleteBanner} innerClassName="pt-3">
-				<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs">
-					<div className="flex min-w-0 items-center gap-2.5 text-amber-700 dark:text-amber-300">
-						<AlertTriangle className="size-4 shrink-0" />
+				<div className="flex flex-col gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs @lg:flex-row @lg:items-center @lg:justify-between">
+					<div className="flex min-w-0 flex-1 items-start gap-2.5 text-amber-700 dark:text-amber-300">
+						<AlertTriangle className="mt-0.5 size-4 shrink-0" />
 						<span className="font-medium">{t("instanceDetail.versionIncompleteBanner")}</span>
 					</div>
 					<Link
 						to="/instances/$instanceId/version"
 						params={{ instanceId }}
-						className="inline-flex h-8 shrink-0 items-center rounded-lg border border-amber-500/35 bg-background/80 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-background"
+						className="inline-flex h-8 w-full shrink-0 items-center justify-center rounded-lg border border-amber-500/35 bg-background/80 px-3 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-background @lg:w-auto"
 					>
 						{t("instanceDetail.reviewRecovery")}
 					</Link>

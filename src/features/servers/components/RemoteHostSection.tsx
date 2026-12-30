@@ -189,22 +189,28 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 								}}
 								resetScroll={false}
 								aria-label={`${server.displayName} (${hostName})`}
-								className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/60 px-3 py-2.5 text-left transition-colors hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
+								className="flex flex-col gap-2 rounded-xl border border-border bg-background/60 px-3 py-2.5 text-left transition-colors hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-ring @xl/host:flex-row @xl/host:items-center @xl/host:justify-between"
 							>
-								<div className="flex min-w-0 items-center gap-2.5">
+								<div className="flex min-w-0 flex-1 items-center gap-2.5">
 									<span className="grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/6 text-primary">
 										<Server aria-hidden="true" className="size-4" />
 									</span>
-									<div className="min-w-0">
-										<p className="text-sm font-medium wrap-anywhere text-foreground">
+									<div className="min-w-0 flex-1">
+										<p
+											title={server.displayName}
+											className="truncate text-sm font-medium text-foreground"
+										>
 											{server.displayName}
 										</p>
-										<p className="font-mono text-[11px] wrap-anywhere text-muted-foreground">
+										<p
+											title={server.serverId}
+											className="truncate font-mono text-[11px] text-muted-foreground"
+										>
 											{server.serverId}
 										</p>
 									</div>
 								</div>
-								<div className="flex flex-wrap items-center gap-2">
+								<div className="flex shrink-0 flex-wrap items-center gap-2 pl-10 @xl/host:pl-0">
 									<RemoteGrantBadge grant={server.effectiveGrant} />
 									<RemoteStatusBadge status={server.lifecycleState} />
 								</div>
@@ -229,47 +235,31 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 					onClick={() => {
 						togglePeerExpanded(peer.peerId)
 					}}
-					className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring @xl/host:flex-1"
+					className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-ring @xl/host:flex-1 @xl/host:gap-y-0.5"
 				>
-					<span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+					<span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary @xl/host:row-span-2">
 						<Laptop aria-hidden="true" className="size-5" />
 					</span>
 					<span className="min-w-0 flex-1">
-						<span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-							<span className="min-w-0 text-sm font-semibold wrap-anywhere text-foreground">
-								{hostName}
-							</span>
-							<span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-								<span
-									className={cn(
-										"inline-flex items-center gap-1.5 font-medium wrap-anywhere",
-										session.state === "connected" && "text-primary",
-										session.state === "connecting" && "text-warning",
-									)}
-								>
-									<span className="size-1.5 shrink-0 rounded-full bg-current" />
-									{t(`servers.remote.connection.${session.state}`)}
-								</span>
-								{session.state !== "disconnected" && (
-									<span className="border-l border-border pl-1.5 wrap-anywhere">
-										{t(getPathLabelKey(session.pathKind))}
-									</span>
-								)}
-							</span>
+						<span title={hostName} className="block truncate text-sm font-semibold text-foreground">
+							{hostName}
 						</span>
 						{peer.displayName && (
 							<span
 								title={peer.peerId}
-								className="mt-1 block truncate font-mono text-[11px] text-muted-foreground"
+								className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground"
 							>
 								{peer.peerId}
 							</span>
 						)}
-						<span className="mt-1 block text-xs wrap-anywhere text-muted-foreground">
-							{lastContactText}
-						</span>
 					</span>
-					<span className="shrink-0 text-muted-foreground @xl/host:order-first">
+					<span
+						title={lastContactText}
+						className="col-span-full row-start-2 text-xs text-muted-foreground @xl/host:col-span-1 @xl/host:col-start-2"
+					>
+						{lastContactText}
+					</span>
+					<span className="col-start-3 row-start-1 text-muted-foreground @xl/host:row-span-2">
 						{expanded ? (
 							<ChevronDown aria-hidden="true" className="size-4" />
 						) : (
@@ -278,55 +268,77 @@ const RemoteHostSection = ({ peer }: RemoteHostSectionProps) => {
 					</span>
 				</button>
 
-				<div className="flex shrink-0 items-center gap-2">
-					{isConnected && (
-						<>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								disabled={serversQuery.isFetching}
-								onClick={() => {
-									void serversQuery.refetch()
-								}}
-								className="size-10 @xl/host:size-8"
-								aria-label={t("servers.remote.refreshHost", { host: hostName })}
-							>
-								<RefreshCw aria-hidden="true" />
-							</Button>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								className="h-10 flex-1 @xl/host:h-8 @xl/host:flex-initial"
-								onClick={() => {
-									if (session.sessionId !== null) {
-										void disconnectPeer(peer.peerId, session.sessionId)
-									}
-								}}
-							>
-								<Unplug aria-hidden="true" />
-								{t("servers.remote.disconnect")}
-							</Button>
-						</>
-					)}
-					{!isConnected && (
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							className="h-10 w-full @xl/host:h-8 @xl/host:w-auto"
-							disabled={session.state === "connecting"}
-							onClick={() => {
-								void connectPeer(peer.peerId)
-							}}
+				<div className="flex flex-wrap items-center justify-between gap-2 @xl/host:flex-col @xl/host:items-end">
+					<span className="inline-flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+						<span
+							className={cn(
+								"inline-flex items-center gap-1.5 font-medium",
+								session.state === "connected" && "text-primary",
+								session.state === "connecting" && "text-warning",
+							)}
 						>
-							<Plug aria-hidden="true" />
-							{session.state === "connecting"
-								? t("servers.remote.connection.connecting")
-								: t("servers.remote.connect")}
-						</Button>
-					)}
+							<span className="size-1.5 shrink-0 rounded-full bg-current" />
+							{t(`servers.remote.connection.${session.state}`)}
+						</span>
+						{session.state !== "disconnected" && (
+							<>
+								<span aria-hidden="true" className="text-border">
+									·
+								</span>
+								<span>{t(getPathLabelKey(session.pathKind))}</span>
+							</>
+						)}
+					</span>
+					<div className="flex items-center gap-2">
+						{isConnected && (
+							<>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									disabled={serversQuery.isFetching}
+									onClick={() => {
+										void serversQuery.refetch()
+									}}
+									className="size-8"
+									aria-label={t("servers.remote.refreshHost", { host: hostName })}
+								>
+									<RefreshCw aria-hidden="true" />
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									className="h-8 rounded-xl text-xs"
+									onClick={() => {
+										if (session.sessionId !== null) {
+											void disconnectPeer(peer.peerId, session.sessionId)
+										}
+									}}
+								>
+									<Unplug aria-hidden="true" />
+									{t("servers.remote.disconnect")}
+								</Button>
+							</>
+						)}
+						{!isConnected && (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								className="h-8 rounded-xl text-xs"
+								disabled={session.state === "connecting"}
+								onClick={() => {
+									void connectPeer(peer.peerId)
+								}}
+							>
+								<Plug aria-hidden="true" />
+								{session.state === "connecting"
+									? t("servers.remote.connection.connecting")
+									: t("servers.remote.connect")}
+							</Button>
+						)}
+					</div>
 				</div>
 			</div>
 

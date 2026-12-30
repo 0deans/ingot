@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Processus d'arrière-plan et de jeu",
+			"shortTitle": "Processus",
 			"emptyTitle": "Aucun processus actif",
 			"emptyDescription": "Lancez une instance ou un serveur, ou installez du contenu pour le suivre ici.",
 			"stop": "Arrêter",

@@ -199,7 +199,7 @@ const VersionInstallDrawer = ({
 
 	return (
 		<InstallSurface
-			title={t("modpacks.installTitle", { name: item.title })}
+			title={item.title}
 			description={formatContentSource(item.source, t)}
 			onClose={onClose}
 		>
@@ -249,9 +249,10 @@ const VersionInstallDrawer = ({
 								>
 									<SelectTrigger
 										aria-label={t("modpacks.targetInstance")}
-										className="h-9 w-full rounded-xl"
+										title={selectedInstance?.name}
+										className="h-9 w-full min-w-0 rounded-xl"
 									>
-										<SelectValue>
+										<SelectValue className="min-w-0 flex-1 truncate text-left">
 											{selectedInstance?.name ?? t("modpacks.selectInstance")}
 										</SelectValue>
 									</SelectTrigger>
@@ -334,7 +335,7 @@ const VersionInstallDrawer = ({
 				</AnimatedCollapse>
 
 				<AnimatedCollapse show={showReplacement}>
-					<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/8 p-3.5">
+					<div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/8 p-3.5 sm:items-center">
 						<div className="min-w-0 flex-1">
 							<p id="install-replace-label" className="text-xs font-semibold text-foreground">
 								{t("modpacks.replaceExisting")}

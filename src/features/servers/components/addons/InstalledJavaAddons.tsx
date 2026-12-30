@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
+import { RefreshCw } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { InstalledPlugin, PluginUpdate } from "@/bindings"
@@ -19,7 +20,7 @@ import AddonRow from "@/features/servers/components/addons/AddonRow"
 import RemoveAddonDialog from "@/features/servers/components/addons/RemoveAddonDialog"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import { formatContentSource } from "@/shared/i18n/domainLabels"
-import { formatBytes, formatList } from "@/shared/i18n/formatters"
+import { formatBytes, formatList, formatNumber } from "@/shared/i18n/formatters"
 import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
 import { toast } from "@/shared/ui/sonner"
@@ -57,6 +58,7 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 	const hasTrackedAddons = plugins.some((plugin) => {
 		return Boolean(plugin.source)
 	})
+	const updateLabel = updates.isPending ? t("common.loading") : t("servers.addons.checkUpdates")
 	const pending =
 		install.isPending || toggle.isPending || remove.isPending || installCompanion.isPending
 	const canManage = canChange && !pending
@@ -120,17 +122,33 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 
 	return (
 		<div className="flex min-w-0 flex-col gap-3">
-			<div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-				<h3 className="text-sm font-semibold">{t("servers.addons.installedAddons")}</h3>
+			<div className="flex min-w-0 items-center justify-between gap-2">
+				<div className="flex min-w-0 items-center gap-2">
+					<h3
+						title={t("servers.addons.installedAddons")}
+						className="truncate text-sm font-semibold"
+					>
+						{t("servers.addons.installedAddons")}
+					</h3>
+					{installed.isSuccess && (
+						<span className="shrink-0 rounded-full bg-foreground/8 px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+							{formatNumber(plugins.length, locale)}
+						</span>
+					)}
+				</div>
 				{hasTrackedAddons && (
 					<Button
 						type="button"
 						variant="outline"
 						disabled={updates.isPending}
 						onClick={checkUpdates}
-						className="min-h-11 pointer-fine:min-h-0"
+						aria-label={updateLabel}
+						title={updateLabel}
+						aria-busy={updates.isPending}
+						className="shrink-0 rounded-xl text-xs @max-lg:size-9 @max-lg:p-0 [&[aria-busy=true]>svg]:motion-safe:animate-spin"
 					>
-						{updates.isPending ? t("common.loading") : t("servers.addons.checkUpdates")}
+						<RefreshCw aria-hidden="true" className="size-4" />
+						<span className="hidden @lg:inline">{updateLabel}</span>
 					</Button>
 				)}
 			</div>
@@ -199,7 +217,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 												onClick={() => {
 													updatePlugin(plugin, update)
 												}}
-												className="min-h-11 pointer-fine:min-h-0"
 											>
 												{t("servers.addons.updateTo", {
 													version: update.latest.versionNumber,
@@ -213,7 +230,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 											onClick={() => {
 												togglePlugin(plugin.fileName, !plugin.enabled)
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
 										>
 											{plugin.enabled ? t("common.disable") : t("common.enable")}
 										</Button>
@@ -225,7 +241,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 												remove.reset()
 												setRemoving({ name: plugin.name, fileName: plugin.fileName })
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
 										>
 											{t("servers.addons.remove")}
 										</Button>
@@ -269,7 +284,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 													})
 												}
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
 										>
 											{companion.fileName ? t("servers.addons.update") : t("common.install")}
 										</Button>
@@ -284,7 +298,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 													togglePlugin(companion.fileName, !companion.enabled)
 												}
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
 										>
 											{companion.enabled ? t("common.disable") : t("common.enable")}
 										</Button>
@@ -303,7 +316,6 @@ const InstalledJavaAddons = ({ serverId, canChange, onBrowse }: InstalledJavaAdd
 													})
 												}
 											}}
-											className="min-h-11 pointer-fine:min-h-0"
 										>
 											{t("servers.addons.remove")}
 										</Button>

@@ -6,6 +6,27 @@ export interface ActiveTabIndicatorState {
 	shouldAnimate: boolean
 }
 
+const revealActiveTab = (container: HTMLElement, tab: HTMLElement, animate: boolean) => {
+	const viewport = container.clientWidth
+	if (!viewport || container.scrollWidth <= viewport) {
+		return
+	}
+
+	// Keep the selected label clear of the scroll-fade mask on either edge.
+	const inset = 14
+	const start = tab.offsetLeft
+	const end = start + tab.offsetWidth
+	const visibleStart = container.scrollLeft + inset
+	const visibleEnd = container.scrollLeft + viewport - inset
+	if (start >= visibleStart && end <= visibleEnd) {
+		return
+	}
+
+	const left = start - (viewport - tab.offsetWidth) / 2
+	const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+	container.scrollTo({ left, behavior: smooth ? "smooth" : "instant" })
+}
+
 export const useActiveTabIndicator = <E extends HTMLElement = HTMLDivElement>(
 	activeKey: string,
 ) => {
@@ -33,6 +54,9 @@ export const useActiveTabIndicator = <E extends HTMLElement = HTMLDivElement>(
 		}
 		const left = activeEl.offsetLeft
 		const width = activeEl.offsetWidth
+		if (containerRef.current) {
+			revealActiveTab(containerRef.current, activeEl, animate)
+		}
 		setIndicator((prev) => {
 			if (prev && prev.left === left && prev.width === width && prev.shouldAnimate === animate) {
 				return prev

@@ -41,6 +41,7 @@ import { useRemoteConnectionBridge } from "@/features/servers/hooks/useRemoteCon
 import { useRemoteConnectionStore } from "@/features/servers/stores/remoteConnectionStore"
 import { Route as serverRoute } from "@/routes/servers"
 import { Route as creationRoute } from "@/routes/servers/new"
+import { successfulRemoteOperation } from "./remote-operation.fixture"
 
 const { rpc, connectionListeners, streamListeners, emitConnectionChanged, emitStreamEvent } =
 	vi.hoisted(() => {
@@ -1194,14 +1195,15 @@ describe("remote servers workspace & isolation", () => {
 		expect(screen.queryByText("Running Start…")).toBeNull()
 
 		// Resolve Alpha's pending promise cleanly, go back to Beta and test UncertainOutcome -> manual Check status without auto-retry.
-		resolveAlphaStart?.({
-			operationId: opId1,
-			serverId: SHARED_SERVER_ID,
-			action: "start",
-			status: { kind: "succeeded" },
-			acceptedAtUnixMs: 1_700_000_000_000,
-			completedAtUnixMs: 1_700_000_000_500,
-		})
+		resolveAlphaStart?.(
+			successfulRemoteOperation({
+				sessionId: "sess-alpha-1",
+				peerId: PEER_ALPHA,
+				operationId: opId1,
+				serverId: SHARED_SERVER_ID,
+				actionCategory: "start",
+			}),
+		)
 
 		await user.click(screen.getByRole("link", { name: "Back to servers" }))
 		await user.click(
@@ -1223,14 +1225,15 @@ describe("remote servers workspace & isolation", () => {
 		const betaOpId = rpc.remote.run_remote_action.mock.calls[1][2]
 		expect(betaOpId).not.toBe(opId1)
 
-		rpc.remote.get_remote_operation.mockResolvedValueOnce({
-			operationId: betaOpId,
-			serverId: SHARED_SERVER_ID,
-			action: "sleep",
-			status: { kind: "succeeded" },
-			acceptedAtUnixMs: 1_700_000_001_000,
-			completedAtUnixMs: 1_700_000_001_200,
-		})
+		rpc.remote.get_remote_operation.mockResolvedValueOnce(
+			successfulRemoteOperation({
+				sessionId: "sess-beta-1",
+				peerId: PEER_BETA,
+				operationId: betaOpId,
+				serverId: SHARED_SERVER_ID,
+				actionCategory: "sleep",
+			}),
+		)
 		await user.click(screen.getByRole("button", { name: "Check status" }))
 		expect(rpc.remote.get_remote_operation).toHaveBeenCalledWith("sess-beta-1", betaOpId)
 		expect(rpc.remote.run_remote_action).toHaveBeenCalledTimes(2)
@@ -1358,6 +1361,7 @@ describe("remote servers workspace & isolation", () => {
 					operationId,
 					serverId,
 					actionCategory: "restart",
+					outcomeDetail: null,
 					status: { kind: "partial", reason: "conflict" },
 					issuedAtUnixMs: 1_700_000_000_000,
 					createdAtUnixMs: 1_700_000_000_000,

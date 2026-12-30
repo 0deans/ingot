@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "后台与游戏进程",
+			"shortTitle": "进程",
 			"emptyTitle": "无活动进程",
 			"emptyDescription": "启动实例、服务器或安装内容后可在此监控。",
 			"stop": "停止",

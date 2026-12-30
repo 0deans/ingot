@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "백그라운드 및 게임 프로세스",
+			"shortTitle": "프로세스",
 			"emptyTitle": "활성 프로세스가 없습니다",
 			"emptyDescription": "인스턴스나 서버를 실행하거나 콘텐츠를 설치하면 여기에서 모니터링할 수 있습니다.",
 			"stop": "중지",

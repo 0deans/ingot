@@ -189,7 +189,7 @@ const InstanceCardMenu = ({
 				align="end"
 				sideOffset={6}
 				collisionPadding={12}
-				className="w-52"
+				className="w-max max-w-[calc(100vw-2rem)] min-w-52"
 				onClick={(e) => {
 					e.stopPropagation()
 				}}

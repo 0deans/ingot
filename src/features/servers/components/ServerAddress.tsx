@@ -52,9 +52,11 @@ const ServerAddress = ({ name, port, host, address: publicAddress }: ServerAddre
 			)}
 		>
 			<span className="flex w-full min-w-0 items-center justify-between gap-3 motion-safe:transition-transform motion-safe:group-active/button:scale-[0.98]">
-				<span className="grid min-w-0 gap-0.5 text-xs">
-					<span className="leading-tight wrap-anywhere">{name}</span>
-					<span className="font-mono leading-tight wrap-anywhere text-muted-foreground">
+				<span className="grid min-w-0 flex-1 gap-0.5 text-xs">
+					<span title={name} className="truncate leading-tight">
+						{name}
+					</span>
+					<span title={address} className="truncate font-mono leading-tight text-muted-foreground">
 						{address}
 					</span>
 				</span>

@@ -84,6 +84,7 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 						type="button"
 						variant="outline"
 						size="sm"
+						data-overlay-trigger="play-filters"
 						aria-label={t("play.toolbar.filtersAndViewAria")}
 						className={cn(
 							"h-8 shrink-0 gap-1.5 rounded-xl border-border bg-background/80 px-2.5 text-xs font-medium text-foreground/85 hover:bg-foreground/8 dark:border-border dark:bg-background/80 dark:hover:bg-foreground/10",
@@ -104,7 +105,7 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 			<PopoverContent
 				align="center"
 				sideOffset={8}
-				className="w-76 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-popover/95 p-3 shadow-xl backdrop-blur-xl"
+				className="w-88 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-popover/95 p-3 shadow-xl backdrop-blur-xl"
 			>
 				<div className="space-y-3">
 					<PopoverSection label={t("play.toolbar.sortLabel")} bordered={false}>
@@ -116,6 +117,7 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 									<FilterOptionButton
 										key={option.value}
 										isActive={isActive}
+										title={option.label}
 										onClick={() => {
 											actions.setSortBy(option.value)
 										}}
@@ -142,6 +144,7 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 									<FilterOptionButton
 										key={option.value}
 										isActive={isActive}
+										title={option.label}
 										onClick={() => {
 											actions.setGroupBy(option.value)
 										}}
@@ -175,13 +178,14 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 									<FilterOptionButton
 										key={option.value}
 										isActive={state.tag === option.value}
-										className="inline-flex h-7 px-2"
+										title={option.label}
+										className="inline-flex h-7 max-w-full shrink-0 px-2 whitespace-nowrap"
 										onClick={() => {
 											actions.setTag(option.value)
 										}}
 									>
 										<TagSwatch option={option} />
-										<span>{option.label}</span>
+										<span className="min-w-0 truncate">{option.label}</span>
 									</FilterOptionButton>
 								)
 							})}
@@ -205,6 +209,7 @@ const PlayViewPopover = ({ customTags }: PlayViewPopoverProps) => {
 										<FilterOptionButton
 											key={option.value}
 											isActive={state.engine === option.value}
+											title={option.label}
 											className="justify-center"
 											onClick={() => {
 												actions.setEngine(option.value)

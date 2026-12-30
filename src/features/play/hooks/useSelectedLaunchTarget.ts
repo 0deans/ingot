@@ -53,6 +53,7 @@ export interface SelectedLaunchTargetActions {
 }
 
 export interface UseSelectedLaunchTargetResult {
+	isStopping: boolean
 	target: SelectedLaunchTarget | null
 	actions: SelectedLaunchTargetActions
 }
@@ -205,5 +206,5 @@ export const useSelectedLaunchTarget = (): UseSelectedLaunchTargetResult => {
 		}
 	}, [cancelLaunch, launch, stop, stopProcess])
 
-	return { target, actions }
+	return { target, actions, isStopping: killMutation.isPending || killProcessMutation.isPending }
 }

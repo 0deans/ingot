@@ -16,6 +16,7 @@ import {
 import { systemMemoryQueryOptions } from "@/features/settings/api/settingsApi"
 import { getApiErrorMessage } from "@/shared/api/apiError"
 import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import SearchableSelect, { type SearchableSelectOption } from "@/shared/ui/searchable-select"
@@ -264,7 +265,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 				void form.handleSubmit()
 			}}
 		>
-			<div className="flex min-w-0 flex-col gap-4 [&_button[data-size=default]]:min-h-11 pointer-fine:[&_button[data-size=default]]:min-h-0 [&_input:not([type=checkbox])]:min-h-11 pointer-fine:[&_input:not([type=checkbox])]:min-h-0">
+			<div className="flex min-w-0 flex-col gap-4">
 				<div className="flex min-w-0 flex-col gap-1.5">
 					<label htmlFor={nameId}>{t("servers.creatorModal.nameLabel")}</label>
 					<form.Field name="name">
@@ -403,99 +404,118 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 					</p>
 				</AnimatedCollapse>
 
-				<AnimatedCollapse show={desktopPlatform}>
-					<div className="flex min-w-0 flex-col gap-1.5">
-						<label htmlFor={portId}>{t("servers.creatorModal.portLabel")}</label>
-						<form.Field name="port">
-							{(field) => {
-								const error = field.state.meta.errors.find((message) => {
-									return typeof message === "string"
-								})
-								return (
-									<>
-										<Input
-											aria-invalid={Boolean(error)}
-											aria-describedby={error ? `${portId}-error` : undefined}
-											onBlur={field.handleBlur}
-											id={portId}
-											inputMode="numeric"
-											value={field.state.value}
-											disabled={pending}
-											placeholder={t("servers.creatorModal.automaticPort", {
-												port: startingPort,
-											})}
-											onChange={(event) => {
-												field.handleChange(event.currentTarget.value)
-												setSubmitError(null)
-											}}
-										/>
-										<AnimatedCollapse show={Boolean(error)}>
-											<p id={`${portId}-error`} role="alert" className="text-xs text-destructive">
-												{error}
-											</p>
-										</AnimatedCollapse>
-									</>
-								)
-							}}
-						</form.Field>
-					</div>
-				</AnimatedCollapse>
+				{(desktopPlatform || !nativeCore) && (
+					<div
+						className={cn(
+							"grid min-w-0 items-start gap-3",
+							desktopPlatform && !nativeCore && "@md:grid-cols-2",
+						)}
+					>
+						{desktopPlatform && (
+							<div className="flex min-w-0 flex-col gap-1.5">
+								<label htmlFor={portId}>{t("servers.creatorModal.portLabel")}</label>
+								<form.Field name="port">
+									{(field) => {
+										const error = field.state.meta.errors.find((message) => {
+											return typeof message === "string"
+										})
+										return (
+											<>
+												<Input
+													aria-invalid={Boolean(error)}
+													aria-describedby={error ? `${portId}-error` : undefined}
+													onBlur={field.handleBlur}
+													id={portId}
+													inputMode="numeric"
+													value={field.state.value}
+													disabled={pending}
+													placeholder={t("servers.creatorModal.automaticPort", {
+														port: startingPort,
+													})}
+													onChange={(event) => {
+														field.handleChange(event.currentTarget.value)
+														setSubmitError(null)
+													}}
+												/>
+												<AnimatedCollapse show={Boolean(error)}>
+													<p
+														id={`${portId}-error`}
+														role="alert"
+														className="text-xs text-destructive"
+													>
+														{error}
+													</p>
+												</AnimatedCollapse>
+											</>
+										)
+									}}
+								</form.Field>
+							</div>
+						)}
 
-				{nativeCore ? (
-					<p className="text-xs text-muted-foreground">{t("servers.creatorModal.nativeMemory")}</p>
-				) : (
-					<div className="flex min-w-0 flex-col gap-1.5">
-						<label htmlFor={memoryId}>{t("servers.creatorModal.memoryLabel")}</label>
-						<form.Field name="memoryMb">
-							{(field) => {
-								const error = field.state.meta.errors.find((message) => {
-									return typeof message === "string"
-								})
-								return (
-									<>
-										<Input
-											aria-invalid={Boolean(error)}
-											aria-describedby={error ? `${memoryId}-error` : undefined}
-											onBlur={field.handleBlur}
-											id={memoryId}
-											inputMode="numeric"
-											value={field.state.value}
-											disabled={pending || memoryUnavailable}
-											placeholder={defaultMemoryMb > 0 ? String(defaultMemoryMb) : undefined}
-											onChange={(event) => {
-												field.handleChange(event.currentTarget.value)
-												setSubmitError(null)
-											}}
-										/>
-										<AnimatedCollapse show={Boolean(error)}>
-											<p id={`${memoryId}-error`} role="alert" className="text-xs text-destructive">
-												{error}
-											</p>
-										</AnimatedCollapse>
-									</>
-								)
-							}}
-						</form.Field>
-						<AnimatedCollapse show={memoryQuery.isPending}>
-							<p role="status" className="text-xs text-muted-foreground">
-								{t("servers.creatorModal.loadingMemory")}
-							</p>
-						</AnimatedCollapse>
-						<AnimatedCollapse
-							show={memoryQuery.isError || (memoryQuery.isSuccess && memoryUnavailable)}
-						>
-							<CreationQueryError
-								message={getApiErrorMessage(
-									memoryQuery.error,
-									t("servers.creatorModal.memoryError"),
-								)}
-								retrying={memoryQuery.isFetching || pending}
-								onRetry={() => {
-									void memoryQuery.refetch()
-								}}
-							/>
-						</AnimatedCollapse>
+						{!nativeCore && (
+							<div className="flex min-w-0 flex-col gap-1.5">
+								<label htmlFor={memoryId}>{t("servers.creatorModal.memoryLabel")}</label>
+								<form.Field name="memoryMb">
+									{(field) => {
+										const error = field.state.meta.errors.find((message) => {
+											return typeof message === "string"
+										})
+										return (
+											<>
+												<Input
+													aria-invalid={Boolean(error)}
+													aria-describedby={error ? `${memoryId}-error` : undefined}
+													onBlur={field.handleBlur}
+													id={memoryId}
+													inputMode="numeric"
+													value={field.state.value}
+													disabled={pending || memoryUnavailable}
+													placeholder={defaultMemoryMb > 0 ? String(defaultMemoryMb) : undefined}
+													onChange={(event) => {
+														field.handleChange(event.currentTarget.value)
+														setSubmitError(null)
+													}}
+												/>
+												<AnimatedCollapse show={Boolean(error)}>
+													<p
+														id={`${memoryId}-error`}
+														role="alert"
+														className="text-xs text-destructive"
+													>
+														{error}
+													</p>
+												</AnimatedCollapse>
+											</>
+										)
+									}}
+								</form.Field>
+								<AnimatedCollapse show={memoryQuery.isPending}>
+									<p role="status" className="text-xs text-muted-foreground">
+										{t("servers.creatorModal.loadingMemory")}
+									</p>
+								</AnimatedCollapse>
+								<AnimatedCollapse
+									show={memoryQuery.isError || (memoryQuery.isSuccess && memoryUnavailable)}
+								>
+									<CreationQueryError
+										message={getApiErrorMessage(
+											memoryQuery.error,
+											t("servers.creatorModal.memoryError"),
+										)}
+										retrying={memoryQuery.isFetching || pending}
+										onRetry={() => {
+											void memoryQuery.refetch()
+										}}
+									/>
+								</AnimatedCollapse>
+							</div>
+						)}
 					</div>
+				)}
+
+				{nativeCore && (
+					<p className="text-xs text-muted-foreground">{t("servers.creatorModal.nativeMemory")}</p>
 				)}
 
 				<AnimatedCollapse show={Boolean(submitError)}>
@@ -522,7 +542,7 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 						})
 						return (
 							<>
-								<label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
+								<label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-sm">
 									<input
 										id={eulaId}
 										aria-invalid={Boolean(error)}
@@ -556,16 +576,10 @@ const ServerCreationForm = ({ onCancel, onCreateServer, servers }: ServerCreatio
 				</form.Field>
 			</div>
 			<footer className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-				<Button
-					type="button"
-					variant="outline"
-					disabled={pending}
-					onClick={close}
-					className="min-h-11 pointer-fine:min-h-0"
-				>
+				<Button type="button" variant="outline" disabled={pending} onClick={close}>
 					{t("common.cancel")}
 				</Button>
-				<Button type="submit" disabled={createDisabled} className="min-h-11 pointer-fine:min-h-0">
+				<Button type="submit" disabled={createDisabled}>
 					{pending ? t("servers.creatorModal.creating") : t("servers.creatorModal.create")}
 				</Button>
 			</footer>

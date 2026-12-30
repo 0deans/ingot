@@ -13,11 +13,11 @@ const LogUploadedBanner = () => {
 		<AnimatedCollapse show={share.uploadedUrl !== null}>
 			{share.bannerUrl ? (
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-600/30 bg-emerald-500/12 px-4 py-2.5 text-xs">
-					<span className="min-w-0 break-all text-emerald-700 dark:text-emerald-300">
+					<span className="min-w-0 text-emerald-700 dark:text-emerald-300">
 						{share.bannerCopied
 							? t("instanceDetail.logs.uploadedAndCopied")
 							: t("instanceDetail.logs.uploaded")}{" "}
-						<span className="font-mono underline">{share.bannerUrl}</span>
+						<span className="font-mono break-all underline">{share.bannerUrl}</span>
 					</span>
 					<div className="flex shrink-0 items-center gap-2">
 						<a

@@ -24,6 +24,10 @@ const AccountCard = ({ account, isActive }: AccountCardProps) => {
 	const isRemoving = removeAccountMutation.isPending
 	const isSwitching = setActiveAccountMutation.isPending
 	const isBusy = isRemoving || isSwitching
+	const metaText = t("common.metaPair", {
+		first: t(ACCOUNT_TYPE_LABEL_KEYS[account.type]),
+		second: account.uuid.slice(0, 8),
+	})
 
 	const handleSelect = () => {
 		if (isActive) {
@@ -50,7 +54,7 @@ const AccountCard = ({ account, isActive }: AccountCardProps) => {
 	return (
 		<div
 			className={cn(
-				"flex items-center gap-2 rounded-xl border p-2.5",
+				"flex flex-wrap items-center gap-2 rounded-xl border p-2.5",
 				isActive
 					? "border-primary/45 bg-primary/12"
 					: "border-border bg-foreground/3 hover:bg-foreground/6",
@@ -65,18 +69,18 @@ const AccountCard = ({ account, isActive }: AccountCardProps) => {
 				<AccountAvatar account={account} className="size-8 rounded-lg text-[11px]" />
 				<div className="min-w-0 flex-1">
 					<div className="flex items-center gap-1">
-						<span className="truncate text-[12.5px] font-medium text-foreground">
+						<span
+							title={account.username}
+							className="truncate text-[12.5px] font-medium text-foreground"
+						>
 							{account.username}
 						</span>
 						{account.type === "Microsoft" ? (
 							<ShieldCheck className="size-3 shrink-0 text-primary" />
 						) : null}
 					</div>
-					<span className="block truncate text-[10.5px] text-muted-foreground">
-						{t("common.metaPair", {
-							first: t(ACCOUNT_TYPE_LABEL_KEYS[account.type]),
-							second: account.uuid.slice(0, 8),
-						})}
+					<span title={metaText} className="block truncate text-[10.5px] text-muted-foreground">
+						{metaText}
 					</span>
 				</div>
 				{isActive && !isConfirmingRemove ? (
@@ -85,7 +89,7 @@ const AccountCard = ({ account, isActive }: AccountCardProps) => {
 			</button>
 
 			{isConfirmingRemove ? (
-				<div className="flex shrink-0 items-center gap-1">
+				<div className="flex w-full flex-wrap items-center gap-1 [&>button]:flex-1">
 					<Button
 						type="button"
 						variant="destructive"
@@ -101,13 +105,13 @@ const AccountCard = ({ account, isActive }: AccountCardProps) => {
 					</Button>
 					<Button
 						type="button"
-						variant="ghost"
+						variant="outline"
 						size="sm"
 						disabled={isRemoving}
 						onClick={() => {
 							setIsConfirmingRemove(false)
 						}}
-						className="h-7 cursor-pointer rounded-lg px-2 text-[11px] font-medium text-muted-foreground hover:bg-foreground/8 hover:text-foreground disabled:cursor-default disabled:opacity-50"
+						className="h-7 cursor-pointer rounded-lg border-border bg-foreground/5 px-2 text-[11px] font-medium text-muted-foreground hover:bg-foreground/10 hover:text-foreground disabled:cursor-default disabled:opacity-50"
 					>
 						{t("common.cancel")}
 					</Button>

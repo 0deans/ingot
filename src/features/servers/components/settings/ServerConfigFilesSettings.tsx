@@ -108,10 +108,7 @@ const ServerConfigFilesSettings = ({ serverId, editable }: ServerConfigFilesSett
 						}
 					}}
 				>
-					<SelectTrigger
-						aria-label={chooseFileLabel}
-						className="min-h-11 w-full min-w-0 pointer-fine:min-h-0"
-					>
+					<SelectTrigger aria-label={chooseFileLabel} className="w-full min-w-0">
 						<SelectValue>{path || chooseFileLabel}</SelectValue>
 					</SelectTrigger>
 					<SelectContent>

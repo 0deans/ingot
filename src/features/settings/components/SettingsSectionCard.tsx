@@ -23,6 +23,7 @@ interface SettingsSectionCardHeadingProps {
 interface SettingsSectionCardRowProps {
 	title: string
 	description?: string
+	layout?: "inline" | "stack"
 	children: ReactNode
 	footer?: ReactNode
 }
@@ -56,7 +57,7 @@ const SettingsSectionCardHeader = ({ className, children }: SettingsSectionCardS
 	return (
 		<div
 			className={cn(
-				"flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between",
+				"flex flex-col gap-3 @3xl:flex-row @3xl:items-start @3xl:justify-between",
 				className,
 			)}
 		>
@@ -71,14 +72,16 @@ const SettingsSectionCardHeading = ({
 	description,
 }: SettingsSectionCardHeadingProps) => {
 	return (
-		<div className="flex min-w-0 items-start gap-2.5">
-			<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
-				<Icon className="size-4" />
+		<div className="min-w-0 flex-1">
+			<div className="flex min-w-0 items-center gap-2.5">
+				<div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
+					<Icon className="size-4" />
+				</div>
+				<h2 className="min-w-0 text-sm font-semibold text-foreground">{title}</h2>
 			</div>
-			<div className="min-w-0">
-				<h2 className="text-sm font-semibold text-foreground">{title}</h2>
-				{description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
-			</div>
+			{description ? (
+				<p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
+			) : null}
 		</div>
 	)
 }
@@ -90,8 +93,8 @@ const SettingsSectionCardOverrideToggle = ({
 	onCheckedChange,
 }: SettingsSectionCardOverrideToggleProps) => {
 	return (
-		<label className="flex shrink-0 cursor-pointer items-center justify-between gap-2.5 text-xs font-medium text-foreground @xl:justify-end">
-			<span>{label}</span>
+		<label className="flex max-w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 text-xs font-medium text-foreground @3xl:shrink-0 @3xl:justify-end">
+			<span className="min-w-0 @3xl:whitespace-nowrap">{label}</span>
 			<Switch
 				checked={checked}
 				disabled={disabled}
@@ -110,17 +113,37 @@ const SettingsSectionCardBody = ({ className, children }: SettingsSectionCardSlo
 const SettingsSectionCardRow = ({
 	title,
 	description,
+	layout = "inline",
 	children,
 	footer,
 }: SettingsSectionCardRowProps) => {
+	if (layout === "stack") {
+		return (
+			<div className="min-w-0 rounded-xl border border-border bg-foreground/3 px-3 py-2.5">
+				<div className="flex min-w-0 flex-col gap-2.5 @md:flex-row @md:items-center @md:justify-between">
+					<div className="min-w-0 flex-1">
+						<p className="text-xs font-medium text-foreground">{title}</p>
+						{description ? (
+							<p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
+						) : null}
+					</div>
+					<div className="min-w-0 shrink-0">{children}</div>
+				</div>
+				{footer}
+			</div>
+		)
+	}
+
 	return (
 		<div className="min-w-0 rounded-xl border border-border bg-foreground/3 px-3 py-2.5">
-			<div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-				<div className="min-w-0 flex-1">
-					<p className="text-xs font-medium text-foreground">{title}</p>
-					{description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
-				</div>
-				{children}
+			<div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+				<p className="min-w-0 text-xs font-medium text-foreground">{title}</p>
+				<div className="shrink-0 @md:row-span-2">{children}</div>
+				{description ? (
+					<p className="col-span-2 text-xs leading-relaxed text-muted-foreground @md:col-span-1">
+						{description}
+					</p>
+				) : null}
 			</div>
 			{footer}
 		</div>

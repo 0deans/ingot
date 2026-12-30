@@ -56,6 +56,12 @@
 
 :root {
 	color-scheme: light;
+	--control-font-size: var(--text-sm);
+
+	@variant max-md {
+		--control-font-size: 0.8125rem;
+	}
+
 	--radius: 0.75rem;
 
 	/* Shadcn OKLCH Tokens (Light) */
@@ -94,8 +100,8 @@
 	--sidebar-ring: oklch(0.58 0.16 162.5 / 50%);
 
 	/* Ingot Glass & Scrollbar Tokens (Light) */
-	--ingot-surface: rgba(255, 255, 255, 0.84);
-	--ingot-surface-elevated: rgba(255, 255, 255, 0.96);
+	--ingot-surface: rgba(255, 255, 255, 0.88);
+	--ingot-surface-elevated: rgba(255, 255, 255, 0.98);
 	--ingot-border: rgba(15, 23, 42, 0.1);
 	--ingot-border-strong: rgba(15, 23, 42, 0.16);
 	--ingot-scrollbar-thumb: rgba(15, 23, 42, 0.18);
@@ -140,8 +146,8 @@
 	--sidebar-ring: oklch(0.765 0.155 163.2 / 45%);
 
 	/* Ingot Glass & Scrollbar Tokens (Dark) */
-	--ingot-surface: rgba(20, 22, 28, 0.78);
-	--ingot-surface-elevated: rgba(24, 27, 34, 0.94);
+	--ingot-surface: rgba(20, 22, 28, 0.82);
+	--ingot-surface-elevated: rgba(22, 25, 32, 0.98);
 	--ingot-border: rgba(255, 255, 255, 0.09);
 	--ingot-border-strong: rgba(255, 255, 255, 0.16);
 	--ingot-scrollbar-thumb: rgba(255, 255, 255, 0.15);
@@ -186,8 +192,8 @@
 	--sidebar-ring: oklch(0.715 0.195 296 / 50%);
 
 	/* Ingot Glass & Scrollbar Tokens (Purple) */
-	--ingot-surface: rgba(24, 17, 42, 0.78);
-	--ingot-surface-elevated: rgba(28, 20, 48, 0.94);
+	--ingot-surface: rgba(24, 17, 42, 0.82);
+	--ingot-surface-elevated: rgba(24, 17, 42, 0.98);
 	--ingot-border: rgba(196, 181, 253, 0.14);
 	--ingot-border-strong: rgba(196, 181, 253, 0.22);
 	--ingot-scrollbar-thumb: rgba(196, 181, 253, 0.2);
@@ -389,31 +395,31 @@
 			-webkit-mask-image: linear-gradient(
 				to right,
 				black 0px,
-				black calc(100% - 14px),
+				black calc(100% - 24px),
 				transparent 100%
 			);
-			mask-image: linear-gradient(to right, black 0px, black calc(100% - 14px), transparent 100%);
+			mask-image: linear-gradient(to right, black 0px, black calc(100% - 24px), transparent 100%);
 		}
 		1%,
 		99% {
 			-webkit-mask-image: linear-gradient(
 				to right,
 				transparent 0px,
-				black 14px,
-				black calc(100% - 14px),
+				black 24px,
+				black calc(100% - 24px),
 				transparent 100%
 			);
 			mask-image: linear-gradient(
 				to right,
 				transparent 0px,
-				black 14px,
-				black calc(100% - 14px),
+				black 24px,
+				black calc(100% - 24px),
 				transparent 100%
 			);
 		}
 		100% {
-			-webkit-mask-image: linear-gradient(to right, transparent 0px, black 14px, black 100%);
-			mask-image: linear-gradient(to right, transparent 0px, black 14px, black 100%);
+			-webkit-mask-image: linear-gradient(to right, transparent 0px, black 24px, black 100%);
+			mask-image: linear-gradient(to right, transparent 0px, black 24px, black 100%);
 		}
 	}
 
@@ -443,7 +449,16 @@
 	color: var(--foreground);
 	font-size: 0.875rem;
 	line-height: 1.7;
+	overflow-wrap: anywhere;
 	word-break: break-word;
+}
+
+.news-prose > :first-child {
+	margin-top: 0;
+}
+
+.news-prose > :last-child {
+	margin-bottom: 0;
 }
 
 .news-prose h1,
@@ -523,6 +538,7 @@
 	padding: 0.15em 0.4em;
 	border-radius: 0.375rem;
 	background: color-mix(in oklab, var(--foreground) 8%, transparent);
+	overflow-wrap: anywhere;
 }
 
 .news-prose pre {
@@ -537,6 +553,7 @@
 .news-prose pre code {
 	padding: 0;
 	background: transparent;
+	overflow-wrap: normal;
 }
 
 .news-prose img {
@@ -554,7 +571,9 @@
 }
 
 .news-prose table {
+	display: block;
 	width: 100%;
+	overflow-x: auto;
 	border-collapse: collapse;
 	margin: 1em 0;
 	font-size: 0.825rem;

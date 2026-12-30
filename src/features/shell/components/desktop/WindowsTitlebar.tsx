@@ -220,14 +220,17 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 									<User className="size-3" />
 								</span>
 							)}
-							<span className="hidden max-w-24 truncate xl:inline">{accountLabel}</span>
-							<ChevronDown className="size-3 text-muted-foreground" />
+							<span className="hidden max-w-32 truncate xl:inline">{accountLabel}</span>
+							<ChevronDown className="size-3 shrink-0 text-muted-foreground" />
 						</motion.button>
 					) : null}
 				</AnimatePresence>
 
 				<button
 					type="button"
+					data-overlay-trigger="processes"
+					aria-label={t("shell.toggleActiveProcesses")}
+					aria-description={statusLabel}
 					aria-expanded={processesOpen}
 					aria-haspopup="dialog"
 					onClick={(event) => {
@@ -242,7 +245,7 @@ const WindowsTitlebar = ({ currentPath, layoutKey }: WindowsTitlebarProps) => {
 				>
 					<span
 						className={cn(
-							"size-1.5 rounded-full",
+							"size-1.5 shrink-0 rounded-full",
 							hasRunning ? "animate-pulse bg-primary" : "bg-muted-foreground",
 						)}
 					/>

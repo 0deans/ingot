@@ -85,6 +85,7 @@ it("shows launch and stop controls without Logs or Manage shortcuts", () => {
 	const launch = vi.fn()
 	const stop = vi.fn()
 	mockUseSelectedLaunchTarget.mockReturnValue({
+		isStopping: false,
 		target: {
 			kind: "java",
 			instance,

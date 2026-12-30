@@ -48,8 +48,8 @@ const PlayActiveFilterChips = ({ customTags }: PlayActiveFilterChipsProps) => {
 						actions.setEngine("all")
 					}}
 				>
-					<Cpu className="size-3 text-primary" />
-					<span>{engineLabel}</span>
+					<Cpu className="size-3 shrink-0 text-primary" />
+					<span className="truncate">{engineLabel}</span>
 				</ActiveFilterChip>
 			) : null}
 
@@ -61,7 +61,7 @@ const PlayActiveFilterChips = ({ customTags }: PlayActiveFilterChipsProps) => {
 					}}
 				>
 					<TagSwatch option={selectedTagOption} />
-					<span>{tagLabel}</span>
+					<span className="truncate">{tagLabel}</span>
 				</ActiveFilterChip>
 			) : null}
 		</div>

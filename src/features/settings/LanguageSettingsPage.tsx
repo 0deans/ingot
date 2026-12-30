@@ -1,14 +1,4 @@
-import {
-	Calendar,
-	Check,
-	Clock,
-	HardDrive,
-	Hash,
-	Languages,
-	Monitor,
-	Search,
-	X,
-} from "lucide-react"
+import { Calendar, Check, Clock, HardDrive, Hash, Languages, Monitor } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
@@ -25,7 +15,7 @@ import {
 } from "@/shared/i18n/languages"
 import { cn } from "@/shared/lib/utils"
 import { useLauncherPrefsStore } from "@/shared/stores/useLauncherPrefsStore"
-import { Input } from "@/shared/ui/input"
+import SearchInput from "@/shared/ui/search-input"
 import { toast } from "@/shared/ui/sonner"
 
 const LanguageSettingsPage = () => {
@@ -135,48 +125,52 @@ const LanguageSettingsPage = () => {
 						handleSelectLanguage("system")
 					}}
 					className={cn(
-						"flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors",
+						"grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-xl border p-3 text-left transition-colors sm:gap-y-0.5",
 						isSystemSelected
 							? "border-primary/45 bg-primary/12 ring-1 ring-primary/25"
 							: "border-border bg-foreground/3 hover:border-foreground/20 hover:bg-foreground/6",
 					)}
 				>
-					<div className="flex min-w-0 items-center gap-3">
-						<div
-							className={cn(
-								"flex size-9 shrink-0 items-center justify-center rounded-xl border",
-								isSystemSelected
-									? "border-primary/35 bg-primary/18 text-primary"
-									: "border-border bg-foreground/5 text-muted-foreground",
-							)}
-						>
-							<Monitor className="size-4" />
-						</div>
-
-						<div className="min-w-0">
-							<span className="block text-[13px] font-semibold text-foreground">
-								{t("settings.language.followSystem")}
-							</span>
-							<p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-								{t("settings.language.detectedOsLocale", { language: systemLocaleLabel })}
-							</p>
-						</div>
+					<div
+						className={cn(
+							"flex size-8 shrink-0 items-center justify-center rounded-xl border sm:row-span-2 sm:size-9",
+							isSystemSelected
+								? "border-primary/35 bg-primary/18 text-primary"
+								: "border-border bg-foreground/5 text-muted-foreground",
+						)}
+					>
+						<Monitor className="size-4" />
 					</div>
 
-					{isSystemSelected ? <Check className="size-4 shrink-0 text-primary" /> : null}
+					<span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
+						{t("settings.language.followSystem")}
+					</span>
+
+					{isSystemSelected ? (
+						<Check className="size-4 shrink-0 text-primary sm:row-span-2" />
+					) : (
+						<span aria-hidden="true" className="sm:row-span-2" />
+					)}
+
+					<p className="col-span-3 text-[11px] leading-relaxed wrap-break-word text-muted-foreground sm:col-span-1 sm:col-start-2">
+						{t("settings.language.detectedOsLocale", { language: systemLocaleLabel })}
+					</p>
 				</button>
 
 				<div className="flex flex-col gap-2.5 rounded-xl border border-border bg-foreground/3 p-3">
 					<div className="flex items-center justify-between gap-2">
-						<span className="text-[11px] font-medium text-muted-foreground">
+						<span
+							title={t("settings.language.formatPreviewTitle")}
+							className="min-w-0 truncate text-[11px] font-medium text-muted-foreground"
+						>
 							{t("settings.language.formatPreviewTitle")}
 						</span>
-						<span className="rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground/85 uppercase">
+						<span className="shrink-0 rounded-md border border-border bg-foreground/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground/85 uppercase">
 							{effectiveLocale}
 						</span>
 					</div>
 
-					<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+					<div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-2 sm:grid-cols-4">
 						{previewItems.map((item) => {
 							const PreviewIcon = item.icon
 							return (
@@ -188,7 +182,10 @@ const LanguageSettingsPage = () => {
 										<PreviewIcon className="size-3 shrink-0 text-primary" />
 										<span className="truncate">{item.label}</span>
 									</div>
-									<span className="truncate font-mono text-[11.5px] font-medium text-foreground">
+									<span
+										title={item.value}
+										className="truncate text-[11.5px] font-medium text-foreground tabular-nums"
+									>
 										{item.value}
 									</span>
 								</div>
@@ -197,33 +194,16 @@ const LanguageSettingsPage = () => {
 					</div>
 				</div>
 
-				<div className="relative min-w-0 sm:max-w-xs">
-					<Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
-					<Input
-						type="text"
-						value={searchQuery}
-						onChange={(event) => {
-							setSearchQuery(event.target.value)
-						}}
-						placeholder={t("settings.language.searchPlaceholder", {
-							count: APP_LANGUAGES.length,
-						})}
-						aria-label={t("settings.language.searchAriaLabel")}
-						className="h-9 rounded-xl border-border bg-foreground/4 pr-8 pl-8.5 text-xs md:text-xs"
-					/>
-					{searchQuery ? (
-						<button
-							type="button"
-							onClick={() => {
-								setSearchQuery("")
-							}}
-							aria-label={t("settings.language.clearSearchAriaLabel")}
-							className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
-						>
-							<X className="size-3" />
-						</button>
-					) : null}
-				</div>
+				<SearchInput
+					value={searchQuery}
+					onChange={setSearchQuery}
+					placeholder={t("settings.language.searchPlaceholder", {
+						count: APP_LANGUAGES.length,
+					})}
+					ariaLabel={t("settings.language.searchAriaLabel")}
+					clearLabel={t("settings.language.clearSearchAriaLabel")}
+					className="flex-initial sm:max-w-xs"
+				/>
 
 				{filteredLanguages.length > 0 ? (
 					<div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

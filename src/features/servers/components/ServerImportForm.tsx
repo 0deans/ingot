@@ -118,6 +118,8 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 		}
 	}
 
+	const archiveTitle = archive?.name ?? t("servers.import.title")
+
 	return (
 		<form
 			className="grid gap-4"
@@ -132,10 +134,10 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 						<Archive aria-hidden="true" className="size-4" />
 					</span>
 					<div className="min-w-0 flex-1 basis-36">
-						<h2 className="text-sm font-semibold wrap-anywhere">
-							{archive?.name ?? t("servers.import.title")}
+						<h2 title={archiveTitle} className="truncate text-sm font-semibold">
+							{archiveTitle}
 						</h2>
-						<p className="text-xs text-muted-foreground">
+						<p className="truncate text-xs text-muted-foreground">
 							{archive ? formatBytes(archive.size, locale, t) : t("servers.import.archive")}
 						</p>
 					</div>
@@ -146,7 +148,7 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 						onClick={() => {
 							fileInput.current?.click()
 						}}
-						className="pointer-coarse:min-h-11"
+						className="w-full @sm:w-auto"
 					>
 						<FolderOpen aria-hidden="true" />
 						{archive ? t("servers.import.changeArchive") : t("servers.import.chooseArchive")}
@@ -185,21 +187,11 @@ const ServerImportForm = ({ onCancel, onImported }: ServerImportFormProps) => {
 					/>
 				</div>
 			</AnimatedCollapse>
-			<div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-				<Button
-					type="button"
-					variant="outline"
-					disabled={pending}
-					onClick={onCancel}
-					className="pointer-coarse:min-h-11"
-				>
+			<div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4 max-sm:[&>button]:grow">
+				<Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
 					{t("common.cancel")}
 				</Button>
-				<Button
-					type="submit"
-					disabled={pending || !archive || archive.size === 0}
-					className="pointer-coarse:min-h-11"
-				>
+				<Button type="submit" disabled={pending || !archive || archive.size === 0}>
 					{pending && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
 					{t("servers.import.action")}
 				</Button>

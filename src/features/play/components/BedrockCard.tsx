@@ -83,6 +83,8 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 				})
 			: editionLabel
 	}
+	const footerLeft = isInstalled ? t("bedrock.readyToPlay") : t("bedrock.installFromStore")
+	const footerRight = isInstalled ? editionFullLabel : t("bedrock.msStoreEdition")
 
 	return (
 		<PlayCard
@@ -123,7 +125,7 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 							align="end"
 							sideOffset={6}
 							collisionPadding={12}
-							className="w-48"
+							className="w-max max-w-[calc(100vw-2rem)] min-w-48"
 							onClick={(e) => {
 								e.stopPropagation()
 							}}
@@ -178,11 +180,11 @@ const BedrockCard = ({ isSelected, onSelect, className }: BedrockCardProps) => {
 			</PlayCard.Meta>
 
 			<PlayCard.Footer className="justify-between gap-2 font-mono text-[10px] leading-none text-muted-foreground">
-				<span className="truncate">
-					{isInstalled ? t("bedrock.readyToPlay") : t("bedrock.notInstalled")}
+				<span title={footerLeft} className="min-w-0 truncate">
+					{footerLeft}
 				</span>
-				<span className="shrink-0 truncate">
-					{isInstalled ? editionFullLabel : t("bedrock.msStoreEdition")}
+				<span title={footerRight} className="max-w-[55%] min-w-0 truncate text-right">
+					{footerRight}
 				</span>
 			</PlayCard.Footer>
 		</PlayCard>

@@ -1,3 +1,4 @@
+import { ClipboardCheck } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ItemAction, ServerConfig, ServerCoreType, VersionPlan } from "@/bindings"
@@ -18,16 +19,9 @@ import {
 	type ServerRuntimeStatus,
 } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import VersionRecoveryCard, { type RecoveryAction } from "@/shared/components/VersionRecoveryCard"
 import { isAndroidApp } from "@/shared/lib/platform"
 import { Button } from "@/shared/ui/button"
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/shared/ui/dialog"
 import SearchableSelect from "@/shared/ui/searchable-select"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
 
@@ -35,8 +29,6 @@ interface ServerVersionSettingsProps {
 	server: ServerConfig
 	status: ServerRuntimeStatus
 }
-
-type RecoveryAction = "recover" | "undo" | "discard"
 
 const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) => {
 	const { t } = useTranslation()
@@ -58,7 +50,6 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 	const [plan, setPlan] = useState<VersionPlan | null>(null)
 	const [confirmDowngrade, setConfirmDowngrade] = useState(false)
 	const [backupWorlds, setBackupWorlds] = useState(true)
-	const [confirmation, setConfirmation] = useState<RecoveryAction | null>(null)
 
 	const versions = useServerCoreVersions(core)
 	const options = (versions.data ?? []).map((value) => {
@@ -72,6 +63,7 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 		discard.isPending
 	const stopped = status === "stopped" && !pending
 	const incomplete = transaction.data?.isIncomplete === true
+	const showRecovery = incomplete || !!transaction.data?.backup
 	const canChange = stopped && transaction.isSuccess && !incomplete && !transaction.data.error
 	const selectedVersion = options.find((option) => {
 		return option.value === version
@@ -81,13 +73,7 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 	const currentPlan =
 		plan?.fromLoader === server.core && plan.fromGameVersion === server.gameVersion ? plan : null
 	const canApply = canChange && !!currentPlan && (!currentPlan.downgrade || confirmDowngrade)
-	const error =
-		transaction.error ??
-		preflight.error ??
-		apply.error ??
-		recover.error ??
-		undo.error ??
-		discard.error
+	const error = transaction.error ?? preflight.error ?? apply.error
 
 	const resetPlan = () => {
 		setPlan(null)
@@ -96,18 +82,11 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 		apply.reset()
 	}
 
-	const runRecovery = () => {
-		if (!stopped || !confirmation || !transaction.data) {
-			return
-		}
-		const mutation = { recover, undo, discard }[confirmation]
-		mutation.mutate(server.id, {
-			onSuccess: () => {
-				setConfirmation(null)
-				resetPlan()
-				void transaction.refetch()
-			},
-		})
+	const runRecovery = async (action: RecoveryAction) => {
+		const mutation = { recover, undo, discard }[action]
+		await mutation.mutateAsync(server.id)
+		resetPlan()
+		void transaction.refetch()
 	}
 
 	const setPlanAction = (index: number, action: ItemAction) => {
@@ -133,58 +112,26 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 			{!pending && status !== "stopped" && (
 				<p className="text-xs text-muted-foreground">{t("servers.versions.stopFirst")}</p>
 			)}
-			{transaction.data?.error && (
-				<p role="alert" className="text-xs text-destructive">
+			{!showRecovery && transaction.data?.error && (
+				<p role="alert" className="text-xs wrap-anywhere text-destructive">
 					{transaction.data.error}
 				</p>
 			)}
 			{error && (
-				<p role="alert" className="text-xs text-destructive">
+				<p role="alert" className="text-xs wrap-anywhere text-destructive">
 					{getApiErrorMessage(error, t("servers.versions.failed"))}
 				</p>
 			)}
-			{(incomplete || transaction.data?.backup) && (
-				<div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-3">
-					<p className="text-sm">
-						{incomplete ? t("instanceVersion.incompleteMigration") : t("servers.versions.backup")}
-					</p>
-					<div className="flex flex-wrap gap-2">
-						{transaction.data?.canRecover && (
-							<Button
-								disabled={!stopped}
-								onClick={() => {
-									setConfirmation("recover")
-								}}
-							>
-								{t("instanceVersion.recoverButton")}
-							</Button>
-						)}
-						{!incomplete && transaction.data?.backup && (
-							<>
-								<Button
-									variant="outline"
-									disabled={!stopped}
-									onClick={() => {
-										setConfirmation("undo")
-									}}
-								>
-									{t("instanceVersion.undoButton")}
-								</Button>
-								<Button
-									variant="destructive"
-									disabled={!stopped}
-									onClick={() => {
-										setConfirmation("discard")
-									}}
-								>
-									{t("instanceVersion.discardButton")}
-								</Button>
-							</>
-						)}
-					</div>
-				</div>
+			{showRecovery && transaction.data && (
+				<VersionRecoveryCard
+					key={server.id}
+					target="server"
+					transaction={transaction.data}
+					stopped={status === "stopped"}
+					pending={pending}
+					onAction={runRecovery}
+				/>
 			)}
-
 			<div className="grid min-w-0 gap-2 @lg:grid-cols-2">
 				<Select<ServerCoreType>
 					value={core}
@@ -248,7 +195,8 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 				</Button>
 			)}
 			<Button
-				className="self-start"
+				className="h-auto min-h-8 w-full max-w-full self-start py-1.5 text-xs whitespace-normal @lg:w-auto"
+				variant={canCheck ? "default" : "secondary"}
 				disabled={!canCheck}
 				onClick={() => {
 					preflight.mutate(
@@ -257,6 +205,7 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 					)
 				}}
 			>
+				<ClipboardCheck aria-hidden="true" className="size-3.5" />
 				{t("servers.versions.check")}
 			</Button>
 
@@ -302,9 +251,11 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 									className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-2"
 								>
 									<div className="min-w-0 flex-1">
-										<p className="text-xs font-medium wrap-anywhere">{item.title}</p>
+										<p title={item.title} className="truncate text-xs font-medium">
+											{item.title}
+										</p>
 										{item.note && (
-											<p className="text-xs wrap-anywhere text-muted-foreground">{item.note}</p>
+											<p className="text-xs wrap-break-word text-muted-foreground">{item.note}</p>
 										)}
 									</div>
 									<Select<ItemAction>
@@ -354,43 +305,6 @@ const ServerVersionSettings = ({ server, status }: ServerVersionSettingsProps) =
 					</Button>
 				</div>
 			)}
-
-			<Dialog
-				open={confirmation !== null}
-				onOpenChange={(open) => {
-					if (!open && !pending) {
-						setConfirmation(null)
-					}
-				}}
-			>
-				<DialogContent showCloseButton={!pending}>
-					<DialogHeader>
-						<DialogTitle>{t("servers.versions.confirm")}</DialogTitle>
-						<DialogDescription>
-							{t(`servers.versions.confirmation.${confirmation ?? "recover"}`)}
-						</DialogDescription>
-					</DialogHeader>
-					{error && <p role="alert">{getApiErrorMessage(error, t("servers.versions.failed"))}</p>}
-					<DialogFooter>
-						<Button
-							variant="outline"
-							disabled={pending}
-							onClick={() => {
-								setConfirmation(null)
-							}}
-						>
-							{t("common.cancel")}
-						</Button>
-						<Button
-							variant={confirmation === "discard" ? "destructive" : "default"}
-							disabled={!stopped}
-							onClick={runRecovery}
-						>
-							{t("common.confirm")}
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
 		</SettingsSection>
 	)
 }

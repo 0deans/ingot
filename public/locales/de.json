@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Hintergrund- & Spielprozesse",
+			"shortTitle": "Prozesse",
 			"emptyTitle": "Keine aktiven Prozesse",
 			"emptyDescription": "Starte eine Instanz oder einen Server oder installiere Inhalte, um sie hier zu überwachen.",
 			"stop": "Stoppen",

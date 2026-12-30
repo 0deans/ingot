@@ -8,6 +8,7 @@ import SettingsDraftGuard from "@/features/servers/components/settings/SettingsD
 import SettingsSection from "@/features/servers/components/settings/SettingsSection"
 import { isNativeServerCore } from "@/features/servers/serverModel"
 import { getApiErrorMessage } from "@/shared/api/apiError"
+import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { toast } from "@/shared/ui/sonner"
@@ -187,7 +188,13 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 					{fields.map((field) => {
 						const id = fieldId + field.key
 						return (
-							<div className="grid min-w-0 gap-1.5" key={field.key}>
+							<div
+								className={cn(
+									"grid min-w-0 gap-1.5",
+									(field.key === "name" || field.key === "port") && "@lg:col-span-2",
+								)}
+								key={field.key}
+							>
 								<label className="text-xs font-medium" htmlFor={id}>
 									{field.label}
 								</label>
@@ -213,7 +220,6 @@ const ServerIdentitySettings = ({ server, editable }: ServerIdentitySettingsProp
 														input.handleChange(event.currentTarget.value)
 														setError(null)
 													}}
-													className="min-h-11 pointer-fine:min-h-0"
 												/>
 												{error && (
 													<p id={`${id}-error`} className="text-xs text-destructive" role="alert">

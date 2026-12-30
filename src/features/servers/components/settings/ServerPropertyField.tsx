@@ -93,7 +93,7 @@ const ServerPropertyField = ({
 						id={id}
 						aria-invalid={invalidValue || undefined}
 						aria-describedby={invalidValue ? `${id}-error` : undefined}
-						className="min-h-11 w-full min-w-0 pointer-fine:min-h-0"
+						className="w-full min-w-0"
 					>
 						<SelectValue placeholder={placeholder}>
 							{invalidValue || !value ? undefined : resolvePropertyOptionLabel(value, t)}
@@ -160,7 +160,7 @@ const ServerPropertyField = ({
 					inputMode={inputMode}
 					value={value}
 					disabled={disabled}
-					className="min-h-11 pointer-fine:min-h-0"
+
 					onChange={(event) => {
 						onChange(event.currentTarget.value)
 					}}

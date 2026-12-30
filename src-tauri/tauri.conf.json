@@ -27,10 +27,17 @@
 			}
 		],
 		"security": {
-			"csp": null,
+			"csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost data: blob: https:; font-src 'self' data:; media-src 'self' asset: http://asset.localhost data: blob:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'",
 			"assetProtocol": {
 				"enable": true,
-				"scope": ["**"]
+				"scope": [
+					"$APPDATA/instances/*/screenshots/**",
+					"$APPCACHE/screenshot_thumbnails/**",
+					"$DATA/Minecraft Bedrock/Users/*/games/com.mojang/Screenshots/**",
+					"$LOCALDATA/Packages/Microsoft.MinecraftUWP_8wekyb3d8bbwe/LocalState/games/com.mojang/Screenshots/**",
+					"$LOCALDATA/Packages/Microsoft.MinecraftWindowsBeta_8wekyb3d8bbwe/LocalState/games/com.mojang/Screenshots/**",
+					"$DATA/mcpelauncher/games/com.mojang/Screenshots/**"
+				]
 			}
 		}
 	},

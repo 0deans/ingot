@@ -77,16 +77,18 @@ const ElyAuthPanel = ({ onSuccess }: ElyAuthPanelProps) => {
 			}}
 			className="flex flex-col gap-4"
 		>
-			<div className="flex items-start gap-3">
-				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background/60 text-primary">
-					<LogIn className="size-4" />
+			<div className="flex flex-col gap-1.5">
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background/60 text-primary">
+						<LogIn className="size-4" />
+					</div>
+					<h2 className="min-w-0 text-sm font-semibold text-foreground">
+						{t("accounts.auth.ely.title")}
+					</h2>
 				</div>
-				<div className="flex min-w-0 flex-col gap-0.5">
-					<h2 className="text-sm font-semibold text-foreground">{t("accounts.auth.ely.title")}</h2>
-					<p className="text-xs leading-relaxed text-muted-foreground">
-						{t("accounts.auth.ely.description")}
-					</p>
-				</div>
+				<p className="text-xs leading-relaxed text-muted-foreground">
+					{t("accounts.auth.ely.description")}
+				</p>
 			</div>
 
 			<div className="flex flex-col gap-3">
@@ -115,7 +117,8 @@ const ElyAuthPanel = ({ onSuccess }: ElyAuthPanelProps) => {
 									disabled={elyLoginMutation.isPending}
 									aria-invalid={hasError}
 									aria-describedby={hasError ? usernameErrorId : undefined}
-									placeholder={t("accounts.auth.ely.usernamePlaceholder")}
+									placeholder="Steve / steve@example.com"
+									title={t("accounts.auth.ely.usernamePlaceholder")}
 									onBlur={field.handleBlur}
 									onChange={(event) => {
 										field.handleChange(event.target.value)

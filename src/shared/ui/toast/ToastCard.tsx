@@ -71,9 +71,9 @@ const ToastActionButton = ({
 
 	const buttonClass =
 		variant === "cancel"
-			? "cursor-pointer rounded-full border border-border/70 bg-foreground/7 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-foreground/14 hover:text-foreground"
+			? "shrink-0 cursor-pointer rounded-full border border-border/70 bg-foreground/7 px-3 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/14 hover:text-foreground"
 			: cn(
-					"cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors",
+					"shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors",
 					actionClass,
 				)
 
@@ -202,7 +202,7 @@ const ToastCardBody = ({
 
 				{useFooterActions ? (
 					<div
-						className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-border/50 pt-2"
+						className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5 border-t border-border/50 pt-2"
 						onPointerDown={(event) => {
 							event.stopPropagation()
 						}}

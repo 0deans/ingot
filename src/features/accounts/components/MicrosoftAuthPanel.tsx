@@ -225,18 +225,18 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 
 	return (
 		<div className="flex flex-col gap-5">
-			<div className="flex items-start gap-3">
-				<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background/60 text-primary">
-					<ShieldCheck className="size-4" />
-				</div>
-				<div className="flex min-w-0 flex-col gap-0.5">
-					<h2 className="text-sm font-semibold text-foreground">
+			<div className="flex flex-col gap-1.5">
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background/60 text-primary">
+						<ShieldCheck className="size-4" />
+					</div>
+					<h2 className="min-w-0 text-sm font-semibold text-foreground">
 						{t("accounts.auth.microsoft.title")}
 					</h2>
-					<p className="text-xs leading-relaxed text-muted-foreground">
-						{t("accounts.auth.microsoft.description")}
-					</p>
 				</div>
+				<p className="text-xs leading-relaxed text-muted-foreground">
+					{t("accounts.auth.microsoft.description")}
+				</p>
 			</div>
 
 			<AnimatedHeight className="-m-px p-px">
@@ -304,8 +304,8 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 								className="flex flex-col gap-4"
 							>
 								<div className="flex flex-col gap-2.5">
-									<div className="flex items-center justify-between gap-2">
-										<span className="shrink-0 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+									<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+										<span className="shrink-0 text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase">
 											{t("accounts.auth.microsoft.codeLabel")}
 										</span>
 										<span className="truncate font-mono text-xs text-muted-foreground">
@@ -346,7 +346,7 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 									</button>
 								</div>
 
-								<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+								<div className="flex flex-wrap gap-2.5">
 									<Button
 										type="button"
 										variant="outline"
@@ -354,7 +354,7 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 										onClick={() => {
 											void handleCopyCode()
 										}}
-										className="w-full cursor-pointer rounded-xl"
+										className="min-w-40 flex-1 cursor-pointer rounded-xl text-xs"
 									>
 										{copied ? (
 											<Check className="size-4 text-emerald-500" />
@@ -375,7 +375,7 @@ const MicrosoftAuthPanel = ({ onSuccess }: MicrosoftAuthPanelProps) => {
 										onClick={handleOpenVerificationUri}
 										className={cn(
 											buttonVariants({ variant: "default", size: "lg" }),
-											"w-full rounded-xl",
+											"min-w-40 flex-1 rounded-xl text-xs",
 										)}
 									>
 										<ExternalLink className="size-4" />

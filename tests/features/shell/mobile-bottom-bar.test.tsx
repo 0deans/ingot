@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { InstanceConfig, RunningInstanceSummary } from "@/bindings"
@@ -188,13 +188,68 @@ describe("MobileBottomBar & MobileLaunchStrip", () => {
 		mockRunningInstances = [mockRunningSummary]
 		rerender(<MobileBottomBar currentPath="/" />)
 
+		const stopButton = screen.getByRole("button", { name: "Stop" })
+		expect(stopButton.textContent).toBe("")
+		fireEvent.click(stopButton)
+		expect(mockKillMutate).not.toHaveBeenCalled()
+		expect(mockKillProcessMutate).not.toHaveBeenCalled()
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+		fireEvent.click(stopButton)
 		fireEvent.click(screen.getByRole("button", { name: "Stop" }))
-		expect(mockKillMutate).toHaveBeenCalledWith(
-			"inst-java",
+		expect(mockKillProcessMutate).toHaveBeenCalledWith(
+			{ instanceId: "inst-java", pid: 4242 },
 			expect.objectContaining({ onError: expect.any(Function) }),
 		)
 	})
 
+	it.each(["one", "all"])(
+		"confirms before stopping %s from the mobile process list",
+		async (scope) => {
+			mockRunningInstances = [mockRunningSummary, { ...mockRunningSummary, pid: 1234 }]
+			render(<MobileBottomBar currentPath="/" />)
+			fireEvent.click(screen.getByRole("button", { name: "Select running process to stop" }))
+			const stops = await screen.findAllByRole("button", { name: "Stop" })
+			if (scope === "one") {
+				const second = stops[1]
+				if (!second) throw new Error("Second process missing")
+				fireEvent.click(second)
+			} else {
+				fireEvent.click(screen.getByRole("button", { name: "Stop All" }))
+			}
+			expect(mockKillProcessMutate).not.toHaveBeenCalled()
+			expect(mockKillMutate).not.toHaveBeenCalled()
+			const group = screen.getByRole("group", {
+				name: scope === "one" ? "Stop Process" : "Stop All",
+			})
+			fireEvent.click(
+				within(group).getByRole("button", { name: scope === "one" ? "Stop" : "Stop All" }),
+			)
+			if (scope === "one") {
+				expect(mockKillProcessMutate).toHaveBeenCalledWith(
+					{ instanceId: "inst-java", pid: 1234 },
+					expect.objectContaining({ onError: expect.any(Function) }),
+				)
+				expect(mockKillMutate).not.toHaveBeenCalled()
+			} else {
+				expect(mockKillMutate).toHaveBeenCalledWith(
+					"inst-java",
+					expect.objectContaining({ onError: expect.any(Function) }),
+				)
+				expect(mockKillProcessMutate).not.toHaveBeenCalled()
+			}
+		},
+	)
+	it("cancels a bulk confirmation when the running copies change", async () => {
+		mockRunningInstances = [mockRunningSummary, { ...mockRunningSummary, pid: 1234 }]
+		const { rerender } = render(<MobileBottomBar currentPath="/" />)
+		fireEvent.click(screen.getByRole("button", { name: "Select running process to stop" }))
+		fireEvent.click(await screen.findByRole("button", { name: "Stop All" }))
+		expect(screen.getByRole("group", { name: "Stop All" })).toBeTruthy()
+		mockRunningInstances = [mockRunningSummary, { ...mockRunningSummary, pid: 9876 }]
+		rerender(<MobileBottomBar currentPath="/" />)
+		expect(screen.queryByRole("group", { name: "Stop All" })).toBeNull()
+		expect(mockKillMutate).not.toHaveBeenCalled()
+	})
 	it("renders Bedrock install vs play states without an instance link", () => {
 		mockSelectedInstanceId = "bedrock"
 		mockSelectedInstance = null

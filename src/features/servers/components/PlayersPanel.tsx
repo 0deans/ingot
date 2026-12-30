@@ -82,6 +82,21 @@ const PlayerList = ({ players, bedrock, onSelect }: PlayerListProps) => {
 						? null
 						: new Date(player.lastSeen)
 				const validDate = lastSeen !== null && Number.isFinite(lastSeen.getTime())
+				const locationText =
+					player.details && !bedrock
+						? t("servers.players.location", {
+								dimension: formatDimensionName(player.details.dimension, t),
+								x: formatNumber(Math.floor(player.details.x), locale, { useGrouping: false }),
+								y: formatNumber(Math.floor(player.details.y), locale, { useGrouping: false }),
+								z: formatNumber(Math.floor(player.details.z), locale, { useGrouping: false }),
+							})
+						: null
+				const lastSeenText =
+					!player.online && validDate
+						? t("servers.players.lastSeen", {
+								date: formatDateTime(lastSeen, locale),
+							})
+						: null
 				return (
 					<li key={getPlayerKey(player)} className="min-w-0 first:rounded-t-xl last:rounded-b-xl">
 						<button
@@ -95,32 +110,27 @@ const PlayerList = ({ players, bedrock, onSelect }: PlayerListProps) => {
 								<UserRound aria-hidden="true" className="size-4" />
 							</div>
 							<div className="min-w-0 flex-1">
-								<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-									<span className="min-w-0 text-sm font-medium wrap-anywhere">{player.name}</span>
+								<div className="flex min-w-0 items-center gap-2">
+									<span title={player.name} className="min-w-0 truncate text-sm font-medium">
+										{player.name}
+									</span>
 									<span
 										className={cn(
-											"rounded-full border border-border px-2 text-xs",
+											"shrink-0 rounded-full border border-border px-2 py-0.5 text-xs whitespace-nowrap",
 											player.online ? "bg-primary/10 text-primary" : "text-muted-foreground",
 										)}
 									>
 										{player.online ? t("servers.players.online") : t("servers.players.offline")}
 									</span>
 								</div>
-								{player.details && !bedrock && (
-									<p className="mt-1 text-xs wrap-anywhere text-muted-foreground">
-										{t("servers.players.location", {
-											dimension: formatDimensionName(player.details.dimension, t),
-											x: formatNumber(Math.floor(player.details.x), locale, { useGrouping: false }),
-											y: formatNumber(Math.floor(player.details.y), locale, { useGrouping: false }),
-											z: formatNumber(Math.floor(player.details.z), locale, { useGrouping: false }),
-										})}
+								{locationText && (
+									<p title={locationText} className="mt-0.5 truncate text-xs text-muted-foreground">
+										{locationText}
 									</p>
 								)}
-								{!player.online && validDate && (
-									<p className="mt-1 text-xs text-muted-foreground">
-										{t("servers.players.lastSeen", {
-											date: formatDateTime(lastSeen, locale),
-										})}
+								{lastSeenText && (
+									<p title={lastSeenText} className="mt-0.5 truncate text-xs text-muted-foreground">
+										{lastSeenText}
 									</p>
 								)}
 							</div>
@@ -181,14 +191,14 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 			className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card/65 p-3 @sm:p-4"
 			aria-label={t("servers.tabs.players")}
 		>
-			<div className="flex min-w-0 flex-wrap items-center gap-2">
+			<div className="flex min-w-0 flex-col gap-2 @md:flex-row @md:items-center">
 				<SegmentedControl
 					options={tabs}
 					value={tab}
 					onChange={setTab}
-					className="[&_[role=tab]]:min-h-11 pointer-fine:[&_[role=tab]]:min-h-0"
+					className="flex w-full @md:inline-flex @md:w-fit"
 				/>
-				<div className="flex min-w-0 flex-[1_1_16rem] items-center gap-2">
+				<div className="flex min-w-0 items-center gap-2 @md:flex-1">
 					<SearchInput
 						value={search}
 						onChange={setSearch}
@@ -198,11 +208,13 @@ const PlayersPanel = ({ server, status, onShowOnMap }: PlayersPanelProps) => {
 						<Button
 							type="button"
 							variant="outline"
+							aria-label={t("common.refresh")}
+							title={t("common.refresh")}
 							disabled={(tab === "all" && known.isFetching) || online.isFetching}
 							onClick={refresh}
 						>
 							<RefreshCw aria-hidden="true" />
-							{t("common.refresh")}
+							<span className="hidden @sm:inline">{t("common.refresh")}</span>
 						</Button>
 					)}
 				</div>

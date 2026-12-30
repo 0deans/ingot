@@ -103,9 +103,9 @@ const ContentBulkActionsBar = () => {
 
 	return (
 		<AnimatedCollapse show={hasSelection} innerClassName="pt-3.5">
-			<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-3.5 py-2.5 text-xs">
-				<div className="flex items-center gap-2">
-					<span className="font-semibold text-foreground">
+			<div className="flex flex-col gap-2 rounded-2xl border border-border bg-card px-3.5 py-2.5 text-xs @lg:flex-row @lg:items-center @lg:justify-between">
+				<div className="flex flex-wrap items-center gap-2">
+					<span className="font-semibold whitespace-nowrap text-foreground">
 						{t("instanceDetail.content.selectedCount", {
 							count: selectedCount,
 						})}
@@ -130,45 +130,47 @@ const ContentBulkActionsBar = () => {
 					</Button>
 				</div>
 
-				<div className="flex flex-wrap items-center gap-2">
+				<div className="flex flex-wrap items-center gap-1.5 @lg:gap-2">
 					<Button
 						type="button"
 						variant="secondary"
 						size="xs"
+						title={t("common.enable")}
 						disabled={isRunning || list.isPlaceholderData || setEnabledBulkMutation.isPending}
 						onClick={() => {
 							handleBulkEnable(true)
 						}}
-						className="h-7 rounded-lg px-2.5 text-xs"
+						className="h-8 min-w-fit flex-1 rounded-lg px-2 text-xs @lg:h-7 @lg:flex-none @lg:px-2.5"
 					>
-						<CheckCircle2 className="size-3.5 text-primary" />
-						<span>{t("common.enable")}</span>
+						<CheckCircle2 className="hidden size-3.5 shrink-0 text-primary @md:block" />
+						<span className="truncate">{t("common.enable")}</span>
 					</Button>
 					<Button
 						type="button"
 						variant="secondary"
 						size="xs"
+						title={t("common.disable")}
 						disabled={isRunning || list.isPlaceholderData || setEnabledBulkMutation.isPending}
 						onClick={() => {
 							handleBulkEnable(false)
 						}}
-						className="h-7 rounded-lg px-2.5 text-xs"
+						className="h-8 min-w-fit flex-1 rounded-lg px-2 text-xs @lg:h-7 @lg:flex-none @lg:px-2.5"
 					>
-						<PowerOff className="size-3.5" />
-						<span>{t("common.disable")}</span>
+						<PowerOff className="hidden size-3.5 shrink-0 @md:block" />
+						<span className="truncate">{t("common.disable")}</span>
 					</Button>
 					{confirmBulkDelete ? (
-						<div className="flex items-center gap-1.5">
+						<div className="flex w-full flex-wrap items-center gap-1.5 @lg:w-auto">
 							<Button
 								type="button"
 								variant="destructive"
 								size="xs"
 								disabled={list.isPlaceholderData || deleteBulkMutation.isPending}
 								onClick={handleBulkDelete}
-								className="h-7 rounded-lg px-2.5 text-xs"
+								className="h-7 min-w-0 flex-1 rounded-lg px-2.5 text-xs @lg:flex-none"
 							>
-								<Trash2 className="size-3.5" />
-								<span>{t("common.confirmDelete")}</span>
+								<Trash2 className="size-3.5 shrink-0" />
+								<span className="truncate">{t("common.confirmDelete")}</span>
 							</Button>
 							<Button
 								type="button"
@@ -187,14 +189,15 @@ const ContentBulkActionsBar = () => {
 							type="button"
 							variant="destructive"
 							size="xs"
+							title={t("common.delete")}
 							disabled={isRunning || list.isPlaceholderData}
 							onClick={() => {
 								setConfirmBulkDelete(true)
 							}}
-							className="h-7 rounded-lg px-2.5 text-xs"
+							className="h-8 min-w-fit flex-1 rounded-lg px-2 text-xs @lg:h-7 @lg:flex-none @lg:px-2.5"
 						>
-							<Trash2 className="size-3.5" />
-							<span>{t("common.delete")}</span>
+							<Trash2 className="hidden size-3.5 shrink-0 @md:block" />
+							<span className="truncate">{t("common.delete")}</span>
 						</Button>
 					)}
 				</div>

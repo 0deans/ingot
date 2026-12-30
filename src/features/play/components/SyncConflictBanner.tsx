@@ -32,15 +32,20 @@ const SyncConflictBanner = ({ open, conflict, onResolved, onDismiss }: SyncConfl
 		}
 	}
 
+	const heading = conflict ? t("play.syncConflict.title", { name: conflict.instance.name }) : ""
+
 	return (
 		<AnimatedCollapse show={open}>
 			{conflict ? (
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs">
-					<div className="flex min-w-0 items-center gap-2.5">
-						<ShieldAlert className="size-4 shrink-0 text-amber-500" />
+					<div className="flex min-w-0 flex-1 items-start gap-2.5">
+						<ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-500" />
 						<div className="min-w-0">
-							<p className="font-semibold text-foreground">
-								{t("play.syncConflict.title", { name: conflict.instance.name })}
+							<p
+								title={heading}
+								className="line-clamp-2 font-semibold wrap-break-word text-foreground"
+							>
+								{heading}
 							</p>
 							<p className="text-[11px] text-muted-foreground">{t("play.syncConflict.subtitle")}</p>
 						</div>

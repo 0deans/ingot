@@ -97,28 +97,29 @@ const NewsHeader = () => {
 
 	return (
 		<div className="flex flex-col gap-3">
-			<div className="flex flex-wrap items-start justify-between gap-3">
-				<div className="min-w-0 flex-1">
-					<h1 className="text-lg font-semibold tracking-tight text-foreground">
+			<div className="flex flex-col gap-1">
+				<div className="flex items-center justify-between gap-2">
+					<h1 className="min-w-0 truncate text-lg font-semibold tracking-tight text-foreground">
 						{t("news.title")}
 					</h1>
-					<p className="mt-0.5 text-xs text-muted-foreground">{t("news.subtitle")}</p>
-				</div>
 
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					disabled={refreshMutation.isPending}
-					aria-label={t("news.refreshAria")}
-					onClick={handleRefresh}
-					className="cursor-pointer rounded-xl px-3 text-xs"
-				>
-					<RefreshCw
-						className={cn("size-3.5 shrink-0", refreshMutation.isPending && "animate-spin")}
-					/>
-					<span>{t("news.refresh")}</span>
-				</Button>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						disabled={refreshMutation.isPending}
+						aria-label={t("news.refreshAria")}
+						title={t("news.refresh")}
+						onClick={handleRefresh}
+						className="shrink-0 cursor-pointer rounded-xl px-3 text-xs"
+					>
+						<RefreshCw
+							className={cn("size-3.5 shrink-0", refreshMutation.isPending && "animate-spin")}
+						/>
+						<span className="hidden sm:inline">{t("news.refresh")}</span>
+					</Button>
+				</div>
+				<p className="text-xs text-muted-foreground">{t("news.subtitle")}</p>
 			</div>
 
 			<div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
@@ -136,7 +137,7 @@ const NewsHeader = () => {
 					options={filterOptions}
 					tone="emerald"
 					layoutId="news-filter-tabs"
-					className="w-full overflow-x-auto lg:w-auto"
+					className="w-fit max-w-full [&_button]:px-2 [&_button]:text-[11px] sm:[&_button]:px-2.5 sm:[&_button]:text-xs"
 				/>
 			</div>
 		</div>

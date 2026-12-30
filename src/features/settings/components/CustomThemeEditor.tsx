@@ -19,6 +19,7 @@ import {
 	type CustomThemeColors,
 } from "@/shared/theme/customTheme"
 import { Button } from "@/shared/ui/button"
+import { Slider } from "@/shared/ui/slider"
 import { Textarea } from "@/shared/ui/textarea"
 
 type SeedPresetId = Exclude<AppThemeId, "custom">
@@ -184,17 +185,17 @@ const CustomThemeEditor = () => {
 
 	return (
 		<section className="flex flex-col gap-5 rounded-2xl border border-border bg-card/65 p-4 backdrop-blur-md">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<div className="flex min-w-0 items-center gap-2">
-					<SlidersHorizontal className="size-4 shrink-0 text-primary" />
-					<div className="min-w-0">
-						<h2 className="text-[13.5px] font-semibold text-foreground">
+			<div className="flex flex-wrap items-start justify-between gap-3">
+				<div className="min-w-0 flex-1">
+					<div className="flex min-w-0 items-center gap-2">
+						<SlidersHorizontal className="size-4 shrink-0 text-primary" />
+						<h2 className="min-w-0 text-[13.5px] font-semibold text-foreground">
 							{t("settings.customTheme.title")}
 						</h2>
-						<p className="text-[11.5px] text-muted-foreground">
-							{t("settings.customTheme.subtitle")}
-						</p>
 					</div>
+					<p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+						{t("settings.customTheme.subtitle")}
+					</p>
 				</div>
 
 				<div className="flex flex-wrap items-center gap-1.5">
@@ -210,7 +211,7 @@ const CustomThemeEditor = () => {
 								onClick={() => {
 									handleSeedPreset(preset.id, presetLabel)
 								}}
-								className="cursor-pointer rounded-lg border border-border bg-foreground/5 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-foreground/10"
+								className="shrink-0 cursor-pointer rounded-lg border border-border bg-foreground/5 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-foreground transition-colors hover:bg-foreground/10"
 							>
 								{presetLabel}
 							</button>
@@ -219,9 +220,9 @@ const CustomThemeEditor = () => {
 					<button
 						type="button"
 						onClick={handleReset}
-						className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border bg-foreground/5 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+						className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border bg-foreground/5 px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
 					>
-						<RotateCcw className="size-3" />
+						<RotateCcw className="size-3 shrink-0" />
 						<span>{t("common.reset")}</span>
 					</button>
 				</div>
@@ -258,20 +259,15 @@ const CustomThemeEditor = () => {
 							{formatRem(customTheme.radiusRem, locale)}
 						</span>
 					</div>
-					<input
+					<Slider
+						aria-valuetext={formatRem(customTheme.radiusRem, locale)}
 						id="custom-theme-radius"
-						type="range"
+
 						min={0}
 						max={1.25}
 						step={0.05}
 						value={customTheme.radiusRem}
-						onChange={(event) => {
-							const parsed = Number.parseFloat(event.currentTarget.value)
-							if (!Number.isNaN(parsed)) {
-								handleRadiusChange(parsed)
-							}
-						}}
-						className="h-1.5 w-full cursor-pointer rounded-full bg-foreground/15 accent-primary"
+						onValueChange={handleRadiusChange}
 					/>
 					<div className="flex flex-wrap gap-1.5">
 						{RADIUS_PRESETS.map((radiusValue) => {
@@ -319,7 +315,7 @@ const CustomThemeEditor = () => {
 			</div>
 
 			<div className="flex flex-col gap-2.5 rounded-xl border border-border bg-foreground/3 p-3.5">
-				<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div className="min-w-0 flex-1">
 						<h3 className="text-[12.5px] font-semibold text-foreground">
 							{t("settings.customTheme.jsonTitle")}

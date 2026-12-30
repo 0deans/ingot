@@ -20,8 +20,8 @@ export interface PopupAnchor {
 	left: number
 }
 
-export const SINGLE_COLUMN_WIDTH = 224
-export const MULTI_COLUMN_WIDTH = 352
+export const SINGLE_COLUMN_WIDTH = 264
+export const MULTI_COLUMN_WIDTH = 416
 export const VIEWPORT_EDGE_PADDING = 12
 export const CLOSE_DELAY_MS = 180
 export const PANEL_SPRING_EASE = [0.22, 1, 0.36, 1] as const

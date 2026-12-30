@@ -172,6 +172,7 @@
 		},
 		"processes": {
 			"title": "Procese de fundal și joc",
+			"shortTitle": "Procese",
 			"emptyTitle": "Niciun proces activ",
 			"emptyDescription": "Lansează o instanță sau un server, ori instalează conținut pentru a le monitoriza aici.",
 			"stop": "Oprește",

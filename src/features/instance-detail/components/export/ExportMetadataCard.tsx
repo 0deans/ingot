@@ -46,23 +46,30 @@ const ExportMetadataCard = ({
 		]
 	}, [t])
 
+	const subtitle = t("instanceExport.subtitle", { name: instanceName })
+
 	const chevronClassName = cn(
-		"size-4 transition-transform duration-200",
+		"size-4 shrink-0 transition-transform duration-200",
 		showOptionalMeta && "rotate-180",
 	)
 
 	return (
 		<section className="rounded-2xl border border-border bg-card p-4 @md:p-5">
-			<div className="mb-4 flex min-w-0 items-start gap-2.5">
-				<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
-					<PackageOpen className="size-4" />
+			<div className="mb-4 min-w-0">
+				<div className="flex min-w-0 items-center gap-2.5">
+					<div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border bg-foreground/5 text-primary">
+						<PackageOpen className="size-4" />
+					</div>
+					<h2 className="min-w-0 text-sm font-semibold text-foreground">
+						{t("instanceExport.title")}
+					</h2>
 				</div>
-				<div className="min-w-0">
-					<h2 className="text-sm font-semibold text-foreground">{t("instanceExport.title")}</h2>
-					<p className="mt-0.5 text-xs text-muted-foreground">
-						{t("instanceExport.subtitle", { name: instanceName })}
-					</p>
-				</div>
+				<p
+					title={subtitle}
+					className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+				>
+					{subtitle}
+				</p>
 			</div>
 
 			<div className="flex flex-col gap-4">

@@ -100,7 +100,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 			type="button"
 			size="sm"
 			variant={ready ? "default" : "outline"}
-			className="pointer-coarse:min-h-11"
+
 			disabled={!ready}
 			onClick={() => {
 				setJoinOpen(true)
@@ -133,7 +133,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 				)}
 			</section>
 
-			<div className="grid min-w-0 gap-3 @2xl:grid-cols-2">
+			<div className="grid min-w-0 items-start gap-3 @3xl:grid-cols-2">
 				<section className={cardClass}>
 					<ServerConnectionAddresses
 						server={server}
@@ -153,7 +153,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 							type="button"
 							size="sm"
 							variant="outline"
-							className="pointer-coarse:min-h-11"
+
 							onClick={onOpenConsole}
 						>
 							{t("servers.console.openConsole")}
@@ -161,7 +161,7 @@ const ServerOverview = ({ server, status, onOpenConsole }: ServerOverviewProps) 
 						</Button>
 					</div>
 					{consoleExcerpt ? (
-						<pre className="flex-1 rounded-xl border border-border bg-background p-3 font-mono text-xs wrap-anywhere whitespace-pre-wrap">
+						<pre className="custom-scrollbar max-h-72 min-h-40 overflow-y-auto rounded-xl border border-border bg-background p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
 							{consoleExcerpt}
 						</pre>
 					) : (

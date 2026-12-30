@@ -118,7 +118,7 @@ const SkinViewer3D = ({
 				return
 			}
 			const initialWidth = Math.max(180, Math.round(container.clientWidth))
-			const initialHeight = Math.max(220, Math.round(container.clientHeight))
+			const initialHeight = Math.max(180, Math.round(container.clientHeight))
 			const pixelRatio = isAndroidApp() ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
 			const instance = new SkinViewer({
 				canvas,
@@ -145,7 +145,7 @@ const SkinViewer3D = ({
 					return
 				}
 				const nextWidth = Math.max(180, Math.round(entry.contentRect.width))
-				const nextHeight = Math.max(220, Math.round(entry.contentRect.height))
+				const nextHeight = Math.max(180, Math.round(entry.contentRect.height))
 				if (nextWidth === lastWidth && nextHeight === lastHeight) {
 					return
 				}
@@ -279,11 +279,16 @@ const SkinViewer3D = ({
 		skinObject.rightLeg.outerLayer.visible = showOuterLayer
 	}, [showOuterLayer, viewerReady])
 
+	const displayTitle = skinTitle || t("skins.viewer.emptyPreview")
+
 	return (
-		<div className="flex flex-col gap-3 rounded-2xl border border-border bg-card/65 p-4">
+		<div className="@container/viewer flex flex-col gap-2.5 rounded-2xl border border-border bg-card/65 p-3.5">
 			<div className="flex items-center justify-between gap-2">
-				<p title={skinTitle} className="min-w-0 truncate text-sm font-semibold text-foreground">
-					{skinTitle || t("skins.viewer.emptyPreview")}
+				<p
+					title={displayTitle}
+					className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground"
+				>
+					{displayTitle}
 				</p>
 
 				<div className="flex shrink-0 items-center gap-1.5">
@@ -303,13 +308,14 @@ const SkinViewer3D = ({
 						<Button
 							type="button"
 							variant="outline"
-							size="xs"
+							size="icon-xs"
 							disabled={saveMutation.isPending}
 							onClick={handleDownload}
-							className="cursor-pointer rounded-xl px-2.5 text-[11px]"
+							aria-label={t("skins.viewer.downloadPng")}
+							title={t("skins.viewer.downloadPng")}
+							className="cursor-pointer rounded-xl"
 						>
-							<Download className="size-3 shrink-0" />
-							<span className="hidden sm:inline">{t("skins.viewer.downloadPng")}</span>
+							<Download className="size-3" />
 						</Button>
 					) : null}
 				</div>
@@ -317,7 +323,7 @@ const SkinViewer3D = ({
 
 			<div
 				ref={containerRef}
-				className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-foreground/3 sm:h-64 lg:h-72"
+				className="relative flex h-48 w-full items-center justify-center overflow-hidden rounded-xl border border-border/80 bg-foreground/3 sm:h-52 lg:h-56"
 			>
 				<canvas
 					ref={canvasRef}
@@ -342,14 +348,14 @@ const SkinViewer3D = ({
 				) : null}
 			</div>
 
-			<div className="flex flex-col gap-2.5">
+			<div className="flex flex-col gap-2">
 				<SegmentedControl
 					value={animationMode}
 					onChange={setAnimationMode}
 					options={animationOptions}
 					tone="emerald"
 					layoutId="skin-viewer-animation"
-					className="w-full [&>button]:flex-1 [&>button]:justify-center"
+					fullWidth
 				/>
 
 				{allowModelToggle ? (
@@ -363,24 +369,28 @@ const SkinViewer3D = ({
 							options={modelOptions}
 							tone="emerald"
 							layoutId="skin-viewer-model"
-							className="w-full [&>button]:flex-1 [&>button]:justify-center"
+							fullWidth
 						/>
 					</div>
 				) : null}
 
-				<div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-					<label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-foreground/3 px-3 py-2 text-xs text-foreground transition-colors hover:bg-foreground/5">
+				<div className="grid grid-cols-1 gap-1.5 @sm/viewer:grid-cols-2">
+					<label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-foreground/3 px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-foreground/5">
 						<span className="inline-flex min-w-0 items-center gap-2">
 							<Layers className="size-3.5 shrink-0 text-muted-foreground" />
-							<span className="truncate font-medium">{t("skins.viewer.outerLayer")}</span>
+							<span title={t("skins.viewer.outerLayer")} className="min-w-0 truncate font-medium">
+								{t("skins.viewer.outerLayer")}
+							</span>
 						</span>
 						<Switch checked={showOuterLayer} onCheckedChange={setShowOuterLayer} />
 					</label>
 
-					<label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-foreground/3 px-3 py-2 text-xs text-foreground transition-colors hover:bg-foreground/5">
+					<label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-foreground/3 px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-foreground/5">
 						<span className="inline-flex min-w-0 items-center gap-2">
 							<RefreshCw className="size-3.5 shrink-0 text-muted-foreground" />
-							<span className="truncate font-medium">{t("skins.viewer.autoRotate")}</span>
+							<span title={t("skins.viewer.autoRotate")} className="min-w-0 truncate font-medium">
+								{t("skins.viewer.autoRotate")}
+							</span>
 						</span>
 						<Switch checked={autoRotate} onCheckedChange={setAutoRotate} />
 					</label>

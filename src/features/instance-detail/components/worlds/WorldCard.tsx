@@ -131,37 +131,44 @@ const WorldCard = ({
 					)}
 
 					<div className="min-w-0 flex-1">
-						<p className="truncate text-sm font-semibold text-foreground">{world.displayName}</p>
-						<div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-							<span className="max-w-full min-w-0 truncate font-mono">{world.folderName}</span>
-							<span aria-hidden="true">•</span>
-							<span className="shrink-0">{lastPlayedLabel}</span>
+						<p title={world.displayName} className="truncate text-sm font-semibold text-foreground">
+							{world.displayName}
+						</p>
+						<div className="mt-0.5 flex min-w-0 items-center gap-x-1.5 text-[11px] text-muted-foreground">
+							<span title={world.folderName} className="min-w-0 truncate font-mono">
+								{world.folderName}
+							</span>
+							<span aria-hidden="true" className="shrink-0">
+								·
+							</span>
+							<span className="shrink-0 whitespace-nowrap">{lastPlayedLabel}</span>
 						</div>
 					</div>
 				</div>
 
-				<div className="flex shrink-0 flex-wrap items-center gap-1.5 @md:gap-2">
+				<div className="flex w-full items-center gap-1.5 @2xl:w-auto @2xl:shrink-0 @2xl:gap-2">
 					<Button
 						type="button"
 						size="sm"
 						disabled={!canQuickPlay || launchMutation.isPending}
-						title={quickPlayDisabledReason}
+						title={quickPlayDisabledReason ?? t("instanceDetail.worlds.quickPlay")}
 						onClick={handleQuickPlay}
-						className="h-8 rounded-xl text-xs"
+						className="h-8 min-w-0 flex-1 rounded-xl px-2 text-xs @2xl:flex-none @2xl:px-2.5"
 					>
-						<Play className="size-3.5 fill-current" />
-						<span>{t("instanceDetail.worlds.quickPlay")}</span>
+						<Play className="size-3.5 shrink-0 fill-current" />
+						<span className="truncate">{t("instanceDetail.worlds.quickPlay")}</span>
 					</Button>
 
 					<Button
 						type="button"
 						variant={isBackupsOpen ? "secondary" : "outline"}
 						size="sm"
+						title={t("instanceDetail.worlds.backups")}
 						onClick={handleToggleBackups}
-						className="h-8 rounded-xl text-xs"
+						className="h-8 min-w-0 flex-1 rounded-xl px-2 text-xs @2xl:flex-none @2xl:px-2.5"
 					>
-						<Archive className="size-3.5" />
-						<span>{t("instanceDetail.worlds.backups")}</span>
+						<Archive className="size-3.5 shrink-0" />
+						<span className="truncate">{t("instanceDetail.worlds.backups")}</span>
 					</Button>
 
 					<DropdownMenu>
@@ -174,13 +181,17 @@ const WorldCard = ({
 									aria-label={t("instanceDetail.worlds.worldActionsAria", {
 										name: world.displayName,
 									})}
-									className="size-8 rounded-xl"
+									className="size-8 shrink-0 rounded-xl"
 								/>
 							}
 						>
 							<MoreVertical className="size-3.5" />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" sideOffset={6} className="w-48">
+						<DropdownMenuContent
+							align="end"
+							sideOffset={6}
+							className="w-max max-w-[min(22rem,var(--available-width))] min-w-48"
+						>
 							{!isAndroid ? (
 								<>
 									<DropdownMenuItem

@@ -6,6 +6,7 @@ import AnimatedCollapse from "@/shared/components/motion/AnimatedCollapse"
 import { formatPixels } from "@/shared/i18n/formatters"
 import { useAppLocale } from "@/shared/i18n/locale"
 import { Button } from "@/shared/ui/button"
+import { Slider } from "@/shared/ui/slider"
 import { Switch } from "@/shared/ui/switch"
 
 export interface ServerIconOptions {
@@ -180,18 +181,19 @@ const ServerIconEditor = ({
 							className="flex justify-between gap-2 text-xs font-medium"
 						>
 							{t("servers.settings.iconPadding")}
-							<span className="tabular-nums">{formatPixels(padding, locale, t)}</span>
+							<span className="shrink-0 whitespace-nowrap tabular-nums">
+								{formatPixels(padding, locale, t)}
+							</span>
 						</label>
-						<input
+						<Slider
+							aria-valuetext={formatPixels(padding, locale, t)}
 							id={`${fieldId}-padding`}
-							type="range"
+
 							min={0}
 							max={24}
 							value={padding}
-							className="h-6 w-full accent-primary"
-							onChange={(event) => {
-								setPadding(event.currentTarget.valueAsNumber)
-							}}
+
+							onValueChange={setPadding}
 						/>
 					</div>
 					{bitmap && bitmap.width !== bitmap.height && (

@@ -27,10 +27,13 @@ const InstanceGroup = ({ section, hideHeader = false, children }: InstanceGroupP
 					{section.dotClass ? (
 						<span className={cn("size-2 shrink-0 rounded-full", section.dotClass)} />
 					) : null}
-					<h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+					<h3
+						title={section.title}
+						className="min-w-0 truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+					>
 						{section.title}
 					</h3>
-					<span className="rounded-full bg-foreground/6 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+					<span className="shrink-0 rounded-full bg-foreground/6 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-muted-foreground tabular-nums">
 						{section.items.length}
 					</span>
 				</div>

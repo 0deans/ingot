@@ -503,7 +503,7 @@ const RemotePairingCard = () => {
 					onClick={() => {
 						void handleCreateInvitation()
 					}}
-					className="cursor-pointer rounded-xl px-3.5 text-xs font-semibold"
+					className="shrink-0 cursor-pointer rounded-xl px-3.5 text-xs font-semibold"
 				>
 					{isBusy ? (
 						<Loader2 className="size-3.5 animate-spin" />
