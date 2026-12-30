@@ -31,6 +31,7 @@ import {
 } from "@/features/servers/api/remoteServersApi"
 import { serverKeys } from "@/features/servers/api/serversApi"
 import { remoteKeys } from "@/features/settings/api/remoteApi"
+import { successfulRemoteOperation } from "./remote-operation.fixture"
 
 interface Deferred<T> {
 	promise: Promise<T>
@@ -705,14 +706,13 @@ describe("remoteServersApi", () => {
 		expect(remoteRpc.run_remote_action).toHaveBeenCalledTimes(1)
 
 		// Manual get_remote_operation queries preserved operationId without auto-retrying run_remote_action.
-		const uncertainResult: RemoteOperationResult = {
+		const uncertainResult: RemoteOperationResult = successfulRemoteOperation({
+			sessionId: "sess-a",
+			peerId: PEER_A,
 			operationId: opA,
 			serverId: "srv-1",
-			action: "start",
-			status: { kind: "succeeded" },
-			acceptedAtUnixMs: 1_700_000_000_000,
-			completedAtUnixMs: 1_700_000_000_250,
-		}
+			actionCategory: "start",
+		})
 		remoteRpc.get_remote_operation.mockResolvedValueOnce(uncertainResult)
 		const { result: getHook } = renderHook(
 			() => {

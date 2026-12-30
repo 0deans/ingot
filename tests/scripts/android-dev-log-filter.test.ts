@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { shouldSuppressAndroidLogLine } from "../scripts/android-dev.mjs"
+import { shouldSuppressAndroidLogLine } from "../../scripts/android-dev.mjs"
 
 describe("shouldSuppressAndroidLogLine", () => {
 	it("suppresses verbose/debug/info Android framework touch spam", () => {

@@ -53,13 +53,11 @@ const VersionRecoveryCard = ({
 	if (!isIncomplete && !backup) {
 		return null
 	}
-	const backupLabels = {
-		fromLoader: backup?.fromLoader ? formatLoaderLabel(backup.fromLoader, t) : "",
-		fromVer: backup?.fromGameVersion ?? "",
-		toLoader: backup?.toLoader ? formatLoaderLabel(backup.toLoader, t) : "",
-		toVer: backup?.toGameVersion ?? "",
-	}
-	const backupText = t("instanceVersion.backupAvailable", backupLabels)
+	const fromLoader = backup?.fromLoader ? formatLoaderLabel(backup.fromLoader, t) : ""
+	const fromVer = backup?.fromGameVersion ?? ""
+	const toLoader = backup?.toLoader ? formatLoaderLabel(backup.toLoader, t) : ""
+	const toVer = backup?.toGameVersion ?? ""
+	const backupText = t("instanceVersion.backupAvailable", { fromLoader, fromVer, toLoader, toVer })
 	const heading = isIncomplete ? t("instanceVersion.incompleteMigration") : backupText
 	const Icon = isIncomplete ? AlertTriangle : ArchiveRestore
 	const ActionIcon = isIncomplete ? RefreshCw : RotateCcw
@@ -117,8 +115,7 @@ const VersionRecoveryCard = ({
 					<p className="font-semibold wrap-anywhere">{heading}</p>
 					{isIncomplete && backup && (
 						<p className="text-[11px] wrap-anywhere text-muted-foreground tabular-nums">
-							{backupLabels.fromLoader} {backupLabels.fromVer} → {backupLabels.toLoader}{" "}
-							{backupLabels.toVer}
+							{fromLoader} {fromVer} → {toLoader} {toVer}
 						</p>
 					)}
 					{error && (
